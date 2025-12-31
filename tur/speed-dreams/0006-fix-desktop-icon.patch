@@ -1,0 +1,16 @@
+Description: Use themed icon name in desktop entry instead of build-host path
+ In cross-compilation, @SD_DATADIR_ABS@ expands to the build directory
+ under /home/builder/.termux-build/..., leaving a broken Icon= entry.
+ Use Icon=speed-dreams with icons installed into share/icons/hicolor.
+
+--- a/speed-dreams.desktop.in
++++ b/speed-dreams.desktop.in
+@@ -2,7 +2,7 @@
+ Name=Speed Dreams
+ Comment=3D racing cars simulator
+ Exec=@CMAKE_INSTALL_PREFIX@/@SD_BINDIR@/@_TARGET_NAME@
+-Icon=@SD_DATADIR_ABS@/data/icons/icon.png
++Icon=speed-dreams
+ Terminal=false
+ Type=Application
+ Encoding=UTF-8
