@@ -1,5 +1,31 @@
+diff --git a/apps/deckcraft/src/display.rs b/apps/deckcraft/src/display.rs
+index 2a6eeca..0431f1a 100644
+--- a/apps/deckcraft/src/display.rs
++++ b/apps/deckcraft/src/display.rs
+@@ -35,7 +35,7 @@ pub fn choose(display: Option<&str>, wayland: Option<&str>, force_wayland: bool,
+         None => Choice::None,
+         Some(_) if force_wayland && wayland => Choice::Default,
+         Some(d) => match local_display_number(d) {
+-            Some(n) if wayland && !socket_exists(&Path::new("/tmp/.X11-unix").join(format!("X{n}"))) => {
++            Some(n) if wayland && !socket_exists(&Path::new("@TERMUX_PREFIX@/tmp/.X11-unix").join(format!("X{n}"))) => {
+                 log::warn!("DISPLAY={d} has no X server; starting on Wayland");
+                 Choice::Default
+             }
+diff --git a/apps/deckcraft/src/profile_root.rs b/apps/deckcraft/src/profile_root.rs
+index 5dcad5d..4ce2660 100644
+--- a/apps/deckcraft/src/profile_root.rs
++++ b/apps/deckcraft/src/profile_root.rs
+@@ -119,7 +119,7 @@ fn forbidden_roots(platform: Platform, env: &impl Fn(&str) -> Option<OsString>,
+                     .into_iter()
+                     .map(|(key, fallback)| xdg_base(env, key, fallback).map(|p| p.join("deckcraft")))
+                     .collect::<Result<Vec<_>, _>>()?;
+-            roots.extend(["/usr/bin/deckcraft", "/usr/local/bin/deckcraft", "/opt/deckcraft"].map(PathBuf::from));
++            roots.extend(["@TERMUX_PREFIX@/bin/deckcraft", "@TERMUX_PREFIX@/local/bin/deckcraft", "@TERMUX_PREFIX@/opt/deckcraft"].map(PathBuf::from));
+             // The stable Flatpak keeps its data in its own per-app folder.
+             roots.push(required_base(env, "HOME")?.join(".var/app/ai.storyteller.deckcraft"));
+             roots
 diff --git a/crates/engine/src/spell.rs b/crates/engine/src/spell.rs
-index 8bc88e6..598e2ce 100644
+index 44879a8..232300b 100644
 --- a/crates/engine/src/spell.rs
 +++ b/crates/engine/src/spell.rs
 @@ -519,7 +519,7 @@ pub fn search_dirs() -> Vec<PathBuf> {
