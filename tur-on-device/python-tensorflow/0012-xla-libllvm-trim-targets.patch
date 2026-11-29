@@ -1,0 +1,15 @@
+diff --git a/third_party/xla/third_party/llvm/setup.bzl b/third_party/xla/third_party/llvm/setup.bzl
+--- a/third_party/xla/third_party/llvm/setup.bzl
++++ b/third_party/xla/third_party/llvm/setup.bzl
+@@ -6,12 +6,8 @@
+ _LLVM_TARGETS = [
+     "AArch64",
+     "AMDGPU",
+-    "ARM",
+     "NVPTX",
+-    "PowerPC",
+-    "RISCV",
+-    "SystemZ",
+     "X86",
+     "SPIRV",
+ ]
