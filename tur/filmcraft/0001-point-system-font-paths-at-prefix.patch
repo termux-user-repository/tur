@@ -1,9 +1,9 @@
 diff --git a/crates/text/src/fonts.rs b/crates/text/src/fonts.rs
-index 8a8a898..780b45a 100644
+index 3b1a6ba..50c2171 100644
 --- a/crates/text/src/fonts.rs
 +++ b/crates/text/src/fonts.rs
-@@ -101,7 +101,7 @@ impl DirectorySource {
-                 dirs.push(PathBuf::from(l).join("Microsoft\\Windows\\Fonts"));
+@@ -130,7 +130,7 @@ impl DirectorySource {
+                 dirs.push(PathBuf::from(a).join("Adobe\\CoreSync\\plugins\\livetype"));
              }
          } else if cfg!(unix) && !cfg!(target_arch = "wasm32") {
 -            dirs.extend(["/usr/share/fonts", "/usr/local/share/fonts"].map(PathBuf::from));

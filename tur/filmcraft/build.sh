@@ -2,9 +2,9 @@ TERMUX_PKG_HOMEPAGE=https://github.com/storytold/filmcraft
 TERMUX_PKG_DESCRIPTION="Native open-source video editor in pure Rust (eframe/wgpu)"
 TERMUX_PKG_LICENSE="MIT, Apache-2.0"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="0.20.1"
+TERMUX_PKG_VERSION="0.21.0"
 TERMUX_PKG_SRCURL="https://github.com/storytold/filmcraft/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=1f442d91aa31858ddd4dec9817a466e76c6dafb47f3e402f0f8b6be467c53fe4
+TERMUX_PKG_SHA256=50a3fc695259b3e2d301a239dcdee72d010826ef8f9b650a69fa0c3fade97faa
 TERMUX_PKG_DEPENDS="libx11, libxcb, libxcursor, libxi, libxrandr, libxkbcommon, vulkan-loader-android, hicolor-icon-theme, alsa-lib, alsa-plugins"
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_AUTO_UPDATE=true
@@ -35,6 +35,7 @@ termux_step_pre_configure() {
 		! -path './vendor/emath*' \
 		! -path './vendor/hayro*' \
 		! -path './vendor/krilla*' \
+		! -path './vendor/vectorcraft*' \
 		-exec rm -rf '{}' \;
 
 	patch -p1 -d vendor/wayland-cursor <"$TERMUX_PKG_BUILDER_DIR/wayland-cursor-no-shm.diff"
@@ -65,14 +66,14 @@ termux_step_pre_configure() {
 	sed -i '/git = "https:\/\/github\.com\/storytold\/egui\.git"/d' Cargo.toml
 	sed -i 's|^winit = { git = .* }|winit = { path = "./vendor/winit" }|' Cargo.toml
 	for crate in arboard rfd cpal wgpu wgpu-hal x11rb-protocol xkbcommon-dl wayland-cursor; do
-		echo "$crate = { path = \"./vendor/$crate\" }" >>Cargo.toml
+		sed -i "/^\[patch\.crates-io\]$/a $crate = { path = \"./vendor/$crate\" }" Cargo.toml
 	done
 	i=0
 	for d in vendor/smithay-client-toolkit vendor/smithay-client-toolkit-*; do
 		[ -f "$d/Cargo.toml" ] || continue
 		[ "$(sed -n 's/^name = "\(.*\)"/\1/p' "$d/Cargo.toml" | head -n1)" = "smithay-client-toolkit" ] || continue
 		i=$((i + 1))
-		echo "sctk_patch_$i = { path = \"./$d\", package = \"smithay-client-toolkit\" }" >>Cargo.toml
+		sed -i "/^\[patch\.crates-io\]$/a sctk_patch_$i = { path = \"./$d\", package = \"smithay-client-toolkit\" }" Cargo.toml
 	done
 }
 
