@@ -1,0 +1,63 @@
+diff --git a/WORKSPACE b/WORKSPACE
+index 6e4a63f..b78536a 100644
+--- a/WORKSPACE
++++ b/WORKSPACE
+@@ -79,16 +79,19 @@ python_init_repositories(
+         "3.11": "//:requirements_lock_3_11.txt",
+         "3.12": "//:requirements_lock_3_12.txt",
+         "3.13": "//:requirements_lock_3_13.txt",
++        "3.14": "//:requirements_lock_3_14.txt",
+     },
+ )
+ 
+-load("@xla//third_party/py:python_init_toolchains.bzl", "python_init_toolchains")
+-
+-python_init_toolchains()
++load(
++    "//third_party/py:system_python.bzl",
++    "system_pypi_init",
++    "system_python_init_toolchains",
++)
+ 
+-load("@xla//third_party/py:python_init_pip.bzl", "python_init_pip")
++system_python_init_toolchains()
+ 
+-python_init_pip()
++system_pypi_init()
+ 
+ load("@pypi//:requirements.bzl", "install_deps")
+ 
+diff --git a/tensorflow/tools/pip_package/build_pip_package.py b/tensorflow/tools/pip_package/build_pip_package.py
+index 5486c41..3cf9f9c 100644
+--- a/tensorflow/tools/pip_package/build_pip_package.py
++++ b/tensorflow/tools/pip_package/build_pip_package.py
+@@ -119,6 +119,7 @@ def prepare_headers(headers: list[str], srcs_dir: str) -> None:
+       "local_config_tensorrt",
+       "python_x86_64",
+       "python_aarch64",
++      "external/local_python3",
+       "llvm-project/llvm/",
+       "external/cpuinfo",
+       "external/FXdiv",
+@@ -394,18 +395,11 @@ def rename_libtensorflow(srcs_dir: str, version: str):
+ 
+ def create_local_config_python(dst_dir: str) -> None:
+   """Copy python and numpy header files to the destination directory."""
+-  numpy_include_dir = "external/pypi_numpy/site-packages/numpy/_core/include"
+-  if not os.path.exists(numpy_include_dir):
+-    numpy_include_dir = "external/pypi_numpy/site-packages/numpy/core/include"
++  import numpy, sysconfig  # pylint: disable=g-import-not-at-top
++  shutil.copytree(numpy.get_include(), os.path.join(dst_dir, "numpy_include"))
+   shutil.copytree(
+-      numpy_include_dir,
+-      os.path.join(dst_dir, "numpy_include"),
++      sysconfig.get_path("include"), os.path.join(dst_dir, "python_include")
+   )
+-  if is_windows():
+-    path = "external/python_*/include"
+-  else:
+-    path = "external/python_*/include/python*"
+-  shutil.copytree(glob.glob(path)[0], os.path.join(dst_dir, "python_include"))
+ 
+ 
+ def build_wheel(

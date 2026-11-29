@@ -1,0 +1,39 @@
+diff --git a/third_party/xla/third_party/nasm/nasm.BUILD b/third_party/xla/third_party/nasm/nasm.BUILD
+index a328d07..fb428a6 100644
+--- a/third_party/xla/third_party/nasm/nasm.BUILD
++++ b/third_party/xla/third_party/nasm/nasm.BUILD
+@@ -16,6 +16,18 @@ COPTS = select({
+     "//conditions:default": [
+         "-w",
+         "-DHAVE_CONFIG_H",
++        "-iquote",
++        "external/nasm",
++        "-iquote",
++        "external/nasm/include",
++        "-iquote",
++        "external/nasm/x86",
++        "-iquote",
++        "external/nasm/asm",
++        "-iquote",
++        "external/nasm/disasm",
++        "-iquote",
++        "external/nasm/output",
+     ],
+ })
+ 
+@@ -113,7 +125,6 @@ cc_library(
+         "nasmlib/*.h",
+     ]),
+     copts = COPTS,
+-    includes = INCLUDES,
+ )
+ 
+ cc_binary(
+@@ -123,7 +134,6 @@ cc_binary(
+         "nasmlib/zerobuf.c",
+     ],
+     copts = COPTS,
+-    includes = INCLUDES,
+     visibility = ["@libjpeg_turbo//:__pkg__"],
+     deps = [
+         ":nasm_2_14_02",
