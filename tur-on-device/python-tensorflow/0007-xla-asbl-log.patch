@@ -1,0 +1,63 @@
+diff --git a/third_party/xla/third_party/absl/workspace.bzl b/third_party/xla/third_party/absl/workspace.bzl
+index 46c1573..4f528af 100644
+--- a/third_party/xla/third_party/absl/workspace.bzl
++++ b/third_party/xla/third_party/absl/workspace.bzl
+@@ -21,6 +21,7 @@ def repo():
+             "//third_party/absl:build_dll.patch",
+             "//third_party/absl:endian.patch",
+             "//third_party/absl:rules_cc.patch",
++            "//third_party/absl:termux_log.patch",
+         ],
+         repo_mapping = {
+             "@google_benchmark": "@com_google_benchmark",
+diff --git a/third_party/xla/third_party/absl/termux_log.patch b/third_party/xla/third_party/absl/termux_log.patch
+new file mode 100644
+index 0000000..b3735f2
+--- /dev/null
++++ b/third_party/xla/third_party/absl/termux_log.patch
+@@ -0,0 +1,45 @@
++diff --git a/absl/log/internal/log_sink_set.cc b/absl/log/internal/log_sink_set.cc
++--- a/absl/log/internal/log_sink_set.cc
+++++ b/absl/log/internal/log_sink_set.cc
++@@ -19,7 +19,7 @@
++ #include <pthread.h>
++ #endif
++ 
++-#ifdef __ANDROID__
+++#if defined(__ANDROID__) && !defined(__TERMUX__)
++ #include <android/log.h>
++ #endif
++ 
++@@ -116,7 +116,7 @@
++   }
++ };
++ 
++-#if defined(__ANDROID__)
+++#if defined(__ANDROID__) && !defined(__TERMUX__)
++ class AndroidLogSink final : public LogSink {
++  public:
++   ~AndroidLogSink() override = default;
++@@ -172,7 +172,7 @@
++     static absl::NoDestructor<StderrLogSink> stderr_log_sink;
++     AddLogSink(stderr_log_sink.get());
++ #endif
++-#ifdef __ANDROID__
+++#if defined(__ANDROID__) && !defined(__TERMUX__)
++     static absl::NoDestructor<AndroidLogSink> android_log_sink;
++     AddLogSink(android_log_sink.get());
++ #endif
++diff --git a/absl/flags/config.h b/absl/flags/config.h
++--- a/absl/flags/config.h
+++++ b/absl/flags/config.h
++@@ -20,7 +20,10 @@
++ // By default we strip string literals on mobile platforms.
++ #if !defined(ABSL_FLAGS_STRIP_NAMES)
++ 
++-#if defined(__ANDROID__)
+++#if defined(__ANDROID__)
+++#include <sys/cdefs.h>
+++#endif
+++#if defined(__ANDROID__) && !defined(__TERMUX__)
++ #define ABSL_FLAGS_STRIP_NAMES 1
++ 
++ #elif defined(__APPLE__)
