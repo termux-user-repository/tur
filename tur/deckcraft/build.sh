@@ -2,9 +2,9 @@ TERMUX_PKG_HOMEPAGE=https://getartcraft.com/apps/deckcraft
 TERMUX_PKG_DESCRIPTION="An open-source, clean-room presentation app in pure Rust"
 TERMUX_PKG_LICENSE="MIT, Apache-2.0"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="0.19.1"
+TERMUX_PKG_VERSION="0.20.0"
 TERMUX_PKG_SRCURL="https://github.com/storytold/deckcraft/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=1dc319d785362919bc1d94737e33c05ec78d386e409e5156bdb2b7d63c6c5ba2
+TERMUX_PKG_SHA256=3eeca5e71c3ee75d050a4e6f9017921bcb59e1a643c775eabc7e33b3b54f2436
 TERMUX_PKG_DEPENDS="libx11, libxcb, libxcursor, libxi, libxrandr, libxkbcommon, vulkan-loader-android, hicolor-icon-theme, alsa-lib, alsa-plugins"
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_AUTO_UPDATE=true
@@ -28,6 +28,7 @@ termux_step_pre_configure() {
 		! -wholename ./vendor/wayland-cursor \
 		! -path './vendor/smithay-client-toolkit*' \
 		! -path './vendor/craft*' \
+		! -path './vendor/vectorcraft*' \
 		! -path './vendor/winprint*' \
 		! -path './vendor/egui*' \
 		! -path './vendor/epaint*' \
