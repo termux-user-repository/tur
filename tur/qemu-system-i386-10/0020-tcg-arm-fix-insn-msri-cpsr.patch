@@ -1,0 +1,13 @@
+diff --git a/tcg/arm/tcg-target.c.inc b/tcg/arm/tcg-target.c.inc
+index 87ca66b..1aa39ee 100644
+--- a/tcg/arm/tcg-target.c.inc
++++ b/tcg/arm/tcg-target.c.inc
+@@ -178,7 +178,7 @@ typedef enum {
+     INSN_DMB_ISH   = 0xf57ff05b,
+     INSN_DMB_MCR   = 0xee070fba,
+ 
+-    INSN_MSRI_CPSR = 0x0360f000,
++    INSN_MSRI_CPSR = 0x0320f000,
+ 
+     /* Architected nop introduced in v6k.  */
+     /* ??? This is an MSR (imm) 0,0,0 insn.  Anyone know if this
