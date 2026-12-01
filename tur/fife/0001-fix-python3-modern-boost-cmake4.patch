@@ -1,0 +1,151 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 25038f2..09e2980 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -788,10 +788,10 @@ if(build-python)
+   set(CMAKE_SWIG_INCLUSIONS_FCHAN "")
+ 
+   # Find python library and add include path for python headers
+-  find_package (PythonInterp)
+-  set(PYTHON_LIBRARY "PYTHON_LIBRARY-NOTFOUND")
+-  set(PYTHON_INCLUDE_DIR "PYTHON_INCLUDE_DIR-NOTFOUND")
+-  find_package (PythonLibs)
++  find_package(Python3 COMPONENTS Development REQUIRED)
++  set(PYTHON_LIBRARY "${Python3_LIBRARY}")
++  set(PYTHON_INCLUDE_DIR "${Python3_INCLUDE_DIR}")
++  set(PYTHON_LIBRARIES "${Python3_LIBRARIES}")
+   
+   foreach(filename ${FIFE_CORE_SWIG})
+     list(APPEND SWIG_MODULE_fife_EXTRA_DEPS "${PROJECT_SOURCE_DIR}/engine/core/${filename}")
+@@ -886,14 +886,14 @@ add_definitions(${Boost_LIB_DIAGNOSTIC_DEFINITIONS})
+ 
+ if(build-python)
+   # Find python library and add include path for python headers
+-  find_package (PythonInterp)
+-  set(PYTHON_LIBRARY "PYTHON_LIBRARY-NOTFOUND")
+-  set(PYTHON_INCLUDE_DIR "PYTHON_INCLUDE_DIR-NOTFOUND")
+-
+-  find_package(PythonLibs ${PYTHON_VERSION_STRING} EXACT)
++  find_package(Python3 COMPONENTS Development REQUIRED)
++  set(PYTHON_LIBRARY "${Python3_LIBRARY}")
++  set(PYTHON_INCLUDE_DIR "${Python3_INCLUDE_DIR}")
++  set(PYTHON_LIBRARIES "${Python3_LIBRARIES}")
++  set(PYTHON_INCLUDE_PATH "${Python3_INCLUDE_DIR}")
+   include_directories(${PYTHON_INCLUDE_PATH})
+ 
+-  set(CMAKE_SWIG_FLAGS -fastdispatch -dirvtable -fastproxy -keyword -w511 -w473 -w404 -w314)
++  set(CMAKE_SWIG_FLAGS -fastdispatch -fastproxy -keyword -w511 -w473 -w404 -w314)
+ 
+   set_source_files_properties("${PROJECT_BINARY_DIR}/fife.i" PROPERTIES CPLUSPLUS ON)
+   set(FIFE_SOURCES ${FIFE_CORE_SRC})
+@@ -969,7 +969,7 @@ if(build-python)
+   message(STATUS "    Python install directory is '${PYTHON_SITE_PACKAGES}/fife'.")
+ 
+   # install pythonized fife
+-  install(TARGETS     _fife															DESTINATION ${PYTHON_SITE_PACKAGES}/fife)
++  install(TARGETS     fife 															DESTINATION ${PYTHON_SITE_PACKAGES}/fife)
+   install(FILES       ${PROJECT_BINARY_DIR}/fife.py									DESTINATION ${PYTHON_SITE_PACKAGES}/fife)
+   install(FILES       ${CMAKE_SOURCE_DIR}/engine/python/fife/__init__.py			DESTINATION ${PYTHON_SITE_PACKAGES}/fife)
+   
+@@ -997,7 +997,7 @@ if(build-python)
+ 	install(DIRECTORY ${CMAKE_SOURCE_DIR}/engine/python/fife/extensions/pychan/		DESTINATION ${PYTHON_SITE_PACKAGES}/fife/extensions/pychan)
+ 
+     # install pythonized fifechan
+-    install(TARGETS   _fifechan                           DESTINATION ${PYTHON_SITE_PACKAGES}/fife)
++    install(TARGETS   fifechan                           DESTINATION ${PYTHON_SITE_PACKAGES}/fife)
+     install(FILES     ${PROJECT_BINARY_DIR}/fifechan.py   DESTINATION ${PYTHON_SITE_PACKAGES}/fife)
+   endif(fifechan)
+ endif(build-python)
+diff --git a/engine/core/gui/fifechan/fifechanmanager.cpp b/engine/core/gui/fifechan/fifechanmanager.cpp
+index f1b7cfd..dc9a429 100644
+--- a/engine/core/gui/fifechan/fifechanmanager.cpp
++++ b/engine/core/gui/fifechan/fifechanmanager.cpp
+@@ -249,7 +249,7 @@ namespace FIFE {
+ 
+ 		IFont* font = NULL;
+ 		GuiFont* guifont = NULL;
+-		if( bfs::extension(fontpath) == ".ttf" || bfs::extension(fontpath) == ".ttc" ) {
++		if( FIFE::GetExtension(fontpath) == ".ttf" || FIFE::GetExtension(fontpath) == ".ttc" ) {
+ 			font = new TrueTypeFont(fontpath, fontsize);
+ 		} else {
+ 			font = new SubImageFont(fontpath, fontglyphs);
+diff --git a/engine/core/loaders/native/map/atlasloader.cpp b/engine/core/loaders/native/map/atlasloader.cpp
+index 373db6b..acddbe4 100644
+--- a/engine/core/loaders/native/map/atlasloader.cpp
++++ b/engine/core/loaders/native/map/atlasloader.cpp
+@@ -312,7 +312,7 @@ namespace FIFE {
+ 				atlasElem->QueryValueAttribute("subimage_width", &subimageWidth);
+ 				atlasElem->QueryValueAttribute("subimage_height", &subimageHeight);
+ 				// file extension of the atlas is also used as subimage extension
+-				std::string extension = bfs::extension(*atlasSource);
++				std::string extension = FIFE::GetExtension(*atlasSource);
+ 				// we need an atlas id
+ 				if (!atlasId) {
+ 					atlasId = atlasSource;
+diff --git a/engine/core/loaders/native/map/maploader.cpp b/engine/core/loaders/native/map/maploader.cpp
+index d0de5fc..abd9c38 100644
+--- a/engine/core/loaders/native/map/maploader.cpp
++++ b/engine/core/loaders/native/map/maploader.cpp
+@@ -838,7 +838,7 @@ namespace FIFE {
+ 			for (iter = files.begin(); iter != files.end(); ++iter) {
+ 				// TODO - vtchill - may need a way to allow clients to load things other
+ 				// than .xml and .zip files
+-				std::string ext = bfs::extension(*iter);
++				std::string ext = FIFE::GetExtension(*iter);
+ 				if (ext == ".xml" || ext == ".zip") {
+ 					loadImportFile(*iter, importDirectoryString);
+ 				}
+diff --git a/engine/core/loaders/native/map/objectloader.cpp b/engine/core/loaders/native/map/objectloader.cpp
+index d1b0e33..2b6627a 100644
+--- a/engine/core/loaders/native/map/objectloader.cpp
++++ b/engine/core/loaders/native/map/objectloader.cpp
+@@ -702,7 +702,7 @@ namespace FIFE {
+ 			for (iter = files.begin(); iter != files.end(); ++iter) {
+ 				// TODO - vtchill - may need a way to allow clients to load things other
+ 				// than .xml and .zip files
+-				std::string ext = bfs::extension(*iter);
++				std::string ext = FIFE::GetExtension(*iter);
+ 				if (ext == ".xml" || ext == ".zip") {
+ 					loadImportFile(*iter, importDirectoryString);
+ 				}
+diff --git a/engine/core/model/metamodel/modelcoords.i b/engine/core/model/metamodel/modelcoords.i
+index 7a1d885..b3e2b1d 100644
+--- a/engine/core/model/metamodel/modelcoords.i
++++ b/engine/core/model/metamodel/modelcoords.i
+@@ -30,3 +30,10 @@ namespace FIFE {
+ 	%template(ModelCoordinate) PointType3D<int32_t>;
+ 	%template(ExactModelCoordinate) PointType3D<double>;
+ }
++
++%pythoncode %{
++AudioSpaceCoordinate = DoublePoint3D
++ExactModelCoordinate = DoublePoint3D
++ModelCoordinate = Point3D
++ScreenPoint = Point
++%}
+diff --git a/engine/python/fife/extensions/serializers/simplexml.py b/engine/python/fife/extensions/serializers/simplexml.py
+index 2e940b3..f181a4e 100644
+--- a/engine/python/fife/extensions/serializers/simplexml.py
++++ b/engine/python/fife/extensions/serializers/simplexml.py
+@@ -21,7 +21,7 @@
+ #  51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
+ # ####################################################################
+ 
+-from past.builtins import basestring
++basestring = str
+ import os
+ from io import BytesIO, StringIO
+ 
+diff --git a/engine/python/fife/extensions/serializers/xml_loader_tools.py b/engine/python/fife/extensions/serializers/xml_loader_tools.py
+index 6a8f147..5c4f1d2 100644
+--- a/engine/python/fife/extensions/serializers/xml_loader_tools.py
++++ b/engine/python/fife/extensions/serializers/xml_loader_tools.py
+@@ -21,7 +21,7 @@
+ # ####################################################################
+ 
+ """ utilities for xml maploading process """
+-from past.utils import old_div
++old_div = lambda a, b: a // b if isinstance(a, int) and isinstance(b, int) else a / b
+ import os
+ import math
+ 

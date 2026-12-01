@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Unknown Horizons
+GenericName=Economy Simulation Game
+Comment=Realtime economy simulation and strategy game
+Exec=unknown-horizons
+Icon=unknown-horizons
+Terminal=false
+Categories=Game;StrategyGame;
+Keywords=strategy;simulation;economy;anno;
