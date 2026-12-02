@@ -1,0 +1,41 @@
+--- a/Misc/qs_pak/mkpak.sh
++++ b/Misc/qs_pak/mkpak.sh
+@@ -1,4 +1,4 @@
+-#!/bin/sh
++#!/bin/bash
+ #
+ # Copyright (c) 2014, Sander van Dijk <a.h.vandijk@gmail.com>
+ #
+--- a/Quake/common.c
++++ b/Quake/common.c
+@@ -2243,6 +2243,8 @@
+ 			if (been_here) base = host_parms->userdir;
+ 			q_snprintf (pakfile, sizeof(pakfile), "%s/quakespasm.pak", base);
+ 			qspak = COM_LoadPackFile (pakfile);
++			if (!qspak && !been_here)
++				qspak = COM_LoadPackFile ("@TERMUX_PREFIX@/share/games/quake/quakespasm.pak");
+ 			com_modified = old;
+ 		}
+ 		if (pak) {
+--- a/Quake/sys_sdl_unix.c
++++ b/Quake/sys_sdl_unix.c
+@@ -418,6 +418,19 @@
+ 
+ 	memset (cwd, 0, sizeof(cwd));
+ 	Sys_GetBasedir(host_parms->argv[0], cwd, sizeof(cwd));
++	{
++		char probe[MAX_OSPATH];
++		q_snprintf(probe, sizeof(probe), "%s/id1", cwd);
++		if (Sys_FileType(probe) != FS_ENT_DIRECTORY)
++		{
++			if (Sys_FileType("@TERMUX_PREFIX@/share/games/quake/id1") == FS_ENT_DIRECTORY)
++				q_strlcpy(cwd, "@TERMUX_PREFIX@/share/games/quake", sizeof(cwd));
++			else if (Sys_FileType("@TERMUX_PREFIX@/share/games/librequake/id1") == FS_ENT_DIRECTORY)
++				q_strlcpy(cwd, "@TERMUX_PREFIX@/share/games/librequake", sizeof(cwd));
++			else
++				q_strlcpy(cwd, "@TERMUX_PREFIX@/share/games/quake", sizeof(cwd));
++		}
++	}
+ 	host_parms->basedir = cwd;
+ #ifndef DO_USERDIRS
+ 	host_parms->userdir = host_parms->basedir; /* code elsewhere relies on this ! */

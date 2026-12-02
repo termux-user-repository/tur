@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=LibreQuake
+Comment=Free and open source Quake 1 content replacement
+Comment[pl_PL]=Darmowa, otwarta zawartość dla gry Quake 1
+Exec=librequake
+Icon=librequake
+Terminal=false
+Categories=Game;ActionGame;Shooter;
+Keywords=quake;fps;3d;shooter;librequake;
+StartupNotify=true
