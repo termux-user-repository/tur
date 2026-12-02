@@ -1,0 +1,38 @@
+--- a/meson.build
++++ b/meson.build
+@@ -19,11 +19,11 @@
+ endif
+ 
+ if host_machine.system() != 'windows'
+-    if cc.has_header_symbol('sched.h', 'CPU_ZERO', prefix: '#define _GNU_SOURCE')
++    add_project_arguments('-D_GNU_SOURCE', language: 'c')
++    if host_machine.system() != 'android' and cc.has_header_symbol('sched.h', 'CPU_ZERO', prefix: '#define _GNU_SOURCE')
+         message('Info: Task affinity support enabled.')
+-        add_project_arguments('-D_GNU_SOURCE', language: 'c')
+     else
+         message('Warning: sched.h not found, disabling Task affinity support.')
+         add_project_arguments('-DTASK_AFFINITY_NOT_AVAILABLE', language: 'c')
+     endif
+ endif
+--- a/Quake/sys_sdl_unix.c
++++ b/Quake/sys_sdl_unix.c
+@@ -616,6 +616,19 @@
+ 
+ 	memset (cwd, 0, sizeof (cwd));
+ 	Sys_GetBasedir (host_parms->argv[0], cwd, sizeof (cwd));
++	{
++		char probe[MAX_OSPATH];
++		q_snprintf (probe, sizeof (probe), "%s/id1", cwd);
++		if (Sys_FileType (probe) != FS_ENT_DIRECTORY)
++		{
++			if (Sys_FileType ("@TERMUX_PREFIX@/share/games/quake/id1") == FS_ENT_DIRECTORY)
++				q_strlcpy (cwd, "@TERMUX_PREFIX@/share/games/quake", sizeof (cwd));
++			else if (Sys_FileType ("@TERMUX_PREFIX@/share/games/librequake/id1") == FS_ENT_DIRECTORY)
++				q_strlcpy (cwd, "@TERMUX_PREFIX@/share/games/librequake", sizeof (cwd));
++			else
++				q_strlcpy (cwd, "@TERMUX_PREFIX@/share/games/quake", sizeof (cwd));
++		}
++	}
+ 	host_parms->basedir = cwd;
+ #ifndef DO_USERDIRS
+ 	host_parms->userdir = host_parms->basedir; /* code elsewhere relies on this ! */

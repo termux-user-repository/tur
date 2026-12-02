@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=vkQuake
+Comment=Vulkan Quake port based on QuakeSpasm
+Comment[pl_PL]=Port gry Quake wykorzystujący API Vulkan bazowany na QuakeSpasm
+Exec=vkquake
+Icon=vkquake
+Terminal=false
+StartupNotify=true
+PrefersNonDefaultGPU=true
+Categories=Game;ActionGame;Shooter;
+Keywords=quake;first;person;shooter;vulkan;vkquake;

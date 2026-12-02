@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=QuakeSpasm
+Comment=A modern cross-platform Quake 1 engine based on FitzQuake
+Comment[pl_PL]=Nowoczesny silnik gry Quake 1 oparty na FitzQuake
+Exec=quakespasm
+Icon=quakespasm
+Terminal=false
+StartupNotify=true
+PrefersNonDefaultGPU=true
+Categories=Game;ActionGame;Shooter;
+Keywords=quake;first;person;shooter;quakespasm;
