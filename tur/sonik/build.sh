@@ -15,7 +15,7 @@ termux_step_pre_configure() {
 
 termux_step_make() {
 	go build -trimpath \
-		-ldflags="-s -w -X main.version=v${TERMUX_PKG_VERSION}" \
+		-ldflags="-s -w -X main.version=v${TERMUX_PKG_VERSION} -X main.updateMode=managed -X main.packageManager=termux" \
 		-o sonik ./cmd/sonik
 }
 
