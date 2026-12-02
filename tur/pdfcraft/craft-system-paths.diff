@@ -1,0 +1,140 @@
+diff --git a/craft-font-catalog/src/env.rs b/craft-font-catalog/src/env.rs
+index f4db963..7fed0a0 100644
+--- a/craft-font-catalog/src/env.rs
++++ b/craft-font-catalog/src/env.rs
+@@ -23,7 +23,7 @@ pub enum Os {
+ impl Os {
+     /// The platform this build runs on.
+     pub fn current() -> Self {
+-        if cfg!(target_arch = "wasm32") || cfg!(target_os = "android") || cfg!(target_os = "ios") {
++        if cfg!(target_arch = "wasm32") || cfg!(target_os = "ios") {
+             Self::None
+         } else if cfg!(target_os = "macos") {
+             Self::MacOs
+@@ -182,7 +182,7 @@ pub fn font_dirs(env: &FontEnv) -> Vec<PathBuf> {
+         }
+         Os::Unix => {
+             dirs.extend(
+-                ["/usr/share/fonts", "/usr/local/share/fonts", "/run/host/fonts", "/run/host/local-fonts", "/run/host/user-fonts"]
++                ["@TERMUX_PREFIX@/share/fonts", "@TERMUX_PREFIX@/local/share/fonts", "/run/host/fonts", "/run/host/local-fonts", "/run/host/user-fonts"]
+                     .map(|d| env.rooted(d)),
+             );
+             if let Some(h) = &env.home {
+@@ -190,7 +190,7 @@ pub fn font_dirs(env: &FontEnv) -> Vec<PathBuf> {
+                 dirs.push(h.join(".fonts"));
+             }
+             dirs.extend(env.data_home().map(|d| d.join("fonts")));
+-            let data_dirs = env.xdg_data_dirs.clone().unwrap_or_else(|| "/usr/local/share:/usr/share".into());
++            let data_dirs = env.xdg_data_dirs.clone().unwrap_or_else(|| "@TERMUX_PREFIX@/local/share:@TERMUX_PREFIX@/share".into());
+             dirs.extend(std::env::split_paths(&data_dirs).filter(|p| p.is_absolute()).map(|p| env.rooted(p).join("fonts")));
+             dirs.extend(crate::fontconfig::fontconfig_dirs(env));
+         }
+diff --git a/craft-font-catalog/src/fontconfig.rs b/craft-font-catalog/src/fontconfig.rs
+index fd7dd0f..517acc7 100644
+--- a/craft-font-catalog/src/fontconfig.rs
++++ b/craft-font-catalog/src/fontconfig.rs
+@@ -26,7 +26,7 @@ pub fn fontconfig_dirs(env: &FontEnv) -> Vec<PathBuf> {
+     let mut reader = Reader { env, out: Vec::new(), seen: HashSet::new(), dirs: HashSet::new(), entries_left: MAX_DIR_ENTRIES, host: None };
+     let root = match &env.fontconfig_file {
+         Some(f) => Some(f.clone()),
+-        None => ["/etc/fonts/fonts.conf", "/usr/local/etc/fonts/fonts.conf"].map(|p| env.rooted(p)).into_iter().find(|p| p.is_file()),
++        None => ["@TERMUX_PREFIX@/etc/fonts/fonts.conf", "@TERMUX_PREFIX@/local/etc/fonts/fonts.conf"].map(|p| env.rooted(p)).into_iter().find(|p| p.is_file()),
+     };
+     if let Some(root) = root {
+         reader.file(&root, 0);
+diff --git a/craft-print/src/lib.rs b/craft-print/src/lib.rs
+index c2e2765..b6a53f2 100644
+--- a/craft-print/src/lib.rs
++++ b/craft-print/src/lib.rs
+@@ -450,7 +450,7 @@ pub fn printer_options(printer: &str) -> Vec<PrinterOption> {
+             return Vec::new();
+         }
+         const PPD_CAP: u64 = 16 << 20;
+-        let ppd = std::fs::File::open(format!("/etc/cups/ppd/{printer}.ppd")).ok().and_then(|f| {
++        let ppd = std::fs::File::open(format!("@TERMUX_PREFIX@/etc/cups/ppd/{printer}.ppd")).ok().and_then(|f| {
+             use std::io::Read as _;
+             let mut bytes = Vec::new();
+             f.take(PPD_CAP).read_to_end(&mut bytes).ok().map(|_| bytes)
+diff --git a/craft-ui-contract/src/fonts/on_demand/files.rs b/craft-ui-contract/src/fonts/on_demand/files.rs
+index 8eef536..1ab3d04 100644
+--- a/craft-ui-contract/src/fonts/on_demand/files.rs
++++ b/craft-ui-contract/src/fonts/on_demand/files.rs
+@@ -121,37 +121,37 @@ fn linux_cjk_files(region: Cjk) -> Vec<PathBuf> {
+     let p = |path: &str| PathBuf::from(path);
+     // One Noto Sans CJK collection covers all four regions; the loader picks the face.
+     let mut files: Vec<PathBuf> = [
+-        "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+-        "/usr/local/share/fonts/noto/NotoSansCJK-Regular.ttc",
+-        "/usr/local/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc",
+-        "/usr/local/share/fonts/noto/NotoSansCJK-VF.ttc",
+-        "/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc",
+-        "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
+-        "/usr/share/fonts/google-noto-cjk/NotoSansCJK-Regular.ttc",
+-        "/usr/share/fonts/google-noto-sans-cjk-fonts/NotoSansCJK-Regular.ttc",
+-        "/usr/share/fonts/google-noto-sans-cjk-vf-fonts/NotoSansCJK-VF.ttc",
+-        "/usr/share/fonts/noto-cjk/NotoSansCJK-VF.ttc",
++        "@TERMUX_PREFIX@/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
++        "@TERMUX_PREFIX@/local/share/fonts/noto/NotoSansCJK-Regular.ttc",
++        "@TERMUX_PREFIX@/local/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc",
++        "@TERMUX_PREFIX@/local/share/fonts/noto/NotoSansCJK-VF.ttc",
++        "@TERMUX_PREFIX@/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc",
++        "@TERMUX_PREFIX@/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
++        "@TERMUX_PREFIX@/share/fonts/google-noto-cjk/NotoSansCJK-Regular.ttc",
++        "@TERMUX_PREFIX@/share/fonts/google-noto-sans-cjk-fonts/NotoSansCJK-Regular.ttc",
++        "@TERMUX_PREFIX@/share/fonts/google-noto-sans-cjk-vf-fonts/NotoSansCJK-VF.ttc",
++        "@TERMUX_PREFIX@/share/fonts/noto-cjk/NotoSansCJK-VF.ttc",
+     ]
+     .map(p)
+     .to_vec();
+     files.extend(
+         match region {
+             Japanese => &[
+-                "/usr/share/fonts/opentype/ipafont-gothic/ipag.ttf",
+-                "/usr/share/fonts/truetype/fonts-japanese-gothic.ttf",
+-                "/usr/share/fonts/truetype/takao-gothic/TakaoPGothic.ttf",
++                "@TERMUX_PREFIX@/share/fonts/opentype/ipafont-gothic/ipag.ttf",
++                "@TERMUX_PREFIX@/share/fonts/truetype/fonts-japanese-gothic.ttf",
++                "@TERMUX_PREFIX@/share/fonts/truetype/takao-gothic/TakaoPGothic.ttf",
+             ][..],
+             Simplified | Traditional => &[
+-                "/usr/share/fonts/truetype/wqy/wqy-microhei.ttc",
+-                "/usr/share/fonts/wenquanyi/wqy-microhei/wqy-microhei.ttc",
+-                "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
+-                "/usr/share/fonts/wenquanyi/wqy-zenhei/wqy-zenhei.ttc",
++                "@TERMUX_PREFIX@/share/fonts/truetype/wqy/wqy-microhei.ttc",
++                "@TERMUX_PREFIX@/share/fonts/wenquanyi/wqy-microhei/wqy-microhei.ttc",
++                "@TERMUX_PREFIX@/share/fonts/truetype/wqy/wqy-zenhei.ttc",
++                "@TERMUX_PREFIX@/share/fonts/wenquanyi/wqy-zenhei/wqy-zenhei.ttc",
+             ][..],
+             Korean => &[
+-                "/usr/share/fonts/truetype/nanum/NanumGothic.ttf",
+-                "/usr/share/fonts/nanum/NanumGothic.ttf",
+-                "/usr/share/fonts/truetype/unfonts-core/UnDotum.ttf",
+-                "/usr/share/fonts/un-core/UnDotum.ttf",
++                "@TERMUX_PREFIX@/share/fonts/truetype/nanum/NanumGothic.ttf",
++                "@TERMUX_PREFIX@/share/fonts/nanum/NanumGothic.ttf",
++                "@TERMUX_PREFIX@/share/fonts/truetype/unfonts-core/UnDotum.ttf",
++                "@TERMUX_PREFIX@/share/fonts/un-core/UnDotum.ttf",
+             ][..],
+         }
+         .iter()
+@@ -160,7 +160,7 @@ fn linux_cjk_files(region: Cjk) -> Vec<PathBuf> {
+     // Flatpak mounts the host's font folder outside the runtime's.
+     let mut with_host = Vec::new();
+     for file in files {
+-        let host = file.strip_prefix("/usr/share/fonts").ok().map(|relative| Path::new("/run/host/fonts").join(relative));
++        let host = file.strip_prefix("@TERMUX_PREFIX@/share/fonts").ok().map(|relative| Path::new("/run/host/fonts").join(relative));
+         with_host.push(file);
+         with_host.extend(host);
+     }
+@@ -183,8 +183,8 @@ fn last_resort_files() -> Vec<PathBuf> {
+             vec![Path::new(&dir).join("Fonts").join("ARIALUNI.TTF")]
+         }
+         _ => vec![
+-            p("/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf"),
+-            p("/usr/share/fonts/google-droid-sans-fonts/DroidSansFallbackFull.ttf"),
++            p("@TERMUX_PREFIX@/share/fonts/truetype/droid/DroidSansFallbackFull.ttf"),
++            p("@TERMUX_PREFIX@/share/fonts/google-droid-sans-fonts/DroidSansFallbackFull.ttf"),
+             p("/run/host/fonts/truetype/droid/DroidSansFallbackFull.ttf"),
+             p("/run/host/fonts/google-droid-sans-fonts/DroidSansFallbackFull.ttf"),
+         ],
