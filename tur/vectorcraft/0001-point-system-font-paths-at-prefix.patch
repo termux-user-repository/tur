@@ -1,13 +1,45 @@
 diff --git a/crates/text/src/fontdb/dirs.rs b/crates/text/src/fontdb/dirs.rs
-index 2b39edb..b3eff50 100644
+index 51e1680..610ff51 100644
 --- a/crates/text/src/fontdb/dirs.rs
 +++ b/crates/text/src/fontdb/dirs.rs
-@@ -151,7 +151,7 @@ pub fn system_font_dirs() -> Vec<PathBuf> {
-         #[cfg(windows)]
-         dirs.extend(registered_font_files(&dirs));
-     } else {
--        dirs.extend(["/usr/share/fonts", "/usr/local/share/fonts"].map(Into::into));
-+        dirs.extend(["@TERMUX_PREFIX@/share/fonts", "@TERMUX_PREFIX@/local/share/fonts"].map(Into::into));
-         // The XDG data folders' `fonts` (fontconfig's user folder; Flatpak, Snap, NixOS and Guix
-         // list their own data folders), relative paths ignored as the XDG spec says.
-         let xdg = |var| std::env::var_os(var).map(|v| std::env::split_paths(&v).filter(|p| p.is_absolute()).collect::<Vec<_>>()).unwrap_or_default();
+@@ -67,11 +67,30 @@ fn platform_font_files() -> Vec<PathBuf> {
+ /// The catalog of [`FontDb::global`]: the platform's font folders and font service, the font
+ /// store, VectorCraft's own folders ([`app_dirs`]) and the files [`set_platform_font_files`] lists.
+ pub(super) fn system_catalog() -> Catalog {
+-    let catalog = Catalog::new(FontEnv::from_process()).with_lister(Arc::new(platform_font_files));
++    let catalog = Catalog::new(font_env()).with_lister(Arc::new(platform_font_files));
+     catalog.set_app_dirs(app_dirs());
+     catalog
+ }
+
++fn font_env() -> FontEnv {
++    let env = FontEnv::from_process();
++    #[cfg(target_os = "android")]
++    let env = FontEnv {
++        os: craft::font_catalog::Os::Unix,
++        xdg_data_dirs: Some({
++            let mut dirs = std::ffi::OsString::from("@TERMUX_PREFIX@/share");
++            if let Some(extra) = env.xdg_data_dirs {
++                dirs.push(":");
++                dirs.push(extra);
++            }
++            dirs
++        }),
++        fontconfig_file: env.fontconfig_file.or_else(|| Some("@TERMUX_PREFIX@/etc/fonts/fonts.conf".into())),
++        ..env
++    };
++    env
++}
++
+ /// The folders VectorCraft adds to the platform's: its own Fonts folder ([`set_app_font_dir`]),
+ /// then the user's ([`set_user_font_dirs`]).
+ fn app_dirs() -> Vec<PathBuf> {
+@@ -171,7 +190,7 @@ pub fn system_font_dirs() -> Vec<PathBuf> {
+     if cfg!(target_arch = "wasm32") {
+         return Vec::new();
+     }
+-    let mut dirs = font_dirs(&FontEnv::from_process());
++    let mut dirs = font_dirs(&font_env());
+     dirs.extend(app_font_dir().map(Path::to_path_buf));
+     dirs.extend(platform_font_files());
+     dirs.extend(user_font_dirs());
