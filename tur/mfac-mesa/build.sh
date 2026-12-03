@@ -4,6 +4,7 @@ TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_LICENSE_FILE="docs/license.rst"
 TERMUX_PKG_MAINTAINER="@lfdevs"
 TERMUX_PKG_VERSION="27.0.0-devel-20261129"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL=(
 	https://github.com/lfdevs/mesa-for-android-container/archive/refs/tags/mesa-${TERMUX_PKG_VERSION}.tar.gz
 	https://gitlab.freedesktop.org/virgl/venus-protocol/-/archive/v1.1.3/venus-protocol-v1.1.3.tar.gz
@@ -18,15 +19,12 @@ TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_UPDATE_VERSION_REGEXP="^mesa-\\K[0-9].*"
 TERMUX_PKG_DEPENDS="libandroid-shmem, libc++, libdrm, libglvnd, libllvm (<< $TERMUX_LLVM_NEXT_MAJOR_VERSION), libwayland, libx11, libxext, libxfixes, libxshmfence, libxxf86vm, ncurses, vulkan-loader, zlib, zstd"
 TERMUX_PKG_BUILD_DEPENDS="libclc, libva, libwayland-cross-scanner, libwayland-protocols, libxrandr, llvm, llvm-tools, mlir, spirv-tools, xorgproto"
-TERMUX_PKG_BREAKS="osmesa, osmesa-demos"
-TERMUX_PKG_CONFLICTS="libmesa, mesa, mesa-vulkan-icd-freedreno, mesa-vulkan-icd-freedreno-dri3, mesa-zink, mesa-zink-vulkan-icd-freedreno, ndk-sysroot (<= 25b), osmesa"
-TERMUX_PKG_REPLACES="libmesa, mesa, mesa-vulkan-icd-freedreno, mesa-vulkan-icd-freedreno-dri3, mesa-zink, mesa-zink-vulkan-icd-freedreno, osmesa"
-TERMUX_PKG_PROVIDES="mesa, mesa-vulkan-icd-freedreno, mesa-vulkan-icd-freedreno-dri3, mesa-zink, mesa-zink-vulkan-icd-freedreno"
 TERMUX_PKG_HOSTBUILD=true
 
 # FIXME: Set `shared-llvm` to disabled if possible
 TERMUX_PKG_EXTRA_CONFIGURE_ARGS="
 --cmake-prefix-path $TERMUX_PREFIX
+--prefix $TERMUX_PREFIX/opt/mfac-mesa
 -Dgbm=enabled
 -Dopengl=true
 -Degl=enabled
@@ -39,6 +37,7 @@ TERMUX_PKG_EXTRA_CONFIGURE_ARGS="
 -Dplatforms=x11,wayland
 -Dgallium-rusticl=false
 -Dglvnd=enabled
+-Dglvnd-vendor-name=mfac
 -Dxmlconfig=disabled
 -Dmesa-clc=system
 -Dgallium-va=enabled
@@ -225,17 +224,52 @@ termux_step_make_install() {
 }
 
 termux_step_post_make_install() {
-	# Keep development headers out of the runtime package.
-	if [ -d "${TERMUX_PREFIX}/include/GL" ]; then
-		find "${TERMUX_PREFIX}/include/GL" -mindepth 1 -maxdepth 1 \
-			! -name osmesa.h -exec rm -rf -- {} +
-	fi
-	rm -rf "${TERMUX_PREFIX}/include/EGL"
-	rm -f "${TERMUX_PREFIX}/include/gbm.h"
+	# Create versioned vendor library symlinks in the private prefix.
+	ln -sf libEGL_mfac.so "${TERMUX_PREFIX}/opt/mfac-mesa/lib/libEGL_mfac.so.0"
+	ln -sf libGLX_mfac.so "${TERMUX_PREFIX}/opt/mfac-mesa/lib/libGLX_mfac.so.0"
 
-	# Create symlinks
-	ln -sf libEGL_mesa.so "${TERMUX_PREFIX}/lib/libEGL_mesa.so.0"
-	ln -sf libGLX_mesa.so "${TERMUX_PREFIX}/lib/libGLX_mesa.so.0"
+	# The profile script is split into the optional global-enablement subpackage.
+	install -d "$TERMUX_PREFIX/etc/profile.d"
+	cat > "$TERMUX_PREFIX/etc/profile.d/mfac-mesa.sh" <<-'EOF'
+		export __GLX_VENDOR_LIBRARY_NAME=mfac
+		export __EGL_VENDOR_LIBRARY_FILENAMES="$PREFIX/opt/mfac-mesa/share/glvnd/egl_vendor.d/50_mfac.json"
+		export LD_LIBRARY_PATH="$PREFIX/opt/mfac-mesa/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+	EOF
+	case "$TERMUX_ARCH" in
+		aarch64)
+			cat >> "$TERMUX_PREFIX/etc/profile.d/mfac-mesa.sh" <<-'EOF'
+				export MESA_LOADER_DRIVER_OVERRIDE=kgsl
+				export VK_DRIVER_FILES="$PREFIX/opt/mfac-mesa/share/vulkan/icd.d/freedreno_icd.aarch64.json"
+			EOF
+			;;
+		arm)
+			cat >> "$TERMUX_PREFIX/etc/profile.d/mfac-mesa.sh" <<-'EOF'
+				export MESA_LOADER_DRIVER_OVERRIDE=kgsl
+				export VK_DRIVER_FILES="$PREFIX/opt/mfac-mesa/share/vulkan/icd.d/freedreno_icd.armv7.json"
+			EOF
+			;;
+	esac
+	chmod 644 "$TERMUX_PREFIX/etc/profile.d/mfac-mesa.sh"
 
 	unset BINDGEN_EXTRA_CLANG_ARGS LLVM_CONFIG
+}
+
+termux_step_create_debscripts() {
+	echo "#!$TERMUX_PREFIX/bin/sh" > postinst
+	cat <<- 'EOF' >> postinst
+		printf '%b\n' '
+		\033[1;32mNOTE:\033[0m
+		For aarch64 architecture devices, to enable "mfac-mesa" in the current shell, run:
+		export MESA_LOADER_DRIVER_OVERRIDE=kgsl
+		export __GLX_VENDOR_LIBRARY_NAME=mfac
+		export __EGL_VENDOR_LIBRARY_FILENAMES="$PREFIX/opt/mfac-mesa/share/glvnd/egl_vendor.d/50_mfac.json"
+		export VK_DRIVER_FILES="$PREFIX/opt/mfac-mesa/share/vulkan/icd.d/freedreno_icd.aarch64.json"
+		export LD_LIBRARY_PATH="$PREFIX/opt/mfac-mesa/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+		For armv7 architecture devices, replace "aarch64" with "armv7" in the commands above.
+
+		"mfac-mesa" enables present wait fence by default for X11 and XWayland to avoid screen tearing in some applications and games. This may affect peak performance. If you do not need this feature, set \033[1;32mMESA_DRI3_DISABLE_PRESENT_WAIT_FENCE=1\033[0m. Conversely, set MESA_DRI3_DISABLE_PRESENT_WAIT_FENCE=0 to force-enable it.
+
+		Install \033[1;32mmfac-mesa-global\033[0m to enable the driver globally.'
+	EOF
 }
