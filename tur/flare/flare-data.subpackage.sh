@@ -1,0 +1,3 @@
+TERMUX_SUBPKG_DESCRIPTION="Data files for Flare (Empyrean Campaign)"
+TERMUX_SUBPKG_PLATFORM_INDEPENDENT=true
+TERMUX_SUBPKG_INCLUDE="share/games/flare"
