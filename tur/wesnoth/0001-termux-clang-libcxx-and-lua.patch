@@ -1,0 +1,20 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -79,7 +79,7 @@ if(ENABLE_SYSTEM_LUA)
+ 		message(FATAL_ERROR "Lua ${Lua_FIND_VERSION_MAJOR}.${Lua_FIND_VERSION_MINOR} C++ not found. Try setting 'LUA_DIR'.")
+ 	endif()
+ else()
+-	if(NOT EXISTS "${CMAKE_SOURCE_DIR}/src/modules/lua/.git")
++	if(NOT EXISTS "${CMAKE_SOURCE_DIR}/src/modules/lua/lua.h")
+ 		message(FATAL_ERROR "Lua submodule does not exist. You must run 'git submodule update --init --recursive' to initialize it.")
+ 	else()
+ 		message("-- Lua submodule found.")
+@@ -321,7 +321,7 @@ else()
+ 	endif()
+ 
+ 	if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+-		set(CMAKE_EXE_LINKER_FLAGS "-lstdc++ -lm ${CMAKE_EXE_LINKER_FLAGS}")
++		set(CMAKE_EXE_LINKER_FLAGS "-lm ${CMAKE_EXE_LINKER_FLAGS}")
+ 	endif()
+ 
+ 	add_definitions(-DWESNOTH_PATH="${CMAKE_INSTALL_FULL_DATADIR}/${DATADIRNAME}")
