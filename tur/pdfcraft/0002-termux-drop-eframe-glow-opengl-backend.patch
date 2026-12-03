@@ -1,8 +1,8 @@
 diff --git a/apps/pdfcraft/Cargo.toml b/apps/pdfcraft/Cargo.toml
-index 5e4010f..1689540 100644
+index 7337086..a415870 100644
 --- a/apps/pdfcraft/Cargo.toml
 +++ b/apps/pdfcraft/Cargo.toml
-@@ -18,7 +18,7 @@ pdfcraft-engine = { workspace = true }
+@@ -23,7 +23,7 @@ pdfcraft-engine = { workspace = true }
  pdfcraft-platform = { workspace = true }
  # wgpu draws; OpenGL (glow) is the fallback when wgpu can't start on an old or unusual GPU or
  # driver (#461, #435, #392), and can be chosen with PDFCRAFT_RENDERER=gl.
@@ -10,57 +10,99 @@ index 5e4010f..1689540 100644
 +eframe = { workspace = true, features = ["default_fonts", "wgpu", "accesskit", "wayland", "x11", "persistence", "links", "clipboard"] }
  egui = { workspace = true, features = ["default_fonts", "monochrome_emoji_fonts"] }
  serde_json = { workspace = true }
- # Records from every crate go to standard error and the log file (src/logging.rs).
+ # Records from every crate go to standard error and the log file (`craft_platform::logs`).
+@@ -31,6 +31,9 @@ log = { workspace = true }
+ # Native error dialog when a Nightly profile cannot be prepared.
+ rfd = { workspace = true }
+ 
++[target.'cfg(not(target_os = "android"))'.dependencies]
++eframe = { workspace = true, features = ["glow"] }
++
+ [target.'cfg(target_os = "macos")'.dependencies]
+ # Finder double-click / Open With / Dock drops arrive as Apple events (#73); this small audited
+ # crate registers the handler (Objective-C interop needs unsafe, which our workspace forbids)
+@@ -49,6 +52,7 @@ wayland-protocols = { version = "0.32", features = ["client"] }
+ raw-window-handle = "0.6"
+ 
+ [dev-dependencies]
++eframe = { workspace = true, features = ["glow"] }
+ # Waits for wgpu's adapter, device and error-scope futures in tests (already in the tree through wgpu).
+ pollster = "1.0"
+ # Runs the app for a frame in tests, so what it shows (its notices) can be read (already in the tree through the UI crate's tests).
+diff --git a/apps/pdfcraft/src/compatibility_frame.rs b/apps/pdfcraft/src/compatibility_frame.rs
+index 6b962eb..21e6cf4 100644
+--- a/apps/pdfcraft/src/compatibility_frame.rs
++++ b/apps/pdfcraft/src/compatibility_frame.rs
+@@ -18,8 +18,12 @@ pub(crate) fn windows_build() -> Option<u32> {
+     None
+ }
+ 
+-pub(crate) fn requires_native_frame(build: Option<u32>, renderer: eframe::Renderer) -> bool {
+-    renderer == eframe::Renderer::Glow && build.is_some_and(|build| (10240..22000).contains(&build))
++pub(crate) fn requires_native_frame(build: Option<u32>, _renderer: eframe::Renderer) -> bool {
++    #[cfg(not(target_os = "android"))]
++    let glow = _renderer == eframe::Renderer::Glow;
++    #[cfg(target_os = "android")]
++    let glow = false;
++    glow && build.is_some_and(|build| (10240..22000).contains(&build))
+ }
+ 
+ #[cfg(test)]
+@@ -30,7 +34,7 @@ mod tests {
+     #[test]
+     fn windows_10_glow_uses_native_decorations() {
+         for build in [10240, 19045] {
+-            assert!(requires_native_frame(Some(build), Glow));
++            assert_eq!(requires_native_frame(Some(build), Glow), cfg!(not(target_os = "android")));
+             assert!(!requires_native_frame(Some(build), Wgpu));
+         }
+         for build in [None, Some(9600), Some(22000), Some(26100)] {
 diff --git a/apps/pdfcraft/src/main.rs b/apps/pdfcraft/src/main.rs
-index 784cd68..70a47a0 100644
+index 1f96fd9..f60f6ac 100644
 --- a/apps/pdfcraft/src/main.rs
 +++ b/apps/pdfcraft/src/main.rs
-@@ -282,7 +282,7 @@ fn main() -> eframe::Result {
-     let apple_events = apple_events::AppleEvents::install();
-     // Set once the app is created, which is after the renderer has started.
-     let started = Rc::new(Cell::new(false));
--    let first = if choice == RendererChoice::Gl { eframe::Renderer::Glow } else { eframe::Renderer::Wgpu };
-+    let first = if choice == RendererChoice::Gl { eframe::Renderer::Wgpu } else { eframe::Renderer::Wgpu };
-     let result = eframe::run_native(
-         "PdfCraft",
-         native_options(launch.integrated, launch.window_controls.is_some(), first),
-@@ -303,7 +303,7 @@ fn main() -> eframe::Result {
-             log::error!("the GPU renderer (wgpu) didn't start: {e}. Starting with OpenGL instead; set PDFCRAFT_RENDERER=gl to skip wgpu.");
-             eframe::run_native(
-                 "PdfCraft",
--                native_options(launch.integrated, launch.window_controls.is_some(), eframe::Renderer::Glow),
-+                native_options(launch.integrated, launch.window_controls.is_some(), eframe::Renderer::Wgpu),
-                 app_creator(
-                     launch,
-                     started,
+@@ -377,8 +377,14 @@ fn main() -> eframe::Result {
+         (title_bar, saved.behavior.language.clone())
+     };
+     let lang = startup_lang(saved_lang.as_deref(), &options);
++    #[cfg(not(target_os = "android"))]
+     let choice = renderer_choice(std::env::var("PDFCRAFT_RENDERER").ok().as_deref());
++    #[cfg(target_os = "android")]
++    let choice = RendererChoice::Wgpu;
++    #[cfg(not(target_os = "android"))]
+     let first = if choice == RendererChoice::Gl { eframe::Renderer::Glow } else { eframe::Renderer::Wgpu };
++    #[cfg(target_os = "android")]
++    let first = eframe::Renderer::Wgpu;
+     let windows_build = compatibility_frame::windows_build();
+     let frame_for = |renderer| {
+         let requires_native_frame = compatibility_frame::requires_native_frame(windows_build, renderer);
+@@ -423,6 +429,7 @@ fn main() -> eframe::Result {
+     let final_result = match result {
+         // Only a renderer that couldn't start: without a window or display at all, OpenGL can't
+         // help either, and winit's own error says more.
++        #[cfg(not(target_os = "android"))]
+         Err(e @ eframe::Error::Wgpu(_)) if retry_with_gl(choice, started.get()) => {
+             // Old or unusual GPUs and drivers (#461, #435, #392) can't give wgpu a device; OpenGL
+             // usually still works there, so that's better than quitting.
+@@ -514,7 +521,7 @@ fn usage_error(message: &str) -> ! {
+ /// Whether a failed run should be retried with OpenGL: only when wgpu was tried first by choice of
+ /// nobody, and it failed before the app was created (so while starting the renderer, not later).
+ fn retry_with_gl(choice: RendererChoice, app_started: bool) -> bool {
+-    choice == RendererChoice::Auto && !app_started
++    cfg!(not(target_os = "android")) && choice == RendererChoice::Auto && !app_started
+ }
+ 
+ /// The window and renderer settings for one run.
 diff --git a/apps/pdfcraft/src/tests.rs b/apps/pdfcraft/src/tests.rs
-index 7c1f111..92279ba 100644
+index 3a84282..140f758 100644
 --- a/apps/pdfcraft/src/tests.rs
 +++ b/apps/pdfcraft/src/tests.rs
-@@ -127,14 +127,14 @@ fn opengl_is_the_fallback_unless_a_renderer_was_chosen() {
+@@ -82,7 +82,7 @@ fn opengl_is_the_fallback_unless_a_renderer_was_chosen() {
+         assert_eq!(renderer_choice(Some(gl)), RendererChoice::Gl);
+     }
+     // Retried with OpenGL only when wgpu failed to start by default, never after the app ran.
+-    assert!(retry_with_gl(RendererChoice::Auto, false));
++    assert_eq!(retry_with_gl(RendererChoice::Auto, false), cfg!(not(target_os = "android")));
+     assert!(!retry_with_gl(RendererChoice::Auto, true));
+     assert!(!retry_with_gl(RendererChoice::Wgpu, false));
      assert!(!retry_with_gl(RendererChoice::Gl, false));
-     // Each run states its renderer rather than relying on eframe's default.
-     assert_eq!(native_options(false, false, eframe::Renderer::Wgpu).renderer, eframe::Renderer::Wgpu);
--    assert_eq!(native_options(false, false, eframe::Renderer::Glow).renderer, eframe::Renderer::Glow);
-+    assert_eq!(native_options(false, false, eframe::Renderer::Wgpu).renderer, eframe::Renderer::Wgpu);
- }
- 
- #[test]
- fn the_desktop_frame_is_turned_off_only_when_the_app_draws_one() {
-     use super::native_options;
--    assert_eq!(native_options(false, false, eframe::Renderer::Glow).viewport.decorations, None);
--    assert_eq!(native_options(false, true, eframe::Renderer::Glow).viewport.decorations, Some(false));
-+    assert_eq!(native_options(false, false, eframe::Renderer::Wgpu).viewport.decorations, None);
-+    assert_eq!(native_options(false, true, eframe::Renderer::Wgpu).viewport.decorations, Some(false));
- }
- 
- #[test]
-@@ -143,7 +143,7 @@ fn the_window_and_windows_taskbar_icons_load_from_the_bundled_png() {
-     assert!(icon.width > 0 && icon.height > 0);
-     assert_eq!(icon.rgba.len(), (icon.width as usize) * (icon.height as usize) * 4);
-     #[cfg(not(target_os = "windows"))]
--    assert_eq!(super::native_options(false, false, eframe::Renderer::Glow).viewport.icon.as_deref(), Some(&icon));
-+    assert_eq!(super::native_options(false, false, eframe::Renderer::Wgpu).viewport.icon.as_deref(), Some(&icon));
-     #[cfg(target_os = "windows")]
-     {
-         // None would load eframe's default icon; only the explicit empty sentinel prevents
