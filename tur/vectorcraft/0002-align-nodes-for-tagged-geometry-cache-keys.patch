@@ -1,0 +1,12 @@
+diff --git a/crates/doc/src/node.rs b/crates/doc/src/node.rs
+index 87b9a37..cfb137c 100644
+--- a/crates/doc/src/node.rs
++++ b/crates/doc/src/node.rs
+@@ -52,6 +52,7 @@ fn one() -> f32 {
+ /// by field from where each lives, and read through a flat `NodeWire`.
+ #[derive(Clone, Debug, PartialEq, Deserialize)]
+ #[serde(from = "NodeWire")]
++#[repr(align(8))]
+ pub struct Node {
+     pub id: NodeId,
+     pub name: Option<String>,
