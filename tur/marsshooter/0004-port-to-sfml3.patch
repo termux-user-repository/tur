@@ -1,0 +1,1111 @@
+diff -ruN /tmp/mars_gh_orig/CMakeLists.txt /tmp/mars_gh_test/CMakeLists.txt
+--- a/CMakeLists.txt	2021-10-17 21:05:29.000000000 +0200
++++ b/CMakeLists.txt	2026-12-03 22:17:54.822896796 +0100
+@@ -33,7 +33,7 @@
+ include_directories(${OPENGL_INCLUDE_DIR})
+ 
+ # find the sfml2 headers and library
+-find_package(SFML REQUIRED audio graphics)
++find_package(SFML 3 REQUIRED Audio Graphics)
+ 
+ # Foundation library needed for apple
+ if(APPLE)
+diff -ruN /tmp/mars_gh_orig/include/Interface/Tab.hpp /tmp/mars_gh_test/include/Interface/Tab.hpp
+--- a/include/Interface/Tab.hpp	2021-10-17 21:05:29.000000000 +0200
++++ b/include/Interface/Tab.hpp	2026-12-03 22:17:35.639690832 +0100
+@@ -32,7 +32,7 @@
+         void mouseWheelMoved(Vector2f const& position, int delta);
+         void mouseLeft(bool down);
+         void keyEvent(bool down, Key const& key);
+-        void textEntered(sf::Uint32 keyCode);
++        void textEntered(char32_t keyCode);
+ 
+         bool tabNext();
+         bool tabPrevious();
+diff -ruN /tmp/mars_gh_orig/include/Interface/TabList.hpp /tmp/mars_gh_test/include/Interface/TabList.hpp
+--- a/include/Interface/TabList.hpp	2021-10-17 21:05:29.000000000 +0200
++++ b/include/Interface/TabList.hpp	2026-12-03 22:17:35.639832400 +0100
+@@ -32,7 +32,7 @@
+         void mouseWheelMoved(Vector2f const& position, int delta);
+         void mouseLeft(bool down);
+         void keyEvent(bool down, Key const& key);
+-        void textEntered(sf::Uint32 keyCode);
++        void textEntered(char32_t keyCode);
+ 
+         bool tabNext();
+         bool tabPrevious();
+diff -ruN /tmp/mars_gh_orig/include/Interface/TextEdit.hpp /tmp/mars_gh_test/include/Interface/TextEdit.hpp
+--- a/include/Interface/TextEdit.hpp	2021-10-17 21:05:29.000000000 +0200
++++ b/include/Interface/TextEdit.hpp	2026-12-03 22:17:35.639959302 +0100
+@@ -33,7 +33,7 @@
+         void mouseMoved(Vector2f const& position);
+         void mouseLeft(bool down);
+         void keyEvent(bool down, Key const& key);
+-        void textEntered(sf::Uint32 keyCode);
++        void textEntered(char32_t keyCode);
+ 
+         void draw() const;
+ 
+diff -ruN /tmp/mars_gh_orig/include/Interface/UiElement.hpp /tmp/mars_gh_test/include/Interface/UiElement.hpp
+--- a/include/Interface/UiElement.hpp	2021-10-17 21:05:29.000000000 +0200
++++ b/include/Interface/UiElement.hpp	2026-12-03 22:17:35.640081384 +0100
+@@ -32,7 +32,7 @@
+         virtual void mouseWheelMoved(Vector2f const& position, int delta) {}
+         virtual void mouseLeft(bool down);
+         virtual void keyEvent(bool down, Key const& key) {}
+-        virtual void textEntered(sf::Uint32 keyCode) {}
++        virtual void textEntered(char32_t keyCode) {}
+         virtual bool tabNext() {return true;}
+         virtual bool tabPrevious() {return true;}
+ 
+diff -ruN /tmp/mars_gh_orig/include/Interface/UiWindow.hpp /tmp/mars_gh_test/include/Interface/UiWindow.hpp
+--- a/include/Interface/UiWindow.hpp	2021-10-17 21:05:29.000000000 +0200
++++ b/include/Interface/UiWindow.hpp	2026-12-03 22:17:35.640200883 +0100
+@@ -31,7 +31,7 @@
+         void mouseWheelMoved(Vector2f const& position, int delta);
+         void mouseLeft(bool down);
+         void keyEvent(bool down, Key const& key);
+-        void textEntered(sf::Uint32 keyCode);
++        void textEntered(char32_t keyCode);
+ 
+         bool tabNext();
+         bool tabPrevious();
+diff -ruN /tmp/mars_gh_orig/include/Menu/menus.hpp /tmp/mars_gh_test/include/Menu/menus.hpp
+--- a/include/Menu/menus.hpp	2021-10-17 21:05:29.000000000 +0200
++++ b/include/Menu/menus.hpp	2026-12-03 22:17:35.640331905 +0100
+@@ -36,7 +36,7 @@
+     void mouseWheelMoved(Vector2f const& position, int delta);
+     void mouseLeft(bool down);
+     void keyEvent(bool down, Key const& key);
+-    void textEntered(sf::Uint32 keyCode);
++    void textEntered(char32_t keyCode);
+ 
+     void showMain();
+     void showPause();
+diff -ruN /tmp/mars_gh_orig/src/CMakeLists.txt /tmp/mars_gh_test/src/CMakeLists.txt
+--- a/src/CMakeLists.txt	2021-10-17 21:05:29.000000000 +0200
++++ b/src/CMakeLists.txt	2026-12-03 22:17:54.822988777 +0100
+@@ -55,7 +55,7 @@
+ target_link_libraries(
+ 	marsshooter
+ 		${FOUNDATION_LIBRARY}
+-		sfml-graphics sfml-audio
++		SFML::Graphics SFML::Audio
+ 		${OPENGL_LIBRARIES}
+ 		${XRANDR_LIBRARY}
+ 		${FRIBIDI_LIBRARY}
+diff -ruN /tmp/mars_gh_orig/src/Interface/ColorPickerWindow.cpp /tmp/mars_gh_test/src/Interface/ColorPickerWindow.cpp
+--- a/src/Interface/ColorPickerWindow.cpp	2021-10-17 21:05:29.000000000 +0200
++++ b/src/Interface/ColorPickerWindow.cpp	2026-12-03 22:17:35.640904254 +0100
+@@ -48,7 +48,7 @@
+     // update color according to mouse
+     Vector2f mouse = window::PixelToCoord(window::getMousePosition());
+     int x(mouse.x_), y(mouse.y_);
+-    if (sf::Mouse::isButtonPressed(sf::Mouse::Left) && x>origin.x_ && x<origin.x_+190 && y>origin.y_ && y<origin.y_+150) {
++    if (sf::Mouse::isButtonPressed(sf::Mouse::Button::Left) && x>origin.x_ && x<origin.x_+190 && y>origin.y_ && y<origin.y_+150) {
+         if (x>origin.x_+140) {
+             float offset(y-origin.y_-10.f);
+             if (offset > 119.9f) offset = 119.9f;
+diff -ruN /tmp/mars_gh_orig/src/Interface/Tab.cpp /tmp/mars_gh_test/src/Interface/Tab.cpp
+--- a/src/Interface/Tab.cpp	2021-10-17 21:05:29.000000000 +0200
++++ b/src/Interface/Tab.cpp	2026-12-03 22:17:35.641150305 +0100
+@@ -41,13 +41,13 @@
+     int mirror(locales::getCurrentLocale().LTR_ ? 1 : -1);
+     Vector2f topLeftAbs(getTopLeft() + topLeft_*mirror-Vector2f(0.f, 10.f));
+     if (locales::getCurrentLocale().LTR_) {
+-        if ((!sf::Mouse::isButtonPressed(sf::Mouse::Left) || pressed_) && topLeftAbs.x_+width_ > position.x_ && topLeftAbs.y_+height_ > position.y_ && topLeftAbs.x_ < position.x_ && topLeftAbs.y_ < position.y_)
++        if ((!sf::Mouse::isButtonPressed(sf::Mouse::Button::Left) || pressed_) && topLeftAbs.x_+width_ > position.x_ && topLeftAbs.y_+height_ > position.y_ && topLeftAbs.x_ < position.x_ && topLeftAbs.y_ < position.y_)
+             hovered_ = true;
+         else
+             hovered_ = false;
+     }
+     else {
+-        if ((!sf::Mouse::isButtonPressed(sf::Mouse::Left) || pressed_) && topLeftAbs.x_-width_ < position.x_ && topLeftAbs.y_+height_ > position.y_ && topLeftAbs.x_ > position.x_ && topLeftAbs.y_ < position.y_)
++        if ((!sf::Mouse::isButtonPressed(sf::Mouse::Button::Left) || pressed_) && topLeftAbs.x_-width_ < position.x_ && topLeftAbs.y_+height_ > position.y_ && topLeftAbs.x_ > position.x_ && topLeftAbs.y_ < position.y_)
+             hovered_ = true;
+         else
+             hovered_ = false;
+@@ -145,7 +145,7 @@
+ }
+ 
+ 
+-void Tab::textEntered(sf::Uint32 keyCode) {
++void Tab::textEntered(char32_t keyCode) {
+     if (active_ && focusedWidget_)
+         focusedWidget_->textEntered(keyCode);
+ }
+diff -ruN /tmp/mars_gh_orig/src/Interface/TabList.cpp /tmp/mars_gh_test/src/Interface/TabList.cpp
+--- a/src/Interface/TabList.cpp	2021-10-17 21:05:29.000000000 +0200
++++ b/src/Interface/TabList.cpp	2026-12-03 22:17:35.641341111 +0100
+@@ -114,7 +114,7 @@
+     return true;
+ }
+ 
+-void TabList::textEntered(sf::Uint32 keyCode) {
++void TabList::textEntered(char32_t keyCode) {
+     if (focusedTab_)
+         focusedTab_->textEntered(keyCode);
+ }
+diff -ruN /tmp/mars_gh_orig/src/Interface/TextEdit.cpp /tmp/mars_gh_test/src/Interface/TextEdit.cpp
+--- a/src/Interface/TextEdit.cpp	2021-10-17 21:05:29.000000000 +0200
++++ b/src/Interface/TextEdit.cpp	2026-12-03 22:17:35.641570191 +0100
+@@ -56,7 +56,7 @@
+     UiElement::mouseMoved(position);
+     if (label_)
+         label_->mouseMoved(position);
+-    if (pressed_ && sf::Mouse::isButtonPressed(sf::Mouse::Left)) {
++    if (pressed_ && sf::Mouse::isButtonPressed(sf::Mouse::Button::Left)) {
+         cursorPos_ = 0;
+         cursorTimer_ = 0;
+         int mirror(locales::getCurrentLocale().LTR_ ? 1 : -1);
+@@ -87,25 +87,25 @@
+         if (pressed_) {
+             if (down) {
+                 // backspace
+-                if (key.code_.keyBoard_ == sf::Keyboard::BackSpace && cursorPos_ > 0) {
++                if (key.code_.keyBoard_ == sf::Keyboard::Key::Backspace && cursorPos_ > 0) {
+                     value_->erase(cursorPos_-1, 1);
+                     --cursorPos_;
+                     cursorTimer_ = 0;
+                 }
+                 // delete
+-                else if (key.code_.keyBoard_ == sf::Keyboard::Delete && cursorPos_ < value_->getSize()) {
++                else if (key.code_.keyBoard_ == sf::Keyboard::Key::Delete && cursorPos_ < value_->getSize()) {
+                     value_->erase(cursorPos_, 1);
+                 }
+                 // move cursor
+-                else if (key.code_.keyBoard_ == sf::Keyboard::Left && cursorPos_ > 0) {
++                else if (key.code_.keyBoard_ == sf::Keyboard::Key::Left && cursorPos_ > 0) {
+                     --cursorPos_;
+                     cursorTimer_ = 0;
+                 }
+-                else if (key.code_.keyBoard_ == sf::Keyboard::Right && cursorPos_ < value_->getSize()) {
++                else if (key.code_.keyBoard_ == sf::Keyboard::Key::Right && cursorPos_ < value_->getSize()) {
+                     ++cursorPos_;
+                     cursorTimer_ = 0;
+                 }
+-                else if (key.navi_ == Key::nAbort || key.code_.keyBoard_ == sf::Keyboard::Up || key.code_.keyBoard_ == sf::Keyboard::Down || key.navi_ == Key::nConfirm) {
++                else if (key.navi_ == Key::nAbort || key.code_.keyBoard_ == sf::Keyboard::Key::Up || key.code_.keyBoard_ == sf::Keyboard::Key::Down || key.navi_ == Key::nConfirm) {
+                     if (*value_ == "")
+                         *value_ = fallBack_;
+                     menus::unFixKeyboard();
+@@ -120,7 +120,7 @@
+     }
+ }
+ 
+-void TextEdit::textEntered(sf::Uint32 keyCode) {
++void TextEdit::textEntered(char32_t keyCode) {
+     if (pressed_) {
+         if (type_ == TEXT_EDIT) {
+             if (value_->getSize() < maxLength_ && keyCode != 8 && keyCode != 13 && keyCode != 32 && keyCode != 127) {
+diff -ruN /tmp/mars_gh_orig/src/Interface/UiElement.cpp /tmp/mars_gh_test/src/Interface/UiElement.cpp
+--- a/src/Interface/UiElement.cpp	2021-10-17 21:05:29.000000000 +0200
++++ b/src/Interface/UiElement.cpp	2026-12-03 22:17:35.641760788 +0100
+@@ -40,13 +40,13 @@
+ void UiElement::mouseMoved(Vector2f const& position) {
+     Vector2f topLeftAbs(getTopLeft());
+     if (locales::getCurrentLocale().LTR_) {
+-        if ((!sf::Mouse::isButtonPressed(sf::Mouse::Left) || pressed_) && topLeftAbs.x_+width_ > position.x_ && topLeftAbs.y_+height_ > position.y_ && topLeftAbs.x_ < position.x_ && topLeftAbs.y_ < position.y_)
++        if ((!sf::Mouse::isButtonPressed(sf::Mouse::Button::Left) || pressed_) && topLeftAbs.x_+width_ > position.x_ && topLeftAbs.y_+height_ > position.y_ && topLeftAbs.x_ < position.x_ && topLeftAbs.y_ < position.y_)
+             hovered_ = true;
+         else
+             hovered_ = false;
+     }
+     else {
+-        if ((!sf::Mouse::isButtonPressed(sf::Mouse::Left) || pressed_) && topLeftAbs.x_-width_ < position.x_ && topLeftAbs.y_+height_ > position.y_ && topLeftAbs.x_ > position.x_ && topLeftAbs.y_ < position.y_)
++        if ((!sf::Mouse::isButtonPressed(sf::Mouse::Button::Left) || pressed_) && topLeftAbs.x_-width_ < position.x_ && topLeftAbs.y_+height_ > position.y_ && topLeftAbs.x_ > position.x_ && topLeftAbs.y_ < position.y_)
+             hovered_ = true;
+         else
+             hovered_ = false;
+diff -ruN /tmp/mars_gh_orig/src/Interface/UiWindow.cpp /tmp/mars_gh_test/src/Interface/UiWindow.cpp
+--- a/src/Interface/UiWindow.cpp	2021-10-17 21:05:29.000000000 +0200
++++ b/src/Interface/UiWindow.cpp	2026-12-03 22:17:35.641916254 +0100
+@@ -84,7 +84,7 @@
+     return false;
+ }
+ 
+-void UiWindow::textEntered(sf::Uint32 keyCode) {
++void UiWindow::textEntered(char32_t keyCode) {
+     if (focusedWidget_)
+         focusedWidget_->textEntered(keyCode);
+ }
+diff -ruN /tmp/mars_gh_orig/src/Media/announcer.cpp /tmp/mars_gh_test/src/Media/announcer.cpp
+--- a/src/Media/announcer.cpp	2021-10-17 21:05:29.000000000 +0200
++++ b/src/Media/announcer.cpp	2026-12-03 22:17:35.642103708 +0100
+@@ -33,7 +33,8 @@
+                         COUNT};
+ 
+         std::vector<sf::SoundBuffer*> sounds_(COUNT);
+-        sf::Sound soundChannel_;
++        const sf::SoundBuffer emptyBuffer_;
++        sf::Sound soundChannel_(emptyBuffer_);
+ 
+         void loadSound_(SoundType sound, std::string fileName) {
+             sounds_[sound] = new sf::SoundBuffer;
+@@ -44,11 +45,11 @@
+         void playSound(SoundType sound) {
+             // check if sound is already loaded
+             if (sounds_[sound] != NULL) {
+-                if (soundChannel_.getStatus() != sf::Sound::Playing) {
++                if (soundChannel_.getStatus() != sf::Sound::Status::Playing) {
+                     // play sound
+                     soundChannel_.setBuffer(*sounds_[sound]);
+                     soundChannel_.setVolume(static_cast<float>(settings::C_announcerVolume));
+-                    soundChannel_.setPosition(SPACE_X_RESOLUTION*0.5f, 0.f, 0.f);
++                    soundChannel_.setPosition({SPACE_X_RESOLUTION*0.5f, 0.f, 0.f});
+                     soundChannel_.setAttenuation(0.f);
+                     soundChannel_.play();
+                 }
+diff -ruN /tmp/mars_gh_orig/src/Media/file.cpp /tmp/mars_gh_test/src/Media/file.cpp
+--- a/src/Media/file.cpp	2026-12-03 22:18:26.573205490 +0100
++++ b/src/Media/file.cpp	2026-12-03 22:17:35.642250235 +0100
+@@ -65,7 +65,7 @@
+ 
+                 line = std::string(outstring.data());
+ 
+-                std::basic_string<sf::Uint32> utf32line;
++                std::u32string utf32line;
+                 sf::Utf8::toUtf32(line.begin(), line.end(), back_inserter(utf32line));
+                 
+                 strings.push_back(utf32line);
+diff -ruN /tmp/mars_gh_orig/src/Media/font.cpp /tmp/mars_gh_test/src/Media/font.cpp
+--- a/src/Media/font.cpp	2021-10-17 21:05:29.000000000 +0200
++++ b/src/Media/font.cpp	2026-12-03 22:17:35.642392362 +0100
+@@ -21,6 +21,7 @@
+ # include "Locales/locales.hpp"
+ 
+ # include <iostream>
++# include <map>
+ 
+ namespace font {
+     namespace {
+@@ -32,7 +33,7 @@
+         if (it == fonts_.end()) {
+             // load it from file and...
+             sf::Font* font = new sf::Font();
+-            font->loadFromFile(settings::C_dataPath + "fonts/" + locales::getLocales()[languageID].font_);
++            font->openFromFile((settings::C_dataPath + "fonts/" + locales::getLocales()[languageID].font_).toUtf32());
+             fonts_.insert(std::make_pair(languageID, font));
+             // ... return it afterwards
+             return font;
+diff -ruN /tmp/mars_gh_orig/src/Media/music.cpp /tmp/mars_gh_test/src/Media/music.cpp
+--- a/src/Media/music.cpp	2021-10-17 21:05:29.000000000 +0200
++++ b/src/Media/music.cpp	2026-12-03 22:17:35.642552229 +0100
+@@ -55,9 +55,9 @@
+             }
+             closedir(dp);
+ 
+-            musicChannel_.setLoop(false);
++            musicChannel_.setLooping(false);
+             musicChannel_.setRelativeToListener(true);
+-            sf::Listener::setPosition(SPACE_X_RESOLUTION*0.5f, 0.f, 300.f);
++            sf::Listener::setPosition({SPACE_X_RESOLUTION*0.5f, 0.f, 300.f});
+             setGlobalVolume();
+             initialized_ = true;
+         }
+@@ -75,7 +75,7 @@
+                 musicChannel_.setVolume(settings::C_musicVolume*fadeOutTimer_*2.5f);
+             }
+ 
+-            if (musicChannel_.getStatus() == sf::Music::Stopped && files_.size() > 0) {
++            if (musicChannel_.getStatus() == sf::Music::Status::Stopped && files_.size() > 0) {
+                 if (games::type() == games::gMenu) play(settings::C_dataPath + "audio/menu.ogg");
+                 else                               play();
+             }
+@@ -96,7 +96,7 @@
+             if (games::type() != games::gMenu && games::type() != games::gTutorial && window::isKeyDown(settings::C_statisticsKey))
+                     musicNotify::show(settings::C_dataPath + "/audio/music/" + files_[playList_.back()]);
+         }
+-        else if (musicChannel_.getStatus() == sf::Music::Playing)
++        else if (musicChannel_.getStatus() == sf::Music::Status::Playing)
+             stop();
+     }
+ 
+diff -ruN /tmp/mars_gh_orig/src/Media/sound.cpp /tmp/mars_gh_test/src/Media/sound.cpp
+--- a/src/Media/sound.cpp	2021-10-17 21:05:29.000000000 +0200
++++ b/src/Media/sound.cpp	2026-12-03 22:17:54.823870313 +0100
+@@ -20,13 +20,15 @@
+ # include "System/settings.hpp"
+ # include "Games/games.hpp"
+ 
++# include <optional>
++
+ # define CHANNELCOUNT 64
+ 
+ namespace sound {
+ 
+     namespace {
+         std::vector<sf::SoundBuffer*> sounds_(COUNT);
+-        sf::Sound soundChannel_[CHANNELCOUNT];
++        std::optional<sf::Sound> soundChannel_[CHANNELCOUNT];
+         bool initialized_(false);
+ 
+         void loadSound_(SoundType sound, std::string fileName) {
+@@ -36,7 +38,7 @@
+         }
+ 
+         void init_() {
+-            sf::Listener::setPosition(SPACE_X_RESOLUTION*0.5f, 0.f, 300.f);
++            sf::Listener::setPosition({SPACE_X_RESOLUTION*0.5f, 0.f, 300.f});
+             initialized_ = true;
+         }
+     }
+@@ -48,16 +50,20 @@
+             if (sounds_[sound] != NULL) {
+                 // if its already loaded search for free soundChannel_
+                 int i = 0;
+-                while((i < CHANNELCOUNT) && (soundChannel_[i].getStatus() == sf::Sound::Playing)) i++;
++                while((i < CHANNELCOUNT) && soundChannel_[i] && (soundChannel_[i]->getStatus() == sf::Sound::Status::Playing)) i++;
+                 if (i < CHANNELCOUNT) {
+                     // play sound with random pitch
+-                    soundChannel_[i].setBuffer(*sounds_[sound]);
++                    if (soundChannel_[i])
++                        soundChannel_[i]->setBuffer(*sounds_[sound]);
++                    else
++                        soundChannel_[i] = sf::Sound(*sounds_[sound]);
++
+                     if (sound != Click && sound != Tab && sound != Check && sound != Countdown && sound != Start )
+-                        soundChannel_[i].setPitch(1 + static_cast<float>(rand()%100)/200.f - 0.25f);
+-                    soundChannel_[i].setVolume((volume < 0.f ? -volume : volume)*static_cast<float>(settings::C_soundVolume)/100.f);
+-                    soundChannel_[i].setPosition(position.x_, 0.f, 0.f);
+-                    soundChannel_[i].setAttenuation(0.f);
+-                    soundChannel_[i].play();
++                        soundChannel_[i]->setPitch(1 + static_cast<float>(rand()%100)/200.f - 0.25f);
++                    soundChannel_[i]->setVolume((volume < 0.f ? -volume : volume)*static_cast<float>(settings::C_soundVolume)/100.f);
++                    soundChannel_[i]->setPosition({position.x_, 0.f, 0.f});
++                    soundChannel_[i]->setAttenuation(0.f);
++                    soundChannel_[i]->play();
+                 }
+             }
+             else {
+diff -ruN /tmp/mars_gh_orig/src/Media/text.cpp /tmp/mars_gh_test/src/Media/text.cpp
+--- a/src/Media/text.cpp	2021-10-17 21:05:29.000000000 +0200
++++ b/src/Media/text.cpp	2026-12-03 22:17:35.643048661 +0100
+@@ -29,26 +29,26 @@
+         void drawText(sf::String const& text, Vector2f const& location,
+                       float size, int align, Color3f const& color, float alpha, sf::Font* font) {
+ 
+-            sf::Text drawString(text, font ? *font : *font::getFont(), size);
+-            drawString.setColor(sf::Color(color.r()*255, color.g()*255, color.b()*255, alpha<0 ? 0 : alpha*255));
++            sf::Text drawString(font ? *font : *font::getFont(), text, size);
++            drawString.setFillColor(sf::Color(color.r()*255, color.g()*255, color.b()*255, alpha<0 ? 0 : alpha*255));
+ 
+ 
+             Vector2f loc(location);
+             sf::FloatRect boundingBox = drawString.getGlobalBounds();
+ 
+             if (align == TEXT_ALIGN_CENTER)
+-                loc.x_ -= static_cast<int>(boundingBox.width*0.5f);
++                loc.x_ -= static_cast<int>(boundingBox.size.x*0.5f);
+             else if ((align == TEXT_ALIGN_RIGHT && locales::getCurrentLocale().LTR_) || (align == TEXT_ALIGN_LEFT && !locales::getCurrentLocale().LTR_))
+-                loc.x_ -= static_cast<int>(boundingBox.width);
++                loc.x_ -= static_cast<int>(boundingBox.size.x);
+ 
+             // prevent text from being outside of screen
+             Vector2f const& port = window::getViewPort();
+             if (loc.x_ < 0.f)                           loc.x_ = 0.f;
+             if (loc.y_ < 0.f)                           loc.y_ = 0.f;
+-            if (loc.x_ + boundingBox.width  > port.x_)  loc.x_ = port.x_ - static_cast<int>(boundingBox.width);
+-            if (loc.y_ + boundingBox.height > port.y_)  loc.y_ = port.y_ - static_cast<int>(boundingBox.height);
++            if (loc.x_ + boundingBox.size.x > port.x_)  loc.x_ = port.x_ - static_cast<int>(boundingBox.size.x);
++            if (loc.y_ + boundingBox.size.y > port.y_)  loc.y_ = port.y_ - static_cast<int>(boundingBox.size.y);
+ 
+-            drawString.setPosition(loc.x_, loc.y_);
++            drawString.setPosition({loc.x_, loc.y_});
+ 
+             window::draw(drawString, sf::RenderStates(sf::BlendAlpha));
+         }
+@@ -78,18 +78,18 @@
+     }
+ 
+     float getCharacterPos(sf::String const& text, int pos, float size, int align, sf::Font* font) {
+-        sf::Text drawString(text, font ? *font : *font::getFont(), size);
++        sf::Text drawString(font ? *font : *font::getFont(), text, size);
+         float result = drawString.findCharacterPos(pos).x;
+ 
+         switch (align) {
+             case TEXT_ALIGN_CENTER: {
+                 sf::FloatRect boundingBox = drawString.getLocalBounds();
+-                result -= boundingBox.width*0.5f;
++                result -= boundingBox.size.x*0.5f;
+                 break;
+             }
+             case TEXT_ALIGN_RIGHT: {
+                 sf::FloatRect boundingBox = drawString.getLocalBounds();
+-                result -= boundingBox.width;
++                result -= boundingBox.size.x;
+                 break;
+             }
+             default: break;
+diff -ruN /tmp/mars_gh_orig/src/Media/texture.cpp /tmp/mars_gh_test/src/Media/texture.cpp
+--- a/src/Media/texture.cpp	2021-10-17 21:05:29.000000000 +0200
++++ b/src/Media/texture.cpp	2026-12-03 22:17:35.643212229 +0100
+@@ -35,7 +35,7 @@
+             img.loadFromFile(fileName);
+ 
+             // convert sf::Image to GLuint
+-            const sf::Uint8* ptr = img.getPixelsPtr();
++            const std::uint8_t* ptr = img.getPixelsPtr();
+             glGenTextures(1, textures_[type]);
+             glBindTexture(GL_TEXTURE_2D, *textures_[type]);
+             glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, img.getSize().x, img.getSize().y, 0, GL_RGBA,GL_UNSIGNED_BYTE, ptr);
+diff -ruN /tmp/mars_gh_orig/src/Menu/menus.cpp /tmp/mars_gh_test/src/Menu/menus.cpp
+--- a/src/Menu/menus.cpp	2021-10-17 21:05:29.000000000 +0200
++++ b/src/Menu/menus.cpp	2026-12-03 22:17:35.643646362 +0100
+@@ -128,7 +128,7 @@
+             showPause();
+     }
+ 
+-    void textEntered(sf::Uint32 keyCode) {
++    void textEntered(char32_t keyCode) {
+         if (visible())
+             windowStack_.back()->textEntered(keyCode);
+     }
+diff -ruN /tmp/mars_gh_orig/src/Menu/OptionsMenu.cpp /tmp/mars_gh_test/src/Menu/OptionsMenu.cpp
+--- a/src/Menu/OptionsMenu.cpp	2021-10-17 21:05:29.000000000 +0200
++++ b/src/Menu/OptionsMenu.cpp	2026-12-03 22:17:54.830651203 +0100
+@@ -109,9 +109,9 @@
+         std::vector<sf::String> resolutions;
+         std::vector<sf::String> colorDepths;
+         for (std::vector<sf::VideoMode>::iterator it = modes.begin(); it != modes.end(); ++it) {
+-            if (it->width >= 800 && it->bitsPerPixel >= 8) {
++            if (it->size.x >= 800 && it->bitsPerPixel >= 8) {
+                 std::stringstream res, depth;
+-                res << it->width << " x " << it->height;
++                res << it->size.x << " x " << it->size.y;
+                 depth << it->bitsPerPixel;
+                 sf::String resString(res.str()), depthString(depth.str());
+ 
+@@ -266,12 +266,12 @@
+     else if (settings::C_screenShotFormat == "png") format_ = "PNG(*.png)";
+     else if (settings::C_screenShotFormat == "jpg") format_ = "JPEG (*.jpg)";
+ 
+-    sf::VideoMode mode(settings::C_resX, settings::C_resY);
++    sf::VideoMode mode({static_cast<unsigned int>(settings::C_resX), static_cast<unsigned int>(settings::C_resY)});
+     std::vector<sf::VideoMode> modes = sf::VideoMode::getFullscreenModes();
+     if (modes.size() > 0 && !mode.isValid()) {
+         mode = sf::VideoMode::getFullscreenModes().front();
+-        settings::C_resX = mode.width;
+-        settings::C_resY = mode.height;
++        settings::C_resX = mode.size.x;
++        settings::C_resY = mode.size.y;
+     }
+ 
+     std::stringstream sstr1;
+diff -ruN /tmp/mars_gh_orig/src/Shaders/postFX.cpp /tmp/mars_gh_test/src/Shaders/postFX.cpp
+--- a/src/Shaders/postFX.cpp	2021-10-17 21:05:29.000000000 +0200
++++ b/src/Shaders/postFX.cpp	2026-12-03 22:17:35.643827531 +0100
+@@ -57,7 +57,7 @@
+                     exposure_ = 1.f;
+             }
+ 
+-            postFX_.setParameter("Exposure", exposure_);
++            postFX_.setUniform("Exposure", exposure_);
+         }
+     }
+ 
+@@ -75,14 +75,14 @@
+ 
+     void load() {
+         if (supported()) {
+-            postFX_.loadFromFile(settings::C_dataPath + "shaders/bump.frag", sf::Shader::Fragment);
+-            bumpMap_.create(SPACE_X_RESOLUTION*0.5f, SPACE_Y_RESOLUTION*0.5f);
++            postFX_.loadFromFile(settings::C_dataPath + "shaders/bump.frag", sf::Shader::Type::Fragment);
++            bumpMap_.resize({SPACE_X_RESOLUTION / 2, SPACE_Y_RESOLUTION / 2});
+             glViewport(0,0,SPACE_X_RESOLUTION*0.5f,SPACE_Y_RESOLUTION*0.5f);
+             glOrtho(0, SPACE_X_RESOLUTION, SPACE_Y_RESOLUTION, 0, -1, 1);
+             glEnable(GL_BLEND);
+             glMatrixMode(GL_MODELVIEW);
+-            postFX_.setParameter("BumpMap", bumpMap_.getTexture());
+-            postFX_.setParameter("Exposure", exposure_);
++            postFX_.setUniform("BumpMap", bumpMap_.getTexture());
++            postFX_.setUniform("Exposure", exposure_);
+         }
+         else
+             std::cout << "Shaders are not supported on your hardware! There will be no fancy graphics..." << std::endl;
+diff -ruN /tmp/mars_gh_orig/src/System/generateName.cpp /tmp/mars_gh_test/src/System/generateName.cpp
+--- a/src/System/generateName.cpp	2021-10-17 21:05:29.000000000 +0200
++++ b/src/System/generateName.cpp	2026-12-03 22:17:54.830308981 +0100
+@@ -21,6 +21,7 @@
+ # include "Locales/locales.hpp"
+ # include "System/settings.hpp"
+ 
++# include <random>
+ # include <cstdlib>
+ # include <algorithm>
+ # include <list>
+@@ -121,7 +122,8 @@
+             std::vector<std::pair<sf::String, int> > temp;
+             for (unsigned int i=0; i<botNames_.size(); ++i) {
+                 for (std::list<std::pair<sf::String, int> >::iterator it = botNames_[i].begin(); it != botNames_[i].end(); ++it) temp.push_back(*it);
+-                std::random_shuffle(temp.begin(), temp.end());
++                std::mt19937 rng(std::random_device{}());
++                std::shuffle(temp.begin(), temp.end(), rng);
+                 botNames_[i].clear();
+                 for (std::vector<std::pair<sf::String, int> >::iterator it = temp.begin(); it != temp.end(); ++it) botNames_[i].push_back(*it);
+                 temp.clear();
+@@ -129,7 +131,7 @@
+ 
+             std::vector<sf::String> temp2;
+             for (std::list<sf::String>::iterator it = gameNames_.begin(); it != gameNames_.end(); ++it) temp2.push_back(*it);
+-            std::random_shuffle(temp2.begin(), temp2.end());
++            std::shuffle(temp2.begin(), temp2.end(), std::mt19937(std::random_device{}()));
+             gameNames_.clear();
+             for (std::vector<sf::String>::iterator it = temp2.begin(); it != temp2.end(); ++it) gameNames_.push_back(*it);
+ 
+@@ -162,71 +164,73 @@
+             case Key::kKeyBoard: {
+                 sf::Keyboard::Key keyCode(key.code_.keyBoard_);
+                 // "normal" character
+-                if (static_cast<int>(keyCode) >= 0 && static_cast<int>(keyCode) <= 25) result = static_cast<char>(keyCode+65);
++                if (keyCode >= sf::Keyboard::Key::A && keyCode <= sf::Keyboard::Key::Z)
++                    result = static_cast<char>(static_cast<int>(keyCode) - static_cast<int>(sf::Keyboard::Key::A) + 'A');
+ 
+                 // numbers
+-                if (static_cast<int>(keyCode) >= 26 && static_cast<int>(keyCode) <= 35) result = static_cast<char>(keyCode+22);
++                if (keyCode >= sf::Keyboard::Key::Num0 && keyCode <= sf::Keyboard::Key::Num9)
++                    result = static_cast<char>(static_cast<int>(keyCode) - static_cast<int>(sf::Keyboard::Key::Num0) + '0');
+ 
+-                else if (keyCode == sf::Keyboard::Add) result =         *locales::getLocale(locales::Add);
+-                else if (keyCode == sf::Keyboard::BackSlash) result =   *locales::getLocale(locales::BackSlash);
+-                else if (keyCode == sf::Keyboard::Comma) result =       *locales::getLocale(locales::Comma);
+-                else if (keyCode == sf::Keyboard::Dash) result =        *locales::getLocale(locales::Dash);
+-                else if (keyCode == sf::Keyboard::Delete) result =      *locales::getLocale(locales::Delete);
+-                else if (keyCode == sf::Keyboard::Divide) result =      *locales::getLocale(locales::Divide);
+-                else if (keyCode == sf::Keyboard::Down) result =        *locales::getLocale(locales::Down);
+-                else if (keyCode == sf::Keyboard::End) result =         *locales::getLocale(locales::End);
+-                else if (keyCode == sf::Keyboard::Equal) result =       *locales::getLocale(locales::Equal);
+-                else if (keyCode == sf::Keyboard::F1) result =          "F1";
+-                else if (keyCode == sf::Keyboard::F2) result =          "F2";
+-                else if (keyCode == sf::Keyboard::F3) result =          "F3";
+-                else if (keyCode == sf::Keyboard::F4) result =          "F4";
+-                else if (keyCode == sf::Keyboard::F5) result =          "F5";
+-                else if (keyCode == sf::Keyboard::F6) result =          "F6";
+-                else if (keyCode == sf::Keyboard::F7) result =          "F7";
+-                else if (keyCode == sf::Keyboard::F8) result =          "F8";
+-                else if (keyCode == sf::Keyboard::F9) result =          "F9";
+-                else if (keyCode == sf::Keyboard::F10) result =         "F10";
+-                else if (keyCode == sf::Keyboard::F11) result =         "F11";
+-                else if (keyCode == sf::Keyboard::F12) result =         "F12";
+-                else if (keyCode == sf::Keyboard::Home) result =        *locales::getLocale(locales::Home);
+-                else if (keyCode == sf::Keyboard::Insert) result =      *locales::getLocale(locales::Insert);
+-                else if (keyCode == sf::Keyboard::LAlt) result =        *locales::getLocale(locales::LeftAlt);
+-                else if (keyCode == sf::Keyboard::LBracket) result =    *locales::getLocale(locales::LeftBracket);
+-                else if (keyCode == sf::Keyboard::LControl) result =    *locales::getLocale(locales::LeftControl);
+-                else if (keyCode == sf::Keyboard::Left) result =        *locales::getLocale(locales::Left);
+-                else if (keyCode == sf::Keyboard::LShift) result =      *locales::getLocale(locales::LeftShift);
+-                else if (keyCode == sf::Keyboard::LSystem) result =     *locales::getLocale(locales::LeftSuper);
+-                else if (keyCode == sf::Keyboard::Menu) result =        *locales::getLocale(locales::Menu);
+-                else if (keyCode == sf::Keyboard::Multiply) result =    *locales::getLocale(locales::Multiply);
+-                else if (keyCode == sf::Keyboard::Numpad0) result =     "Num 0";
+-                else if (keyCode == sf::Keyboard::Numpad1) result =     "Num 1";
+-                else if (keyCode == sf::Keyboard::Numpad2) result =     "Num 2";
+-                else if (keyCode == sf::Keyboard::Numpad3) result =     "Num 3";
+-                else if (keyCode == sf::Keyboard::Numpad4) result =     "Num 4";
+-                else if (keyCode == sf::Keyboard::Numpad5) result =     "Num 5";
+-                else if (keyCode == sf::Keyboard::Numpad6) result =     "Num 6";
+-                else if (keyCode == sf::Keyboard::Numpad7) result =     "Num 7";
+-                else if (keyCode == sf::Keyboard::Numpad8) result =     "Num 8";
+-                else if (keyCode == sf::Keyboard::Numpad9) result =     "Num 9";
+-                else if (keyCode == sf::Keyboard::PageDown) result =    *locales::getLocale(locales::PageDown);
+-                else if (keyCode == sf::Keyboard::PageUp) result =      *locales::getLocale(locales::PageUp);
+-                else if (keyCode == sf::Keyboard::Pause) result =       *locales::getLocale(locales::Pause);
+-                else if (keyCode == sf::Keyboard::Period) result =      *locales::getLocale(locales::Period);
+-                else if (keyCode == sf::Keyboard::Quote) result =       *locales::getLocale(locales::Quote);
+-                else if (keyCode == sf::Keyboard::RAlt) result =        *locales::getLocale(locales::RightAlt);
+-                else if (keyCode == sf::Keyboard::RBracket) result =    *locales::getLocale(locales::RightBracket);
+-                else if (keyCode == sf::Keyboard::RControl) result =    *locales::getLocale(locales::RightControl);
+-                else if (keyCode == sf::Keyboard::Return) result =      *locales::getLocale(locales::Return);
+-                else if (keyCode == sf::Keyboard::Right) result =       *locales::getLocale(locales::Right);
+-                else if (keyCode == sf::Keyboard::RShift) result =      *locales::getLocale(locales::RightShift);
+-                else if (keyCode == sf::Keyboard::RSystem) result =     *locales::getLocale(locales::RightSuper);
+-                else if (keyCode == sf::Keyboard::SemiColon) result =   *locales::getLocale(locales::SemiColon);
+-                else if (keyCode == sf::Keyboard::Slash) result =       *locales::getLocale(locales::Slash);
+-                else if (keyCode == sf::Keyboard::Space) result =       *locales::getLocale(locales::Space);
+-                else if (keyCode == sf::Keyboard::Subtract) result =    *locales::getLocale(locales::Subtract);
+-                else if (keyCode == sf::Keyboard::Tilde) result =       *locales::getLocale(locales::Tilde);
+-                else if (keyCode == sf::Keyboard::Tab) result =         *locales::getLocale(locales::Tab);
+-                else if (keyCode == sf::Keyboard::Up) result =          *locales::getLocale(locales::Up);
++                else if (keyCode == sf::Keyboard::Key::Add) result =         *locales::getLocale(locales::Add);
++                else if (keyCode == sf::Keyboard::Key::Backslash) result =   *locales::getLocale(locales::BackSlash);
++                else if (keyCode == sf::Keyboard::Key::Comma) result =       *locales::getLocale(locales::Comma);
++                else if (keyCode == sf::Keyboard::Key::Hyphen) result =      *locales::getLocale(locales::Dash);
++                else if (keyCode == sf::Keyboard::Key::Delete) result =      *locales::getLocale(locales::Delete);
++                else if (keyCode == sf::Keyboard::Key::Divide) result =      *locales::getLocale(locales::Divide);
++                else if (keyCode == sf::Keyboard::Key::Down) result =        *locales::getLocale(locales::Down);
++                else if (keyCode == sf::Keyboard::Key::End) result =         *locales::getLocale(locales::End);
++                else if (keyCode == sf::Keyboard::Key::Equal) result =       *locales::getLocale(locales::Equal);
++                else if (keyCode == sf::Keyboard::Key::F1) result =          "F1";
++                else if (keyCode == sf::Keyboard::Key::F2) result =          "F2";
++                else if (keyCode == sf::Keyboard::Key::F3) result =          "F3";
++                else if (keyCode == sf::Keyboard::Key::F4) result =          "F4";
++                else if (keyCode == sf::Keyboard::Key::F5) result =          "F5";
++                else if (keyCode == sf::Keyboard::Key::F6) result =          "F6";
++                else if (keyCode == sf::Keyboard::Key::F7) result =          "F7";
++                else if (keyCode == sf::Keyboard::Key::F8) result =          "F8";
++                else if (keyCode == sf::Keyboard::Key::F9) result =          "F9";
++                else if (keyCode == sf::Keyboard::Key::F10) result =         "F10";
++                else if (keyCode == sf::Keyboard::Key::F11) result =         "F11";
++                else if (keyCode == sf::Keyboard::Key::F12) result =         "F12";
++                else if (keyCode == sf::Keyboard::Key::Home) result =        *locales::getLocale(locales::Home);
++                else if (keyCode == sf::Keyboard::Key::Insert) result =      *locales::getLocale(locales::Insert);
++                else if (keyCode == sf::Keyboard::Key::LAlt) result =        *locales::getLocale(locales::LeftAlt);
++                else if (keyCode == sf::Keyboard::Key::LBracket) result =    *locales::getLocale(locales::LeftBracket);
++                else if (keyCode == sf::Keyboard::Key::LControl) result =    *locales::getLocale(locales::LeftControl);
++                else if (keyCode == sf::Keyboard::Key::Left) result =        *locales::getLocale(locales::Left);
++                else if (keyCode == sf::Keyboard::Key::LShift) result =      *locales::getLocale(locales::LeftShift);
++                else if (keyCode == sf::Keyboard::Key::LSystem) result =     *locales::getLocale(locales::LeftSuper);
++                else if (keyCode == sf::Keyboard::Key::Menu) result =        *locales::getLocale(locales::Menu);
++                else if (keyCode == sf::Keyboard::Key::Multiply) result =    *locales::getLocale(locales::Multiply);
++                else if (keyCode == sf::Keyboard::Key::Numpad0) result =     "Num 0";
++                else if (keyCode == sf::Keyboard::Key::Numpad1) result =     "Num 1";
++                else if (keyCode == sf::Keyboard::Key::Numpad2) result =     "Num 2";
++                else if (keyCode == sf::Keyboard::Key::Numpad3) result =     "Num 3";
++                else if (keyCode == sf::Keyboard::Key::Numpad4) result =     "Num 4";
++                else if (keyCode == sf::Keyboard::Key::Numpad5) result =     "Num 5";
++                else if (keyCode == sf::Keyboard::Key::Numpad6) result =     "Num 6";
++                else if (keyCode == sf::Keyboard::Key::Numpad7) result =     "Num 7";
++                else if (keyCode == sf::Keyboard::Key::Numpad8) result =     "Num 8";
++                else if (keyCode == sf::Keyboard::Key::Numpad9) result =     "Num 9";
++                else if (keyCode == sf::Keyboard::Key::PageDown) result =    *locales::getLocale(locales::PageDown);
++                else if (keyCode == sf::Keyboard::Key::PageUp) result =      *locales::getLocale(locales::PageUp);
++                else if (keyCode == sf::Keyboard::Key::Pause) result =       *locales::getLocale(locales::Pause);
++                else if (keyCode == sf::Keyboard::Key::Period) result =      *locales::getLocale(locales::Period);
++                else if (keyCode == sf::Keyboard::Key::Apostrophe) result =  *locales::getLocale(locales::Quote);
++                else if (keyCode == sf::Keyboard::Key::RAlt) result =        *locales::getLocale(locales::RightAlt);
++                else if (keyCode == sf::Keyboard::Key::RBracket) result =    *locales::getLocale(locales::RightBracket);
++                else if (keyCode == sf::Keyboard::Key::RControl) result =    *locales::getLocale(locales::RightControl);
++                else if (keyCode == sf::Keyboard::Key::Enter) result =       *locales::getLocale(locales::Return);
++                else if (keyCode == sf::Keyboard::Key::Right) result =       *locales::getLocale(locales::Right);
++                else if (keyCode == sf::Keyboard::Key::RShift) result =      *locales::getLocale(locales::RightShift);
++                else if (keyCode == sf::Keyboard::Key::RSystem) result =     *locales::getLocale(locales::RightSuper);
++                else if (keyCode == sf::Keyboard::Key::Semicolon) result =   *locales::getLocale(locales::SemiColon);
++                else if (keyCode == sf::Keyboard::Key::Slash) result =       *locales::getLocale(locales::Slash);
++                else if (keyCode == sf::Keyboard::Key::Space) result =       *locales::getLocale(locales::Space);
++                else if (keyCode == sf::Keyboard::Key::Subtract) result =    *locales::getLocale(locales::Subtract);
++                else if (keyCode == sf::Keyboard::Key::Grave) result =       *locales::getLocale(locales::Tilde);
++                else if (keyCode == sf::Keyboard::Key::Tab) result =         *locales::getLocale(locales::Tab);
++                else if (keyCode == sf::Keyboard::Key::Up) result =          *locales::getLocale(locales::Up);
+ 
+                 break;
+             }
+diff -ruN /tmp/mars_gh_orig/src/System/Key.cpp /tmp/mars_gh_test/src/System/Key.cpp
+--- a/src/System/Key.cpp	2021-10-17 21:05:29.000000000 +0200
++++ b/src/System/Key.cpp	2026-12-03 22:17:35.644044947 +0100
+@@ -27,19 +27,19 @@
+ 
+     code_.keyBoard_ = code;
+ 
+-    if (code == sf::Keyboard::Return || code == sf::Keyboard::Space)
++    if (code == sf::Keyboard::Key::Enter || code == sf::Keyboard::Key::Space)
+         navi_ = nConfirm;
+-    else if (code == sf::Keyboard::Escape)
++    else if (code == sf::Keyboard::Key::Escape)
+         navi_ = nAbort;
+-    else if ((code == sf::Keyboard::Tab && (sf::Keyboard::isKeyPressed(sf::Keyboard::LControl) || sf::Keyboard::isKeyPressed(sf::Keyboard::RControl)))
+-             || (code == sf::Keyboard::Tab && (sf::Keyboard::isKeyPressed(sf::Keyboard::LShift) || sf::Keyboard::isKeyPressed(sf::Keyboard::RShift)))
+-             || (code == sf::Keyboard::Up))
++    else if ((code == sf::Keyboard::Key::Tab && (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::LControl) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::RControl)))
++             || (code == sf::Keyboard::Key::Tab && (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::LShift) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::RShift)))
++             || (code == sf::Keyboard::Key::Up))
+         navi_ = nUp;
+-    else if (code == sf::Keyboard::Tab || code == sf::Keyboard::Down)
++    else if (code == sf::Keyboard::Key::Tab || code == sf::Keyboard::Key::Down)
+         navi_ = nDown;
+-    else if (code == sf::Keyboard::Left)
++    else if (code == sf::Keyboard::Key::Left)
+         navi_ = nLeft;
+-    else if (code == sf::Keyboard::Right)
++    else if (code == sf::Keyboard::Key::Right)
+         navi_ = nRight;
+ }
+ 
+@@ -54,25 +54,25 @@
+     code_.joyButton_ = tmp.first;
+     strength_ = tmp.second;
+ 
+-    if ((joyAxis == 7 && strength == -100) || (joyAxis == 1 && strength == -100) ||
++    if ((joyAxis == sf::Joystick::Axis::PovY && strength == -100) || (joyAxis == sf::Joystick::Axis::Y && strength == -100) ||
+         # if defined __WIN32__
+-            (joyAxis == 3 && strength == -100)
++            (joyAxis == sf::Joystick::Axis::R && strength == -100)
+         # else
+-            (joyAxis == 5 && strength == -100)
++            (joyAxis == sf::Joystick::Axis::V && strength == -100)
+         # endif
+         )
+         navi_ = nUp;
+-    else if ((joyAxis == 7 && strength == 100) || (joyAxis == 1 && strength == 100) ||
++    else if ((joyAxis == sf::Joystick::Axis::PovY && strength == 100) || (joyAxis == sf::Joystick::Axis::Y && strength == 100) ||
+         # if defined __WIN32__
+-            (joyAxis == 3 && strength == 100)
++            (joyAxis == sf::Joystick::Axis::R && strength == 100)
+         # else
+-            (joyAxis == 5 && strength == 100)
++            (joyAxis == sf::Joystick::Axis::V && strength == 100)
+         # endif
+         )
+         navi_ = nDown;
+-    else if ((joyAxis == 6 && strength == -100) || (joyAxis == 0 && strength == -100) || (joyAxis == 4 && strength == -100))
++    else if ((joyAxis == sf::Joystick::Axis::PovX && strength == -100) || (joyAxis == sf::Joystick::Axis::X && strength == -100) || (joyAxis == sf::Joystick::Axis::U && strength == -100))
+         navi_ = nLeft;
+-    else if ((joyAxis == 6 && strength == 100) || (joyAxis == 0 && strength == 100) || (joyAxis == 4 && strength == 100))
++    else if ((joyAxis == sf::Joystick::Axis::PovX && strength == 100) || (joyAxis == sf::Joystick::Axis::X && strength == 100) || (joyAxis == sf::Joystick::Axis::U && strength == 100))
+         navi_ = nRight;
+ }
+ 
+@@ -104,16 +104,16 @@
+     std::pair<AxisType, int> result;
+     result.second = std::abs(strength);
+     switch (joyAxis) {
+-        case sf::Joystick::X:
++        case sf::Joystick::Axis::X:
+             if (strength < 0) result.first = aALleft;
+             else              result.first = aALright;
+             break;
+-        case sf::Joystick::Y:
++        case sf::Joystick::Axis::Y:
+             if (strength < 0) result.first = aALup;
+             else              result.first = aALdown;
+             break;
+ 
+-        case sf::Joystick::Z:
++        case sf::Joystick::Axis::Z:
+             # if defined __WIN32__
+                 if (strength > 0) {
+                     result.first = aLT;
+@@ -129,7 +129,7 @@
+             # endif
+                 break;
+ 
+-        case sf::Joystick::R:
++        case sf::Joystick::Axis::R:
+             # if defined __WIN32__
+                 if (strength < 0) result.first = aARup;
+                 else              result.first = aARdown;
+@@ -139,21 +139,21 @@
+             # endif
+                 break;
+ 
+-        case sf::Joystick::U:
++        case sf::Joystick::Axis::U:
+             if (strength < 0) result.first = aARleft;
+             else              result.first = aARright;
+             break;
+-        case sf::Joystick::V:
++        case sf::Joystick::Axis::V:
+             # if !defined __WIN32__
+                 if (strength < 0) result.first = aARup;
+                 else              result.first = aARdown;
+             # endif
+             break;
+-        case sf::Joystick::PovX:
++        case sf::Joystick::Axis::PovX:
+             if (strength < 0) result.first = aPOVleft;
+             else              result.first = aPOVright;
+             break;
+-        case sf::Joystick::PovY:
++        case sf::Joystick::Axis::PovY:
+             if (strength < 0) result.first = aPOVup;
+             else              result.first = aPOVdown;
+             break;
+@@ -166,27 +166,27 @@
+ 
+ sf::Joystick::Axis Key::convertToSFML(AxisType joyAxis) {
+     if(joyAxis == aALleft || joyAxis == aALright)
+-        return sf::Joystick::X;
++        return sf::Joystick::Axis::X;
+     else if(joyAxis == aALup || joyAxis == aALdown)
+-        return sf::Joystick::Y;
++        return sf::Joystick::Axis::Y;
+     else if(joyAxis == aLT)
+-        return sf::Joystick::Z;
++        return sf::Joystick::Axis::Z;
+     else if(joyAxis == aRT) {
+         # if defined __WIN32__
+-            return sf::Joystick::Z;
++            return sf::Joystick::Axis::Z;
+         # else
+-            return sf::Joystick::R;
++            return sf::Joystick::Axis::R;
+         # endif
+     }
+     else if(joyAxis == aARleft || joyAxis == aARright)
+-        return sf::Joystick::U;
++        return sf::Joystick::Axis::U;
+     else if(joyAxis == aARup || joyAxis == aARdown)
+         # if defined __WIN32__
+-            return sf::Joystick::R;
++            return sf::Joystick::Axis::R;
+         # else
+-            return sf::Joystick::V;
++            return sf::Joystick::Axis::V;
+         # endif
+-    else return sf::Joystick::PovX;
++    else return sf::Joystick::Axis::PovX;
+ }
+ 
+ bool operator== (Key const& lhs, Key const& rhs) {
+diff -ruN /tmp/mars_gh_orig/src/System/settings.cpp /tmp/mars_gh_test/src/System/settings.cpp
+--- a/src/System/settings.cpp	2026-12-03 22:18:26.575185700 +0100
++++ b/src/System/settings.cpp	2026-12-03 22:18:01.761280724 +0100
+@@ -73,11 +73,11 @@
+     int         C_resY =                    INITIAL_WINDOW_Y;
+     int         C_colorDepth =              32;
+     bool        C_shaders =                 false;
+-    Key         C_screenShotKey =           Key(sf::Keyboard::F12);
++    Key         C_screenShotKey =           Key(sf::Keyboard::Key::F12);
+     bool        C_audioRandom =             true;
+-    Key         C_audioNextKey =            Key(sf::Keyboard::F8);
+-    Key         C_audioPreviousKey =        Key(sf::Keyboard::F7);
+-    Key         C_statisticsKey =           Key(sf::Keyboard::Tab);
++    Key         C_audioNextKey =            Key(sf::Keyboard::Key::F8);
++    Key         C_audioPreviousKey =        Key(sf::Keyboard::Key::F7);
++    Key         C_statisticsKey =           Key(sf::Keyboard::Key::Tab);
+     std::string C_configPath =              "";
+     std::string C_dataPath =                "";
+     std::string C_screenShotFormat =        "jpg";
+@@ -92,11 +92,11 @@
+     sf::String    C_playerIName =           "PlayerI";
+     Color3f       C_playerIColor =          Color3f(1.f, 0.87f, 0.0125f);
+     Color3f       C_playerITeamColor =      Color3f(0.94f, 0.24f, 1.f);
+-    Key           C_playerIup =             Key(sf::Keyboard::Up);
+-    Key           C_playerIleft =           Key(sf::Keyboard::Left);
+-    Key           C_playerIright =          Key(sf::Keyboard::Right);
+-    Key           C_playerIfire =           Key(sf::Keyboard::RControl);
+-    Key           C_playerISpecialKey =     Key(sf::Keyboard::RShift);
++    Key           C_playerIup =             Key(sf::Keyboard::Key::Up);
++    Key           C_playerIleft =           Key(sf::Keyboard::Key::Left);
++    Key           C_playerIright =          Key(sf::Keyboard::Key::Right);
++    Key           C_playerIfire =           Key(sf::Keyboard::Key::RControl);
++    Key           C_playerISpecialKey =     Key(sf::Keyboard::Key::RShift);
+     bool          C_playerIteamL =          false;
+     bool          C_playerIteamR =          true;
+     int           C_playerIShip =           0;
+@@ -105,11 +105,11 @@
+     sf::String    C_playerIIName =          "PlayerII";
+     Color3f       C_playerIIColor =         Color3f(0.5f, 0.4f, 0.82f);
+     Color3f       C_playerIITeamColor =     Color3f(0.05f, 1.f, 0.785f);
+-    Key           C_playerIIup =            Key(sf::Keyboard::W);
+-    Key           C_playerIIleft =          Key(sf::Keyboard::A);
+-    Key           C_playerIIright =         Key(sf::Keyboard::D);
+-    Key           C_playerIIfire =          Key(sf::Keyboard::LControl);
+-    Key           C_playerIISpecialKey =    Key(sf::Keyboard::LShift);
++    Key           C_playerIIup =            Key(sf::Keyboard::Key::W);
++    Key           C_playerIIleft =          Key(sf::Keyboard::Key::A);
++    Key           C_playerIIright =         Key(sf::Keyboard::Key::D);
++    Key           C_playerIIfire =          Key(sf::Keyboard::Key::LControl);
++    Key           C_playerIISpecialKey =    Key(sf::Keyboard::Key::LShift);
+     bool          C_playerIIteamL =         true;
+     bool          C_playerIIteamR =         false;
+     int           C_playerIIShip =          0;
+@@ -163,7 +163,7 @@
+             outStream << "[playerIName] ";
+             int i(0);
+             while (i < 12 && i < C_playerIName.getSize()) {
+-                outStream<<C_playerIName[i]<<" ";
++                outStream << static_cast<std::uint32_t>(C_playerIName[i]) << " ";
+                 ++i;
+             }
+             outStream << "0" << std::endl;
+@@ -178,7 +178,7 @@
+             outStream << "[playerIIName] ";
+             i = 0;
+             while (i < 12 && i < C_playerIIName.getSize()) {
+-                outStream<<C_playerIIName[i]<<" ";
++                outStream << static_cast<std::uint32_t>(C_playerIIName[i]) << " ";
+                 ++i;
+             }
+             outStream << "0" << std::endl;
+@@ -500,22 +500,22 @@
+                 }
+                 else if (inputLine == "[playerIName]") {
+                     sf::String tmp;
+-                    sf::Uint32 character(0);
++                    uint32_t character(0);
+                     iss >> character;
+                     int i(0);
+                     while (character != 0 && i++ < 12) {
+-                        tmp.insert(tmp.getSize(), character);
++                        tmp.insert(tmp.getSize(), static_cast<char32_t>(character));
+                         iss >> character;
+                     }
+                     C_playerIName = tmp;
+                 }
+                 else if (inputLine == "[playerIIName]") {
+                     sf::String tmp;
+-                    sf::Uint32 character(0);
++                    uint32_t character(0);
+                     iss >> character;
+                     int i(0);
+                     while (character != 0 && i++ < 12) {
+-                        tmp.insert(tmp.getSize(), character);
++                        tmp.insert(tmp.getSize(), static_cast<char32_t>(character));
+                         iss >> character;
+                     }
+                     C_playerIIName = tmp;
+diff -ruN /tmp/mars_gh_orig/src/System/window.cpp /tmp/mars_gh_test/src/System/window.cpp
+--- a/src/System/window.cpp	2021-10-17 21:05:29.000000000 +0200
++++ b/src/System/window.cpp	2026-12-03 22:17:54.830494689 +0100
+@@ -47,7 +47,6 @@
+         sf::RenderWindow  window_;
+         sf::Clock         clock_;
+         sf::RenderTexture backBuffer_;
+-        sf::Sprite        fxImage_;
+ 
+         Vector2f         viewPort_;
+         float            scale_(static_cast<float>(settings::C_resX)/SPACE_X_RESOLUTION);
+@@ -57,14 +56,14 @@
+ 
+         void setViewPort() {
+             const int windowHeight(window_.getSize().y), windowWidth(window_.getSize().x);
+-            sf::View view(sf::FloatRect(0,0, windowWidth, windowHeight));
++            sf::View view(sf::FloatRect({0.f, 0.f}, {static_cast<float>(windowWidth), static_cast<float>(windowHeight)}));
+             if (static_cast<float>(windowWidth)/windowHeight > ratio) {
+ 
+-                view.setViewport(sf::FloatRect((windowWidth-viewPort_.x_)*0.5f / windowWidth, 0, 1, 1));
++                view.setViewport(sf::FloatRect({(windowWidth-viewPort_.x_)*0.5f / windowWidth, 0}, {1, 1}));
+                 glViewport((windowWidth-viewPort_.x_)*0.5f, 0, viewPort_.x_, viewPort_.y_);
+             }
+             else {
+-                view.setViewport(sf::FloatRect(0, (windowHeight-viewPort_.y_)*0.5f / windowHeight, 1, 1));
++                view.setViewport(sf::FloatRect({0, (windowHeight-viewPort_.y_)*0.5f / windowHeight}, {1, 1}));
+                 glViewport(0, (windowHeight-viewPort_.y_)*0.5f, viewPort_.x_, viewPort_.y_);
+             }
+ 
+@@ -93,7 +92,7 @@
+             if (settings::C_shaders) {
+                 backBuffer_.setActive(true);
+                 backBuffer_.clear();
+-                backBuffer_.create(viewPort_.x_, viewPort_.y_);
++                backBuffer_.resize({static_cast<unsigned int>(viewPort_.x_), static_cast<unsigned int>(viewPort_.y_)});
+                 glViewport(0,0,viewPort_.x_, viewPort_.y_);
+                 backBuffer_.setSmooth(false);
+             }
+@@ -101,48 +100,47 @@
+ 
+         void update() {
+             timer::update(clock_.restart().asSeconds());
+-            sf::Event event;
+-            while (window_.pollEvent(event)) {
+-                if      (event.type == sf::Event::Resized)
++            while (const auto event = window_.pollEvent()) {
++                if    (event->is<sf::Event::Resized>())
+                     resized();
+-                else if (event.type == sf::Event::Closed)
++                else if (event->is<sf::Event::Closed>())
+                     close();
+-                else if (event.type == sf::Event::KeyPressed) {
++                else if (auto *keyPressed = event->getIf<sf::Event::KeyPressed>()) {
+                     if (!menus::visible())
+-                        controllers::singleKeyEvent(Key(event.key.code));
+-                    menus::keyEvent(true, Key(event.key.code));
++                        controllers::singleKeyEvent(Key(keyPressed->code));
++                    menus::keyEvent(true, Key(keyPressed->code));
+                 }
+-                else if (event.type == sf::Event::KeyReleased) {
+-                    menus::keyEvent(false, Key(event.key.code));
++                else if (auto *keyReleased = event->getIf<sf::Event::KeyReleased>()) {
++                    menus::keyEvent(false, Key(keyReleased->code));
+                 }
+-                else if (event.type == sf::Event::TextEntered) {
++                else if (auto *textEntered = event->getIf<sf::Event::TextEntered>()) {
+                     if (menus::visible())
+-                        menus::textEntered(event.text.unicode);
++                        menus::textEntered(textEntered->unicode);
+                 }
+-                else if (event.type == sf::Event::MouseMoved) {
++                else if (auto *mouseMoved = event->getIf<sf::Event::MouseMoved>()) {
+                     if (menus::visible())
+-                        menus::mouseMoved(Vector2f(event.mouseMove.x - (window_.getSize().x - viewPort_.x_)/2, event.mouseMove.y - (window_.getSize().y - viewPort_.y_)/2));
++                        menus::mouseMoved(Vector2f(mouseMoved->position.x - (window_.getSize().x - viewPort_.x_)/2, mouseMoved->position.y - (window_.getSize().y - viewPort_.y_)/2));
+                 }
+-                else if (event.type == sf::Event::MouseButtonPressed) {
+-                    if (menus::visible() && event.mouseButton.button == sf::Mouse::Left)
++                else if (auto *mousePressed = event->getIf<sf::Event::MouseButtonPressed>()) {
++                    if (menus::visible() && mousePressed->button == sf::Mouse::Button::Left)
+                         menus::mouseLeft(true);
+                 }
+-                else if (event.type == sf::Event::MouseButtonReleased) {
+-                    if (menus::visible() && event.mouseButton.button == sf::Mouse::Left)
++                else if (auto *mouseReleased = event->getIf<sf::Event::MouseButtonReleased>()) {
++                    if (menus::visible() && mouseReleased->button == sf::Mouse::Button::Left)
+                         menus::mouseLeft(false);
+                 }
+-                else if (event.type == sf::Event::JoystickButtonPressed) {
++                else if (auto *joystickPressed = event->getIf<sf::Event::JoystickButtonPressed>()) {
+                     if (timer::realTotalTime() - joyButtonTimer_ > 0.1f) {
+                         if (!menus::visible())
+-                            controllers::singleKeyEvent(Key(event.joystickButton.joystickId, event.joystickButton.button));
+-                        menus::keyEvent(true, Key(event.joystickButton.joystickId, event.joystickButton.button));
++                            controllers::singleKeyEvent(Key(joystickPressed->joystickId, joystickPressed->button));
++                        menus::keyEvent(true, Key(joystickPressed->joystickId, joystickPressed->button));
+                         joyButtonTimer_ = timer::realTotalTime();
+                     }
+                 }
+-                else if (event.type == sf::Event::JoystickButtonReleased)
+-                    menus::keyEvent(false, Key(event.joystickButton.joystickId, event.joystickButton.button));
+-                else if (event.type == sf::Event::JoystickMoved) {
+-                    Key key(event.joystickMove.joystickId, event.joystickMove.axis, event.joystickMove.position);
++                else if (auto *joystickReleased = event->getIf<sf::Event::JoystickButtonReleased>())
++                    menus::keyEvent(false, Key(joystickReleased->joystickId, joystickReleased->button));
++                else if (auto *joystickMoved = event->getIf<sf::Event::JoystickMoved>()) {
++                    Key key(joystickMoved->joystickId, joystickMoved->axis, joystickMoved->position);
+                     if (key.strength_ >= 95 && timer::realTotalTime() - joyButtonTimer_ > 0.1f) {
+                         if (!menus::visible())
+                             controllers::singleKeyEvent(key);
+@@ -151,9 +149,9 @@
+                         joyButtonTimer_ = timer::realTotalTime();
+                     }
+                 }
+-                else if (event.type == sf::Event::MouseWheelMoved) {
++                else if (auto *mouseScrolled = event->getIf<sf::Event::MouseWheelScrolled>()) {
+                     if (menus::visible())
+-                        menus::mouseWheelMoved(Vector2f(event.mouseWheel.x - (window_.getSize().x - viewPort_.x_)/2, event.mouseWheel.y - (window_.getSize().y - viewPort_.y_)/2), event.mouseWheel.delta);
++                        menus::mouseWheelMoved(Vector2f(mouseScrolled->position.x - (window_.getSize().x - viewPort_.x_)/2, mouseScrolled->position.y - (window_.getSize().y - viewPort_.y_)/2), mouseScrolled->delta);
+                 }
+             }
+         }
+@@ -196,10 +194,10 @@
+     }
+ 
+     void create() {
+-        sf::VideoMode mode(settings::C_resX, settings::C_resY, settings::C_colorDepth);
++        sf::VideoMode mode({static_cast<unsigned int>(settings::C_resX), static_cast<unsigned int>(settings::C_resY)}, settings::C_colorDepth);
+ 
+         if (settings::C_fullScreen && mode.isValid())
+-            window_.create(mode, "M.A.R.S. - a " + generateName::game(), sf::Style::Fullscreen);
++            window_.create(mode, "M.A.R.S. - a " + generateName::game(), sf::State::Fullscreen);
+         else
+             window_.create(mode, "M.A.R.S. - a " + generateName::game());
+         window_.setVerticalSyncEnabled(settings::C_vsync);
+@@ -209,7 +207,7 @@
+             // apple uses bundle icon instead
+             sf::Image icon;
+             icon.loadFromFile(settings::C_dataPath + "tex/icon.png");
+-            window_.setIcon(icon.getSize().x, icon.getSize().y, icon.getPixelsPtr());
++            window_.setIcon(icon);
+         # endif
+ 
+         resized();
+@@ -276,8 +274,7 @@
+             glMatrixMode(GL_MODELVIEW);
+             glLoadIdentity();
+ 
+-            fxImage_.setTexture(backBuffer_.getTexture(), true);
+-
++            sf::Sprite fxImage_(backBuffer_.getTexture());
+             sf::Shader* shader = postFX::get();
+             draw(fxImage_, sf::RenderStates(sf::BlendNone), shader);
+ 
+@@ -350,7 +347,9 @@
+     }
+ 
+     void screenShot() {
+-        sf::Image shot = window_.capture();
++        sf::Texture shot_texture(window_.getSize());
++        shot_texture.update(window_);
++        sf::Image shot = shot_texture.copyToImage();
+        // const int windowHeight(window_.GetHeight()), windowWidth(window_.GetWidth());
+        // if (static_cast<float>(windowWidth)/windowHeight > ratio)
+        //     shot.Copy(window_, sf::IntRect((windowWidth-viewPort_.x_)*0.5f, 0, viewPort_.x_, viewPort_.y_));

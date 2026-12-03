@@ -1,0 +1,14 @@
+--- a/src/System/settings.cpp
++++ b/src/System/settings.cpp
+@@ -309,7 +309,10 @@ namespace settings {
+             # ifdef __linux__
+                 if (std::ifstream((C_dataPath + "locales/English.txt").c_str()))
+                     success = true;
+-                else if (std::ifstream("/usr/share/marsshooter/locales/English.txt")) {
++                else if (std::ifstream("@TERMUX_PREFIX@/share/games/marsshooter/locales/English.txt")) {
++                    C_dataPath = "@TERMUX_PREFIX@/share/games/marsshooter/";
++                    success = true;
++                } else if (std::ifstream("/usr/share/marsshooter/locales/English.txt")) {
+                     C_dataPath = "/usr/share/marsshooter/";
+                     success = true;
+                 } else if (std::ifstream("/usr/share/games/marsshooter/locales/English.txt")) {
