@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Mr. Rescue
+Comment=Arcade 2D firefighting action game
+Comment[pl_PL]=Zręcznościowa gra akcji 2D o gaszeniu pożarów
+Exec=mrrescue
+Icon=applications-games
+Terminal=false
+Categories=Game;ArcadeGame;
+StartupNotify=true
