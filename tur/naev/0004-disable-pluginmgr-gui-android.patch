@@ -1,0 +1,116 @@
+--- a/Cargo.toml.in
++++ b/Cargo.toml.in
+@@ -29,7 +29,6 @@
+    #"@BUILD@/src/toolkit",
+    "@BUILD@/src/pluginmgr",
+    #"@BUILD@/src/pluginmgr-cli",
+-   "@BUILD@/src/pluginmgr-gui",
+ ]
+ 
+ [workspace.package]
+@@ -57,7 +56,6 @@
+ #toolkit = { path="@BUILD@/src/toolkit" }
+ physics = { path="@BUILD@/src/physics" }
+ pluginmgr = { path="@BUILD@/src/pluginmgr" }
+-pluginmgr-gui = { path="@BUILD@/src/pluginmgr-gui" }
+ formatx = "0.2"
+ glow = "0.16"
+ nalgebra = { version = "0.34", features = ["bytemuck", "encase", "serde-serialize"] }
+@@ -80,7 +78,7 @@
+ semver = { version = "1.0", features = ["serde"] }
+ chrono = { version = "0.4", features = ["serde","now"] }
+ base64 = "0.22"
+-iced = { version = "0.14.0", default-features = false, features = ["wayland", "x11", "wgpu", "tokio", "advanced", "image", "markdown", "sipper"] }
++sipper = "0.1"
+ tokio = { version = "1", features = ["sync"] }
+ webbrowser = { version = "1" }
+ 
+@@ -115,7 +113,6 @@
+ image = { workspace = true }
+ physics = { workspace = true }
+ pluginmgr = { workspace = true }
+-pluginmgr-gui = { workspace = true }
+ mlua = { workspace = true }
+ thunderdome = { workspace = true }
+ derive_more = { workspace = true }
+--- a/src/meson.build
++++ b/src/meson.build
+@@ -13,6 +13,5 @@
+ subdir('utils')
+ #subdir('pluginmgr-cli')
+-subdir('pluginmgr-gui')
+ source_rust = files(
+    'audio/src/lib.rs',
+    'audio/src/debug.rs',
+@@ -57,6 +56,5 @@
+    'pluginmgr/src/install.rs',
+    'pluginmgr/src/git.rs',
+-   'pluginmgr-gui/src/lib.rs',
+    'array.rs',
+    'damagetype.rs',
+    'faction.rs',
+--- a/src/naev.rs
++++ b/src/naev.rs
+@@ -78,7 +78,7 @@
+         unsafe {
+             naevc::gettext_setLanguage(naevc::conf.language); /* now that we can find translations */
+         }
+-        return pluginmgr_gui::open();
++        anyhow::bail!("Plugin manager GUI is not supported on Android");
+     }
+ 
+     match naevmain() {
+--- a/src/pluginmgr/Cargo.toml.in
++++ b/src/pluginmgr/Cargo.toml.in
+@@ -27,7 +27,7 @@
+ derive_more = { workspace = true }
+ futures = { workspace = true }
+ base64 = { workspace = true }
+-iced = { workspace = true }
++sipper = { workspace = true }
+ tokio = { workspace = true }
+ formatx = { workspace = true }
+ url = { workspace = true }
+--- a/src/pluginmgr/src/install.rs
++++ b/src/pluginmgr/src/install.rs
+@@ -3,7 +3,7 @@
+ use anyhow::{Context, Error, Result};
+ use formatx::formatx;
+ use fs_err as fs;
+-use iced::task::{Sipper, Straw, sipper};
++use sipper::{Sipper, Straw, sipper};
+ use log::gettext::pgettext;
+ use log::info;
+ use log::warn_err;
+--- a/src/pluginmgr/src/lib.rs
++++ b/src/pluginmgr/src/lib.rs
+@@ -6,7 +6,7 @@
+ 
+ use anyhow::{Context, Error, Result};
+ use formatx::formatx;
+-use iced::task::{Sipper, Straw, sipper};
++use sipper::{Sipper, Straw, sipper};
+ use log::gettext::pgettext;
+ use log::warn_err;
+ use ndata::env;
+--- a/src/pluginmgr/src/git.rs
++++ b/src/pluginmgr/src/git.rs
+@@ -1,6 +1,6 @@
+ use crate::install::Progress;
+ use anyhow::{Context, Error, Result};
+-use iced::task::{Straw, sipper};
++use sipper::{Straw, sipper};
+ use std::path::Path;
+ 
+ const PLUGIN_GIT_BRANCH: &str = "main";
+--- a/src/pluginmgr/src/plugin.rs
++++ b/src/pluginmgr/src/plugin.rs
+@@ -1,7 +1,7 @@
+ use crate::install::{Progress, install_plugin};
+ use anyhow::{Error, Result};
+ use fs_err as fs;
+-use iced::task::{Straw, sipper};
++use sipper::{Straw, sipper};
+ use serde::{Deserialize, Serialize, de};
+ use std::io::{Read, Write};
+ use std::path::Path;

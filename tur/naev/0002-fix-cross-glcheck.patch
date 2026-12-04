@@ -1,0 +1,10 @@
+--- a/test/meson.build
++++ b/test/meson.build
+@@ -1,4 +1,6 @@
+-subdir('glcheck')
++if meson.can_run_host_binaries()
++    subdir('glcheck')
++endif
+ 
+ test('main_menu',
+     find_program('watch-for-msg.py'),
