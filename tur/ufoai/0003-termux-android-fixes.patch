@@ -1,0 +1,52 @@
+--- a/src/ports/unix/unix_console.cpp
++++ b/src/ports/unix/unix_console.cpp
+@@ -394,7 +394,7 @@ void Sys_ConsoleOutput (const char *string)
+ 	/* BUG: for some reason, NDELAY also affects stdout (1) when used on stdin (0). */
+ 	const int origflags = fcntl(STDOUT_FILENO, F_GETFL, 0);
+ 
+-	fcntl(STDOUT_FILENO, F_SETFL, origflags & ~FNDELAY);
++	fcntl(STDOUT_FILENO, F_SETFL, origflags & ~O_NONBLOCK);
+ 	while (*string) {
+ 		const ssize_t written = write(STDOUT_FILENO, string, strlen(string));
+ 		if (written <= 0)
+--- a/src/ports/linux/linux_main.cpp
++++ b/src/ports/linux/linux_main.cpp
+@@ -49,7 +49,7 @@ int main (int argc, char **argv)
+ 	Sys_ConsoleInit();
+ 	Qcommon_Init(argc, argv);
+ 
+-	fcntl(STDIN_FILENO, F_SETFL, fcntl(STDIN_FILENO, F_GETFL, 0) | FNDELAY);
++	fcntl(STDIN_FILENO, F_SETFL, fcntl(STDIN_FILENO, F_GETFL, 0) | O_NONBLOCK);
+ 
+ 	while (1)
+ 		Qcommon_Frame();
+--- a/src/libs/mumble/libmumblelink.c
++++ b/src/libs/mumble/libmumblelink.c
+@@ -91,6 +91,8 @@ int mumble_init (const char *name)
+ 		hMapObject = NULL;
+ 		return -1;
+ 	}
++#elif defined(__ANDROID__)
++	return -1;
+ #else
+ 	char file[256];
+ 	int shmfd;
+--- a/src/ports/unix/unix_main.cpp
++++ b/src/ports/unix/unix_main.cpp
+@@ -87,7 +87,7 @@
+ #endif
+ 
+ 	/* change stdin to non blocking */
+-	fcntl(0, F_SETFL, fcntl (0, F_GETFL, 0) & ~FNDELAY);
++	fcntl(0, F_SETFL, fcntl (0, F_GETFL, 0) & ~O_NONBLOCK);
+ 
+ #ifdef COMPILE_MAP
+ 	Mem_Shutdown();
+@@ -116,6 +116,6 @@
+ 	Mem_Shutdown();
+ #endif
+ 
+-	fcntl(STDIN_FILENO, F_SETFL, fcntl(STDIN_FILENO, F_GETFL, 0) & ~FNDELAY);
++	fcntl(STDIN_FILENO, F_SETFL, fcntl(STDIN_FILENO, F_GETFL, 0) & ~O_NONBLOCK);
+ 	exit(0);
+ }
