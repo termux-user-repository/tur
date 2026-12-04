@@ -1,0 +1,11 @@
+--- a/meson.build
++++ b/meson.build
+@@ -670,7 +670,7 @@
+       strip_directory: true,
+    )
+ 
+-   if host_machine.system() in ['linux', 'freebsd', 'openbsd', 'netbsd']
++   if host_machine.system() in ['linux', 'android', 'freebsd', 'openbsd', 'netbsd']
+       install_data('org.naev.Naev.desktop', install_dir: join_paths (get_option ('datadir'), 'applications'))
+       install_data('org.naev.Naev.metainfo.xml', install_dir: get_option('datadir') / 'metainfo')
+ 

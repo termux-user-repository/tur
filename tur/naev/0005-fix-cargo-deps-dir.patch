@@ -1,0 +1,41 @@
+--- a/utils/build/copydir.py
++++ b/utils/build/copydir.py
+@@ -1,5 +1,6 @@
+ #!/usr/bin/env python3
+ import os
++import glob
+ import sys
+ import shutil
+ import logging
+@@ -16,11 +17,31 @@
+       logging.error(f"Error copying file: {e}")
+       sys.exit(1)
+ 
++def populate_cargo_deps(rlib_path):
++   # Cargo >= 1.100 uses build/<crate>/<hash>/out/ instead of deps/
++   release_dir = os.path.dirname(rlib_path)
++   for d in [release_dir, os.path.join(os.path.dirname(os.path.dirname(release_dir)), os.path.basename(release_dir))]:
++      build_dir = os.path.join(d, "build")
++      deps_dir = os.path.join(d, "deps")
++      if not os.path.isdir(build_dir):
++         continue
++      os.makedirs(deps_dir, exist_ok=True)
++      for ext in ("*.rlib", "*.so", "*.rmeta"):
++         for artifact in glob.glob(os.path.join(build_dir, "*", "*", "out", ext)):
++            dst = os.path.join(deps_dir, os.path.basename(artifact))
++            if not os.path.exists(dst):
++               try:
++                  os.symlink(os.path.abspath(artifact), dst)
++               except OSError:
++                  shutil.copy2(artifact, dst)
++
+ if __name__ == "__main__":
+    if len(sys.argv) < 3:
+       logging.error("Usage: python3 copydir.py <destination_directory> <file1> <file2> ...")
+       sys.exit(1)
+ 
+    outdir = sys.argv[1]
+    for f in sys.argv[2:]:
+       copy_file(f, outdir)
++      if os.path.basename(f) == "libnaev.rlib":
++         populate_cargo_deps(f)
