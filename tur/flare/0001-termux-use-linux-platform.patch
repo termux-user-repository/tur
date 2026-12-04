@@ -1,0 +1,20 @@
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -58,7 +58,7 @@ class CmdLineArgs {
+ 
+ #ifdef _WIN32
+ #include "PlatformWin32.cpp"
+-#elif __ANDROID__
++#elif defined(__ANDROID__) && !defined(__TERMUX__)
+ #include "PlatformAndroid.cpp"
+ #elif __IPHONEOS__
+ #include "PlatformIPhoneOS.cpp"
+@@ -113,7 +113,7 @@ static void init(const CmdLineArgs& cmd_line_args) {
+ 		Utils::logError("The repo is located at: https://github.com/flareteam/flare-engine");
+ 		Utils::logError("Try again after copying the default mod to one of the above directories. Exiting.");
+ 		Utils::logErrorDialog("main: Could not find the 'default' mod in the following locations:\n\n%smods/\n\n%smods/", settings->path_user.c_str(), settings->path_data.c_str());
+-#if __ANDROID__
++#if defined(__ANDROID__) && !defined(__TERMUX__)
+ 		PlatformAndroid::dialogInstallHint();
+ #endif
+ 		Utils::Exit(1);
