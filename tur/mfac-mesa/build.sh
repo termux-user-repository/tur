@@ -3,15 +3,14 @@ TERMUX_PKG_DESCRIPTION="A Mesa fork that adds the Freedreno KGSL backend and Anl
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_LICENSE_FILE="docs/license.rst"
 TERMUX_PKG_MAINTAINER="@lfdevs"
-TERMUX_PKG_VERSION="27.0.0-devel-20261129"
-TERMUX_PKG_REVISION=1
+TERMUX_PKG_VERSION="27.0.0-devel-20261129-r1"
 TERMUX_PKG_SRCURL=(
 	https://github.com/lfdevs/mesa-for-android-container/archive/refs/tags/mesa-${TERMUX_PKG_VERSION}.tar.gz
 	https://gitlab.freedesktop.org/virgl/venus-protocol/-/archive/v1.1.3/venus-protocol-v1.1.3.tar.gz
 	https://gitlab.freedesktop.org/wayland/wayland-protocols/-/releases/1.50/downloads/wayland-protocols-1.50.tar.xz
 )
 TERMUX_PKG_SHA256=(
-	d26e4e5af9d7d2e370707337c66aa11da3d9bcc3926e075ff09cfa05748de303
+	3ac3cf349b856144b817e81189075e7ec6c3422130ec2cea0bead63f35a5e140
 	c5a362ca28e0a35042db1baeadaf9183500b216841e49d72714b80bae50b4445
 	4460c20cfcf68b994a5ee206ed15fc19ad312f16c96075186e83b0e3f4aa48a5
 )
