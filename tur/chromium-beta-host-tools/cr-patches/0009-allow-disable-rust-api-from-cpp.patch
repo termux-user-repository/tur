@@ -1,0 +1,18 @@
+Disable rust_api_from_cpp as it requires `use_custom_libcxx`
+
+This reverts https://github.com/chromium/chromium/commit/25e533f107cdf2076da800f638e27e3536a43370
+
+--- a/build/config/rust.gni
++++ b/build/config/rust.gni
+@@ -482,7 +482,10 @@
+ # This is why `build_with_chromium` is a condition for using Crubit.
+ _enable_crubit = enable_rust && build_with_chromium
+ enable_cpp_api_from_rust = _enable_crubit
+-enable_rust_api_from_cpp = _enable_crubit
++
++declare_args() {
++  enable_rust_api_from_cpp = false
++}
+ 
+ rustc_wrapper_inputs = [
+   "//build/action_helpers.py",

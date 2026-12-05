@@ -6,9 +6,9 @@
      cflags += [ "-fcolor-diagnostics" ]
 -    if (!is_wasm) {
 +    if (!is_wasm && false) {
-       if (!is_win) {
-         cflags += [ "-fdiagnostics-show-inlining-chain" ]
-       } else {
+       cflags += [ "-fdiagnostics-show-inlining-chain" ]
+     }
+     if (diagnostics_print_source_range_info && !is_win) {
 @@ -629,7 +629,7 @@
      # The performance improvement does not seem worth the risk. See
      # https://crbug.com/484082200 for background and https://crrev.com/c/7593035
@@ -18,6 +18,15 @@
        cflags += [ "-fno-lifetime-dse" ]
      }
  
+@@ -678,7 +678,7 @@
+     }
+ 
+     # TODO(crbug.com/587906184): Remove once issues are resolved.
+-    if (!is_wasm) {
++    if (!is_wasm && false) {
+       if (is_win) {
+         cflags += [ "/clang:-fno-module-local-hints" ]
+       } else {
 @@ -2031,6 +2032,12 @@
        # should always be added for clang builds.
        cflags += [ "-Wexit-time-destructors" ]

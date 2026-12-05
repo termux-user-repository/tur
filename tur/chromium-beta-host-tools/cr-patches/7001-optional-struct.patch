@@ -66,7 +66,16 @@ diff --git a/gpu/command_buffer/service/raster_decoder.cc b/gpu/command_buffer/s
 index fe8e42fca2..7e8daa1fa4 100644
 --- a/gpu/command_buffer/service/raster_decoder.cc
 +++ b/gpu/command_buffer/service/raster_decoder.cc
-@@ -3005,7 +3005,7 @@
+@@ -2844,7 +2844,7 @@
+                  "RasterDecoderImpl::DoRasterCHROMIUM::DeserializeFonts");
+     auto font_buffer_opt = GetSharedMemoryAsSpan<volatile uint8_t>(
+         font_shm_id, font_shm_offset, font_shm_size);
+-    if (font_buffer_opt.value_or({}).empty()) {
++    if (font_buffer_opt.value_or(base::span<uint8_t>()).empty()) {
+       LOCAL_SET_GL_ERROR(GL_INVALID_VALUE, "glRasterCHROMIUM",
+                          "Can not read font buffer.");
+       return;
+@@ -2882,7 +2882,7 @@
  
    auto paint_buffer_opt = GetSharedMemoryAsSpan<volatile uint8_t>(
        raster_shm_id, raster_shm_offset, raster_shm_size);
@@ -75,15 +84,6 @@ index fe8e42fca2..7e8daa1fa4 100644
      LOCAL_SET_GL_ERROR(GL_INVALID_VALUE, "glRasterCHROMIUM",
                         "Can not read paint buffer.");
      return;
-@@ -3049,7 +3049,7 @@
-     // Deserialize fonts before raster.
-     auto font_buffer_opt = GetSharedMemoryAsSpan<volatile uint8_t>(
-         font_shm_id, font_shm_offset, font_shm_size);
--    if (font_buffer_opt.value_or({}).empty()) {
-+    if (font_buffer_opt.value_or(base::span<uint8_t>()).empty()) {
-       LOCAL_SET_GL_ERROR(GL_INVALID_VALUE, "glRasterCHROMIUM",
-                          "Can not read font buffer.");
-       return;
 diff --git a/components/signin/public/base/hybrid_encryption_key.cc b/components/signin/public/base/hybrid_encryption_key.cc
 index bcddd6f8e7..210ca5e8f0 100644
 --- a/components/signin/public/base/hybrid_encryption_key.cc

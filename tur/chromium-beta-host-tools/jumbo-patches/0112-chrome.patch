@@ -1199,42 +1199,46 @@ diff --git a/chrome/browser/password_manager/password_change/change_password_for
 index 9e3e552a3f..0c0e2d2385 100644
 --- a/chrome/browser/password_manager/password_change/change_password_form_finder.cc
 +++ b/chrome/browser/password_manager/password_change/change_password_form_finder.cc
-@@ -25,6 +25,9 @@
+@@ -26,6 +26,10 @@
  #include "components/password_manager/core/browser/password_manager_client.h"
  #include "content/public/browser/web_contents.h"
  
 +#define GetLoggerIfAvailable    GetLoggerIfAvailable_change_password_form_finder
 +#define GetAIPageContentOptions GetAIPageContentOptions_change_password_form_finder
++#define GetCaptureOptions       GetCaptureOptions_change_password_form_finder
 +
  namespace {
  
  using Logger = password_manager::BrowserSavePasswordProgressLogger;
-@@ -306,3 +309,6 @@ void ChangePasswordFormFinder::OnFormNotFound() {
+@@ -295,3 +299,7 @@
    CHECK(failure_callback_);
    std::move(failure_callback_).Run(ErrorCase::kFormNotFound);
  }
 +
 +#undef GetLoggerIfAvailable
 +#undef GetAIPageContentOptions
++#undef GetCaptureOptions
 diff --git a/chrome/browser/password_manager/password_change/password_change_submission_verifier.cc b/chrome/browser/password_manager/password_change/password_change_submission_verifier.cc
 index cdc495f1da..962bddb18b 100644
 --- a/chrome/browser/password_manager/password_change/password_change_submission_verifier.cc
 +++ b/chrome/browser/password_manager/password_change/password_change_submission_verifier.cc
-@@ -28,6 +28,8 @@
+@@ -29,6 +29,9 @@
  #include "services/metrics/public/cpp/ukm_source_id.h"
  #include "third_party/abseil-cpp/absl/cleanup/cleanup.h"
  
 +#define GetAIPageContentOptions GetAIPageContentOptions_PasswordChangeSubmissionVerifier
++#define GetCaptureOptions       GetCaptureOptions_PasswordChangeSubmissionVerifier
 +
  namespace {
  
  using PasswordChangeOutcome = optimization_guide::proto ::
-@@ -244,3 +246,5 @@ void PasswordChangeSubmissionVerifier::OnExecutionResponseCallback(
+@@ -251,3 +254,6 @@
  
    std::move(callback_).Run(SubmissionVerificationResult::kFailure);
  }
 +
 +#undef GetAIPageContentOptions
++#undef GetCaptureOptions
 diff --git a/chrome/browser/performance_manager/chrome_browser_main_extra_parts_performance_manager.cc b/chrome/browser/performance_manager/chrome_browser_main_extra_parts_performance_manager.cc
 index 2df24065e1..f63dea303d 100644
 --- a/chrome/browser/performance_manager/chrome_browser_main_extra_parts_performance_manager.cc
@@ -1303,25 +1307,6 @@ index abc4548b8d..b6dac15b0b 100644
  }
  
  }  // namespace performance_manager::policies
-+
-+#undef kDescriberName
-diff --git a/chrome/browser/performance_manager/policies/working_set_trimmer_policy.cc b/chrome/browser/performance_manager/policies/working_set_trimmer_policy.cc
-index 5727719665..ed4514c1f7 100644
---- a/chrome/browser/performance_manager/policies/working_set_trimmer_policy.cc
-+++ b/chrome/browser/performance_manager/policies/working_set_trimmer_policy.cc
-@@ -22,6 +22,8 @@
- #include "chrome/browser/performance_manager/policies/working_set_trimmer_policy_chromeos.h"
- #endif
- 
-+#define kDescriberName kDescriberName_WorkingSetTrimmerPolicy
-+
- namespace performance_manager {
- namespace policies {
- 
-@@ -132,3 +134,5 @@ WorkingSetTrimmerPolicy::CreatePolicyForPlatform() {
- 
- }  // namespace policies
- }  // namespace performance_manager
 +
 +#undef kDescriberName
 diff --git a/chrome/browser/permissions/BUILD.gn b/chrome/browser/permissions/BUILD.gn
@@ -1752,21 +1737,25 @@ diff --git a/chrome/browser/ui/global_media_controls/presentation_request_notifi
 index d88b9ed978..b64294977f 100644
 --- a/chrome/browser/ui/global_media_controls/presentation_request_notification_item.cc
 +++ b/chrome/browser/ui/global_media_controls/presentation_request_notification_item.cc
-@@ -15,6 +15,8 @@
+@@ -16,6 +16,10 @@
  #include "services/media_session/public/cpp/media_metadata.h"
  #include "ui/gfx/image/image_skia.h"
  
 +#define GetWebContentsFromPresentationRequest GetWebContentsFromPresentationRequest_Item
++#define GetMediaSession GetMediaSession_Item
++#define g_media_session_for_test g_media_session_for_test_Item
 +
  namespace {
  
  content::MediaSession* g_media_session_for_test = nullptr;
-@@ -209,3 +211,5 @@ void PresentationRequestNotificationItem::OnFaviconBitmap(
-   favicon_image_ = GetCorrectColorTypeImage(bitmap).value_or(gfx::ImageSkia());
-   UpdatePickerWithImages();
+@@ -235,3 +239,7 @@
+   return routed_frame->GetLastCommittedOrigin().IsSameOriginWith(
+       request_.frame_origin);
  }
 +
 +#undef GetWebContentsFromPresentationRequest
++#undef GetMediaSession
++#undef g_media_session_for_test
 diff --git a/chrome/browser/ui/lens/BUILD.gn b/chrome/browser/ui/lens/BUILD.gn
 index 7231827a3c..ceddd80a7f 100644
 --- a/chrome/browser/ui/lens/BUILD.gn
@@ -2774,27 +2763,6 @@ index a9fddcb357..19ec7725d9 100644
  }
 +
 +#undef kHorizontalInset
-diff --git a/chrome/browser/ui/views/webauthn/authenticator_gpm_account_info_view.cc b/chrome/browser/ui/views/webauthn/authenticator_gpm_account_info_view.cc
-index 569b903787..58c23bca87 100644
---- a/chrome/browser/ui/views/webauthn/authenticator_gpm_account_info_view.cc
-+++ b/chrome/browser/ui/views/webauthn/authenticator_gpm_account_info_view.cc
-@@ -18,6 +18,9 @@
- #include "ui/views/layout/box_layout_view.h"
- #include "ui/views/style/typography.h"
- 
-+#define kHorizontalInset     kHorizontalInset_AuthenticatorGpmAccountInfoView
-+#define kBetweenChildSpacing kBetweenChildSpacing_AuthenticatorGpmAccountInfoView
-+
- namespace {
- constexpr int kBetweenChildSpacing = 12;
- constexpr int kHorizontalInset = 16;
-@@ -61,3 +64,6 @@ AuthenticatorGpmAccountInfoView::AuthenticatorGpmAccountInfoView(
- }
- 
- AuthenticatorGpmAccountInfoView::~AuthenticatorGpmAccountInfoView() = default;
-+
-+#undef kHorizontalInset
-+#undef kBetweenChildSpacing
 diff --git a/chrome/browser/ui/views/webauthn/authenticator_gpm_arbitrary_pin_view.cc b/chrome/browser/ui/views/webauthn/authenticator_gpm_arbitrary_pin_view.cc
 index 74d352b007..11c85f1797 100644
 --- a/chrome/browser/ui/views/webauthn/authenticator_gpm_arbitrary_pin_view.cc
@@ -3175,16 +3143,45 @@ diff --git a/tools/json_schema_compiler/json_schema_api.gni b/tools/json_schema_
 index c37dd28a45..0f6ee5c96a 100644
 --- a/tools/json_schema_compiler/json_schema_api.gni
 +++ b/tools/json_schema_compiler/json_schema_api.gni
-@@ -2,6 +2,8 @@
+@@ -2,6 +2,7 @@
  # Use of this source code is governed by a BSD-style license that can be
  # found in the LICENSE file.
  
 +import("//build/config/jumbo.gni")
-+
+ import("//third_party/ply/ply.gni")
+ 
  # This file contains templates for generating static libraries based on the
- # corresponding output of the schema compiler tools. The output can be either
- # the generated C++ types (generated_types template), the bundled extension
-@@ -354,7 +356,13 @@ template("generated_types") {
+@@ -185,7 +186,13 @@
+     lib_deps += invoker.deps
+   }
+ 
+-  static_library(target_name) {
++  if (defined(invoker.is_jumbo_build) && invoker.is_jumbo_build) {
++    _component_mode = "jumbo_static_library"
++  } else {
++    _component_mode = "static_library"
++  }
++
++  target(_component_mode, target_name) {
+     sources = lib_sources
+     deps = lib_deps
+     public_deps = lib_public_deps
+@@ -332,7 +339,13 @@
+     lib_deps += invoker.deps
+   }
+ 
+-  static_library(target_name) {
++  if (defined(invoker.is_jumbo_build) && invoker.is_jumbo_build) {
++    _component_mode = "jumbo_static_library"
++  } else {
++    _component_mode = "static_library"
++  }
++
++  target(_component_mode, target_name) {
+     sources = lib_sources
+     deps = lib_deps
+     public_deps = lib_public_deps
+@@ -433,7 +446,13 @@
      lib_deps += invoker.deps
    }
  
@@ -3782,21 +3779,23 @@ diff --git a/chrome/browser/password_manager/password_change/change_password_for
 index 242b826a75..b9832874dd 100644
 --- a/chrome/browser/password_manager/password_change/change_password_form_filling_submission_helper.cc
 +++ b/chrome/browser/password_manager/password_change/change_password_form_filling_submission_helper.cc
-@@ -31,6 +31,8 @@
+@@ -31,6 +31,9 @@
  #include "content/public/browser/web_contents.h"
  #include "third_party/abseil-cpp/absl/cleanup/cleanup.h"
  
 +#define GetAIPageContentOptions GetAIPageContentOptions_change_password_form_filling_submission_helper
++#define GetCaptureOptions       GetCaptureOptions_change_password_form_filling_submission_helper
 +
  namespace {
  
  using Logger = password_manager::BrowserSavePasswordProgressLogger;
-@@ -267,3 +269,5 @@
+@@ -271,3 +274,6 @@
    }
    std::move(callback_).Run(base::unexpected(SubmissionError::kTimeout));
  }
 +
 +#undef GetAIPageContentOptions
++#undef GetCaptureOptions
 diff --git a/chrome/browser/extensions/api/tabs/tabs_event_router.cc b/chrome/browser/extensions/api/tabs/tabs_event_router.cc
 index d4c48c003f..f59f3104e2 100644
 --- a/chrome/browser/extensions/api/tabs/tabs_event_router.cc
@@ -3876,15 +3875,6 @@ index c0d4725a66..c2a765e8ee 100644
 +        profile->GetPrefs()->GetBoolean(::prefs::kTabSearchPinnedToTabstrip);
      base::UmaHistogramBoolean(kTabSearchIsPinnedHistogramName,
                                is_tab_search_pinned);
-   }
-@@ -948,7 +948,7 @@
-   UmaHistogramCounts10000WithBatteryStateVariant(kWindowCountHistogramName,
-                                                  tab_stats.window_count);
- 
--  if (base::FeatureList::IsEnabled(features::kTabDuplicateMetrics)) {
-+  if (base::FeatureList::IsEnabled(::features::kTabDuplicateMetrics)) {
-     ReportTabDuplicateMetrics(true);
-     ReportTabDuplicateMetrics(false);
    }
 diff --git a/chrome/browser/ui/views/payments/payment_request_sheet_controller.cc b/chrome/browser/ui/views/payments/payment_request_sheet_controller.cc
 index 4aa882f127..713fdbd156 100644
@@ -4085,15 +4075,15 @@ diff --git a/chrome/browser/ui/views/autofill/popup/popup_search_bar_view.cc b/c
 index 88224c1803..6bbbb908b4 100644
 --- a/chrome/browser/ui/views/autofill/popup/popup_search_bar_view.cc
 +++ b/chrome/browser/ui/views/autofill/popup/popup_search_bar_view.cc
-@@ -57,7 +57,7 @@ PopupSearchBarView::PopupSearchBarView(const std::u16string& placeholder,
-   if (show_search_icon_sparkle) {
-     icon = &omnibox::kSearchSparkIcon;
-   } else {
--    icon = features::IsRoundedIconsEnabled()
-+    icon = ::features::IsRoundedIconsEnabled()
-                ? &vector_icons::kSearchIcon
-                : &vector_icons::kSearchChromeRefreshOldIcon;
-   }
+@@ -129,7 +129,7 @@ PopupSearchBarView::PopupSearchBarView(const std::u16string& placeholder,
+   int icon_size = layout_provider->GetDistanceMetric(
+       views::DISTANCE_BUBBLE_HEADER_VECTOR_ICON_SIZE);
+ 
+-  const gfx::VectorIcon& icon = features::IsRoundedIconsEnabled()
++  const gfx::VectorIcon& icon = ::features::IsRoundedIconsEnabled()
+                                     ? vector_icons::kSearchIcon
+                                     : vector_icons::kSearchChromeRefreshOldIcon;
+ 
 diff --git a/chrome/browser/ui/views/payments/payment_request_item_list.cc b/chrome/browser/ui/views/payments/payment_request_item_list.cc
 index ff93cccc9c..4a088f0a14 100644
 --- a/chrome/browser/ui/views/payments/payment_request_item_list.cc
@@ -4247,24 +4237,6 @@ diff --git a/chrome/browser/glic/suggestions/glic_cue_tab_state.cc b/chrome/brow
 index d000528f1d..ba34f883ef 100644
 --- a/chrome/browser/glic/suggestions/glic_cue_tab_state.cc
 +++ b/chrome/browser/glic/suggestions/glic_cue_tab_state.cc
-@@ -49,7 +49,7 @@
-   optimization_guide_keyed_service_ =
-       OptimizationGuideKeyedServiceFactory::GetForProfile(profile);
-   if (base::FeatureList::IsEnabled(
--          contextual_cueing::kContextualCueingV2MultiSource)) {
-+          ::contextual_cueing::kContextualCueingV2MultiSource)) {
-     annotation_service_ =
-         PageContentAnnotationsServiceFactory::GetForProfile(profile);
-     sync_service_ = SyncServiceFactory::GetForProfile(profile);
-@@ -133,7 +133,7 @@
-   }
-   const bool should_observe =
-       base::FeatureList::IsEnabled(
--          contextual_cueing::kContextualCueingV2MultiSource) &&
-+          ::contextual_cueing::kContextualCueingV2MultiSource) &&
-       IsHistorySyncEnabled();
-   if (should_observe == is_observing_category_classifier_) {
-     return;
 @@ -157,8 +157,8 @@
  }
  
@@ -4794,7 +4766,7 @@ index 255ee1a8f0..77f01bd498 100644
   public:
    static void Register(tabs::TabInterface& tab);
  
-@@ -34,22 +34,22 @@ class GlicCueTarget : public contextual_cueing::CueTarget {
+@@ -34,19 +34,19 @@ class GlicCueTarget : public contextual_cueing::CueTarget {
        tabs::TabInterface& tab);
    ~GlicCueTarget() override;
  
@@ -4808,9 +4780,6 @@ index 255ee1a8f0..77f01bd498 100644
 -                        contextual_cueing::CueIntrusiveness intrusiveness,
 +                        ::contextual_cueing::CueIntrusiveness intrusiveness,
                          EligibilityCallback callback) override;
-   bool IsPageEligible(
-       const page_content_annotations::PageContentAnnotationsResult& result,
-       content::WebContents* active_web_contents) const override;
 -  void OnAnchoredMessageClicked(contextual_cueing::CueActionData data) override;
 +  void OnAnchoredMessageClicked(::contextual_cueing::CueActionData data) override;
    bool SupportsEditPrompt() const override;
@@ -5137,21 +5106,23 @@ index 9fc77e09a7..b41fa76422 100644
 +#undef kDomNodeIdParamDescription
 --- a/chrome/browser/ai/decision_model_prompt_builder.cc
 +++ b/chrome/browser/ai/decision_model_prompt_builder.cc
-@@ -11,6 +11,8 @@
+@@ -11,6 +11,9 @@
  #include "base/strings/string_util.h"
  #include "third_party/blink/public/mojom/ai/ai_decision_model.mojom.h"
  
 +#define IsBlank IsBlank_decision_model_prompt_builder
++#define GetBooleanDescription GetBooleanDescription_decision_model_prompt_builder
 +
  namespace {
  
  // Formats boolean options as "true: yes" / "false: no" instead of the
-@@ -83,3 +85,5 @@
+@@ -77,3 +80,6 @@
    prompt += "\nReply with just the letter of the best option.";
    return prompt;
  }
 +
 +#undef IsBlank
++#undef GetBooleanDescription
 --- a/chrome/browser/context_hub/topics/topic_feedback_conversions.cc
 +++ b/chrome/browser/context_hub/topics/topic_feedback_conversions.cc
 @@ -14,6 +14,8 @@
@@ -5369,23 +5340,6 @@ index 9fc77e09a7..b41fa76422 100644
 +
 +#undef kTabVerticalPadding
 +#undef kFocusedHeadersGap
---- a/chrome/browser/ui/webui/organizer_panel/foreign_tabs_page_handler.cc
-+++ b/chrome/browser/ui/webui/organizer_panel/foreign_tabs_page_handler.cc
-@@ -29,6 +29,8 @@
- #include "ui/base/window_open_disposition.h"
- #include "url/gurl.h"
- 
-+#define GetLastActiveElapsedText GetLastActiveElapsedText_foreign_tabs_page_handler
-+
- namespace {
- 
- std::string GetLastActiveElapsedText(const base::Time& last_active_time) {
-@@ -173,3 +175,5 @@
- 
-   std::move(callback).Run(std::move(result));
- }
-+
-+#undef GetLastActiveElapsedText
 --- a/chrome/browser/extensions/api/developer_private/developer_private_functions.cc
 +++ b/chrome/browser/extensions/api/developer_private/developer_private_functions.cc
 @@ -2398,10 +2398,10 @@
@@ -5571,3 +5525,133 @@ index 9fc77e09a7..b41fa76422 100644
  #include "ui/base/l10n/l10n_util.h"
  #include "ui/base/mojom/menu_source_type.mojom.h"
  #include "ui/base/ui_base_features.h"
+--- a/chrome/common/extensions/api/sidebar/sidebar_info.cc
++++ b/chrome/common/extensions/api/sidebar/sidebar_info.cc
+@@ -24,7 +24,7 @@
+ 
+ namespace {
+ 
+-std::unique_ptr<SidebarInfo> ParseFromDictionary(const Extension& extension,
++std::unique_ptr<SidebarInfo> ParseFromDictionary_sidebar_info(const Extension& extension,
+                                                  std::u16string* error) {
+   SidebarManifestKeys manifest_keys;
+   if (!SidebarManifestKeys::ParseFromDictionary(
+@@ -58,6 +58,8 @@
+ 
+ }  // namespace
+ 
++#define ParseFromDictionary ParseFromDictionary_sidebar_info
++
+ SidebarInfo::SidebarInfo() = default;
+ 
+ SidebarInfo::~SidebarInfo() = default;
+@@ -93,3 +95,5 @@
+ }
+ 
+ }  // namespace extensions
++
++#undef ParseFromDictionary
+--- a/chrome/browser/actor/tools/get_screenshot_tool.cc
++++ b/chrome/browser/actor/tools/get_screenshot_tool.cc
+@@ -23,6 +23,8 @@
+ #include "content/public/browser/web_contents.h"
+ #include "url/gurl.h"
+ 
++#define ToActionResultCode ToActionResultCode_get_screenshot_tool
++
+ namespace actor {
+ 
+ namespace {
+@@ -194,3 +196,5 @@
+ }
+ 
+ }  // namespace actor
++
++#undef ToActionResultCode
+--- a/chrome/browser/ai/ai_language_model_decision_model.cc
++++ b/chrome/browser/ai/ai_language_model_decision_model.cc
+@@ -23,6 +23,8 @@
+ #include "mojo/public/cpp/bindings/pending_remote.h"
+ #include "third_party/blink/public/mojom/ai/model_streaming_responder.mojom.h"
+ 
++#define DecideError DecideError_ai_language_model_decision_model
++
+ namespace {
+ 
+ using ::on_device_model::mojom::InputPiece;
+@@ -456,3 +458,5 @@
+   }
+   MaybeStartNextDecide();
+ }
++
++#undef DecideError
+--- a/chrome/browser/readaloud/audio_generation/speech_synthesis_broker.cc
++++ b/chrome/browser/readaloud/audio_generation/speech_synthesis_broker.cc
+@@ -13,6 +13,8 @@
+ #include "components/optimization_guide/core/feature_registry/feature_keys.h"
+ #include "components/optimization_guide/core/model_quality/model_quality_log_entry.h"
+ 
++#define kServerResultHistogram kServerResultHistogram_speech_synthesis_broker
++
+ namespace readaloud {
+ 
+ namespace {
+@@ -154,3 +156,5 @@
+ }
+ 
+ }  // namespace readaloud
++
++#undef kServerResultHistogram
+--- a/chrome/browser/ui/views/tabs/groups/ephemeral_tab_group_promotion_bubble_view.cc
++++ b/chrome/browser/ui/views/tabs/groups/ephemeral_tab_group_promotion_bubble_view.cc
+@@ -50,6 +50,8 @@
+ #include "ui/views/view_utils.h"
+ #include "ui/views/widget/widget.h"
+ 
++#define GetControlInsets GetControlInsets_ephemeral_tab_group_promotion_bubble_view
++
+ namespace {
+ 
+ // Keeps the delegate alive for as long as its Widget. The property is
+@@ -331,3 +333,5 @@
+ ColorPickerView* EphemeralTabGroupPromotionBubbleView::color_selector() {
+   return views::AsViewClass<ColorPickerView>(color_selector_tracker_.view());
+ }
++
++#undef GetControlInsets
+--- a/chrome/browser/ui/webui/settings/search/security_section.cc
++++ b/chrome/browser/ui/webui/settings/search/security_section.cc
+@@ -25,6 +25,9 @@
+ #include "chrome/browser/ui/webui/settings/settings_secure_dns_handler.h"
+ #endif
+ 
++#define MakeItem MakeItem_security_section
++#define kPrivacyBreadcrumbs kPrivacyBreadcrumbs_security_section
++
+ namespace settings_search {
+ 
+ namespace {
+@@ -153,3 +156,6 @@
+ #endif
+ 
+ }  // namespace settings_search
++
++#undef MakeItem
++#undef kPrivacyBreadcrumbs
+--- a/chrome/browser/webauthn/gpm/gpm_browser_authenticator_controller.cc
++++ b/chrome/browser/webauthn/gpm/gpm_browser_authenticator_controller.cc
+@@ -45,6 +45,8 @@
+ #include "device/fido/public/fido_types.h"
+ #include "services/network/public/cpp/shared_url_loader_factory.h"
+ 
++#define ResetDeclinedBootstrappingCount ResetDeclinedBootstrappingCount_gpm_browser_authenticator_controller
++
+ namespace {
+ 
+ using Step = AuthenticatorRequestDialogModel::Step;
+@@ -542,3 +544,5 @@
+         /*gpm_pin_created=*/false, rp_id_);
+   }
+ }
++
++#undef ResetDeclinedBootstrappingCount
