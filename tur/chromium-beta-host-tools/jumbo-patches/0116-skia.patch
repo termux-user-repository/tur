@@ -1295,3 +1295,22 @@ index c7cf9f56f1..f91bae3051 100644
 +#undef cheap_distance
 +#undef SkFDot6UpShift
 +#undef cubic_delta_from_line
+--- a/third_party/skia/src/xml/SkXMLParser.cpp
++++ b/third_party/skia/src/xml/SkXMLParser.cpp
+@@ -23,6 +23,9 @@
+ #include <cstring>
+ #include <vector>
+ 
++#define sk_xml_current_line   sk_xml_current_line_SkXMLParser
++#define sk_xml_current_column sk_xml_current_column_SkXMLParser
++
+ // XML_SetHashSalt16Bytes() was added in Expat 2.8.0, which then deprecated
+ // XML_SetHashSalt(). System copies of Expat may be older.
+ #if XML_MAJOR_VERSION > 2 || (XML_MAJOR_VERSION == 2 && XML_MINOR_VERSION >= 8)
+@@ -291,3 +294,6 @@
+ void SkXMLParser::onStartElement(std::string_view elem, SkSpan<const Attribute> attributes) {}
+ void SkXMLParser::onEndElement(std::string_view elem) {}
+ void SkXMLParser::onText(std::string_view text) {}
++
++#undef sk_xml_current_line
++#undef sk_xml_current_column

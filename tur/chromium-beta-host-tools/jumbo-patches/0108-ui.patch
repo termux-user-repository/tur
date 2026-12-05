@@ -1888,15 +1888,6 @@ diff --git a/ui/views/widget/desktop_aura/desktop_window_tree_host_platform.cc b
 index 13fd65bff1..e2b4bc7afc 100644
 --- a/ui/views/widget/desktop_aura/desktop_window_tree_host_platform.cc
 +++ b/ui/views/widget/desktop_aura/desktop_window_tree_host_platform.cc
-@@ -351,7 +351,7 @@ void DesktopWindowTreeHostPlatform::OnActiveWindowChanged(bool active) {
-   // active bubble or an inactive bubble (e.g. one shown via ShowInactive()),
-   // forward it to the platform window so key events are routed correctly.
-   if (!base::FeatureList::IsEnabled(
--          features::kOzoneBubblesUsePlatformWidgets) ||
-+          ::features::kOzoneBubblesUsePlatformWidgets) ||
-       !active || IsActive()) {
-     return;
-   }
 @@ -861,7 +861,7 @@ void DesktopWindowTreeHostPlatform::SetFullscreen(bool fullscreen,
      return;
    }
@@ -2105,3 +2096,14 @@ index d6274d19a8..8c8df95282 100644
                                              : kMenuRadioEmptyOldIcon;
      const SkColor radio_icon_color = GetColorProvider()->GetColor(
          toggled ? ui::kColorRadioButtonForegroundChecked
+--- a/ui/views/widget/desktop_aura/desktop_window_tree_host_linux.cc
++++ b/ui/views/widget/desktop_aura/desktop_window_tree_host_linux.cc
+@@ -331,7 +331,7 @@
+   // Transfer Wayland subsurface activation within an already-active toplevel
+   // when a window inside an inactive host gains Aura activation.
+   if (!base::FeatureList::IsEnabled(
+-          features::kOzoneBubblesUsePlatformWidgets) ||
++          ::features::kOzoneBubblesUsePlatformWidgets) ||
+       !gained_active || IsActive() || !platform_window()) {
+     return;
+   }

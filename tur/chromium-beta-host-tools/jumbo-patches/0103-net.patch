@@ -51,15 +51,15 @@ index 3b66c31a70..1c22c437d5 100644
  import("//build/rust/rust_static_library.gni")
  import("//crypto/features.gni")
  import("//net/features.gni")
-@@ -146,7 +147,7 @@ proto_library("device_bound_sessions_storage_proto") {
-   sources = [ "device_bound_sessions/proto/storage.proto" ]
+@@ -247,7 +248,7 @@
+   }
  }
  
 -component("net") {
 +jumbo_component("net") {
+   configs += [ "//build/config/compiler:wglobal_constructors" ]
+ 
    sources = [
-     "base/address_family.cc",
-     "base/address_family.h",
 @@ -1127,6 +1128,9 @@ component("net") {
      "url_request/websocket_handshake_userdata_key.cc",
      "url_request/websocket_handshake_userdata_key.h",
@@ -931,16 +931,14 @@ index 5641bd744d..5581b9e7c6 100644
 +#undef IsEchEnabled
 --- a/net/device_bound_sessions/jwk_utils.cc
 +++ b/net/device_bound_sessions/jwk_utils.cc
-@@ -46,13 +46,15 @@
+@@ -46,11 +46,13 @@
  constexpr size_t kEcP256UncompressedPointLength =
      1 + 2 * kEcP256FieldElementLength;
  
 -std::string Base64UrlEncode(base::span<const uint8_t> input) {
 +std::string Base64UrlEncode_jwk_utils(base::span<const uint8_t> input) {
-   std::string output;
-   base::Base64UrlEncode(input, base::Base64UrlEncodePolicy::OMIT_PADDING,
-                         &output);
-   return output;
+   return base::Base64UrlEncode(input,
+                                base::Base64UrlEncodePolicy::OMIT_PADDING);
  }
  
 +#define Base64UrlEncode Base64UrlEncode_jwk_utils
@@ -948,7 +946,7 @@ index 5641bd744d..5581b9e7c6 100644
  }  // namespace
  
  std::optional<base::DictValue> CreateJwk(
-@@ -146,3 +148,5 @@
+@@ -104,3 +106,5 @@
  }
  
  }  // namespace net::device_bound_sessions
