@@ -1,0 +1,11 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -22,6 +22,8 @@ list(APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake/")
+ include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/SimutransVcpkgTriplet.cmake)
+ 
+ project(simutrans LANGUAGES C CXX)
++# Build as a standard Unix/X11 binary for Termux instead of an Android APK library
++set(ANDROID FALSE)
+ 
+ # Force C++14 everywhere
+ if(SIMUTRANS_STEAM_BUILT)

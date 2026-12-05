@@ -1,0 +1,347 @@
+--- a/src/simutrans/dataobj/environment.cc
++++ b/src/simutrans/dataobj/environment.cc
+@@ -22,7 +22,7 @@
+ std::string env_t::pak_dir;
+ std::string env_t::pak_name;
+ 
+-#ifndef __ANDROID__
++#ifndef __ANDROID_APK__
+ sint16 env_t::menupos = MENU_TOP;
+ bool env_t::single_toolbar_mode = false;
+ bool env_t::stack_toolbars = true;
+@@ -197,7 +197,7 @@
+ uint8 env_t::gui_player_color_dark = 1;
+ uint8 env_t::gui_player_color_bright = 4;
+ 
+-#ifdef __ANDROID__
++#ifdef __ANDROID_APK__
+ uint8 env_t::fontsize = 17;
+ #else
+ uint8 env_t::fontsize = 11;
+@@ -218,7 +218,7 @@
+ uint32 env_t::default_ai_construction_speed;
+ 
+ 
+-#ifdef __ANDROID__
++#ifdef __ANDROID_APK__
+ // autoshow keyboard on textinput
+ bool env_t::hide_keyboard = true;
+ #else
+@@ -365,7 +365,7 @@
+ 
+ 	language_names_iso = NULL;
+ 
+-#ifndef __ANDROID__
++#ifndef __ANDROID_APK__
+ 	menupos = MENU_TOP;
+ 	single_toolbar_mode = false;
+ 	stack_toolbars = true;
+--- a/src/simutrans/dataobj/pakset_downloader.cc
++++ b/src/simutrans/dataobj/pakset_downloader.cc
+@@ -21,7 +21,7 @@
+ 
+ #define USE_OWN_PAKINSTALL
+ 
+-#ifdef __ANDROID__
++#ifdef __ANDROID_APK__
+ // since the script does only work on few devices
+ #define USE_OWN_PAKINSTALL
+ 
+@@ -65,7 +65,7 @@
+ 		return true;
+ 	}
+ #else
+-#ifndef __ANDROID__
++#ifndef __ANDROID_APK__
+ 	return true;
+ #endif
+ 	// install with scripts does not work in Android
+@@ -99,7 +99,7 @@
+ 		param.append(env_t::install_dir);
+ 		param.append("get_pak.ps1 \"" );
+ #else
+-#ifndef __ANDROID__
++#ifndef __ANDROID_APK__
+ 		param.append( env_t::install_dir);
+ 		param.append("get_pak.sh \"");
+ #else
+@@ -252,7 +252,7 @@
+ 	return URLDownloadToFile(NULL, url, target, 0, NULL) == 0;
+ #endif
+ #else
+-#ifndef __ANDROID__
++#ifndef __ANDROID_APK__
+ 	char command[2048];
+ 	sprintf(command, "curl --progress-bar -L '%s' > '%s'", url, target);
+ 	return system(command) == 0;
+--- a/src/simutrans/gui/simwin.cc
++++ b/src/simutrans/gui/simwin.cc
+@@ -1965,7 +1965,7 @@
+ 	tool_hint_t hints[TOOL_MAX_HINTS];
+ 	uint8 hint_count = 0;
+ 
+-#ifndef __ANDROID__
++#ifndef __ANDROID_APK__
+ 	// Hints name keys to press, and that is only advice anyone can act on where
+ 	// there are keys to press. A touch-only device has neither Ctrl nor Shift,
+ 	// and its text keyboard is not a substitute: it is for typing, it covers the
+--- a/src/simutrans/music/fluidsynth.cc
++++ b/src/simutrans/music/fluidsynth.cc
+@@ -39,7 +39,7 @@
+ 	NULL
+ };
+ 
+-#ifdef __ANDROID__
++#ifdef __ANDROID_APK__
+ /* Fluidsynth on Android is too old and does not export some functions */
+ extern "C" int fluid_synth_all_notes_off(fluid_synth_t* synth, int chan);
+ #endif
+@@ -266,7 +266,7 @@
+ 	std::string fluidsynth_driver = "dsound";
+ #elif defined(__APPLE__) && __APPLE__
+ 	std::string fluidsynth_driver = "coreaudio";
+-#elif defined(__ANDROID__) && __ANDROID__
++#elif defined(__ANDROID_APK__) && __ANDROID_APK__
+ 	std::string fluidsynth_driver = "oboe";
+ #else
+ 	std::string fluidsynth_driver = "pulseaudio";
+--- a/src/simutrans/simmain.cc
++++ b/src/simutrans/simmain.cc
+@@ -708,7 +708,7 @@
+ 		env_t::default_settings.set_freeplay( true );
+ 	}
+ 
+-#ifdef __ANDROID__
++#ifdef __ANDROID_APK__
+ 	// always save and reload on Android
+ 	env_t::reload_and_save_on_quit = true;
+ #elif defined(STEAM_BUILT) && STEAM_BUILT != 0
+@@ -1003,7 +1003,7 @@
+ 	if(  !themes_ok  ) {
+ 		dr_chdir( env_t::base_dir );
+ 		dr_chdir( "themes" );
+-#ifndef __ANDROID__
++#ifndef __ANDROID_APK__
+ 		themes_ok = gui_theme_t::themes_init("themes.tab",true,false);
+ #else
+ 		themes_ok = gui_theme_t::themes_init("theme-large.tab", true, false);
+--- a/src/simutrans/sound/sdl2_sound.cc
++++ b/src/simutrans/sound/sdl2_sound.cc
+@@ -5,7 +5,7 @@
+ 
+ /// sdl-sound without SDL_mixer.dll
+ 
+-#if !defined __APPLE__ && !defined __ANDROID__
++#if !defined __APPLE__ && !defined __ANDROID_APK__
+ #include <SDL2/SDL.h>
+ #else
+ #include <SDL.h>
+--- a/src/simutrans/sys/clipboard_s2.cc
++++ b/src/simutrans/sys/clipboard_s2.cc
+@@ -11,7 +11,7 @@
+ #include "../dataobj/translator.h"
+ #include "../utils/unicode.h"
+ 
+-#if !defined __APPLE__ && !defined __ANDROID__
++#if !defined __APPLE__ && !defined __ANDROID_APK__
+ #include <SDL2/SDL.h>
+ #else
+ #include <SDL.h>
+--- a/src/simutrans/sys/simsys.cc
++++ b/src/simutrans/sys/simsys.cc
+@@ -50,7 +50,7 @@
+ #	if !defined __AMIGA__ && !defined __BEOS__
+ #		include <unistd.h>
+ #	endif
+-#	ifdef __ANDROID__
++#	ifdef __ANDROID_APK__
+ #       include "../utils/searchfolder.h"
+ 		/* The Android paths below are the one place outside the backend files where
+ 		 * common code calls SDL directly, so this file has to know which SDL is
+@@ -508,7 +508,7 @@
+ bool dr_set_basedir(const char * base_dir_arg, char * executable_path)
+ {
+ 	bool found_basedir = false;
+-#ifdef __ANDROID__
++#ifdef __ANDROID_APK__
+ 	found_basedir = check_and_set_dir( SDL_AndroidGetInternalStoragePath(), "Android Internal Storage", env_t::base_dir, "config/simuconf.tab");
+ #else
+ 	found_basedir = check_and_set_dir( base_dir_arg, "-set_basedir", env_t::base_dir, "config/simuconf.tab");
+@@ -609,7 +609,7 @@
+ 	BPath userDir;
+ 	find_directory(B_USER_DIRECTORY, &userDir);
+ 	sprintf(buffer, "%s/simutrans", userDir.Path());
+-#elif defined __ANDROID__
++#elif defined __ANDROID_APK__
+ 	buffer[0] = 0;
+ 	int state = SDL_AndroidGetExternalStorageState();
+ 	if (state & SDL_ANDROID_EXTERNAL_STORAGE_WRITE) {
+@@ -674,7 +674,7 @@
+ 	BPath userDir;
+ 	find_directory(B_USER_DIRECTORY, &userDir);
+ 	sprintf(buffer, "%s/simutrans/paksets", userDir.Path());
+-#elif defined __ANDROID__
++#elif defined __ANDROID_APK__
+ 	tstrncpy(buffer,SDL_AndroidGetExternalStoragePath(),lengthof(buffer));
+ #else
+ 	int maxlen = PATH_MAX + 22;
+@@ -722,7 +722,7 @@
+ 		"/boot/home/config/non-packaged/data/fonts/",
+ 		"~/config/non-packaged/data/fonts/",
+ 		"/boot/system/data/fonts/ttfonts/",
+-#elif defined __ANDROID__
++#elif defined __ANDROID_APK__
+ 		"/system/fonts/",
+ #else
+ 		"~/.fonts/",
+@@ -1471,7 +1471,7 @@
+ 	MessageBoxA(0, msg, "Fatal Error", MB_ICONEXCLAMATION);
+ #endif
+ 
+-#ifdef __ANDROID__
++#ifdef __ANDROID_APK__
+ 	dbg->error(__FUNCTION__, "%s", msg);
+ #endif
+ }
+--- a/src/simutrans/sys/simsys_s2.cc
++++ b/src/simutrans/sys/simsys_s2.cc
+@@ -3,7 +3,7 @@
+  * (see LICENSE.txt)
+  */
+ 
+-#if !defined __APPLE__ && !defined __ANDROID__
++#if !defined __APPLE__ && !defined __ANDROID_APK__
+ #include <SDL2/SDL.h>
+ #else
+ #include <SDL.h>
+@@ -149,7 +149,7 @@
+ sint32 y_scale = SCALE_NEUTRAL_Y;
+ 
+ // When using -autodpi, attempt to scale things on screen to this DPI value
+-#ifdef __ANDROID__
++#ifdef __ANDROID_APK__
+ #define TARGET_DPI (192)
+ #else
+ #define TARGET_DPI (96)
+@@ -193,7 +193,7 @@
+ 			DBG_MESSAGE("auto_dpi_scaling", "x=%i, y=%i", x_scale, y_scale);
+ 		}
+ 
+-#ifdef __ANDROID__
++#ifdef __ANDROID_APK__
+ 		// most Android are underpowered to run more than 1280 pixel horizontal
+ 		sint32 current_x = SCREEN_TO_TEX_X(mode.w);
+ 		if (current_x > MAX_AUTOSCALE_WIDTH) {
+@@ -470,7 +470,7 @@
+ 	// SDL2 only works with borderless fullscreen (SDL_WINDOW_FULLSCREEN_DESKTOP)
+ 	Uint32 flags = fullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : SDL_WINDOW_RESIZABLE;
+ 	flags |= SDL_WINDOW_ALLOW_HIGHDPI; // apparently needed for Apple retina displays
+-#ifdef __ANDROID__
++#ifdef __ANDROID_APK__
+ 	// needed for landscape apparently
+ 	flags |= SDL_WINDOW_RESIZABLE;
+ #endif
+--- a/src/simutrans/sys/simsys_s3.cc
++++ b/src/simutrans/sys/simsys_s3.cc
+@@ -163,7 +163,7 @@
+  * Android asks for twice the desktop figure, which is simsys_s2's value and
+  * not a preference: a phone is held at arm's length, so the same nominal DPI
+  * produces something far too large. */
+-#ifdef __ANDROID__
++#ifdef __ANDROID_APK__
+ #define TARGET_DPI (192)
+ #else
+ #define TARGET_DPI (96)
+@@ -175,7 +175,7 @@
+  * straight from DisplayMetrics.density, which Android defines as
+  * densityDpi/160. Treating that as 96 understates the display by exactly
+  * 160/96. */
+-#ifdef __ANDROID__
++#ifdef __ANDROID_APK__
+ #define CONTENT_SCALE_BASE_DPI (160.0f)
+ #else
+ #define CONTENT_SCALE_BASE_DPI (96.0f)
+@@ -309,7 +309,7 @@
+ 			DBG_MESSAGE("dr_set_screen_scale(SDL3)", "content scale %.2f -> x=%i, y=%i", scale, x_scale, y_scale);
+ 		}
+ 
+-#ifdef __ANDROID__
++#ifdef __ANDROID_APK__
+ 		/* Most Android devices are underpowered to run more than 1280 pixels
+ 		 * across, so simsys_s2 caps the auto scale there. Without this a modern
+ 		 * phone asks the software renderer for its full panel width. */
+@@ -697,7 +697,7 @@
+ 	 * up 2.6 times too large and soft. simsys_s2 asks for the same thing. */
+ 	SDL_WindowFlags flags = fullscreen ? SDL_WINDOW_FULLSCREEN : SDL_WINDOW_RESIZABLE;
+ 	flags |= SDL_WINDOW_HIGH_PIXEL_DENSITY;
+-#ifdef __ANDROID__
++#ifdef __ANDROID_APK__
+ 	// needed for landscape apparently
+ 	flags |= SDL_WINDOW_RESIZABLE;
+ #endif
+@@ -2134,7 +2134,7 @@
+  * SDL3 asks to be told. Restricted to Android on purpose: on Windows SDL3's
+  * SDL_main.h would rename main as well and take over the WinMain arrangement
+  * below, which is working and is not this cut's business. */
+-#ifdef __ANDROID__
++#ifdef __ANDROID_APK__
+ #include <SDL3/SDL_main.h>
+ #endif
+ 
+--- a/src/simutrans/utils/log.cc
++++ b/src/simutrans/utils/log.cc
+@@ -36,7 +36,7 @@
+ #  endif
+ #endif
+ 
+-#ifdef __ANDROID__
++#ifdef __ANDROID_APK__
+ #  include <android/log.h>
+ #  define  LOG_TAG    "com.simutrans"
+ #endif
+@@ -47,7 +47,7 @@
+ void log_t::pakset(const char* who, const char* format, ...)
+ {
+ // never spam the Android buffer
+-#if !defined(__ANDROID__) && !defined (MAKEOBJ) && !defined(NETTOOL)
++#if !defined(__ANDROID_APK__) && !defined (MAKEOBJ) && !defined(NETTOOL)
+ 	if (env_t::pakset_debug) {
+ 		va_list argptr;
+ 		va_start(argptr, format);
+@@ -99,7 +99,7 @@
+ 			::syslog(LOG_DEBUG, "Debug: %s\t%s", who, (const char *)msg);
+ 		}
+ #endif
+-#ifdef __ANDROID__
++#ifdef __ANDROID_APK__
+ 		__android_log_print(ANDROID_LOG_DEBUG, LOG_TAG, "Debug: %s\t%s", who, (const char *)msg);
+ #endif
+ 	}
+@@ -130,7 +130,7 @@
+ 			::syslog(LOG_INFO, "Message: %s\t%s", who, (const char *)msg);
+ 		}
+ #endif
+-#ifdef __ANDROID__
++#ifdef __ANDROID_APK__
+ 		__android_log_print(ANDROID_LOG_INFO, LOG_TAG, "Message: %s\t%s", who, (const char *)msg);
+ #endif
+ 	}
+@@ -161,7 +161,7 @@
+ 			::syslog(LOG_WARNING, "Warning: %s\t%s", who, (const char *)msg);
+ 		}
+ #endif
+-#ifdef __ANDROID__
++#ifdef __ANDROID_APK__
+ 		__android_log_print(ANDROID_LOG_WARN, LOG_TAG, "Warning: %s\t%s", who, (const char *)msg);
+ #endif
+ 	}
+@@ -196,7 +196,7 @@
+ 			::syslog(LOG_ERR, "ERROR: %s\t%s", who, (const char *)msg);
+ 		}
+ #endif
+-#ifdef __ANDROID__
++#ifdef __ANDROID_APK__
+ 		__android_log_print(ANDROID_LOG_ERROR, LOG_TAG, "ERROR: %s\t%s", who, (const char *)msg);
+ #endif
+ 	}
+

@@ -1,0 +1,47 @@
+--- a/src/simutrans/gui/loadsoundfont_frame.cc
++++ b/src/simutrans/gui/loadsoundfont_frame.cc
+@@ -100,8 +100,9 @@ bool loadsoundfont_frame_t::check_file(const char *filename, const char *)
+ void loadsoundfont_frame_t::fill_list()
+ {
+ 	add_path( ((std::string)env_t::base_dir + "music/").c_str() );
+-	add_path( "/usr/share/soundfonts/" );
+-	add_path( "/usr/share/sounds/sf2/" );
++	add_path( ((std::string)env_t::user_dir + "music/").c_str() );
++	add_path( "@TERMUX_PREFIX@/share/soundfonts/" );
++	add_path( "@TERMUX_PREFIX@/share/sounds/sf2/" );
+ 
+ 	if(  old_soundfontname.empty()  ) {
+ 		old_soundfontname = env_t::soundfont_filename;
+--- a/src/simutrans/music/fluidsynth.cc
++++ b/src/simutrans/music/fluidsynth.cc
+@@ -22,9 +22,9 @@ fluid_player_t* player;
+ // Predefined list of paths to search for soundfonts
+ static const char * default_sf_paths[] = {
+ 	/* RedHat/Fedora/Arch path */
+-	"/usr/share/soundfonts/",
++	"@TERMUX_PREFIX@/share/soundfonts/",
+ 	/* Debian/Ubuntu/OpenSUSE path */
+-	"/usr/share/sounds/sf2/",
++	"@TERMUX_PREFIX@/share/sounds/sf2/",
+ 	NULL
+ };
+ 
+@@ -295,12 +295,15 @@ bool dr_init_midi()
+ 	}
+ 
+ 	// User defined font first
+-	if(  dr_load_sf( env_t::soundfont_filename.c_str() ) || dr_load_sf( ((std::string)env_t::base_dir + "music/" + env_t::soundfont_filename).c_str() )  ) {
++	if(  dr_load_sf( env_t::soundfont_filename.c_str() ) ||
++	     dr_load_sf( ((std::string)env_t::base_dir + "music/" + env_t::soundfont_filename).c_str() ) ||
++	     dr_load_sf( ((std::string)env_t::user_dir + "music/" + env_t::soundfont_filename).c_str() )  ) {
+ 		return true;
+ 	}
+ 
+ 	// Bundled soundfonts second
+ 	for(  int i = 0;  default_sf_names[i];  i++  ) {
+-		if(  dr_load_sf( ((std::string)env_t::base_dir + "music/" + (std::string)default_sf_names[i] ).c_str() )  ) {
++		if(  dr_load_sf( ((std::string)env_t::base_dir + "music/" + (std::string)default_sf_names[i] ).c_str() ) ||
++		     dr_load_sf( ((std::string)env_t::user_dir + "music/" + (std::string)default_sf_names[i] ).c_str() )  ) {
+ 			return true;
+ 		}
+ 	}
