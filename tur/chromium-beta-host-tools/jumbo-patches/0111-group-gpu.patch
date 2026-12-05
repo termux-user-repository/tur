@@ -858,25 +858,6 @@ index 9f2b1befd4..d63f7a13d3 100644
 +#undef kStartCodePrefix
 +#undef kParamSetStartCodeSize
 +#undef IsAccessUnitBoundaryNal
-diff --git a/media/filters/media_file_checker.cc b/media/filters/media_file_checker.cc
-index 2e73f3b94e..52158ac426 100644
---- a/media/filters/media_file_checker.cc
-+++ b/media/filters/media_file_checker.cc
-@@ -22,6 +22,8 @@
- #include "media/filters/ffmpeg_glue.h"
- #include "media/filters/file_data_source.h"
- 
-+#define Decoder Decoder_MediaFileChecker
-+
- namespace media {
- 
- namespace {
-@@ -119,3 +121,5 @@ bool MediaFileChecker::Start(base::TimeDelta check_time) {
- }
- 
- }  // namespace media
-+
-+#undef Decoder
 diff --git a/media/media_options.gni b/media/media_options.gni
 index 5f0318f651..c5cfcafb2c 100644
 --- a/media/media_options.gni
@@ -1074,9 +1055,9 @@ index 2732eb3f88..69688009b2 100644
  
  import("//build/buildflag_header.gni")
 +import("//build/config/jumbo.gni")
+ import("//build/rust/rust_api_from_cpp.gni")
+ import("//build/rust/rust_static_library.gni")
  import("//mojo/public/tools/bindings/mojom.gni")
- import("//net/features.gni")
- import("//services/network/public/cpp/features.gni")
 @@ -43,7 +44,7 @@ blink_python_runner("make_generated_permissions_policy_features") {
    ]
  }
@@ -1445,3 +1426,20 @@ index 462f58b62b..9ee7a8df35 100644
 +#undef CanAccessDeviceFile
 +#undef DisableInProcessGpuVulkan
 +#undef MatchGLInfo
+--- a/gpu/command_buffer/service/passthrough_program_cache.cc
++++ b/gpu/command_buffer/service/passthrough_program_cache.cc
+@@ -23,6 +23,8 @@
+ #include "ui/gl/gl_display.h"
+ #include "ui/gl/gl_surface_egl.h"
+ 
++#define kMemoryConsumerName kMemoryConsumerName_passthrough_program_cache
++
+ namespace gpu {
+ namespace gles2 {
+ 
+@@ -343,3 +345,5 @@
+ 
+ }  // namespace gles2
+ }  // namespace gpu
++
++#undef kMemoryConsumerName

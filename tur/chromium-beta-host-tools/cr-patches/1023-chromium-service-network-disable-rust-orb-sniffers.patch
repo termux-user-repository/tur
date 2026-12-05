@@ -1,0 +1,113 @@
+This reverts https://github.com/chromium/chromium/commit/143c69541248793a65bd814fd6693e0ea7265668
+
+--- a/services/network/public/cpp/BUILD.gn
++++ b/services/network/public/cpp/BUILD.gn
+@@ -61,6 +61,14 @@
+   defines = [ "IS_NETWORK_CPP_IMPL" ]
+ }
+ 
++config("cpp_impl_enable_rust_api_from_cpp") {
++  visibility = [ ":*" ]
++  defines = []
++  if (enable_rust_api_from_cpp) {
++    defines += [ "IS_NETWORK_CPP_IMPL_ENABLE_RUST_API_FROM_CPP" ]
++  }
++}
++
+ source_set("orb_sniffers_headers") {
+   visibility = [ ":*" ]
+   sources = [ "orb/orb_sniffers.h" ]
+@@ -73,23 +81,29 @@
+   public_deps = [ ":orb_sniffers_headers" ]
+ }
+ 
+-rust_api_from_cpp("orb_sniffers_rs_api") {
+-  visibility = [ ":*" ]
+-  bindings_target = ":orb_sniffers_headers_impl"
+-  public_headers = [ "orb/orb_sniffers.h" ]
+-  root_namespaces = [ "network::orb" ]
+-}
++if (enable_rust_api_from_cpp) {
++  rust_api_from_cpp("orb_sniffers_rs_api") {
++    visibility = [ ":*" ]
++    bindings_target = ":orb_sniffers_headers_impl"
++    public_headers = [ "orb/orb_sniffers.h" ]
++    root_namespaces = [ "network::orb" ]
++  }
+ 
+-rust_static_library("orb_sniffers_rust") {
+-  crate_root = "orb/orb_sniffers.rs"
+-  sources = [ crate_root ]
+-  visibility = [ ":*" ]
+-  deps = [ ":orb_sniffers_rs_api" ]
+-  cpp_api_from_rust = {
+-    target_name = "orb_sniffers_rust_bindings"
+-    cpp_namespace = "network::orb::rust"
+-    h_out = "${target_gen_dir}/orb/orb_sniffers_rust.h"
+-    bindings_deps = [ ":orb_sniffers_rs_api" ]
++  rust_static_library("orb_sniffers_rust") {
++    crate_root = "orb/orb_sniffers.rs"
++    sources = [ crate_root ]
++    visibility = [ ":*" ]
++    deps = [ ":orb_sniffers_rs_api" ]
++    cpp_api_from_rust = {
++      target_name = "orb_sniffers_rust_bindings"
++      cpp_namespace = "network::orb::rust"
++      h_out = "${target_gen_dir}/orb/orb_sniffers_rust.h"
++      bindings_deps = [ ":orb_sniffers_rs_api" ]
++    }
++  }
++} else {
++  source_set("orb_sniffers_rust_bindings") {
++    visibility = [ ":*" ]
+   }
+ }
+ 
+--- a/services/network/public/cpp/orb/orb_sniffers.cc
++++ b/services/network/public/cpp/orb/orb_sniffers.cc
+@@ -15,7 +15,9 @@
+ #include "base/strings/string_util.h"
+ #include "base/strings/whitespace_constants.h"
+ #include "services/network/public/cpp/features.h"
++#ifdef IS_NETWORK_CPP_IMPL_ENABLE_RUST_API_FROM_CPP
+ #include "services/network/public/cpp/orb/orb_sniffers_rust.h"
++#endif
+ 
+ namespace network::orb {
+ 
+@@ -302,19 +304,35 @@
+ }
+ 
+ SniffingResult SniffForHTMLRust(std::string_view data) {
++#ifdef IS_NETWORK_CPP_IMPL_ENABLE_RUST_API_FROM_CPP
+   return rust::sniff_for_html(data);
++#else
++  return SniffForHTMLCpp(data);
++#endif
+ }
+ 
+ SniffingResult SniffForXMLRust(std::string_view data) {
++#ifdef IS_NETWORK_CPP_IMPL_ENABLE_RUST_API_FROM_CPP
+   return rust::sniff_for_xml(data);
++#else
++  return SniffForXMLCpp(data);
++#endif
+ }
+ 
+ SniffingResult SniffForJSONRust(std::string_view data) {
++#ifdef IS_NETWORK_CPP_IMPL_ENABLE_RUST_API_FROM_CPP
+   return rust::sniff_for_json(data);
++#else
++  return SniffForJSONCpp(data);
++#endif
+ }
+ 
+ SniffingResult SniffForFetchOnlyResourceRust(std::string_view data) {
++#ifdef IS_NETWORK_CPP_IMPL_ENABLE_RUST_API_FROM_CPP
+   return rust::sniff_for_fetch_only_resource(data);
++#else
++  return SniffForFetchOnlyResourceCpp(data);
++#endif
+ }
+ 
+ }  // namespace internal

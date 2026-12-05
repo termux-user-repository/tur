@@ -88,15 +88,7 @@ diff --git a/content/browser/BUILD.gn b/content/browser/BUILD.gn
 index 7b194eabd7..6fc6c1ae2e 100644
 --- a/content/browser/BUILD.gn
 +++ b/content/browser/BUILD.gn
-@@ -6,6 +6,7 @@ import("//base/allocator/partition_allocator/partition_alloc.gni")
- import("//build/buildflag_header.gni")
- import("//build/config/compiler/pgo/pgo.gni")
- import("//build/config/features.gni")
-+import("//build/config/jumbo.gni")
- import("//build/config/linux/pangocairo/pangocairo.gni")
- import("//build/config/ozone.gni")
- import("//build/config/ui.gni")
-@@ -98,7 +99,131 @@ if (is_ios) {
+@@ -109,7 +109,134 @@
    import("//build/config/apple/mobile_config.gni")  # For `target_platform`
  }
  
@@ -107,10 +99,13 @@ index 7b194eabd7..6fc6c1ae2e 100644
 +    "//content:content_implementation",
 +  ]
 +
++  public_deps = [
++    "//content/browser/devtools:protocol_sources",
++  ]
++
 +  deps = [
 +    "//base",
 +    "//content/browser/devtools:devtools_background_services_proto",
-+    "//content/browser/devtools:protocol_sources",
 +    "//content/common:buildflags",
 +    "//services/viz/privileged/mojom",
 +    "//third_party/blink/public/mojom:mojom_platform",
@@ -229,16 +224,15 @@ index 7b194eabd7..6fc6c1ae2e 100644
    # Only the public target should depend on this. All other targets (even
    # internal content ones) should depend on the public one.
    visibility = [
-@@ -210,8 +333,6 @@ source_set("browser") {
+@@ -220,7 +347,6 @@
      "//content/browser/cache_storage:cache_storage_proto",
      "//content/browser/content_index:content_index_proto",
      "//content/browser/cookie_store:cookie_store_proto",
 -    "//content/browser/devtools:devtools_background_services_proto",
--    "//content/browser/devtools:protocol_sources",
      "//content/browser/download:proto",
      "//content/browser/file_system_access:proto",
      "//content/browser/indexed_db:internals_mojo_bindings",
-@@ -381,6 +502,7 @@ source_set("browser") {
+@@ -393,13 +519,13 @@
      "//ui/webui/resources",
      "//v8",
      "//v8:v8_version",
@@ -246,7 +240,14 @@ index 7b194eabd7..6fc6c1ae2e 100644
    ]
  
    public_deps = [
-@@ -400,70 +524,6 @@ source_set("browser") {
+     "//base",
+     "//components/memory_pressure",
+     "//components/vrp_flags:buildflags",
+-    "//content/browser/devtools:protocol_sources",
+     "//content/browser/indexed_db",
+     "//ipc",
+     "//media/mojo/mojom:remoting",
+@@ -412,70 +538,6 @@
    ]
  
    sources = [
@@ -317,7 +318,7 @@ index 7b194eabd7..6fc6c1ae2e 100644
      "about_url_loader_factory.cc",
      "about_url_loader_factory.h",
      "accessibility/accessibility_tree_formatter_blink.cc",
-@@ -2381,6 +2441,12 @@ source_set("browser") {
+@@ -2410,6 +2472,12 @@
      "worker_host/worker_util.cc",
      "worker_host/worker_util.h",
    ]
@@ -330,7 +331,7 @@ index 7b194eabd7..6fc6c1ae2e 100644
  
    if (is_android) {
      sources += [
-@@ -2414,8 +2478,6 @@ source_set("browser") {
+@@ -2436,8 +2504,6 @@
      ]
  
      sources += [
@@ -339,7 +340,7 @@ index 7b194eabd7..6fc6c1ae2e 100644
        "devtools/protocol/bluetooth_emulation_handler.cc",
        "devtools/protocol/bluetooth_emulation_handler.h",
      ]
-@@ -2453,8 +2515,6 @@ source_set("browser") {
+@@ -2475,8 +2541,6 @@
  
    if (use_viz_debugger) {
      sources += [
@@ -348,16 +349,16 @@ index 7b194eabd7..6fc6c1ae2e 100644
        "devtools/protocol/visual_debugger_handler.cc",
        "devtools/protocol/visual_debugger_handler.h",
      ]
-@@ -2533,8 +2593,6 @@ source_set("browser") {
-     # TODO(crbug.com/470349523): Migrate more smart card files to use this flag.
-     defines += [ "ENABLE_SMART_CARD" ]
+@@ -2560,8 +2624,6 @@
+ 
+   if (enable_smart_card) {
      sources += [
 -      "$target_gen_dir/devtools/protocol/smart_card_emulation.cc",
 -      "$target_gen_dir/devtools/protocol/smart_card_emulation.h",
        "devtools/protocol/smart_card_emulation_handler.cc",
        "devtools/protocol/smart_card_emulation_handler.h",
-       "handwriting/handwriting_recognition_service_impl_cros.cc",
-@@ -2828,6 +2886,9 @@ source_set("browser") {
+       "smart_card/smart_card_histograms.cc",
+@@ -2858,6 +2920,9 @@
          "renderer_host/render_widget_host_view_tvos_uiview.h",
          "renderer_host/render_widget_host_view_tvos_uiview.mm",
        ]
@@ -367,7 +368,7 @@ index 7b194eabd7..6fc6c1ae2e 100644
      }
  
      frameworks += [ "IOSurface.framework" ]
-@@ -3311,6 +3372,12 @@ source_set("browser") {
+@@ -3352,6 +3417,12 @@
        "web_contents/web_contents_view_android.h",
      ]
  
@@ -380,7 +381,7 @@ index 7b194eabd7..6fc6c1ae2e 100644
      deps += [
        ":fontations_name_table_ffi",
        ":reflection_jni_headers",
-@@ -3343,9 +3410,6 @@ source_set("browser") {
+@@ -3384,9 +3455,6 @@
    } else {
      # Not Android.
      sources += [
@@ -390,7 +391,7 @@ index 7b194eabd7..6fc6c1ae2e 100644
        "ai/echo_ai_decision_model.cc",
        "ai/echo_ai_decision_model.h",
        "devtools/protocol/webauthn_handler.cc",
-@@ -3594,8 +3658,6 @@ source_set("browser") {
+@@ -3635,8 +3703,6 @@
  
    if (use_clang_profiling_inside_sandbox && chrome_pgo_phase == 1) {
      sources += [
@@ -1407,7 +1408,7 @@ diff --git a/content/browser/renderer_host/render_process_host_impl.cc b/content
 index c905e5535e..dbfc837c16 100644
 --- a/content/browser/renderer_host/render_process_host_impl.cc
 +++ b/content/browser/renderer_host/render_process_host_impl.cc
-@@ -538,10 +538,10 @@ bool HasEnoughMemoryForAnotherMainFrame(RenderProcessHost* host,
+@@ -533,10 +533,10 @@
        private_memory_footprint /
        std::max(main_frame_count, static_cast<size_t>(1));
    uint64_t process_memory_limit = base::saturated_cast<uint64_t>(
@@ -1420,7 +1421,7 @@ index c905e5535e..dbfc837c16 100644
    // Check that we have a factor of at least 1.
    if (frame_size_factor < 1.0f) {
      frame_size_factor = 1.0f;
-@@ -603,7 +603,7 @@ bool IsBelowReuseResourceThresholds(RenderProcessHost* host,
+@@ -598,7 +598,7 @@
      // If a threshold is specified, don't reuse `host` if it already hosts more
      // main frames (including BFCached and prerendered) than the threshold.
      size_t main_frame_threshold = base::checked_cast<size_t>(
@@ -1429,7 +1430,7 @@ index c905e5535e..dbfc837c16 100644
      if (main_frame_count >= main_frame_threshold) {
        return false;
      }
-@@ -708,7 +708,7 @@ bool IsEmptyRendererProcessesReuseAllowed() {
+@@ -703,7 +703,7 @@
      return false;
    }
    return base::FeatureList::IsEnabled(
@@ -1438,7 +1439,38 @@ index c905e5535e..dbfc837c16 100644
  }
  
  class SiteProcessCountTracker : public base::SupportsUserData::Data,
-@@ -1839,7 +1839,7 @@ RenderProcessHostImpl::~RenderProcessHostImpl() {
+@@ -943,7 +943,7 @@
+         return false;
+       }
+       if (base::FeatureList::IsEnabled(
+-              features::kPreferWarmRendererProcessAvoidPrewarmContention)) {
++              ::features::kPreferWarmRendererProcessAvoidPrewarmContention)) {
+         // Once a navigation commits (`DidCommitNavigation`), the process moves
+         // from `kPendingSiteProcessCountTrackerKey` into
+         // `kCommittedSiteProcessCountTrackerKey`, while the page continues
+@@ -1536,17 +1536,17 @@
+   // processes remains reasonable, and on Android the OS takes care of that.
+   // This has shown to have adversarial effects, so we fall back to desktop
+   // behavior for desktop-like form factors.
+-  if (base::FeatureList::IsEnabled(features::kRendererProcessLimitOnAndroid)) {
++  if (base::FeatureList::IsEnabled(::features::kRendererProcessLimitOnAndroid)) {
+     if (base::SysInfo::HasLargeProcessCountSupport() &&
+         base::FeatureList::IsEnabled(
+-            features::kHigherRendererProcessLimitOnAndroid)) {
++            ::features::kHigherRendererProcessLimitOnAndroid)) {
+       size_t memory_mib = base::SysInfo::AmountOfTotalPhysicalMemory().InMiB();
+       // Arbitrary, 200 for a 16GiB machine is not implausible for actual
+       // workloads.
+       return std::max(memory_mib / 80,
+-                      features::kRendererProcessLimitOnAndroidCount.Get());
++                      ::features::kRendererProcessLimitOnAndroidCount.Get());
+     }
+-    return features::kRendererProcessLimitOnAndroidCount.Get();
++    return ::features::kRendererProcessLimitOnAndroidCount.Get();
+   } else {
+     return std::numeric_limits<size_t>::max();
+   }
+@@ -1873,7 +1873,7 @@
    UnregisterHost(GetID());
  
    // Remove the cache handles for the client at teardown if relevant.
@@ -1447,16 +1479,7 @@ index c905e5535e..dbfc837c16 100644
            base::CommandLine::ForCurrentProcess())) {
      if (GetGpuDiskCacheFactorySingleton()) {
          gpu_client_->RemoveDiskCacheHandles();
-@@ -1873,7 +1873,7 @@ bool RenderProcessHostImpl::Init() {
-   // `chrome://top-chrome/` with other Top Chrome WebUIs. In this case, we
-   // cannot distinguish it by lock URL and must fallback to checking if it is a
-   // Top Chrome WebUI process in general.
--  if (features::kInitialWebUIUseSeparateProcess.Get()) {
-+  if (::features::kInitialWebUIUseSeparateProcess.Get()) {
-     is_initial_web_ui = GetContentClient()->browser()->IsInitialWebUIURL(
-         GetProcessLock().GetProcessLockURL());
-   } else {
-@@ -1958,7 +1958,7 @@ bool RenderProcessHostImpl::Init() {
+@@ -2000,7 +2000,7 @@
    // stored on the channels. Note that we also check if the factory is
    // initialized because in tests the factory may never have been initialized.
    if (!GetBrowserContext()->IsOffTheRecord() &&
@@ -1465,7 +1488,30 @@ index c905e5535e..dbfc837c16 100644
            base::CommandLine::ForCurrentProcess())) {
      if (auto* cache_factory = GetGpuDiskCacheFactorySingleton()) {
        for (const gpu::GpuDiskCacheType type : gpu::kGpuDiskCacheTypes) {
-@@ -3650,8 +3650,8 @@ bool RenderProcessHostImpl::IsForTopChromeWebUI() const {
+@@ -3637,19 +3637,19 @@
+   // inaccuracies or off-by-one errors.
+   if (base::SysInfo::AmountOfTotalPhysicalMemory() <=
+       base::MiB(base::saturated_cast<uint64_t>(
+-          features::kAndroidSpareRendererMemoryThreshold.Get()))) {
++          ::features::kAndroidSpareRendererMemoryThreshold.Get()))) {
+     return false;
+   }
+ 
+   bool android_spare_process_override = base::FeatureList::IsEnabled(
+-      features::kAndroidWarmUpSpareRendererWithTimeout);
++      ::features::kAndroidWarmUpSpareRendererWithTimeout);
+   if (!SiteIsolationPolicy::UseDedicatedProcessesForAllSites() &&
+       !android_spare_process_override) {
+     return false;
+   }
+ 
+   if (!base::FeatureList::IsEnabled(
+-          features::kSpareRendererForSitePerProcess) &&
++          ::features::kSpareRendererForSitePerProcess) &&
+       !android_spare_process_override) {
+     return false;
+   }
+@@ -3745,8 +3745,8 @@
  }
  
  bool RenderProcessHostImpl::ShouldSendGpuChannelEarly() const {
@@ -1476,7 +1522,7 @@ index c905e5535e..dbfc837c16 100644
            IsForTopChromeWebUI());
  }
  
-@@ -3684,8 +3684,8 @@ bool RenderProcessHostImpl::ShouldPauseChannelUntilProcessLaunched() {
+@@ -3779,8 +3779,8 @@
    }
  
    if (base::FeatureList::IsEnabled(
@@ -1484,10 +1530,10 @@ index c905e5535e..dbfc837c16 100644
 -    if (features::kSkipIPCChannelPausingForNonGuestsInternalWebUiOnly.Get()) {
 +          ::features::kSkipIPCChannelPausingForNonGuests)) {
 +    if (::features::kSkipIPCChannelPausingForNonGuestsInternalWebUiOnly.Get()) {
- #if !BUILDFLAG(IS_ANDROID)
        // Skip pausing if we're on initial WebUI, so return false in that case.
        return !IsForTopChromeWebUI();
-@@ -3794,7 +3794,7 @@ void RenderProcessHostImpl::AppendRendererCommandLine(
+     }
+@@ -3880,7 +3880,7 @@
      command_line->AppendSwitch(switches::kDisallowV8FeatureFlagOverrides);
    }
  
@@ -1496,7 +1542,16 @@ index c905e5535e..dbfc837c16 100644
      command_line->AppendSwitchASCII(
          blink::switches::kTouchTextSelectionStrategy,
          blink::switches::kTouchTextSelectionStrategy_Direction);
-@@ -5254,7 +5254,7 @@ bool RenderProcessHost::IsProcessLimitReached() {
+@@ -5229,7 +5229,7 @@
+   if (process_reuse_policy !=
+           ProcessReusePolicy::kReusePrerenderingProcessForMainFrame ||
+       !base::FeatureList::IsEnabled(
+-          features::kPreferWarmRendererProcessAvoidPrewarmContention)) {
++          ::features::kPreferWarmRendererProcessAvoidPrewarmContention)) {
+     tracker_keys.push_back(kPendingSiteProcessCountTrackerKey);
+   }
+ 
+@@ -5359,7 +5359,7 @@
      // users, as the experiment is configured with "starts_active" set to false
      // (meaning it only collects data from users who reach this code).
  #if !BUILDFLAG(IS_ANDROID)
@@ -1505,7 +1560,7 @@ index c905e5535e..dbfc837c16 100644
        // This is used for tests. To avoid changing test behaviors, don't
        // change the behavior when it is set.
        if (g_max_renderer_count_override) {
-@@ -5384,7 +5384,7 @@ RenderProcessHost* RenderProcessHostImpl::GetProcessHostForSiteInstance(
+@@ -5489,7 +5489,7 @@
      case ProcessReusePolicy::
          kReusePendingOrCommittedSiteWithMainFrameThreshold: {
        CHECK(base::FeatureList::IsEnabled(
@@ -1514,7 +1569,7 @@ index c905e5535e..dbfc837c16 100644
        [[fallthrough]];
      }
      case ProcessReusePolicy::kReusePrerenderingProcessForMainFrame: {
-@@ -5467,7 +5467,7 @@ RenderProcessHost* RenderProcessHostImpl::GetProcessHostForSiteInstance(
+@@ -5569,7 +5569,7 @@
      base::UmaHistogramBoolean(
          "BrowserRenderProcessHost.ExistingRendererIsInitializedAndNotDead",
          render_process_host->IsInitializedAndNotDead());
@@ -1523,6 +1578,15 @@ index c905e5535e..dbfc837c16 100644
        render_process_host->Init();
      }
    }
+@@ -6406,7 +6406,7 @@
+   if (process_reuse_policy !=
+           ProcessReusePolicy::kReusePrerenderingProcessForMainFrame ||
+       !base::FeatureList::IsEnabled(
+-          features::kPreferWarmRendererProcessAvoidPrewarmContention)) {
++          ::features::kPreferWarmRendererProcessAvoidPrewarmContention)) {
+     SiteProcessCountTracker* pending_tracker =
+         static_cast<SiteProcessCountTracker*>(
+             browser_context->GetUserData(kPendingSiteProcessCountTrackerKey));
 diff --git a/content/browser/renderer_host/render_process_host_impl_receiver_bindings.cc b/content/browser/renderer_host/render_process_host_impl_receiver_bindings.cc
 index 490eed63f5..149bc6de77 100644
 --- a/content/browser/renderer_host/render_process_host_impl_receiver_bindings.cc
@@ -1668,16 +1732,32 @@ diff --git a/content/browser/renderer_host/spare_render_process_host_manager_imp
 index 6b37bf8a97..335c088b0b 100644
 --- a/content/browser/renderer_host/spare_render_process_host_manager_impl.cc
 +++ b/content/browser/renderer_host/spare_render_process_host_manager_impl.cc
-@@ -232,7 +232,7 @@ size_t GetSpareRPHCount() {
-   if (base::SysInfo::AmountOfTotalPhysicalMemory() < base::GiBU(4)) {
-     return 1u;
+@@ -502,7 +502,7 @@
    }
--  return features::kMultipleSpareRPHsCount.Get();
-+  return ::features::kMultipleSpareRPHsCount.Get();
- }
  
- void LogAllocationContext(const std::string& source_uma_name,
-@@ -795,17 +795,17 @@ void SpareRenderProcessHostManagerImpl::PrepareForFutureRequests(
+ #if BUILDFLAG(IS_ANDROID)
+-  if (features::kAndroidSpareRendererKillWhenBackgrounded.Get() &&
++  if (::features::kAndroidSpareRendererKillWhenBackgrounded.Get() &&
+       is_app_backgroud_) {
+     no_spare_renderer_reason_ = NoSpareRendererReason::kOnceBackgrounded;
+     return nullptr;
+@@ -640,12 +640,12 @@
+   // not to break existing tests.
+   else if (allocation_context.source == ProcessAllocationSource::kTest) {
+     action = SpareProcessMaybeTakeAction::kSpareTaken;
+-  } else if (features::kAndroidSpareRendererOnlyForNavigation.Get() &&
++  } else if (::features::kAndroidSpareRendererOnlyForNavigation.Get() &&
+              !allocation_context.IsForNavigation()) {
+     action = SpareProcessMaybeTakeAction::kRefusedNonNavigation;
+   } else if (base::FeatureList::IsEnabled(
+-                 features::kAndroidWarmUpSpareRendererWithTimeout) &&
+-             features::kAndroidSpareRendererAddNavigationThrottle.Get() &&
++                 ::features::kAndroidWarmUpSpareRendererWithTimeout) &&
++             ::features::kAndroidSpareRendererAddNavigationThrottle.Get() &&
+              (!allocation_context.navigation_context.has_value() ||
+               allocation_context.navigation_context->stage !=
+                   ProcessAllocationNavigationStage::kBeforeNetworkRequest)) {
+@@ -773,17 +773,17 @@
    if (RenderProcessHostImpl::IsSpareProcessKeptAtAllTimes()) {
      std::optional<base::TimeDelta> timeout = std::nullopt;
      if (base::FeatureList::IsEnabled(
@@ -1700,7 +1780,7 @@ index 6b37bf8a97..335c088b0b 100644
        }
      }
      // Always keep around a spare process for the most recently requested
-@@ -1086,7 +1086,7 @@ bool SpareRenderProcessHostManagerImpl::
+@@ -944,7 +944,7 @@
  
  void SpareRenderProcessHostManagerImpl::OnApplicationStateChange(
      base::android::ApplicationState state) {
@@ -1747,19 +1827,6 @@ index 8b3d2987af..ac444418dd 100644
  }  // namespace content
 +
 +#undef kType
-diff --git a/content/browser/site_info.cc b/content/browser/site_info.cc
-index b9684172f7..47655e1d42 100644
---- a/content/browser/site_info.cc
-+++ b/content/browser/site_info.cc
-@@ -63,7 +63,7 @@ bool IsWebUIAndUsesTLDForProcessLockURL(const GURL& url) {
-   }
- 
- #if !BUILDFLAG(IS_ANDROID)
--  if (features::kInitialWebUIUseSeparateProcess.Get() &&
-+  if (::features::kInitialWebUIUseSeparateProcess.Get() &&
-       GetContentClient()->browser()->IsInitialWebUIURL(url)) {
-     // If initial WebUIs need to use a different process separate from other
-     // WebUIs, use the full URL for process lock instead of just the TLD.
 diff --git a/content/browser/webid/accounts_fetcher.cc b/content/browser/webid/accounts_fetcher.cc
 index 84351a4d4f..ec5b36e595 100644
 --- a/content/browser/webid/accounts_fetcher.cc
@@ -2229,3 +2296,20 @@ index 1af82fe37a..e31805ab25 100644
      return gfx::Size();
    }
    return kMinWindowSize;
+--- a/content/common/memory_coordinator/background_policy.cc
++++ b/content/common/memory_coordinator/background_policy.cc
+@@ -17,6 +17,8 @@
+ #include "content/public/common/memory_consumer_update.h"
+ #include "content/public/common/process_type.h"
+ 
++#define IsTargetConsumer IsTargetConsumer_background_policy
++
+ namespace content {
+ 
+ namespace {
+@@ -164,3 +166,5 @@
+ }
+ 
+ }  // namespace content
++
++#undef IsTargetConsumer
