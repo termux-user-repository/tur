@@ -1,0 +1,47 @@
+diff --git a/third_party/xla/third_party/tsl/tsl/platform/platform.h b/third_party/xla/third_party/tsl/tsl/platform/platform.h
+index ebc3173..87b1830 100644
+--- a/third_party/xla/third_party/tsl/tsl/platform/platform.h
++++ b/third_party/xla/third_party/tsl/tsl/platform/platform.h
+@@ -23,8 +23,12 @@ limitations under the License.
+     !defined(PLATFORM_POSIX_ANDROID) && !defined(PLATFORM_GOOGLE_ANDROID) && \
+     !defined(PLATFORM_WINDOWS)
+ 
++#if defined(__ANDROID__)
++#include <sys/cdefs.h>
++#endif
++
+ // Choose which platform we are on.
+-#if defined(ANDROID) || defined(__ANDROID__)
++#if (defined(ANDROID) || defined(__ANDROID__)) && !defined(__TERMUX__)
+ #define PLATFORM_POSIX_ANDROID
+ #define IS_MOBILE_PLATFORM
+ 
+diff --git a/third_party/xla/xla/tsl/platform/default/stacktrace.h b/third_party/xla/xla/tsl/platform/default/stacktrace.h
+index 61f5454..133825a 100644
+--- a/third_party/xla/xla/tsl/platform/default/stacktrace.h
++++ b/third_party/xla/xla/tsl/platform/default/stacktrace.h
+@@ -20,7 +20,8 @@ limitations under the License.
+ #include "tsl/platform/platform.h"
+ // clang-format on
+ 
+-#if !defined(IS_MOBILE_PLATFORM) && (defined(__clang__) || defined(__GNUC__))
++#if !defined(IS_MOBILE_PLATFORM) && !defined(__ANDROID__) && \
++    (defined(__clang__) || defined(__GNUC__))
+ #define TF_HAS_STACKTRACE
+ #endif
+ 
+diff --git a/third_party/xla/xla/tsl/platform/default/stacktrace_handler.cc b/third_party/xla/xla/tsl/platform/default/stacktrace_handler.cc
+index aee15df..73ef728 100644
+--- a/third_party/xla/xla/tsl/platform/default/stacktrace_handler.cc
++++ b/third_party/xla/xla/tsl/platform/default/stacktrace_handler.cc
+@@ -15,8 +15,8 @@ limitations under the License.
+ 
+ #include "tsl/platform/platform.h"
+ 
+-#if !defined(IS_MOBILE_PLATFORM) && defined(PLATFORM_POSIX) && \
+-    (defined(__clang__) || defined(__GNUC__))
++#if !defined(IS_MOBILE_PLATFORM) && !defined(__ANDROID__) && \
++    defined(PLATFORM_POSIX) && (defined(__clang__) || defined(__GNUC__))
+ #define TF_GENERATE_STACKTRACE
+ #endif
+ 

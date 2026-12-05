@@ -1,0 +1,79 @@
+diff --git a/third_party/xla/third_party/llvm/workspace.bzl b/third_party/xla/third_party/llvm/workspace.bzl
+index 9b5614a..78d6b74 100644
+--- a/third_party/xla/third_party/llvm/workspace.bzl
++++ b/third_party/xla/third_party/llvm/workspace.bzl
+@@ -23,6 +23,7 @@ def repo(name):
+             "//third_party/llvm:toolchains.patch",
+             "//third_party/llvm:zstd.patch",
+             "//third_party/llvm:lit_test.patch",
++            "//third_party/llvm:termux.patch",
+         ],
+         link_files = {"//third_party/llvm:run_lit.sh": "mlir/run_lit.sh"},
+     )
+diff --git a/third_party/xla/third_party/llvm/termux.patch b/third_party/xla/third_party/llvm/termux.patch
+new file mode 100644
+index 0000000..59a6d4d
+--- /dev/null
++++ b/third_party/xla/third_party/llvm/termux.patch
+@@ -0,0 +1,61 @@
++diff --git a/utils/bazel/llvm-project-overlay/llvm/config.bzl b/utils/bazel/llvm-project-overlay/llvm/config.bzl
++--- a/utils/bazel/llvm-project-overlay/llvm/config.bzl
+++++ b/utils/bazel/llvm-project-overlay/llvm/config.bzl
++@@ -29,15 +29,12 @@
++ posix_defines = [
++     "LLVM_ON_UNIX=1",
++-    "HAVE_BACKTRACE=1",
++-    "BACKTRACE_HEADER=<execinfo.h>",
++     r'LTDL_SHLIB_EXT=\".so\"',
++     r'LLVM_PLUGIN_EXT=\".so\"',
++     "LLVM_ENABLE_LLVM_EXPORT_ANNOTATIONS=1",
++     "LLVM_ENABLE_PLUGINS=1",
++     "LLVM_ENABLE_THREADS=1",
++     "HAVE_DEREGISTER_FRAME=1",
++     "HAVE_LIBPTHREAD=1",
++-    "HAVE_PTHREAD_GETNAME_NP=1",
++     "HAVE_PTHREAD_H=1",
++     "HAVE_PTHREAD_SETNAME_NP=1",
++     "HAVE_REGISTER_FRAME=1",
++diff --git a/utils/bazel/llvm-project-overlay/llvm/include/llvm/Config/config.h b/utils/bazel/llvm-project-overlay/llvm/include/llvm/Config/config.h
++--- a/utils/bazel/llvm-project-overlay/llvm/include/llvm/Config/config.h
+++++ b/utils/bazel/llvm-project-overlay/llvm/include/llvm/Config/config.h
++@@ -91,7 +91,7 @@
++ #define HAVE_FUTIMENS 1
++ 
++ /* Define to 1 if you have the `futimes' function. */
++-#define HAVE_FUTIMES 1
+++/* #undef HAVE_FUTIMES */
++ 
++ /* Define to 1 if you have the `getpagesize' function. */
++ #define HAVE_GETPAGESIZE 1
++@@ -118,7 +118,7 @@
++ #define HAVE_LIBPTHREAD 1
++ 
++ /* Define to 1 if you have the `pthread_getname_np' function. */
++-#define HAVE_PTHREAD_GETNAME_NP 1
+++/* #undef HAVE_PTHREAD_GETNAME_NP */
++ 
++ /* Define to 1 if you have the `pthread_setname_np' function. */
++ #define HAVE_PTHREAD_SETNAME_NP 1
++@@ -139,7 +139,7 @@
++ /* HAVE_MALLOC_ZONE_STATISTICS defined in Bazel */
++ 
++ /* Define to 1 if you have the `posix_spawn' function. */
++-#define HAVE_POSIX_SPAWN 1
+++/* #undef HAVE_POSIX_SPAWN */
++ 
++ /* Define to 1 if you have the `pread' function. */
++ #define HAVE_PREAD 1
++diff --git a/mlir/lib/ExecutionEngine/CRunnerUtils.cpp b/mlir/lib/ExecutionEngine/CRunnerUtils.cpp
++--- a/mlir/lib/ExecutionEngine/CRunnerUtils.cpp
+++++ b/mlir/lib/ExecutionEngine/CRunnerUtils.cpp
++@@ -152,7 +152,7 @@
++ extern "C" void *mlirAlignedAlloc(uint64_t alignment, uint64_t size) {
++ #ifdef _WIN32
++   return _aligned_malloc(size, alignment);
++-#elif defined(__APPLE__)
+++#elif defined(__APPLE__) || defined(__ANDROID__)
++   // aligned_alloc was added in MacOS 10.15. Fall back to posix_memalign to also
++   // support older versions.
++   void *result = nullptr;

@@ -1,0 +1,55 @@
+diff --git a/tensorflow/workspace2.bzl b/tensorflow/workspace2.bzl
+index 9415199..5adf010 100644
+--- a/tensorflow/workspace2.bzl
++++ b/tensorflow/workspace2.bzl
+@@ -210,7 +210,10 @@ def _tf_repositories():
+         name = "cpuinfo",
+         sha256 = "c0254ce97f7abc778dd2df0aaca1e0506dba1cd514fdb9fe88c07849393f8ef4",
+         strip_prefix = "cpuinfo-8a9210069b5a37dd89ed118a783945502a30a4ae",
+-        patch_file = ["//third_party/cpuinfo:cpuinfo_ppc64le_support.patch"],
++        patch_file = [
++            "//third_party/cpuinfo:cpuinfo_ppc64le_support.patch",
++            "//third_party/cpuinfo:cpuinfo_termux.patch",
++        ],
+         urls = tf_mirror_urls("https://github.com/pytorch/cpuinfo/archive/8a9210069b5a37dd89ed118a783945502a30a4ae.zip"),
+     )
+ 
+diff --git a/third_party/cpuinfo/cpuinfo_termux.patch b/third_party/cpuinfo/cpuinfo_termux.patch
+new file mode 100644
+index 0000000..ff31998
+--- /dev/null
++++ b/third_party/cpuinfo/cpuinfo_termux.patch
+@@ -0,0 +1,33 @@
++diff --git a/BUILD.bazel b/BUILD.bazel
++--- a/BUILD.bazel
+++++ b/BUILD.bazel
++@@ -132,7 +132,7 @@
++         ":linux_armhf": COMMON_SRCS + ARM_SRCS + LINUX_SRCS + LINUX_ARM32_SRCS,
++         ":linux_armv7a": COMMON_SRCS + ARM_SRCS + LINUX_SRCS + LINUX_ARM32_SRCS,
++         ":linux_armeabi": COMMON_SRCS + ARM_SRCS + LINUX_SRCS + LINUX_ARM32_SRCS,
++-        ":linux_aarch64": COMMON_SRCS + ARM_SRCS + LINUX_SRCS + LINUX_ARM64_SRCS,
+++        ":linux_aarch64": COMMON_SRCS + ARM_SRCS + LINUX_SRCS + LINUX_ARM64_SRCS + ANDROID_ARM_SRCS,
++         ":linux_mips64": COMMON_SRCS + LINUX_SRCS,
++         ":linux_riscv32": COMMON_SRCS + RISCV_SRCS + LINUX_SRCS + LINUX_RISCV_SRCS,
++         ":linux_riscv64": COMMON_SRCS + RISCV_SRCS + LINUX_SRCS + LINUX_RISCV_SRCS,
++diff --git a/src/log.c b/src/log.c
++--- a/src/log.c
+++++ b/src/log.c
++@@ -8,15 +8,15 @@
++ #else
++ #include <unistd.h>
++ #endif
++-#if defined(__ANDROID__)
+++#if defined(__ANDROID__) && !defined(__TERMUX__)
++ #include <android/log.h>
++ #endif
++ #if defined(__hexagon__)
++ #include <qurt_printf.h>
++ #endif
++ 
++ #ifndef CPUINFO_LOG_TO_STDIO
++-#if defined(__ANDROID__)
+++#if defined(__ANDROID__) && !defined(__TERMUX__)
++ #define CPUINFO_LOG_TO_STDIO 0
++ #else
++ #define CPUINFO_LOG_TO_STDIO 1
