@@ -1,0 +1,22 @@
+--- a/config.h
++++ b/config.h
+@@ -20,7 +20,7 @@
+ #endif
+ #endif
+ 
+-#ifdef __LINUX__
++#if defined(__LINUX__) || defined(__ANDROID__)
+ #include "linux-config.h"
+ #endif
+ 
+@@ -42,10 +42,6 @@
+ #include "html5-config.h"
+ #endif
+ 
+-#ifdef __ANDROID__
+-#include "android-config.h"
+-#endif
+-
+ #ifdef __IPHONEOS__
+ #include "ios-config.h"
+ #endif
