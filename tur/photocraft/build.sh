@@ -2,9 +2,9 @@ TERMUX_PKG_HOMEPAGE=https://getartcraft.com/apps/photocraft
 TERMUX_PKG_DESCRIPTION="An open-source, clean-room reimplementation of Adobe Photoshop in pure Rust"
 TERMUX_PKG_LICENSE="MIT, Apache-2.0"
 TERMUX_PKG_MAINTAINER="@termux-user-repository"
-TERMUX_PKG_VERSION="0.23.1"
+TERMUX_PKG_VERSION="0.24.0"
 TERMUX_PKG_SRCURL="https://github.com/storytold/photocraft/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=66786e5b1e88bff0a1f04ab5073be50faa7e65b3cdebcbd679e1837ff52a82c6
+TERMUX_PKG_SHA256=273c6b5ca1323f9f3637edd5e4321c60dc9c480fb86b50756bf82de5660793a7
 TERMUX_PKG_DEPENDS="libx11, libxcb, libxcursor, libxi, libxrandr, libxkbcommon, vulkan-loader-android, hicolor-icon-theme"
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_AUTO_UPDATE=true
@@ -34,6 +34,9 @@ termux_step_pre_configure() {
 		! -path './vendor/emath*' \
 		! -path './vendor/hayro*' \
 		! -path './vendor/krilla*' \
+		! -path './vendor/linesweeper*' \
+		! -path './vendor/vello*' \
+		! -path './vendor/vectorcraft*' \
 		-exec rm -rf '{}' \;
 
 	patch -p1 -d vendor/wayland-cursor <"$TERMUX_PKG_BUILDER_DIR/wayland-cursor-no-shm.diff"
