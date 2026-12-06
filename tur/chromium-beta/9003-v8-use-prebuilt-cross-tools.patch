@@ -1,23 +1,31 @@
 --- a/v8/BUILD.gn
 +++ b/v8/BUILD.gn
-@@ -2139,7 +2139,9 @@
+@@ -15,6 +15,7 @@
+ import("//build/config/mips.gni")
+ import("//build/config/riscv.gni")
+ import("//build/config/sanitizers/sanitizers.gni")
++import("//build/config/termux.gni")
+ import("//build/toolchain/kythe.gni")
+ import("//build_overrides/build.gni")
+ import("//third_party/icu/config.gni")
+@@ -2823,7 +2824,9 @@
        "tools/gcmole/:*",
      ]
  
-+if (false) {
++if (prebuilt_toolset_path == "") {
      deps = [ ":torque($toolchain)" ]
 +}
  
-     script = "tools/run.py"
- 
-@@ -2181,8 +2183,14 @@
+     if (is_msan) {
+       configs = [
+@@ -2865,8 +2868,14 @@
        ]
      }
  
-+if (false) {
++if (prebuilt_toolset_path == "") {
 +    arg0_prefix = "./"
 +} else {
-+    arg0_prefix = "@TERMUX_PREFIX@/opt/chromium-beta-host-tools/"
++    arg0_prefix = prebuilt_toolset_path + "/"
 +}
 +
      args = [
@@ -26,18 +34,18 @@
                get_label_info(":torque($toolchain)", "root_out_dir") + "/torque",
                root_build_dir),
        "-o",
-@@ -2343,9 +2351,18 @@
+@@ -3149,9 +3158,18 @@
  action("generate_bytecode_builtins_list") {
    script = "tools/run.py"
    outputs = [ "$target_gen_dir/builtins-generated/bytecodes-builtins-list.h" ]
-+if (false) {
++if (prebuilt_toolset_path == "") {
    deps = [ ":bytecode_builtins_list_generator($v8_generator_toolchain)" ]
 +}
 +
-+if (false) {
++if (prebuilt_toolset_path == "") {
 +  arg0_prefix = "./"
 +} else {
-+  arg0_prefix = "@TERMUX_PREFIX@/opt/chromium-beta-host-tools/"
++  arg0_prefix = prebuilt_toolset_path + "/"
 +}
 +
    args = [
@@ -46,11 +54,11 @@
              get_label_info(
                      ":bytecode_builtins_list_generator($v8_generator_toolchain)",
                      "root_out_dir") + "/bytecode_builtins_list_generator",
-@@ -2373,12 +2390,16 @@
-     suffix = "_$name"
+@@ -3258,12 +3276,16 @@
    }
+ 
    action("run_mksnapshot_" + name) {
-+if (false) {
++if (prebuilt_toolset_path == "") {
      deps = [ ":mksnapshot($v8_snapshot_toolchain)" ]
      if (v8_verify_deterministic_mksnapshot) {
        # We archive the snapshot executable when verifying snapshot
@@ -61,26 +69,26 @@
 +    deps = []
 +}
  
-     script = "tools/run.py"
- 
-@@ -2405,6 +2424,7 @@
+     if (is_msan) {
+       configs = [
+@@ -3301,6 +3323,7 @@
  
      args = []
  
-+if (false) {
++if (prebuilt_toolset_path == "") {
      if (v8_verify_deterministic_mksnapshot) {
        # Output redirection must be the first argument to run.py. We capture
        # output when verifying snapshot determinism for debugging.
-@@ -2415,9 +2435,16 @@
+@@ -3311,9 +3334,16 @@
        ]
        data += [ "$root_out_dir/mksnapshot_output${suffix}.log" ]
      }
 +}
 +
-+if (false) {
++if (prebuilt_toolset_path == "") {
 +    arg0_prefix = "./"
 +} else {
-+    arg0_prefix = "@TERMUX_PREFIX@/opt/chromium-beta-host-tools/"
++    arg0_prefix = prebuilt_toolset_path + "/"
 +}
  
      args += [
@@ -89,11 +97,11 @@
                                          "root_out_dir") + "/mksnapshot",
                           root_build_dir),
        "--turbo_instruction_scheduling",
-@@ -7458,14 +7485,22 @@
+@@ -8864,14 +8894,22 @@
  
      script = "tools/run.py"
  
-+if (false) {
++if (prebuilt_toolset_path == "") {
      deps = [ ":gen-regexp-special-case($v8_generator_toolchain)" ]
 +}
  
@@ -101,10 +109,10 @@
  
      outputs = [ output_file ]
  
-+if (false) {
++if (prebuilt_toolset_path == "") {
 +    arg0_prefix = "./"
 +} else {
-+    arg0_prefix = "@TERMUX_PREFIX@/opt/chromium-beta-host-tools/"
++    arg0_prefix = prebuilt_toolset_path + "/"
 +}
 +
      args = [
