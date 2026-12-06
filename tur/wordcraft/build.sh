@@ -2,9 +2,9 @@ TERMUX_PKG_HOMEPAGE=https://getartcraft.com/apps/wordcraft
 TERMUX_PKG_DESCRIPTION="An open-source, clean-room word processor in pure Rust"
 TERMUX_PKG_LICENSE="MIT, Apache-2.0"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="0.19.1"
+TERMUX_PKG_VERSION="0.20.0"
 TERMUX_PKG_SRCURL="https://github.com/storytold/wordcraft/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=0803595a9a6cf24f13891558c4b5f83232beb2c230d7a3174379b04fcef520bf
+TERMUX_PKG_SHA256=20c8bfc0590a8eade64ef6162e7c5e6ec3408e588d7238e2217d665f568c7b1b
 TERMUX_PKG_DEPENDS="libx11, libxcb, libxcursor, libxi, libxrandr, libxkbcommon, vulkan-loader-android, hicolor-icon-theme"
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_AUTO_UPDATE=true
@@ -34,6 +34,9 @@ termux_step_pre_configure() {
 		! -path './vendor/emath*' \
 		! -path './vendor/hayro*' \
 		! -path './vendor/krilla*' \
+		! -path './vendor/linesweeper*' \
+		! -path './vendor/vectorcraft*' \
+		! -path './vendor/harfbuzz*' \
 		-exec rm -rf '{}' \;
 
 	patch -p1 -d vendor/wayland-cursor <"$TERMUX_PKG_BUILDER_DIR/wayland-cursor-no-shm.diff"
@@ -56,6 +59,8 @@ termux_step_pre_configure() {
 			-e "s|libxkbcommon-x11.so.0|libxkbcommon-x11.so|g" \
 			-e "s|libxcb.so.1|libxcb.so|g"
 
+	sed -i 's|target_os = "android", ||g' vendor/craft-platform/Cargo.toml
+
 	for d in vendor/egui vendor/egui-* vendor/egui_* vendor/eframe vendor/epaint* vendor/emath vendor/ecolor; do
 		[ -d "$d" ] || continue
 		crate="$(basename "$d")"
@@ -73,10 +78,25 @@ termux_step_pre_configure() {
 		i=$((i + 1))
 		echo "sctk_patch_$i = { path = \"./$d\", package = \"smithay-client-toolkit\" }" >>Cargo.toml
 	done
+	local craft_rev
+	craft_rev="$(sed -n 's/^craft = .*rev = "\([^"]*\)".*/\1/p' Cargo.toml)"
+	[ -n "$craft_rev" ] || termux_error_exit "Cannot determine the craft-libs revision"
+	sed -i -E \
+		-e "s|^path = \"\.\./[^\"/]+\"$|git = \"https://github.com/storytold/craft-libs\"\nrev = \"$craft_rev\"|" \
+		-e "s|path = \"\.\./[^\"/]+\"|git = \"https://github.com/storytold/craft-libs\", rev = \"$craft_rev\"|g" \
+		vendor/craft-platform/Cargo.toml
+	echo '[patch."https://github.com/storytold/craft-libs"]' >>Cargo.toml
+	echo 'craft-platform = { path = "./vendor/craft-platform" }' >>Cargo.toml
 }
 
 termux_step_make() {
 	termux_setup_rust
+
+	if [[ "$TERMUX_ON_DEVICE_BUILD" == "false" ]]; then
+		export HOST_CXX=g++ HOST_CXXFLAGS="-O2"
+		export "CXXFLAGS_${CARGO_TARGET_NAME//-/_}=${CXXFLAGS-}"
+		unset CXXFLAGS
+	fi
 
 	cargo build \
 		--package wordcraft \
