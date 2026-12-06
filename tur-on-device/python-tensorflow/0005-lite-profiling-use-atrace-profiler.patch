@@ -1,0 +1,13 @@
+diff --git a/tensorflow/lite/profiling/BUILD b/tensorflow/lite/profiling/BUILD
+index 49d62f0..1ee2d2c 100644
+--- a/tensorflow/lite/profiling/BUILD
++++ b/tensorflow/lite/profiling/BUILD
+@@ -95,7 +95,7 @@ cc_library(
+         # copybara:uncomment_end
+         "//tensorflow:android": [":atrace_profiler"],
+         "//tensorflow:ios": [":signpost_profiler"],
+-        "//conditions:default": [],
++        "//conditions:default": [":atrace_profiler"],
+     }),
+ )
+ 

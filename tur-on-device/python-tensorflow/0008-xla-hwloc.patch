@@ -1,0 +1,36 @@
+diff --git a/third_party/xla/third_party/hwloc/hwloc.BUILD b/third_party/xla/third_party/hwloc/hwloc.BUILD
+index b4c5990..3fe57ef 100644
+--- a/third_party/xla/third_party/hwloc/hwloc.BUILD
++++ b/third_party/xla/third_party/hwloc/hwloc.BUILD
+@@ -19,6 +19,7 @@ COMMON_INCLUDE_COPTS = [
+ 
+ DISABLE_WARNINGS_COPTS = [
+     "-Wno-vla",
++    "-Wno-unused-result",
+ ]
+ 
+ VAR_SETTINGS_COPTS = [
+@@ -64,11 +65,11 @@ _INCLUDE_PRIVATE_HWLOC_AUTOIGEN_CONFIG_H_COMMON_SUBS = {
+     "#undef HAVE_DECL_FABSF": "#define HAVE_DECL_FABSF 1",
+     "#undef HAVE_DECL_GETEXECNAME": "#define HAVE_DECL_GETEXECNAME 0",
+     "#undef HAVE_DECL_GETMODULEFILENAME": "#define HAVE_DECL_GETMODULEFILENAME 0",
+-    "#undef HAVE_DECL_GETPROGNAME": "#define HAVE_DECL_GETPROGNAME 0",
++    "#undef HAVE_DECL_GETPROGNAME": "#define HAVE_DECL_GETPROGNAME 1",
+     "#undef HAVE_DECL_HW_NCPU": "#define HAVE_DECL_HW_NCPU 0",
+     "#undef HAVE_DECL_MODFF": "#define HAVE_DECL_MODFF 1",
+-    "#undef HAVE_DECL_PTHREAD_GETAFFINITY_NP": "#define HAVE_DECL_PTHREAD_GETAFFINITY_NP 1",
+-    "#undef HAVE_DECL_PTHREAD_SETAFFINITY_NP": "#define HAVE_DECL_PTHREAD_SETAFFINITY_NP 1",
++    "#undef HAVE_DECL_PTHREAD_GETAFFINITY_NP": "#define HAVE_DECL_PTHREAD_GETAFFINITY_NP 0",
++    "#undef HAVE_DECL_PTHREAD_SETAFFINITY_NP": "#define HAVE_DECL_PTHREAD_SETAFFINITY_NP 0",
+     "#undef HAVE_DECL_RUNNING_ON_VALGRIND": "#define HAVE_DECL_RUNNING_ON_VALGRIND 0",
+     "#undef HAVE_DECL_SCHED_GETCPU": "#define HAVE_DECL_SCHED_GETCPU 1",
+     "#undef HAVE_DECL_SNPRINTF": "#define HAVE_DECL_SNPRINTF 1",
+@@ -202,7 +203,7 @@ _INCLUDE_PRIVATE_HWLOC_AUTOIGEN_CONFIG_H_CUDA_SUBS = {
+ }
+ 
+ _INCLUDE_PRIVATE_HWLOC_AUTOIGEN_CONFIG_H_LINUX_SUBS = {
+-    "#undef HAVE_PROGRAM_INVOCATION_NAME": "#define HAVE_PROGRAM_INVOCATION_NAME 1",
++    "#undef HAVE_PROGRAM_INVOCATION_NAME": "#define HAVE_PROGRAM_INVOCATION_NAME 0",
+     "#undef HWLOC_LINUX_SYS": "#define HWLOC_LINUX_SYS 1",
+ }
+ 
