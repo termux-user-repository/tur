@@ -3,11 +3,11 @@ TERMUX_PKG_DESCRIPTION="A compatibility layer for running Windows programs"
 TERMUX_PKG_LICENSE="LGPL-2.1"
 TERMUX_PKG_LICENSE_FILE="LICENSE, NOTICES.md, COPYING.LIB"
 TERMUX_PKG_MAINTAINER="@termux-user-repository"
-TERMUX_PKG_VERSION="11.23"
+TERMUX_PKG_VERSION="12.0~rc1"
 _REAL_VERSION="${TERMUX_PKG_VERSION/\~/-}"
 _VERSION_FOLDER="$(test "${_REAL_VERSION:3:1}" = 0 && echo ${_REAL_VERSION:0:4} || echo ${_REAL_VERSION:0:3}x)"
 TERMUX_PKG_SRCURL=https://dl.winehq.org/wine/source/${_VERSION_FOLDER}/wine-$_REAL_VERSION.tar.xz
-TERMUX_PKG_SHA256=b3eeee8837383b3eefb65e5b95851a2568d1dc54702cb100207dd0082b1a227f
+TERMUX_PKG_SHA256=1ed95bd2335f6c8d576132bdb7b8c98db389085cf56d718ca875a8c3b2381508
 TERMUX_PKG_DEPENDS="fontconfig, freetype, krb5, libandroid-spawn, libc++, libgmp, libgnutls, libxcb, libxcomposite, libxcursor, libxfixes, libxrender, opengl, pulseaudio, sdl2 | sdl2-compat, vulkan-loader, xorg-xrandr"
 TERMUX_PKG_ANTI_BUILD_DEPENDS="sdl2-compat, vulkan-loader"
 TERMUX_PKG_BUILD_DEPENDS="libandroid-spawn-static, vulkan-loader-generic"
@@ -103,10 +103,6 @@ termux_pkg_auto_update() {
 	if [[ "${latest_tag}" == "${_REAL_VERSION}" ]]; then
 		echo "INFO: No update needed. Already at version '${_REAL_VERSION}'."
 		return
-	fi
-
-	if [ "${latest_tag/-/\~}" != "${latest_tag}" ]; then
-		latest_tag="${latest_tag/-/\~}"
 	fi
 
 	termux_pkg_upgrade_version "${latest_tag}"
