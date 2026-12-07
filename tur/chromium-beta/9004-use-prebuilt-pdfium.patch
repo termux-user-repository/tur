@@ -1,6 +1,14 @@
 --- a/third_party/pdfium/BUILD.gn
 +++ b/third_party/pdfium/BUILD.gn
-@@ -231,7 +231,31 @@
+@@ -4,6 +4,7 @@
+ 
+ import("//build/config/clang/clang.gni")
+ import("//build/config/gclient_args.gni")
++import("//build/config/termux.gni")
+ import("//testing/test.gni")
+ import("pdfium.gni")
+ 
+@@ -227,7 +228,36 @@
    ]
  }
  
@@ -14,6 +22,11 @@
 +      "//third_party/pdfium/core/fxcodec:pdfium_rust_png_ffi",
 +    ]
 +  }
++  if (pdf_enable_fontations) {
++    public_deps += [
++      "//third_party/pdfium/core/fxge:skrifa_cxx",
++    ]
++  }
 +
 +  public_configs = [
 +    ":pdfium_public_config",
@@ -23,7 +36,7 @@
 +
 +config("pdfium_prebuilt") {
 +  lib_dirs = [ ]
-+  libs = [ "@TERMUX_PREFIX@/opt/chromium-beta-host-tools/obj/third_party/pdfium/libpdfium.a" ]
++  libs = [ prebuilt_toolset_path + "/obj/third_party/pdfium/libpdfium.a" ]
 +
 +  configs = [ ":pdfium_public_config" ]
 +  visibility = [ ":pdfium" ]
