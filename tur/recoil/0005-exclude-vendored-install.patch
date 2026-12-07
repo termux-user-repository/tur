@@ -1,0 +1,47 @@
+--- a/rts/lib/CMakeLists.txt
++++ b/rts/lib/CMakeLists.txt
+@@ -151,12 +151,12 @@
+ set(SIMDJSON_ENABLE_THREADS     OFF CACHE BOOL "forced by Recoil build env" FORCE)
+ set(SIMDJSON_EXCEPTIONS     ON CACHE BOOL "forced by Recoil build env" FORCE)
+-ADD_SUBDIRECTORY(simdjson)
++ADD_SUBDIRECTORY(simdjson EXCLUDE_FROM_ALL)
+ 
+ # fastgltf
+ set(FASTGLTF_COMPILE_AS_CPP20 ON CACHE BOOL "forced by Recoil build env" FORCE)
+ set(FASTGLTF_USE_64BIT_FLOAT OFF CACHE BOOL "forced by Recoil build env" FORCE)
+ set(FASTGLTF_USE_CUSTOM_SMALLVECTOR OFF CACHE BOOL "forced by Recoil build env" FORCE)
+-ADD_SUBDIRECTORY(fastgltf)
++ADD_SUBDIRECTORY(fastgltf EXCLUDE_FROM_ALL)
+ 
+ ADD_SUBDIRECTORY(squish)
+ ADD_SUBDIRECTORY(rg-etc1)
+@@ -178,7 +178,7 @@
+ # raw malloc have to be used with care.
+ option(TRACY_PROFILE_MEMORY "Profile memory allocations" OFF)
+ 
+-add_subdirectory(tracy)
++add_subdirectory(tracy EXCLUDE_FROM_ALL)
+ 
+ if (TRACY_ENABLE)
+ 	option(RMLUI_TRACY_PROFILING "Enable RmlUi profiling with Tracy." ON)
+@@ -199,10 +199,10 @@
+ string(REPLACE "-fsingle-precision-constant" "" NEW_CMAKE_FLAGS ${CMAKE_CXX_FLAGS})
+ set(SAVED_CMAKE_FLAGS ${CMAKE_CXX_FLAGS})
+ set(CMAKE_CXX_FLAGS ${NEW_CMAKE_FLAGS})
+-add_subdirectory(lunasvg)
++add_subdirectory(lunasvg EXCLUDE_FROM_ALL)
+ set(CMAKE_CXX_FLAGS ${SAVED_CMAKE_FLAGS})
+ 
+-add_subdirectory(RmlUi)
++add_subdirectory(RmlUi EXCLUDE_FROM_ALL)
+ if (CMAKE_CXX_COMPILER_ID MATCHES "GNU" AND TARGET rmlui_core)
+ 	# Known GCC-only -Warray-bounds false positive in vendored RmlUi at -O2+.
+ 	# Fixed in GCC 14 -- retest dropping this once CI is off GCC 13.
+--- a/tools/pr-downloader/src/lib/CMakeLists.txt
++++ b/tools/pr-downloader/src/lib/CMakeLists.txt
+@@ -2,4 +2,4 @@
+ add_subdirectory(base64)
+ add_subdirectory(md5)
+ add_subdirectory(sha1)
+-add_subdirectory(readerwriterqueue)
++add_subdirectory(readerwriterqueue EXCLUDE_FROM_ALL)

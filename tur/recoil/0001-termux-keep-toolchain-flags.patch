@@ -1,0 +1,21 @@
+--- a/tools/CMakeLists.txt
++++ b/tools/CMakeLists.txt
+@@ -12,11 +12,13 @@ if    (IS_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/dirchange)
+ endif (IS_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/dirchange)
+ 
+ # TODO: Clean this mess up together with other CMake refactoring.
+-set(CMAKE_CXX_FLAGS "")
+-set(CMAKE_C_FLAGS "")
+-set(CMAKE_MODULE_LINKER_FLAGS "")
+-set(CMAKE_SHARED_LINKER_FLAGS "")
+-set(CMAKE_EXE_LINKER_FLAGS "")
++if(NOT ANDROID)
++	set(CMAKE_CXX_FLAGS "")
++	set(CMAKE_C_FLAGS "")
++	set(CMAKE_MODULE_LINKER_FLAGS "")
++	set(CMAKE_SHARED_LINKER_FLAGS "")
++	set(CMAKE_EXE_LINKER_FLAGS "")
++endif()
+ # This block is needed only because we need to clean global compile flags above
+ # for pr-downloader as we don't want to inherit everything that engine uses.
+ if(PREFER_STATIC_LIBS OR MINGW)

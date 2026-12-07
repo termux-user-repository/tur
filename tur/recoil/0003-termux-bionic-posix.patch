@@ -1,0 +1,79 @@
+--- a/rts/System/Platform/Linux/CpuTopology.cpp
++++ b/rts/System/Platform/Linux/CpuTopology.cpp
+@@ -94,10 +94,16 @@ static void pin_thread_to_cpu(int cpu) {
+ 	CPU_ZERO(&mask);
+ 	CPU_SET(cpu, &mask);
+ 
++#ifdef __ANDROID__
++	if (sched_setaffinity(gettid(), sizeof(mask), &mask) != 0) {
++		perror("sched_setaffinity");
++	}
++#else
+ 	pthread_t thread = pthread_self();
+ 	if (pthread_setaffinity_np(thread, sizeof(mask), &mask) != 0) {
+ 		perror("pthread_setaffinity_np");
+ 	}
++#endif
+ }
+ 
+ // Get thread siblings for a CPU
+--- a/rts/System/Platform/Linux/ThreadSupport.cpp
++++ b/rts/System/Platform/Linux/ThreadSupport.cpp
+@@ -87,11 +87,18 @@ static void ThreadSIGUSR1Handler(int signum, siginfo_t* info, void* pCtx)
+ 	LOG_L(L_DEBUG, "[%s][1]", __func__);
+ 
+ 	// Fill in ucontext_t structure before locking, this allows stack walking...
++#ifdef __ANDROID__
++	if (pCtx != nullptr)
++		localThreadControls->ucontext = *static_cast<ucontext_t*>(pCtx);
++	else
++		memset(&(localThreadControls->ucontext), 0, sizeof(localThreadControls->ucontext));
++#else
+ 	const int err = getcontext(&(localThreadControls->ucontext));
+ 
+ 	if (err != 0) {
+ 		LOG_L(L_ERROR, "[%s] couldn't get thread context within suspend signal handler: %s", __func__, strerror(err));
+ 		return;
+ 	}
++#endif
+ 
+ 	// Change the "running" flag to false. Note that we don't own a lock on the suspend mutex, but in order to get here,
+--- a/rts/System/MemoryOverride.cpp
++++ b/rts/System/MemoryOverride.cpp
+@@ -73,7 +73,16 @@ void* aligned_alloc(size_t alignment, size_t size)
+ 		size = (size + alignment - 1) & ~(alignment - 1);  // bitwise round-up
+ 		assert(std::has_single_bit(alignment)); // assumption
+ 		assert(size % alignment == 0); // intention
++#ifdef __ANDROID__
++		void* ptr = nullptr;
++		if (alignment < sizeof(void*))
++			alignment = sizeof(void*);
++		if (posix_memalign(&ptr, alignment, size) != 0)
++			return nullptr;
++		return ptr;
++#else
+ 		return std::aligned_alloc(alignment, size);
++#endif
+ 	#endif
+ #endif
+ }
+--- a/rts/System/Platform/Linux/CrashHandler.cpp
++++ b/rts/System/Platform/Linux/CrashHandler.cpp
+@@ -709,7 +709,7 @@ namespace CrashHandler
+ 
+ 		unw_cursor_t cursor;
+ 
+-#if (defined(__arm__) || defined(__aarch64__) || defined(__APPLE__))
++#if (defined(__arm__) || defined(__aarch64__) || defined(__APPLE__) || defined(__ANDROID__))
+ 		// ucontext_t and unw_context_t are not aliases here
+ 		unw_context_t thisctx;
+ 		unw_getcontext(&thisctx);
+@@ -742,7 +742,7 @@ namespace CrashHandler
+ 		}
+ 		*/
+ 
+-#if (defined(__arm__) || defined(__aarch64__) || defined(__APPLE__))
++#if (defined(__arm__) || defined(__aarch64__) || defined(__APPLE__) || defined(__ANDROID__))
+ 		const int err = unw_init_local(&cursor, &thisctx);
+ #else
+ 		const int err = unw_init_local(&cursor, uc);

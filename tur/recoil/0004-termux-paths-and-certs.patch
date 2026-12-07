@@ -1,0 +1,57 @@
+--- a/cont/freedesktop/applications/spring.desktop
++++ b/cont/freedesktop/applications/spring.desktop
+@@ -7,6 +7,5 @@
+ Exec=spring %u
+ Icon=spring
+ Terminal=false
+ Type=Application
+ Categories=Game;StrategyGame;
+-NoDisplay=true
+--- a/rts/System/FileSystem/DataDirLocater.cpp
++++ b/rts/System/FileSystem/DataDirLocater.cpp
+@@ -316,7 +316,15 @@ void DataDirLocater::AddCurDirs()
+ 
+ #else
+ 	// Linux, FreeBSD, Solaris, Apple non-bundle
++#ifdef __ANDROID__
++	const char* xdgConfigHome = getenv("XDG_CONFIG_HOME");
++	if (xdgConfigHome != nullptr && xdgConfigHome[0] != '\0')
++		AddDirs(std::string(xdgConfigHome) + "/spring");
++	else
++		AddDirs("~/.config/spring");
++#else
+ 	AddDirs("${XDG_CONFIG_HOME-\"~/.config\"}/spring");
++#endif
+ 	AddDirs("~/.spring");
+ #endif
+ }
+--- a/tools/pr-downloader/src/Downloader/CurlWrapper.cpp
++++ b/tools/pr-downloader/src/Downloader/CurlWrapper.cpp
+@@ -2,6 +2,7 @@
+ 
+ #include <array>
+ #include <cstdint>
++#include <cstdlib>
+ #include <cstring>
+ #include <curl/curl.h>
+ 
+@@ -45,6 +46,19 @@ void ConfigureCertificates(std::optional<std::string>& certFile, std::optional
+ 	// To resolve this, we go over known paths in different linux distributions
+ 	// to identify certificate file location.
+ 
++#ifdef __ANDROID__
++	const char* prefix = getenv("PREFIX");
++	const std::string termuxPrefix = (prefix && prefix[0]) ? prefix : "@TERMUX_PREFIX@";
++	const std::string termuxCertFile = termuxPrefix + "/etc/tls/cert.pem";
++	if (fileSystem->fileExists(termuxCertFile)) {
++		certFile = termuxCertFile;
++	}
++	const std::string termuxCertDir = termuxPrefix + "/etc/tls/certs";
++	if (fileSystem->directoryExists(termuxCertDir)) {
++		certDir = termuxCertDir;
++	}
++#endif
++
+ 	// Paths from https://go.dev/src/crypto/x509/root_linux.go
+ 	std::array<const char*, 6> certFiles = {
+ 		"/etc/ssl/certs/ca-certificates.crt",                 // Debian/Ubuntu/Gentoo etc.
