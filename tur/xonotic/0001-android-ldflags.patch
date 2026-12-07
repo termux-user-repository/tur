@@ -1,0 +1,15 @@
+--- a/source/darkplaces/makefile.inc
++++ b/source/darkplaces/makefile.inc
+@@ -237,9 +237,9 @@
+ ##### Linux specific variables #####
+ 
+ # Link
+-LDFLAGS_LINUXCL=$(LDFLAGS_UNIXCOMMON) -lrt -ldl $(LDFLAGS_UNIXCL)
+-LDFLAGS_LINUXSV=$(LDFLAGS_UNIXCOMMON) -lrt -ldl
+-LDFLAGS_LINUXSDL=$(LDFLAGS_UNIXCOMMON) -lrt -ldl $(LDFLAGS_UNIXSDL)
++LDFLAGS_LINUXCL=$(LDFLAGS_UNIXCOMMON) -ldl $(LDFLAGS_UNIXCL)
++LDFLAGS_LINUXSV=$(LDFLAGS_UNIXCOMMON) -ldl $(EXTRALDFLAGS)
++LDFLAGS_LINUXSDL=$(LDFLAGS_UNIXCOMMON) -ldl $(LDFLAGS_UNIXSDL) $(EXTRALDFLAGS)
+ 
+ 
+ ##### Mac OS X specific variables #####
