@@ -1,0 +1,9 @@
+TERMUX_PKG_HOMEPAGE=https://xapp-project.org/
+TERMUX_PKG_DESCRIPTION="XApp Project Image Viewer"
+TERMUX_PKG_LICENSE="GPL-2.0"
+TERMUX_PKG_MAINTAINER="@CosmyBeyondStars"
+TERMUX_PKG_VERSION="3.4.20"
+TERMUX_PKG_SRCURL="https://github.com/linuxmint/xviewer/archive/refs/tags/${TERMUX_PKG_VERSION}.tar.gz"
+TERMUX_PKG_SHA256=5d722caac7df20b30a7083830e5aa0b71a2c6e9c145d838f840155b2a5d87a42
+TERMUX_PKG_DEPENDS="atk, cinnamon-desktop, gdk-pixbuf, glib, gtk3, libexempi, libexif, libjpeg-turbo, libpeas, librsvg, libxml2, littlecms, xapp, zlib"
+TERMUX_PKG_AUTO_UPDATE=true
