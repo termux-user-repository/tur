@@ -1,0 +1,40 @@
+--- a/src/dirs.cpp
++++ b/src/dirs.cpp
+@@ -354,7 +354,7 @@ void Dirs::initLocalDataDir()
+             settings.localDataDir = VirtFs::getUserDir();
+         settings.localDataDir = pathJoin(settings.localDataDir,
+             "Mana");
+-#elif defined __ANDROID__
++#elif defined(__ANDROID__) && !defined(__TERMUX__)
+         settings.localDataDir = pathJoin(getSdStoragePath(),
+             branding.getValue("appShort", "ManaPlus"),
+             "local");
+@@ -418,7 +418,7 @@ void Dirs::initConfigDir()
+                 "mana",
+                 branding.getValue("appShort", "mana"));
+         }
+-#elif defined __ANDROID__
++#elif defined(__ANDROID__) && !defined(__TERMUX__)
+         settings.configDir = pathJoin(getSdStoragePath(),
+             branding.getValue("appShort", "ManaPlus"),
+             "config");
+@@ -563,7 +563,7 @@ void Dirs::initScreenshotDir()
+             config.getStringValue("screenshotDirectory3"));
+         if (settings.screenshotDir.empty())
+         {
+-#ifdef __ANDROID__
++#if defined(__ANDROID__) && !defined(__TERMUX__)
+             settings.screenshotDir = getSdStoragePath()
+                 + std::string("/images");
+ 
+--- a/src/logger.cpp
++++ b/src/logger.cpp
+@@ -48,7 +48,7 @@
+ #endif  // USE_SDl2
+ 
+ #ifdef ENABLEDEBUGLOG
+-#if defined(__ANDROID__)
++#if defined(__ANDROID__) && !defined(__TERMUX__)
+ #include <android/log.h>
+ #ifdef SPECIAL_LOGGING
+ #define SPECIALLOG(x) __android_log_print(ANDROID_LOG_INFO, "manaplus", x);
