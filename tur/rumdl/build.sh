@@ -2,9 +2,9 @@ TERMUX_PKG_HOMEPAGE=https://github.com/rvben/rumdl
 TERMUX_PKG_DESCRIPTION="Markdown Linter and Formatter written in Rust"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="@termux-user-repository"
-TERMUX_PKG_VERSION="0.3.11"
+TERMUX_PKG_VERSION="0.4.0"
 TERMUX_PKG_SRCURL="https://github.com/rvben/rumdl/archive/refs/tags/v$TERMUX_PKG_VERSION.tar.gz"
-TERMUX_PKG_SHA256=b3199ecffb8d3126bff89c7ac18674db4e306e14bfb12d8a205b19dd4d5b6d72
+TERMUX_PKG_SHA256=db94d3c08164f31d8fa05c993f5a24ec34b4ef4fa96e5f4bef8e2d19a3872d7a
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_BUILD_IN_SRC=true
 
