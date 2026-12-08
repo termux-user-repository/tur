@@ -1,0 +1,62 @@
+--- a/source/darkplaces/filematch.c
++++ b/source/darkplaces/filematch.c
+@@ -186,7 +186,7 @@ void listdirectory(stringlist_t *list, const char *basepath, const char *path)
+ 	DIR *dir;
+ 	struct dirent *ent;
+ 	dpsnprintf(fullpath, sizeof(fullpath), "%s%s", basepath, path);
+-#ifdef __ANDROID__
++#if defined(__ANDROID__) && !defined(__TERMUX__)
+ 	// SDL currently does not support listing assets, so we have to emulate
+ 	// it. We're using relative paths for assets, so that will do.
+ 	if (basepath[0] != '/')
+--- a/source/darkplaces/quakedef.h
++++ b/source/darkplaces/quakedef.h
+@@ -423,7 +423,7 @@
+     DP_OS_STR	- "identifier" of the OS, more suited for code to use
+     DP_ARCH_STR	- "identifier" of the processor architecture
+  */
+-#if defined(__ANDROID__) /* must come first because it also defines linux */
++#if defined(__ANDROID__) && !defined(__TERMUX__) /* must come first because it also defines linux */
+ # define DP_OS_NAME		"Android"
+ # define DP_OS_STR		"android"
+ # define USE_GLES2		1
+--- a/source/darkplaces/gl_textures.c
++++ b/source/darkplaces/gl_textures.c
+@@ -2211,7 +2211,7 @@
+ #endif
+ }
+ 
+-#ifdef __ANDROID__
++#if defined(__ANDROID__) && !defined(__TERMUX__)
+ // ELUAN: FIXME: separate this code
+ #include "ktx10/include/ktx.h"
+ #endif
+@@ -2236,7 +2236,7 @@
+ 	fs_offset_t ddsfilesize;
+ 	unsigned int ddssize;
+ 	qboolean force_swdecode, npothack;
+-#ifdef __ANDROID__
++#if defined(__ANDROID__) && !defined(__TERMUX__)
+ 	// ELUAN: FIXME: separate this code
+ 	char vabuf[1024];
+ 	char vabuf2[1024];
+@@ -2247,7 +2247,7 @@
+ 	if (cls.state == ca_dedicated)
+ 		return NULL;
+ 
+-#ifdef __ANDROID__
++#if defined(__ANDROID__) && !defined(__TERMUX__)
+ 	// ELUAN: FIXME: separate this code
+ 	if (vid.renderpath != RENDERPATH_GLES2)
+ 	{
+--- a/source/darkplaces/sys_sdl.c
++++ b/source/darkplaces/sys_sdl.c
+@@ -78,7 +78,7 @@
+ static int outfd = 1;
+ void Sys_PrintToTerminal(const char *text)
+ {
+-#ifdef __ANDROID__
++#if defined(__ANDROID__) && !defined(__TERMUX__)
+ 	if (developer.integer > 0)
+ 	{
+ 		__android_log_write(ANDROID_LOG_DEBUG, com_argv[0], text);

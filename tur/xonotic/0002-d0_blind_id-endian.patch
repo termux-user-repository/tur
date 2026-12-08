@@ -1,0 +1,9 @@
+--- a/source/d0_blind_id/sha2.c
++++ b/source/d0_blind_id/sha2.c
+@@ -43,6 +43,7 @@
+ #include <string.h>	/* memcpy()/memset() or bcopy()/bzero() */
+ #include <assert.h>	/* assert() */
++#include <endian.h>
+ #include "sha2.h"
+ 
+ /*
