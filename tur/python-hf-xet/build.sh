@@ -2,9 +2,9 @@ TERMUX_PKG_HOMEPAGE=https://github.com/huggingface/xet-core
 TERMUX_PKG_DESCRIPTION="Fast transfer of large files with the Hugging Face Hub"
 TERMUX_PKG_LICENSE="Apache-2.0"
 TERMUX_PKG_MAINTAINER="@termux-user-repository"
-TERMUX_PKG_VERSION="1.8.0"
+TERMUX_PKG_VERSION="1.8.2"
 TERMUX_PKG_SRCURL="https://github.com/huggingface/xet-core/releases/download/v$TERMUX_PKG_VERSION/hf_xet-$TERMUX_PKG_VERSION.tar.gz"
-TERMUX_PKG_SHA256=10ed23b51dacf7917d64f335c25048deb470efa755e9989b218fc0531386138e
+TERMUX_PKG_SHA256=bc5440eace7757dd6353bc93e55f8b22e3c3903f26373440fb70032758f0887f
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_DEPENDS="libc++, python"
 TERMUX_PKG_PYTHON_COMMON_BUILD_DEPS="'maturin>=1.7,<2.0'"
