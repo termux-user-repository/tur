@@ -1,0 +1,39 @@
+--- a/src/utils/dumplibs.cpp
++++ b/src/utils/dumplibs.cpp
+@@ -140,9 +140,7 @@ void dumpLibs()
+     LIBXML_TEST_VERSION
+ #endif  // LIBXML_TEST_VERSION
+ #ifdef ENABLE_LIBXML
+-    const char **xmlVersion = __xmlParserVersion();
+-    if (xmlVersion != nullptr)
+-        logger->log(" libxml2: %s", *xmlVersion);
++    logger->log(" libxml2: %s", xmlParserVersion);
+ #endif  // ENABLE_LIBXML
+ #ifdef USE_SDL2
+     SDL_version sdlVersion;
+@@ -159,12 +157,9 @@ void dumpLibs()
+ 
+     compareVersions("zLib", ZLIB_VERSION, zlibVersion());
+ #ifdef ENABLE_LIBXML
+-    if (xmlVersion != nullptr)
+-    {
+-        compareVersions("libxml2",
+-            LIBXML_VERSION_STRING LIBXML_VERSION_EXTRA,
+-            *xmlVersion);
+-    }
++    compareVersions("libxml2",
++        LIBXML_VERSION_STRING LIBXML_VERSION_EXTRA,
++        xmlParserVersion);
+ #endif  // ENABLE_LIBXML
+ #ifdef USE_SDL2
+     compareSDLVersions("SDL", sdlVersionJoin(SDL), &sdlVersion);
+--- a/src/utils/xml/libxml.cpp
++++ b/src/utils/xml/libxml.cpp
+@@ -24,6 +24,7 @@
+ #ifdef ENABLE_LIBXML
+ 
+ #include "utils/xml/libxml.h"
++#include <libxml/parser.h>
+ 
+ #include "fs/virtfs/fs.h"
+ 
