@@ -1,0 +1,34 @@
+--- a/SearchAndRescue.desktop
++++ b/SearchAndRescue.desktop
+@@ -2,6 +2,7 @@
+ Encoding=UTF-8
+ Name=Search and rescue
+ Exec=SearchAndRescue
++Icon=SearchAndRescue
+ Terminal=False
+ Type=Application
+ Categories=Game
+--- a/sar/config.h
++++ b/sar/config.h
+@@ -493,7 +493,9 @@
+ #define SAR_DEF_LOCAL_DATA_DIR  ".SearchAndRescue"
+ 
+ /* Global game dir */
+-#define SAR_DEF_GLOBAL_DATA_DIR "/usr/share/games/searchandrescue"
++#ifndef SAR_DEF_GLOBAL_DATA_DIR
++# define SAR_DEF_GLOBAL_DATA_DIR "/usr/share/games/searchandrescue"
++#endif
+ 
+ /* Subdirs, one of each in the local and global game dirs */
+ #define SAR_DEF_AIRCRAFTS_DIR		"aircrafts"
+@@ -555,7 +557,9 @@
+ #if defined(__MSW__)
+ # define SAR_DEF_SAR_ICON_FILE		"SearchAndRescue.ico"
+ #else
+-# define SAR_DEF_SAR_ICON_FILE		"/usr/share/pixmaps/SearchAndRescue.xpm"
++# ifndef SAR_DEF_SAR_ICON_FILE
++#  define SAR_DEF_SAR_ICON_FILE		"/usr/share/pixmaps/SearchAndRescue.xpm"
++# endif
+ #endif
+ 
+ /* Standard texture reference names, each must be defined in
