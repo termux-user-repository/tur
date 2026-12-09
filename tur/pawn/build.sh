@@ -1,0 +1,12 @@
+TERMUX_PKG_HOMEPAGE=http://www.compuphase.com/pawn/
+TERMUX_PKG_DESCRIPTION="Quick and small scripting language"
+TERMUX_PKG_LICENSE="Apache-2.0"
+TERMUX_PKG_MAINTAINER="@CosmyBeyondStars"
+TERMUX_PKG_VERSION="4.1.7152"
+TERMUX_PKG_SRCURL="https://codeberg.org/compuphase/pawn/archive/v${TERMUX_PKG_VERSION}.tar.gz"
+TERMUX_PKG_SHA256=b0b3e1f99a5df23a8a934d7ed493808eaf6650f82b9c8c3fba593d09efd54389
+TERMUX_PKG_AUTO_UPDATE=true
+TERMUX_PKG_DEPENDS="libandroid-spawn"
+TERMUX_PKG_EXTRA_CONFIGURE_ARGS="
+-DCMAKE_POLICY_VERSION_MINIMUM=3.5
+"
