@@ -1,0 +1,21 @@
+--- a/mixstream-1.1.0/mixstream/MixStream.c
++++ b/mixstream-1.1.0/mixstream/MixStream.c
+@@ -368,15 +368,9 @@ gboolean mix_stream_is_playing(const MixStream* stream)
+ {
+   gboolean playing;
+ 
+-  /* Between SDL_mixer noticing that a chunk finished playing and when the
+-   * callback plays the next chunk, the internal variable that Mix_Playing
+-   * uses gets set to indicate not playing. That whole dance occurs with the
+-   * SDL audio lock held, so take it when doing this check to prevent false
+-   * indications that the stream is not playing.
+-   */
+-  SDL_LockAudio();
+-  playing = ((stream->channel != -1) && Mix_Playing(stream->channel));
+-  SDL_UnlockAudio();
++  g_mutex_lock(&chan_table_mutex);
++  playing = (stream->channel != -1);
++  g_mutex_unlock(&chan_table_mutex);
+   return playing;
+ }
+ 
