@@ -1,0 +1,4 @@
+#!/bin/sh
+PREFIX="$(cd "$(dirname "$(command -v "$0")")/.." && pwd)"
+cd "$PREFIX/share/fofix" || exit 1
+exec python3 FoFiX.py "$@"
