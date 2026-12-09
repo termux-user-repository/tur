@@ -2,9 +2,9 @@ TERMUX_PKG_HOMEPAGE=https://github.com/storytold/vectorcraft
 TERMUX_PKG_DESCRIPTION="An open-source, clean-room reimplementation of Adobe Illustrator in pure Rust"
 TERMUX_PKG_LICENSE="MIT, Apache-2.0"
 TERMUX_PKG_MAINTAINER="@termux-user-repository"
-TERMUX_PKG_VERSION="0.25.2"
+TERMUX_PKG_VERSION="0.25.3"
 TERMUX_PKG_SRCURL="https://github.com/storytold/vectorcraft/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=058613ea676a1c231dff060f94641caaf0d042fc6e176124f141e55da07abe72
+TERMUX_PKG_SHA256=deadcf72ba3dff6a95de5d9b84e5198df0ad9e678b304b0608a8db9cb386d066
 TERMUX_PKG_DEPENDS="libx11, libxcb, libxcursor, libxi, libxrandr, libxkbcommon, vulkan-loader-android, hicolor-icon-theme"
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_AUTO_UPDATE=true
@@ -36,6 +36,8 @@ termux_step_pre_configure() {
 		! -path './vendor/hayro*' \
 		! -path './vendor/krilla*' \
 		! -path './vendor/linesweeper*' \
+		! -path './vendor/skrifa*' \
+		! -path './vendor/acadrust*' \
 		-exec rm -rf '{}' \;
 
 	patch -p1 -d vendor/wayland-cursor <"$TERMUX_PKG_BUILDER_DIR/wayland-cursor-no-shm.diff"

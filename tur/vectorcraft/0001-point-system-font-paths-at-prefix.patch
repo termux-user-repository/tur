@@ -1,17 +1,17 @@
 diff --git a/crates/text/src/fontdb/dirs.rs b/crates/text/src/fontdb/dirs.rs
-index 51e1680..610ff51 100644
+index 658c598..ce23303 100644
 --- a/crates/text/src/fontdb/dirs.rs
 +++ b/crates/text/src/fontdb/dirs.rs
-@@ -67,11 +67,30 @@ fn platform_font_files() -> Vec<PathBuf> {
- /// The catalog of [`FontDb::global`]: the platform's font folders and font service, the font
- /// store, VectorCraft's own folders ([`app_dirs`]) and the files [`set_platform_font_files`] lists.
+@@ -95,11 +95,30 @@ pub(crate) fn uses_font_service() -> bool {
+ /// the change check compares them, also when the font service is off ([`Catalog::with_registry`]).
  pub(super) fn system_catalog() -> Catalog {
--    let catalog = Catalog::new(FontEnv::from_process()).with_lister(Arc::new(platform_font_files));
-+    let catalog = Catalog::new(font_env()).with_lister(Arc::new(platform_font_files));
+     let catalog =
+-        Catalog::new(FontEnv::from_process()).with_font_service(uses_font_service()).with_registry(true).with_lister(Arc::new(platform_font_files));
++        Catalog::new(font_env()).with_font_service(uses_font_service()).with_registry(true).with_lister(Arc::new(platform_font_files));
      catalog.set_app_dirs(app_dirs());
      catalog
  }
-
+ 
 +fn font_env() -> FontEnv {
 +    let env = FontEnv::from_process();
 +    #[cfg(target_os = "android")]
@@ -34,7 +34,7 @@ index 51e1680..610ff51 100644
  /// The folders VectorCraft adds to the platform's: its own Fonts folder ([`set_app_font_dir`]),
  /// then the user's ([`set_user_font_dirs`]).
  fn app_dirs() -> Vec<PathBuf> {
-@@ -171,7 +190,7 @@ pub fn system_font_dirs() -> Vec<PathBuf> {
+@@ -199,7 +218,7 @@ pub fn system_font_dirs() -> Vec<PathBuf> {
      if cfg!(target_arch = "wasm32") {
          return Vec::new();
      }
