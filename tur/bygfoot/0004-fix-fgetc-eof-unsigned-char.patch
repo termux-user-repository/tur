@@ -1,0 +1,11 @@
+--- a/src/file.c
++++ b/src/file.c
+@@ -1125,7 +1125,7 @@
+   if(fil == NULL)
+     return NULL;
+ 
+-  while ((c = (gchar)fgetc(fil)) != EOF)
++  while (i < SMALL - 1 && (c = fgetc(fil)) != EOF)
+     buf[i++] = (gchar)c;
+   buf[i] = 0;
+ 
