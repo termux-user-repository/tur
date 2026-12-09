@@ -1,0 +1,12 @@
+--- a/packaging/common/freecol.desktop
++++ b/packaging/common/freecol.desktop
+@@ -4,7 +4,7 @@
+ Name=FreeCol
+ GenericName=Strategy Game
+ Comment=A free Colonization clone
+-TryExec=/usr/bin/freecol
++TryExec=@TERMUX_PREFIX@/bin/freecol
+ Exec=freecol
+-Icon=/usr/share/pixmaps/freecol.xpm
++Icon=freecol
+ Categories=Game;StrategyGame;
