@@ -1,0 +1,11 @@
+--- a/src/LocaleRes.cpp
++++ b/src/LocaleRes.cpp
+@@ -24,6 +24,8 @@
+ #include <stdlib.h>
+ #ifdef ENABLE_NLS
+ #include <libintl.h>
++#endif
++#if defined(ENABLE_NLS) || defined(HAVE_LC_MESSAGES)
+ #include <locale.h>
+ #endif
+ 
