@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Seven Kingdoms: Ancient Adversaries
+GenericName=Real-time Strategy Game
+Comment=Real-time strategy game of warfare, diplomacy, espionage, and trade
+Exec=7kaa
+Icon=7kaa
+Terminal=false
+Type=Application
+Categories=Game;StrategyGame;
+Keywords=rts;strategy;7kaa;
