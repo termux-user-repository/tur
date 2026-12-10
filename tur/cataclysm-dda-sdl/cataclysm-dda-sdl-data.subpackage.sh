@@ -1,0 +1,3 @@
+TERMUX_SUBPKG_INCLUDE="share/cataclysm-dda/"
+TERMUX_SUBPKG_DESCRIPTION="Data files for Cataclysm: Dark Days Ahead (SDL2)"
+TERMUX_SUBPKG_PLATFORM_INDEPENDENT=true
