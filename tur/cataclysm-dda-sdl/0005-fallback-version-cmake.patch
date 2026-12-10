@@ -1,0 +1,25 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -58,6 +58,7 @@ add_definitions(-DCMAKE)
+ # Retrieve version from git into GIT_VERSION and creates VERSION.txt
+ execute_process(COMMAND ${CMAKE_COMMAND}
+     -DGIT_BINARY=${GIT_BINARY}
++    -DCATACLYSM_VERSION=${CATACLYSM_VERSION}
+     -P ${CMAKE_SOURCE_DIR}/src/version.cmake
+     ERROR_VARIABLE GIT_VERSION
+     ERROR_STRIP_TRAILING_WHITESPACE
+--- a/src/version.cmake
++++ b/src/version.cmake
+@@ -21,7 +21,11 @@ endif()
+ message(NOTICE ${GIT_VERSION})
+ 
+ if("${GIT_VERSION}" MATCHES "GIT-NOTFOUND")
+-    return()
++    if(CATACLYSM_VERSION)
++        set(GIT_VERSION "${CATACLYSM_VERSION}")
++    else()
++        return()
++    endif()
+ endif()
+ 
+ if(GIT_VERSION)
