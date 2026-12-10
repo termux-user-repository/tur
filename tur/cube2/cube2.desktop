@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Cube2:Demo
+GenericName=3D First-Person Shooter
+Comment=Playable BananaBread demo for the Cube2 engine
+Exec=cube2
+Icon=cube2
+Terminal=false
+Type=Application
+Categories=Game;ActionGame;
+Keywords=action;shooter;3D;fps;first-person;editor;maps;single-player;bots;
