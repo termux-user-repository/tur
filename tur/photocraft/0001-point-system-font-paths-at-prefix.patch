@@ -1,8 +1,8 @@
 diff --git a/crates/text/src/cjk.rs b/crates/text/src/cjk.rs
-index 6b1b20d..36a9ba1 100644
+index b7e509a..8e743dc 100644
 --- a/crates/text/src/cjk.rs
 +++ b/crates/text/src/cjk.rs
-@@ -378,38 +378,34 @@ pub fn font_files(script: CjkScript) -> Vec<FontFile> {
+@@ -385,38 +385,34 @@ pub fn font_files(script: CjkScript) -> Vec<FontFile> {
              Korean => "Noto Sans CJK KR",
          };
          let mut v: Vec<FontFile> = [
@@ -59,7 +59,7 @@ index 6b1b20d..36a9ba1 100644
              ],
          });
          let mut files = with_flatpak_host_fonts(v);
-@@ -430,7 +426,7 @@ fn with_flatpak_host_fonts(files: Vec<FontFile>) -> Vec<FontFile> {
+@@ -437,7 +433,7 @@ fn with_flatpak_host_fonts(files: Vec<FontFile>) -> Vec<FontFile> {
      for file in files {
          let host = if cfg!(target_os = "linux") {
              file.path
@@ -68,7 +68,7 @@ index 6b1b20d..36a9ba1 100644
                  .ok()
                  .map(|relative| FontFile { path: std::path::Path::new("/run/host/fonts").join(relative), family: file.family.clone() })
          } else {
-@@ -454,8 +450,8 @@ pub fn last_resort_files() -> Vec<FontFile> {
+@@ -461,8 +457,8 @@ pub fn last_resort_files() -> Vec<FontFile> {
          vec![FontFile { path: std::path::Path::new(&dir).join("Fonts").join("ARIALUNI.TTF"), family: String::new() }]
      } else {
          with_flatpak_host_fonts(vec![
@@ -79,7 +79,7 @@ index 6b1b20d..36a9ba1 100644
          ])
      }
  }
-@@ -932,11 +928,11 @@ mod flatpak_tests {
+@@ -944,11 +940,11 @@ mod flatpak_tests {
              let files = font_files(script);
              let native = &files[0];
              let host = &files[1];
@@ -111,5 +111,5 @@ index 2aa0265..ccdd9c8 100644
 +    };
 +    app::start(AppFonts { dirs, on_change: Some(Arc::new(move |_: &Catalog| wake())), ..AppFonts::default() });
  }
-
+ 
  /// For a window's activation once [`start_catalog`] ran: checks the font folders for changes on
