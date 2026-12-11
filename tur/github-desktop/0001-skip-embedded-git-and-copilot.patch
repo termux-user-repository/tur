@@ -1,16 +1,46 @@
+diff --git a/app/webpack.common.ts b/app/webpack.common.ts
+index 57dc7813d3..0d2ff8f2e8 100644
+--- a/app/webpack.common.ts
++++ b/app/webpack.common.ts
+@@ -3,8 +3,6 @@ import HtmlWebpackPlugin from 'html-webpack-plugin'
+ import webpack from 'webpack'
+ import merge from 'webpack-merge'
+ import { getReplacements } from './app-info'
+-import { getDistArchitecture } from '../script/dist-info'
+-import { getKoffiWebpackConfig } from '../script/webpack-koffi'
+ 
+ export const externals = ['7zip']
+ 
+@@ -69,11 +67,9 @@ export const main = merge({}, commonConfig, {
+ export const renderer = merge(
+   {},
+   commonConfig,
+-  getKoffiWebpackConfig(
+-    path.resolve(__dirname, 'node_modules'),
+-    process.platform,
+-    getDistArchitecture()
+-  ),
++  // Koffi is only used to load the Copilot runtime, which is not
++  // available for Android, so don't bundle its prebuilt glibc addon.
++  { resolve: { alias: { koffi$: false as const } } },
+   {
+     entry: { renderer: path.resolve(__dirname, 'src/ui/index') },
+     target: 'electron-renderer',
 diff --git a/script/build.ts b/script/build.ts
-index 52038f6..0b22811 100755
+index 4478af2b97..133004e5bd 100755
 --- a/script/build.ts
 +++ b/script/build.ts
-@@ -67,7 +67,6 @@ import { verifyInjectedSassVariables } from './validate-sass/validate-all'
+@@ -66,9 +66,6 @@ import { updateLicenseDump } from './licenses/update-license-dump'
+ import { verifyInjectedSassVariables } from './validate-sass/validate-all'
  import { join } from 'path'
  import assert from 'assert'
- import { copyCopilotDependency } from './copilot'
+-import { copyCopilotDependency } from './copilot'
 -import { removeCurlVersionRequirements } from './remove-curl-version-requirements'
- import { pruneCopilotDependency } from './copilot-prune'
+-import { pruneCopilotDependency } from './copilot-prune'
  import { assertRelocatableSymlinks } from './verify-symlinks'
+ import { getNpmCommand } from './npm'
  
-@@ -404,14 +403,27 @@ function copyDependencies() {
+@@ -415,14 +412,8 @@ function copyDependencies() {
      { recursive: true, verbatimSymlinks: true }
    )
  
@@ -20,32 +50,14 @@ index 52038f6..0b22811 100755
 -    path.join(outRoot, 'copilot'),
 -    process.platform,
 -    getDistArchitecture()
-+  // Termux: the Copilot runtime is a prebuilt glibc binary and is not
-+  // available for Android, the app works without it.
-+  const copilotSdkDir = path.join(
-+    projectRoot,
-+    'app',
-+    'node_modules',
-+    '@github',
-+    `copilot-sdk-${process.platform}-${getDistArchitecture()}`
-   )
+-  )
 -  pruneCopilotDependency(path.join(outRoot, 'copilot'))
-+  if (existsSync(copilotSdkDir)) {
-+    console.log('  Copying copilot…')
-+    copyCopilotDependency(
-+      path.join(projectRoot, 'app', 'node_modules'),
-+      path.join(outRoot, 'copilot'),
-+      process.platform,
-+      getDistArchitecture()
-+    )
-+    pruneCopilotDependency(path.join(outRoot, 'copilot'))
-+  } else {
-+    console.log('  Skipping copilot (runtime not available)…')
-+  }
++  // the Copilot runtime is a prebuilt glibc binary and is not
++  // available for Android, so it is not copied. The app works without it.
  
    // Dev builds for macOS require a SSH wrapper to use SSH_ASKPASS
    if (process.platform === 'darwin' && isDevelopmentBuild) {
-@@ -428,39 +440,13 @@ function copyDependencies() {
+@@ -439,39 +430,13 @@ function copyDependencies() {
      )
    }
  
@@ -63,11 +75,11 @@ index 52038f6..0b22811 100755
 -    removeCurlVersionRequirements(gitDir)
 -  }
 -
-+  // Termux: the system git is used (LOCAL_GIT_DIRECTORY is set by the
++  // the system git is used (LOCAL_GIT_DIRECTORY is set by the
 +  // launcher), so there is no embedded git to copy. Git finds the credential
 +  // helper through PATH, see the launcher script.
    console.log('  Copying desktop credential helper…')
--  const mingw = getDistArchitecture() === 'x64' ? 'mingw64' : 'clangarm64'
+-  const mingw = getDistArchitecture() === 'x64' ? 'ucrt64' : 'clangarm64'
 -  const gitCoreDir =
 -    process.platform === 'win32'
 -      ? path.resolve(outRoot, 'git', mingw, 'libexec', 'git-core')
@@ -90,3 +102,16 @@ index 52038f6..0b22811 100755
      { recursive: true, verbatimSymlinks: true }
    )
  
+@@ -488,7 +453,11 @@ function copyDependencies() {
+ 
+   console.log('  Copying process-proxy binary')
+   cpSync(
+-    getProxyCommandPath(process.platform, getDistArchitecture()),
++    // getDistArchitecture() reports arm as x64
++    getProxyCommandPath(
++      process.platform,
++      (process.env.npm_config_arch || process.arch) as Parameters<typeof getProxyCommandPath>[1]
++    ),
+     path.resolve(
+       outRoot,
+       process.platform === 'win32' ? 'process-proxy.exe' : 'process-proxy'
