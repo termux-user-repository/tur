@@ -1,10 +1,10 @@
 diff --git a/desktop-app/src/main/main.ts b/desktop-app/src/main/main.ts
-index 6b2ed18..24e3b1d 100644
+index e5ddcfb..7161a13 100644
 --- a/desktop-app/src/main/main.ts
 +++ b/desktop-app/src/main/main.ts
-@@ -110,7 +110,7 @@ const createWindow = async () => {
-   };
+@@ -251,7 +251,7 @@ const createWindow = async () => {
  
+   const isBuiltApp = app.isPackaged || process.env.E2E_TEST === 'true';
    const RESOURCES_PATH = app.isPackaged
 -    ? path.join(process.resourcesPath, 'assets')
 +    ? path.join(path.dirname(app.getAppPath()), 'assets')

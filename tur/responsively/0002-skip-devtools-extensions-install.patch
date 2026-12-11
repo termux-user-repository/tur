@@ -1,15 +1,13 @@
 diff --git a/desktop-app/src/main/main.ts b/desktop-app/src/main/main.ts
-index 6b2ed18..9a91532 100644
+index 3761052..e5ddcfb 100644
 --- a/desktop-app/src/main/main.ts
 +++ b/desktop-app/src/main/main.ts
-@@ -103,7 +103,9 @@ if (customTitlebarStatus && process.platform === 'win32') {
+@@ -245,7 +245,7 @@ let isBrowserSyncInitiated = false;
+ 
  const createWindow = async () => {
    windowShownOnOpen = false;
-   let isAppInitiated = false;
--  await installExtensions();
+-  if (process.env.E2E_TEST !== 'true') {
 +  if (isDebug) {
-+    await installExtensions();
-+  }
+     await installExtensions();
+   }
  
-   const setIsAppInitiated = () => {
-     isAppInitiated = true;
