@@ -1,0 +1,21 @@
+From: Markus Koschany <apo@debian.org>
+Date: Sat, 13 Jul 2013 11:36:53 +0200
+Subject: font scaling
+
+---
+ lib/main.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/lib/main.py b/lib/main.py
+index c925a0d..ce77b19 100644
+--- a/lib/main.py
++++ b/lib/main.py
+@@ -94,7 +94,7 @@ class Game(engine.Game):
+         pygame.font.init()
+ 
+         f_main = data.filepath(os.path.join('fonts','04B_20__.TTF'))
+-        f_scale = 0.35
++        f_scale = 0.70
+         #f_main = data.filepath(os.path.join('fonts','04B_25__.TTF'))
+         #f_scale = 0.75
+         #f_main = data.filepath(os.path.join('fonts','04B_11__.TTF'))
