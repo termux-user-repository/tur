@@ -33,7 +33,7 @@ index 166cdf6..ed77a76 100644
    if (tmp_filename != nullptr) *tmp_filename = nullptr;
  
 -  gpr_asprintf(&filename_template, "/tmp/%s_XXXXXX", prefix);
-+  gpr_asprintf(&filename_template, "/data/data/com.termux/files/usr/tmp/%s_XXXXXX", prefix);
++  gpr_asprintf(&filename_template, "@TERMUX_PREFIX@/tmp/%s_XXXXXX", prefix);
    GPR_ASSERT(filename_template != nullptr);
  
    fd = mkstemp(filename_template);
@@ -48,14 +48,14 @@ index 6b9c50b..52213b8 100644
 -    "/etc/ssl/certs/ca-certificates.crt", "/etc/pki/tls/certs/ca-bundle.crt",
 -    "/etc/ssl/ca-bundle.pem", "/etc/pki/tls/cacert.pem",
 -    "/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem"};
-+    "/data/data/com.termux/files/usr/etc/ssl/certs/ca-certificates.crt", "/data/data/com.termux/files/usr/etc/pki/tls/certs/ca-bundle.crt",
-+    "/data/data/com.termux/files/usr/etc/ssl/ca-bundle.pem", "/data/data/com.termux/files/usr/etc/pki/tls/cacert.pem",
-+    "/data/data/com.termux/files/usr/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem"};
++    "@TERMUX_PREFIX@/etc/ssl/certs/ca-certificates.crt", "@TERMUX_PREFIX@/etc/pki/tls/certs/ca-bundle.crt",
++    "@TERMUX_PREFIX@/etc/ssl/ca-bundle.pem", "@TERMUX_PREFIX@/etc/pki/tls/cacert.pem",
++    "@TERMUX_PREFIX@/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem"};
  const char* kLinuxCertDirectories[] = {
 -    "/etc/ssl/certs", "/system/etc/security/cacerts", "/usr/local/share/certs",
 -    "/etc/pki/tls/certs", "/etc/openssl/certs"};
-+    "/data/data/com.termux/files/usr/etc/ssl/certs", "/system/etc/security/cacerts", "/data/data/com.termux/files/usr/local/share/certs",
-+    "/data/data/com.termux/files/usr/etc/pki/tls/certs", "/data/data/com.termux/files/usr/etc/openssl/certs"};
++    "@TERMUX_PREFIX@/etc/ssl/certs", "/system/etc/security/cacerts", "@TERMUX_PREFIX@/local/share/certs",
++    "@TERMUX_PREFIX@/etc/pki/tls/certs", "@TERMUX_PREFIX@/etc/openssl/certs"};
  
  grpc_slice GetSystemRootCerts() {
    grpc_slice valid_bundle_slice = grpc_empty_slice();
@@ -68,10 +68,10 @@ index 07983c3..706a5bd 100644
  #elif defined(INSTALL_PREFIX)
  static const char* installed_roots_path =
 -    INSTALL_PREFIX "/usr/share/grpc/roots.pem";
-+    "/data/data/com.termux/files/usr/share/grpc/roots.pem";
++    "@TERMUX_PREFIX@/etc/tls/cert.pem";
  #else
 -static const char* installed_roots_path = "/usr/share/grpc/roots.pem";
-+static const char* installed_roots_path = "/data/data/com.termux/files/usr/share/grpc/roots.pem";
++static const char* installed_roots_path = "@TERMUX_PREFIX@/etc/tls/cert.pem";
  #endif
  
  #ifndef TSI_OPENSSL_ALPN_SUPPORT

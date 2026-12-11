@@ -3,9 +3,9 @@ TERMUX_PKG_DESCRIPTION="Correct, reproducible, and fast builds for everyone (Ver
 TERMUX_PKG_LICENSE="Apache-2.0"
 TERMUX_PKG_MAINTAINER="@termux-user-repository"
 TERMUX_PKG_VERSION="8.9.0"
-TERMUX_PKG_SRCURL=https://github.com/bazelbuild/bazel/releases/download/$TERMUX_PKG_VERSION/bazel-$TERMUX_PKG_VERSION-dist.zip
+TERMUX_PKG_SRCURL=https://releases.bazel.build/$TERMUX_PKG_VERSION/release/bazel-$TERMUX_PKG_VERSION-dist.zip
 TERMUX_PKG_SHA256=6320f08f70285bcae626ce10dc3e281088b748532b182d7ad77453acd146a8b3
-TERMUX_PKG_DEPENDS="libarchive, openjdk-21, patch, unzip, zip"
+TERMUX_PKG_DEPENDS="ca-certificates, libarchive, openjdk-21, patch, unzip, zip"
 TERMUX_PKG_BUILD_DEPENDS="libandroid-spawn-static, patch, unzip, zip"
 TERMUX_PKG_ANTI_BUILD_DEPENDS="openjdk-21"
 TERMUX_PKG_BREAKS="openjdk-11, openjdk-17"
@@ -16,20 +16,19 @@ TERMUX_PKG_ON_DEVICE_BUILD_NOT_SUPPORTED=true
 TERMUX_PKG_AUTO_UPDATE=true
 
 __sed_verbose() {
-	local path=$1; shift;
+	local path="$1"; shift
 	sed --follow-symlinks -i".bak-nix" "$@" "$path"
 	diff -U0 "$path.bak-nix" "$path" | sed "s/^/  /" || true
 	rm -f "$path.bak-nix"
 }
 
-__fix_harcoded_paths() {
+__fix_hardcoded_paths() {
 	# Ref: https://github.com/NixOS/nixpkgs/blob/release-23.11/pkgs/development/tools/build-managers/bazel/bazel_7/default.nix
 
 	# Unzip builtins_bzl.zip so the contents get patched
 	local builtins_bzl=src/main/java/com/google/devtools/build/lib/bazel/rules/builtins_bzl
-	unzip ${builtins_bzl}.zip -d ${builtins_bzl}_zip >/dev/null
-	rm ${builtins_bzl}.zip
-	builtins_bzl=''${builtins_bzl}_zip/builtins_bzl
+	unzip "${builtins_bzl}.zip" -d "${builtins_bzl}_zip" >/dev/null
+	rm "${builtins_bzl}.zip"
 
 	echo
 	echo "Substituting */bin/* hardcoded paths in src/main/java/com/google/devtools"
@@ -52,15 +51,15 @@ __fix_harcoded_paths() {
 			-e "s!/bin/true!${TERMUX_PREFIX}/bin/true!g"
 	done
 
-	# Fixup scripts that generate scripts. Not fixed up by patchShebangs below.
+	# Fixup scripts that generate scripts.
 	__sed_verbose scripts/bootstrap/compile.sh \
 		-e "s!/bin/bash!${TERMUX_PREFIX}/bin/bash!g"
 
 	# reconstruct the now patched builtins_bzl.zip
-	pushd src/main/java/com/google/devtools/build/lib/bazel/rules/builtins_bzl_zip &>/dev/null
+	pushd src/main/java/com/google/devtools/build/lib/bazel/rules/builtins_bzl_zip >/dev/null
 		zip ../builtins_bzl.zip $(find builtins_bzl -type f) >/dev/null
 		rm -rf builtins_bzl
-	popd &>/dev/null
+	popd >/dev/null
 	rmdir src/main/java/com/google/devtools/build/lib/bazel/rules/builtins_bzl_zip
 }
 
@@ -85,75 +84,49 @@ __setup_bazelisk() {
 }
 
 termux_step_get_source() {
-	local f="$(basename "${TERMUX_PKG_SRCURL}")"
+	local f
+	f="$(basename "${TERMUX_PKG_SRCURL}")"
 	termux_download \
 		"${TERMUX_PKG_SRCURL}" \
 		"$TERMUX_PKG_CACHEDIR/${f}" \
 		"${TERMUX_PKG_SHA256}"
 	mkdir -p "$TERMUX_PKG_SRCDIR"
-	unzip -d "$TERMUX_PKG_SRCDIR" "$TERMUX_PKG_CACHEDIR/${f}" > /dev/null
+	unzip -d "$TERMUX_PKG_SRCDIR" "$TERMUX_PKG_CACHEDIR/${f}" >/dev/null
 }
 
 source "$TERMUX_SCRIPTDIR/common-files/package-update-scripts/bazel.sh"
+source "$TERMUX_SCRIPTDIR/common-files/toolchain/setup_toolchain_bazel.sh"
 
 termux_pkg_auto_update() {
 	tur_pkg_update_bazel 8
 }
 
 termux_step_post_get_source() {
-	# Fix hardcoded paths
-	__fix_harcoded_paths
+	__fix_hardcoded_paths
 
-	# Copy patches
+	# Copy BUILD and generate z-*.patch wrappers for Bzlmod patch_cmds
 	rm -rf third_party/termux-patches/
 	mkdir -p third_party/termux-patches/
-	cp -Rfv $TERMUX_PKG_BUILDER_DIR/dep-patches/* third_party/termux-patches/
+	cp -fv "$TERMUX_PKG_BUILDER_DIR/dep-patches/BUILD" third_party/termux-patches/
+	local _file _base _lines
+	for _file in "$TERMUX_PKG_BUILDER_DIR/dep-patches/"*.patch; do
+		[ -f "$_file" ] || continue
+		_base="$(basename "$_file")"
+		_lines="$(wc -l < "$_file")"
+		{
+			printf '%s\n' "--- /dev/null"
+			printf '%s\n' "+++ b/termux-patches/${_base}"
+			printf '%s\n' "@@ -0,0 +1,${_lines} @@"
+			sed -e "s|@TERMUX_PREFIX@|$TERMUX_PREFIX|g" -e 's/^/+/' "$_file"
+		} > "third_party/termux-patches/z-${_base}"
+	done
 }
 
 termux_step_configure() {
-	# Setup bazelisk
 	__setup_bazelisk
 	export USE_BAZEL_VERSION="$TERMUX_PKG_VERSION"
 
-	# Add elf-cleaner to PATH
-	mkdir -p $TERMUX_PKG_TMPDIR/elf-cleaner-bin
-	ln -sf $(command -v $TERMUX_ELF_CLEANER) $TERMUX_PKG_TMPDIR/elf-cleaner-bin/
-	export PATH="$TERMUX_PKG_TMPDIR/elf-cleaner-bin:$PATH"
-
-	if [ "$TERMUX_CONTINUE_BUILD" = true ]; then
-		return
-	fi
-
-	# Copy toolchain to tmp
-	rm -rf $TERMUX_PREFIX/tmp/custom-toolchain
-	mkdir -p $TERMUX_PREFIX/tmp/custom-toolchain
-	cp -Rf $TERMUX_STANDALONE_TOOLCHAIN/* $TERMUX_PREFIX/tmp/custom-toolchain/
-	# Bazel's glob doesn't support nested symlink
-	rm -rf $TERMUX_PREFIX/tmp/custom-toolchain/toolchains
-
-	# Copy cross files
-	rm -rf termux-cross/
-	mkdir -p termux-cross/
-	cp -Rfv $TERMUX_PKG_BUILDER_DIR/termux-cross/* termux-cross/
-
-	# Instantiate termux-cross template
-	mv termux-cross/toolchain/template termux-cross/toolchain/$TERMUX_ARCH
-	local _file
-	for _file in $AR $CC $CXX $LD $NM $OBJDUMP $STRIP; do
-		ln -sf wrapper.sh termux-cross/toolchain/$TERMUX_ARCH/bin/$(basename $_file)
-	done
-	for _file in termux-cross/toolchain/$TERMUX_ARCH/{BUILD,cc_toolchain_config.bzl}; do
-		sed -i "s|@TERMUX_ARCH@|$TERMUX_ARCH|g
-				s|@TERMUX_PREFIX@|$TERMUX_PREFIX|g
-				s|@AR@|$(basename $AR)|g
-				s|@CC@|$(basename $CC)|g
-				s|@CPP@|$(basename $CPP)|g
-				s|@CXX@|$(basename $CXX)|g
-				s|@LD@|$(basename $LD)|g
-				s|@NM@|$(basename $NM)|g
-				s|@OBJDUMP@|$(basename $OBJDUMP)|g
-				s|@STRIP@|$(basename $STRIP)|g" $_file
-	done
+	_setup_toolchain_bazel8
 }
 
 termux_step_make() {
@@ -161,11 +134,12 @@ termux_step_make() {
 	unset CC CXX CFLAGS CXXFLAGS CPPFLAGS LDFLAGS AR AS CPP LD RANLIB READELF STRIP
 	export XDG_CACHE_HOME="$TERMUX_PKG_TMPDIR/fake-xdg-cache-home"
 	bazelisk build \
-		--extra_toolchains=//termux-cross/toolchain/$TERMUX_ARCH:${TERMUX_ARCH}_linux_toolchain \
-		--host_crosstool_top=@bazel_tools//tools/cpp:toolchain \
-		--crosstool_top=//termux-cross/toolchain/${TERMUX_ARCH}:gcc_toolchain \
+		--action_env=PATH \
+		--repository_cache="${TERMUX_COMMON_CACHEDIR}/bazel-repo-cache" \
+		--extra_toolchains="//termux-cross/toolchain/${TERMUX_ARCH}:${TERMUX_ARCH}_linux_toolchain" \
 		--host_platform=@platforms//host \
-		--platforms=//termux-cross/platforms:termux_${TERMUX_ARCH} --cpu=${TERMUX_ARCH} \
+		--platforms="//termux-cross/platforms:termux_${TERMUX_ARCH}" --cpu="${TERMUX_ARCH}" \
+		--stamp --embed_label "${TERMUX_PKG_VERSION}" \
 		--enable_bzlmod --verbose_failures \
 			//src:bazel_nojdk && \
 	bazelisk shutdown) || (set -e -u -o pipefail
@@ -176,5 +150,5 @@ termux_step_make() {
 }
 
 termux_step_make_install() {
-	install -Dm700 ./bazel-bin/src/bazel_nojdk $TERMUX_PREFIX/bin/bazel-$TERMUX_PKG_VERSION
+	install -Dm700 ./bazel-bin/src/bazel_nojdk "$TERMUX_PREFIX/bin/bazel-$TERMUX_PKG_VERSION"
 }

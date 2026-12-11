@@ -88,7 +88,7 @@ https://github.com/termux/termux-packages/tree/88d3e0f154a40740a0a09822fac96450a
  #define PATH_HOSTS              "/etc/inet/hosts"
  #else
 -#define PATH_HOSTS              "/etc/hosts"
-+#define PATH_HOSTS              "/data/data/com.termux/files/usr/etc/hosts"
++#define PATH_HOSTS              "@TERMUX_PREFIX@/etc/hosts"
  #endif
  
  #endif

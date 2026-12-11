@@ -2,7 +2,7 @@
 #
 # Usage in build.sh:
 #
-# 	source "$TERMUX_SCRIPTDIR/common-files/package-update-scripts/update-bazel.sh"
+# 	source "$TERMUX_SCRIPTDIR/common-files/package-update-scripts/bazel.sh"
 #
 # 	termux_pkg_auto_update() {
 # 		tur_pkg_update_bazel <major_version>

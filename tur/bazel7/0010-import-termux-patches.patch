@@ -26,7 +26,7 @@
      patch_strip = 1,
      patches = [
          "//third_party/upb:01_remove_werror.patch",
-+        "//third_party/termux-patches:z-upb.patch",
++        "//third_party/termux-patches:z-upb-config.patch",
      ],
 +    patch_cmds = [
 +        "patch -p1 -i termux-patches/upb-config.patch",
