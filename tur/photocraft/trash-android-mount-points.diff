@@ -1,0 +1,40 @@
+implement Android trash mount points
+based on termux yazi patches
+
+diff --git a/src/freedesktop.rs b/src/freedesktop.rs
+index b89e53b..a76dae5 100644
+--- a/src/freedesktop.rs
++++ b/src/freedesktop.rs
+@@ -829,6 +829,22 @@ fn get_mount_points() -> Result<Vec<MountPoint>, Error> {
+     Ok(result)
+ }
+ 
++#[cfg(target_os = "android")]
++fn get_mount_points() -> Result<Vec<MountPoint>, Error> {
++    Ok(vec![
++        MountPoint {
++            mnt_dir: "/data".into(),
++            _mnt_fsname: String::new(),
++            _mnt_type: "ext4".into(),
++        },
++        MountPoint {
++            mnt_dir: "/storage/emulated/0".into(),
++            _mnt_fsname: String::new(),
++            _mnt_type: "fuse".into(),
++        },
++    ])
++}
++
+ #[cfg(any(target_os = "dragonfly", target_os = "freebsd", target_os = "openbsd"))]
+ fn get_mount_points() -> Result<Vec<MountPoint>, Error> {
+     use once_cell::sync::Lazy;
+@@ -943,7 +959,8 @@ fn get_mount_points() -> Result<Vec<MountPoint>, Error> {
+     target_os = "dragonfly",
+     target_os = "freebsd",
+     target_os = "openbsd",
+-    target_os = "netbsd"
++    target_os = "netbsd",
++    target_os = "android"
+ )))]
+ fn get_mount_points() -> Result<Vec<MountPoint>, Error> {
+     // On platforms that don't have support yet, return an error

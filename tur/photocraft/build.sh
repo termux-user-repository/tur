@@ -2,9 +2,9 @@ TERMUX_PKG_HOMEPAGE=https://getartcraft.com/apps/photocraft
 TERMUX_PKG_DESCRIPTION="An open-source, clean-room reimplementation of Adobe Photoshop in pure Rust"
 TERMUX_PKG_LICENSE="MIT, Apache-2.0"
 TERMUX_PKG_MAINTAINER="@termux-user-repository"
-TERMUX_PKG_VERSION="0.24.4"
+TERMUX_PKG_VERSION="0.24.6"
 TERMUX_PKG_SRCURL="https://github.com/storytold/photocraft/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=36cb40591d333d432527cff6ce46dc7063f8014b120dac4f1b54dd111d91bae6
+TERMUX_PKG_SHA256=d07697ebbc992b8a2bb6dc7d02c5e58aa898812ceef686131c1ecb1db519c34d
 TERMUX_PKG_DEPENDS="libx11, libxcb, libxcursor, libxi, libxrandr, libxkbcommon, vulkan-loader-android, hicolor-icon-theme"
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_AUTO_UPDATE=true
@@ -25,6 +25,7 @@ termux_step_pre_configure() {
 		! -wholename ./vendor/x11rb-protocol \
 		! -wholename ./vendor/xkbcommon-dl \
 		! -wholename ./vendor/wayland-cursor \
+		! -wholename ./vendor/trash \
 		! -path './vendor/smithay-client-toolkit*' \
 		! -path './vendor/craft*' \
 		! -path './vendor/winprint*' \
@@ -59,6 +60,12 @@ termux_step_pre_configure() {
 			-e "s|libxkbcommon-x11.so.0|libxkbcommon-x11.so|g" \
 			-e "s|libxcb.so.1|libxcb.so|g"
 
+	find vendor/trash -type f -print0 |
+		xargs -0 sed -i \
+			-e 's|"android"|"disabling_this_because_it_is_for_building_an_apk"|g' \
+			-e "s|/tmp|$TERMUX_PREFIX/tmp|g"
+	patch -p1 -d vendor/trash <"$TERMUX_PKG_BUILDER_DIR/trash-android-mount-points.diff"
+
 	for d in vendor/egui vendor/egui-* vendor/egui_* vendor/eframe vendor/epaint* vendor/emath vendor/ecolor; do
 		[ -d "$d" ] || continue
 		crate="$(basename "$d")"
@@ -66,7 +73,7 @@ termux_step_pre_configure() {
 	done
 	sed -i '/git = "https:\/\/github\.com\/storytold\/egui\.git"/d' Cargo.toml
 	sed -i 's|^winit = { git = .* }|winit = { path = "./vendor/winit" }|' Cargo.toml
-	for crate in arboard rfd wgpu wgpu-hal x11rb-protocol xkbcommon-dl wayland-cursor; do
+	for crate in arboard rfd wgpu wgpu-hal x11rb-protocol xkbcommon-dl wayland-cursor trash; do
 		echo "$crate = { path = \"./vendor/$crate\" }" >>Cargo.toml
 	done
 	i=0
