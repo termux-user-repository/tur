@@ -2,9 +2,9 @@ TERMUX_PKG_HOMEPAGE=https://responsively.app
 TERMUX_PKG_DESCRIPTION="Developer-friendly browser for developing responsive web apps"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
-TERMUX_PKG_VERSION="1.18.0"
+TERMUX_PKG_VERSION="2.0.0"
 TERMUX_PKG_SRCURL="https://github.com/responsively-org/responsively-app/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=3339f0c36d7c127c69951173dee8d1df2febd9409909a84cc7dc85578246d564
+TERMUX_PKG_SHA256=9957aad956385ad5c21e0a983e2db8c3758344681aaf722552d5b597634b52a1
 TERMUX_PKG_DEPENDS="electron43, libx11, xdg-utils"
 TERMUX_PKG_BUILD_DEPENDS="electron43-headers"
 TERMUX_PKG_BUILD_IN_SRC=true
@@ -22,18 +22,24 @@ termux_step_make() {
 	npm ci --legacy-peer-deps --ignore-scripts
 	(cd release/app && npm ci --legacy-peer-deps --ignore-scripts)
 
-	# The "build" script needs yarn, so run its two halves directly
+	# The "build" script needs yarn, so run its parts directly
 	npm run build:main
 	npm run build:renderer
+	npm run build:mcp
 
-	# electron-builder 23 picks a different node_modules tree than npm and breaks
+	# electron-builder picks a different node_modules tree than npm and breaks
 	# http-errors, so pack app.asar directly from release/app instead.
 	rm -rf release/build
 	mkdir -p release/build/app release/build/resources
 	cp -r release/app/package.json release/app/dist release/app/node_modules release/build/app/
+	# The MCP bridge runs outside app.asar, under resources/mcp
+	rm -rf release/build/app/dist/mcp
 	rm -rf release/build/app/node_modules/.bin release/build/app/node_modules/.package-lock.json
 	npm exec asar -- pack release/build/app release/build/resources/app.asar
 	cp -r assets release/build/resources/assets
+	cp -r release/app/dist/mcp release/build/resources/mcp
+	install -Dm644 src/renderer/components/Previewer/Device/frames/NOTICE.md \
+		release/build/resources/licenses/device-frames-NOTICE.md
 }
 
 termux_step_make_install() {

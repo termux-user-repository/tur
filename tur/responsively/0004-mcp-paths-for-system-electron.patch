@@ -1,0 +1,35 @@
+diff --git a/desktop-app/src/main/mcp/beacon.ts b/desktop-app/src/main/mcp/beacon.ts
+index 0786e0e..084468f 100644
+--- a/desktop-app/src/main/mcp/beacon.ts
++++ b/desktop-app/src/main/mcp/beacon.ts
+@@ -13,7 +13,9 @@ const stableBridgeEntry = (): string | undefined => {
+   if (!app.isPackaged) {
+     return undefined;
+   }
+-  const packagedEntry = path.join(process.resourcesPath, 'mcp', 'cli.js');
++  // Termux: process.resourcesPath belongs to the system Electron
++  const resourcesPath = path.dirname(app.getAppPath());
++  const packagedEntry = path.join(resourcesPath, 'mcp', 'cli.js');
+   if (process.platform !== 'linux') {
+     return fs.existsSync(packagedEntry) ? packagedEntry : undefined;
+   }
+@@ -23,7 +25,7 @@ const stableBridgeEntry = (): string | undefined => {
+   const stableDir = path.join(app.getPath('userData'), 'mcp');
+   fs.mkdirSync(stableDir, {recursive: true});
+   ['cli.js', 'manifest.json'].forEach((file) => {
+-    fs.copyFileSync(path.join(process.resourcesPath, 'mcp', file), path.join(stableDir, file));
++    fs.copyFileSync(path.join(resourcesPath, 'mcp', file), path.join(stableDir, file));
+   });
+   return path.join(stableDir, 'cli.js');
+ };
+@@ -33,8 +35,8 @@ export const writeMcpBeacon = (mcpPort: number): void => {
+     const beacon: McpBeacon = {
+       // AppImage process.execPath points into a transient mount; $APPIMAGE is
+       // the real file the user keeps.
+-      binaryPath: process.env.APPIMAGE ?? process.execPath,
+-      ...(app.isPackaged ? {resourcesPath: process.resourcesPath} : {}),
++      binaryPath: '@TERMUX_PREFIX@/bin/responsively',
++      ...(app.isPackaged ? {resourcesPath: path.dirname(app.getAppPath())} : {}),
+       bridgeEntry: stableBridgeEntry(),
+       version: app.getVersion(),
+       mcpPort,
