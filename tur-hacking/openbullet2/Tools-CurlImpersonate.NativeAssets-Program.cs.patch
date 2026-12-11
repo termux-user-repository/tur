@@ -1,0 +1,13 @@
+--- a/Tools/CurlImpersonate.NativeAssets/Program.cs
++++ b/Tools/CurlImpersonate.NativeAssets/Program.cs
+@@ -266,7 +266,9 @@
+         new("win-arm64", "libcurl-impersonate-v1.5.6.arm64-win32.tar.gz", "bf8e04e5162b1cf13ec5bac94b97f11fad3eca1125ecb73bdfe142cbe65d2590"),
+         new("osx-x64", "libcurl-impersonate-v1.5.6.x86_64-macos.tar.gz", "05589344cac1ef5aaee89397c2070e45f12eeeba4f0cfba79780a28c46d8a751"),
+         new("osx-arm64", "libcurl-impersonate-v1.5.6.arm64-macos.tar.gz", "00f89f687d9940d13642af90fd192d976897ffd35828e3d859d3fd02cf7fb31f",
+-            new NativeShim("libcurl-impersonate-shim.dylib", "089473ae31bb10ea5848ac5fb2a6bf7dac53b461d8b9aa3d21a005bc37bf422d")),
++            new NativeShim("libcurl-impersonate-shim.dylib", "089473ae31bb10ea5848ac5fb2a6bf7dac53b461d8b9aa3d21a005bc37bf422d")),
++        new("linux-bionic-x64", "libcurl-impersonate-v1.5.6.x86_64-linux-android.tar.gz", "fe4aa92223ec28a4491622ea9b09d081ec1330a9c852b37fcd269865e7529d39"),
++        new("linux-bionic-arm64", "libcurl-impersonate-v1.5.6.aarch64-linux-android.tar.gz", "33468a131067b0c34004cd59014fec0c9fd1fa5505a095a0b3abdcd127afe763"),
+         new("linux-x64", "libcurl-impersonate-v1.5.6.x86_64-linux-gnu.tar.gz", "f07e25084020c54d6fd5654c8d458e09b3a44c312f88e480c255399f00487b25"),
+         new("linux-arm64", "libcurl-impersonate-v1.5.6.aarch64-linux-gnu.tar.gz", "b4e4f713655616efd2be83153d9057b5961c15e34563dde09a8b6798a8b331e9")
+     ];
