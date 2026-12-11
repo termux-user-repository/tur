@@ -3,6 +3,7 @@ TERMUX_PKG_DESCRIPTION="Run VS Code on any machine anywhere and access it in the
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="@termux-user-repository"
 TERMUX_PKG_VERSION="4.150.0"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL=git+https://github.com/coder/code-server
 TERMUX_PKG_DEPENDS="libandroid-spawn, libsecret, krb5, nodejs-24, ripgrep"
 TERMUX_PKG_BUILD_IN_SRC=true
@@ -70,8 +71,6 @@ termux_step_host_build() {
 	cd ../..
 	pnpm install --dangerously-allow-all-builds
 	pnpm run build
-	pnpm run build:vscode
-	pnpm run release
 	mv $TERMUX_PREFIX/bin.bp $TERMUX_PREFIX/bin
 }
 
@@ -105,17 +104,12 @@ termux_step_make() {
 		pnpm rebuild --dangerously-allow-all-builds
 	)
 	pnpm rebuild argon2 --dangerously-allow-all-builds
-	local _src _rel _dest
-	while IFS= read -r _src; do
-		_rel="${_src#lib/vscode/remote/node_modules/}"
-		_dest="lib/vscode-reh-web-linux-x64/node_modules/${_rel}"
-		mkdir -p "$(dirname "$_dest")"
-		cp -f "$_src" "$_dest"
-	done < <(find lib/vscode/remote/node_modules -name '*.node' -not -path '*/obj.target/*')
+
+	VSCODE_TARGET=linux-x64 pnpm run build:vscode
 
 	rm -rf release-standalone
 	export RELEASE_PATH=release-standalone
-	KEEP_MODULES=1 pnpm run release
+	VSCODE_TARGET=linux-x64 KEEP_MODULES=1 pnpm run release
 	rm -fr release-standalone/lib/vscode/extensions/node_modules/.bin
 
 	mv $TERMUX_PREFIX/bin.bp $TERMUX_PREFIX/bin
@@ -140,6 +134,7 @@ termux_step_make_install() {
 	pushd $TERMUX_PREFIX/lib/code-server/lib/
 	rm -rf vscode/extensions/copilot
 	rm -rf vscode/node_modules/\@github/copilot-sdk-linux-*
+	rm -rf vscode/node_modules/\@microsoft/copilot-sdk-linux-*
 	rm -rf vscode/node_modules/\@vscode/sandbox-runtime
 	popd # $TERMUX_PREFIX/lib/code-server/lib/
 
