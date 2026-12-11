@@ -2,7 +2,7 @@ TERMUX_PKG_HOMEPAGE=https://desktop-plus.org
 TERMUX_PKG_DESCRIPTION="GitHub Desktop (Desktop Plus fork), a GUI for Git and GitHub"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
-TERMUX_PKG_VERSION="3.6.7.1"
+TERMUX_PKG_VERSION="3.7.2.0"
 TERMUX_PKG_SRCURL="git+https://github.com/desktop-plus/desktop-plus"
 TERMUX_PKG_GIT_BRANCH="v${TERMUX_PKG_VERSION}"
 TERMUX_PKG_AUTO_UPDATE=true
@@ -20,20 +20,12 @@ termux_step_make() {
 	CIRCLE_SHA1="$(git -C "${TERMUX_PKG_SRCDIR}" rev-parse HEAD)"
 	export CIRCLE_SHA1
 
-	# Upstream runs yarn from vendor/, and its scripts call "yarn" again.
-	mkdir -p "${TERMUX_PKG_TMPDIR}/yarn-bin"
-	cat >"${TERMUX_PKG_TMPDIR}/yarn-bin/yarn" <<-EOF
-		#!/bin/sh
-		exec node "${TERMUX_PKG_SRCDIR}/vendor/yarn-1.21.1.js" "\$@"
-	EOF
-	chmod 0755 "${TERMUX_PKG_TMPDIR}/yarn-bin/yarn"
-	export PATH="${TERMUX_PKG_TMPDIR}/yarn-bin:${PATH}"
-
 	# Skip install scripts, they fetch glibc prebuilds (and dugite's embedded git)
 	# which can't run on Android.
-	local yarn_args=(--frozen-lockfile --ignore-scripts --ignore-engines --non-interactive)
-	yarn install "${yarn_args[@]}"
-	yarn --cwd app install "${yarn_args[@]}"
+	local npm_args=(--ignore-scripts --no-audit --no-fund)
+	npm ci "${npm_args[@]}"
+	# --cpu picks the optional dependencies of the target arch.
+	npm --prefix app ci "${npm_args[@]}" --cpu "${NPM_CONFIG_ARCH}"
 
 	# Build the native modules from source. Most addons are empty on Linux, but
 	# the bundler still expects their .node files. clang rejects the -Werror
@@ -41,7 +33,7 @@ termux_step_make() {
 	local dir
 	for dir in \
 		app/node_modules/{desktop-trampoline,desktop-notifications,fs-admin,keytar,registry-js} \
-		vendor/printenvz node_modules/process-proxy; do
+		node_modules/{printenvz,process-proxy}; do
 		(
 			cd "${TERMUX_PKG_SRCDIR}/${dir}"
 			sed -E -i "s/['\"]-Werror['\"],?//g" binding.gyp
@@ -64,19 +56,14 @@ termux_step_make() {
 		)
 	done
 
-	# build.ts expects these in node_modules.
-	local printenvz_dir="${TERMUX_PKG_SRCDIR}/node_modules/printenvz/build"
-	mkdir -p "${printenvz_dir}"
-	rm -rf "${printenvz_dir}/Release"
-	cp -a "${TERMUX_PKG_SRCDIR}/vendor/printenvz/build/Release" "${printenvz_dir}/Release"
-
+	# build.ts picks up the process-proxy binary from its bin/ directory.
 	local proxy_bin="process-proxy-linux-${NPM_CONFIG_ARCH}"
 	mkdir -p "${TERMUX_PKG_SRCDIR}/node_modules/process-proxy/bin"
 	cp "${TERMUX_PKG_SRCDIR}/node_modules/process-proxy/build/Release/${proxy_bin}" \
 		"${TERMUX_PKG_SRCDIR}/node_modules/process-proxy/bin/${proxy_bin}"
 
 	# Only lay out the app in out/, Electron is provided by electronNN.
-	DESKTOP_SKIP_PACKAGE=1 yarn build:prod
+	DESKTOP_SKIP_PACKAGE=1 npm run build:prod
 }
 
 termux_step_make_install() {
