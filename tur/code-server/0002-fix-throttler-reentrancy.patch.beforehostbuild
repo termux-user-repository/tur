@@ -1,0 +1,18 @@
+--- a/lib/vscode/src/vs/base/common/async.ts
++++ b/lib/vscode/src/vs/base/common/async.ts
+@@ -258,10 +258,13 @@ export class Throttler implements IDisposable {
+ 						return;
+ 					}
+ 
+-					const result = this.queue(this.queuedPromiseFactory!);
++					const factory = this.queuedPromiseFactory;
+ 					this.queuedPromiseFactory = null;
++					if (!factory) {
++						return;
++					}
+ 
+-					return result;
++					return this.queue(factory);
+ 				};
+ 
+ 				this.queuedPromise = new Promise((resolve, reject) => {
