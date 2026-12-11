@@ -1,0 +1,110 @@
+--- a/lib/make-imglib.c
++++ b/lib/make-imglib.c
+@@ -7,7 +7,6 @@
+ #include <dirent.h>
+ #include <ctype.h>
+ 
+-#include <png.h>
+ 
+ static int verbose = 0;
+ static char *basename = "images";
+@@ -69,10 +68,8 @@
+   for (entry = 0; entry < count; entry++) {
+     FILE *f;
+     char *dot;
+-    png_structp png_ptr;
+-    png_infop info_ptr;
+-    png_uint_32 width, height;
+-    int bit_depth, color_type, interlace_type, type;
++    unsigned int width, height;
++    int bit_depth, color_type, type;
+ 
+     de = entries[entry];
+     dot = strrchr(de->d_name, '.');
+@@ -91,36 +88,39 @@
+     *dot = '.';
+ 
+     f = fopen(concat(imagedir, de->d_name), "rb");
+-
+-    png_ptr = png_create_read_struct (PNG_LIBPNG_VER_STRING, 0, 0, 0);
+-    info_ptr = png_create_info_struct (png_ptr);
+-
+-    if (setjmp (png_jmpbuf (png_ptr))) {
+-      fclose (f);
++    if (!f)
+       continue;
+-    }
+-
+-    png_init_io (png_ptr, f);
+ 
+-    png_read_info (png_ptr, info_ptr);
++    /* We only need the dimensions from the PNG header, so avoid
++       requiring libpng on the build machine. */
++    {
++      unsigned char hdr[26];
++
++      if (fread (hdr, 1, sizeof (hdr), f) != sizeof (hdr)
++	  || memcmp (hdr, "\211PNG\r\n\032\n", 8) != 0) {
++	fclose (f);
++	continue;
++      }
++      width = (hdr[16] << 24) | (hdr[17] << 16) | (hdr[18] << 8) | hdr[19];
++      height = (hdr[20] << 24) | (hdr[21] << 16) | (hdr[22] << 8) | hdr[23];
++      bit_depth = hdr[24];
++      color_type = hdr[25];
++
++      if (bit_depth == 1)
++	type = 0;
++      else if (color_type & 2)
++	type = 2;
++      else
++	type = 1;
+ 
+-    png_get_IHDR (png_ptr, info_ptr, &width, &height, &bit_depth,
+-		  &color_type, &interlace_type, 0, 0);
+-
+-    if (bit_depth == 1)
+-      type = 0;
+-    else if (color_type & PNG_COLOR_MASK_COLOR)
+-      type = 2;
+-    else
+-      type = 1;
+-
+-    sub = (subimage_struct *)malloc(sizeof(subimage_struct));
+-    sub->next = img->sub[type];
++      sub = (subimage_struct *)malloc(sizeof(subimage_struct));
++      sub->next = img->sub[type];
+     img->sub[type] = sub;
+     sub->filename = strdup (concat (imagedir, de->d_name));
+     sub->w = width;
+     sub->h = height;
+-    sub->index = current_index++;
++      sub->index = current_index++;
++    }
+ 
+     fclose (f);
+   }
+--- a/lib/Makefile.in
++++ b/lib/Makefile.in
+@@ -120,7 +120,7 @@
+   }
+ am__installdirs = "$(DESTDIR)$(libdir)"
+ LTLIBRARIES = $(lib_LTLIBRARIES)
+-libcards_la_LIBADD =
++libcards_la_LIBADD = -lX11 -lpng -lz -lm
+ am_libcards_la_OBJECTS = table.lo help.lo stack.lo imagelib.lo xwin.lo \
+ 	images.lo table_rn.lo funcs.lo
+ libcards_la_OBJECTS = $(am_libcards_la_OBJECTS)
+@@ -677,10 +677,10 @@
+ 	./make-imglib -n cards -i $(srcdir)/png -d images.d $(srcdir)/images.in images.c
+ 
+ make-imglib$(EXEEXT) : make-imglib.c
+-	$(BUILD_CC) $(CFLAGS) $(CPPFLAGS) $(LDFLAGS) $(srcdir)/make-imglib.c -o make-imglib -lpng -lz
++	$(BUILD_CC) -std=gnu89 $(srcdir)/make-imglib.c -o make-imglib
+ 
+ text2c$(EXEEXT) : text2c.c
+-	$(BUILD_CC) $(CFLAGS) $(CPPFLAGS) $(LDFLAGS) $(srcdir)/text2c.c -o text2c -lpng -lz
++	$(BUILD_CC) -std=gnu89 $(srcdir)/text2c.c -o text2c
+ 
+ # Tell versions [3.59,3.63) of GNU make to not export all variables.
+ # Otherwise a system limit (for SysV at least) may be exceeded.
