@@ -1,0 +1,29 @@
+Let the Termux build environment control compilation:
+
+* use CXX?= so the cross-compiler from the environment is picked up;
+* use += for CXXFLAGS/LDFLAGS so Termux flags (and their optimization
+  level, e.g. -Oz) are appended instead of overridden - also drop the
+  hard-coded -O2;
+* replace the hard-coded `sdl-config` backtick calls with an
+  SDL_CONFIG variable (?= sdl-config) - the sdl-config script exists
+  in the Termux sysroot but is not on PATH inside the build container,
+  and build.sh exports SDL_CONFIG=$TERMUX_PREFIX/bin/sdl-config.
+--- a/Makefile
++++ b/Makefile
+@@ -3,11 +3,13 @@
+ 
+ TARGET = enemylines3
+ 
+-CXX= g++
++CXX?= g++
+ 
+-CXXFLAGS = -O2 -Wall `sdl-config --cflags` -I./ -Ielements/
++SDL_CONFIG?= sdl-config
+ 
+-LDFLAGS = `sdl-config --libs` -lGL -lGLU -lSDL_mixer -lSDL_ttf -lcurl
++CXXFLAGS += -Wall $(shell $(SDL_CONFIG) --cflags) -I./ -Ielements/
++
++LDFLAGS += $(shell $(SDL_CONFIG) --libs) -lGL -lGLU -lSDL_mixer -lSDL_ttf -lcurl
+ 
+ 
+ all: $(TARGET)
