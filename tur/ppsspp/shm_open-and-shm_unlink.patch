@@ -1,3 +1,5 @@
+diff --git a/Common/MemArenaPosix.cpp b/Common/MemArenaPosix.cpp
+index 8db293a86b..daade281a0 100644
 --- a/Common/MemArenaPosix.cpp
 +++ b/Common/MemArenaPosix.cpp
 @@ -19,6 +19,7 @@
@@ -76,11 +78,13 @@
  static const std::string tmpfs_location = "/dev/shm";
  static const std::string tmpfs_ram_temp_file = "/dev/shm/gc_mem.tmp";
  
+diff --git a/Core/Instance.cpp b/Core/Instance.cpp
+index 67d2586a9a..e5b7726d29 100644
 --- a/Core/Instance.cpp
 +++ b/Core/Instance.cpp
-@@ -35,6 +35,67 @@
- 
+@@ -46,6 +46,67 @@
  #include <cstdint>
+ #include <thread>
  
 +#ifdef __ANDROID__
 +static int shm_unlink(const char *name) {
