@@ -54,7 +54,7 @@ def _host_python_impl(ctx):
 
 _host_python_repo = repository_rule(
     implementation = _host_python_impl,
-    environ = ["PATH", "PREFIX", "PYTHON", "PYTHON_BIN_PATH"],
+    environ = ["PATH", "PREFIX", "PYTHON", "PYTHON_BIN_PATH", "TERMUX_NUMPY_INCLUDE"],
     local = True,
 )
 
@@ -88,11 +88,15 @@ def _pypi_hub_impl(ctx):
                 pkgs[normalize_pkg_name(s)] = True
     sorted_pkgs = sorted(pkgs.keys())
 
-    py = _find_python_bin(ctx)
-    res = ctx.execute([py, "-c", "import numpy; print(numpy.get_include())"])
-    if res.return_code != 0 or not res.stdout.strip():
-        fail("system_pypi: failed to locate numpy headers via {}: {}".format(py, res.stderr))
-    ctx.symlink(res.stdout.strip().splitlines()[-1].strip(), "numpy/numpy_include")
+    numpy_include = ctx.os.environ.get("TERMUX_NUMPY_INCLUDE", "")
+    if numpy_include and ctx.path(numpy_include).exists:
+        ctx.symlink(numpy_include, "numpy/numpy_include")
+    else:
+        py = _find_python_bin(ctx)
+        res = ctx.execute([py, "-c", "import numpy; print(numpy.get_include())"])
+        if res.return_code != 0 or not res.stdout.strip():
+            fail("system_pypi: failed to locate numpy headers via {}: {}".format(py, res.stderr))
+        ctx.symlink(res.stdout.strip().splitlines()[-1].strip(), "numpy/numpy_include")
 
     ctx.file("BUILD.bazel", 'package(default_visibility = ["//visibility:public"])\n')
     for pkg in sorted_pkgs:
@@ -147,7 +151,7 @@ _pypi_hub = repository_rule(
         "requirements_lock": attr.label(allow_single_file = True),
         "extra_packages": attr.string_list(default = []),
     },
-    environ = ["PATH", "PREFIX", "PYTHON", "PYTHON_BIN_PATH"],
+    environ = ["PATH", "PREFIX", "PYTHON", "PYTHON_BIN_PATH", "TERMUX_NUMPY_INCLUDE"],
     local = True,
 )
 

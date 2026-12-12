@@ -1,0 +1,12 @@
+--- a/third_party/xla/xla/tsl/platform/default/subprocess.cc
++++ b/third_party/xla/xla/tsl/platform/default/subprocess.cc
+@@ -18,7 +18,9 @@ limitations under the License.
+ #include <fcntl.h>
+ #include <poll.h>
+ #include <signal.h>
++#if !defined(__ANDROID_API__) || __ANDROID_API__ >= 28
+ #include <spawn.h>
++#endif
+ #include <stdlib.h>
+ #include <string.h>
+ #include <sys/types.h>
