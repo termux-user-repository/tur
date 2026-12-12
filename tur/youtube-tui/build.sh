@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://tui.siri.ws/youtube
+TERMUX_PKG_HOMEPAGE="https://tui.siri.ws/youtube"
 TERMUX_PKG_DESCRIPTION="An aesthetically pleasing YouTube TUI written in Rust"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Multimedia"
 TERMUX_PKG_LICENSE="GPL-3.0"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="0.9.4"

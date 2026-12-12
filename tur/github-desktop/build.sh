@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://desktop-plus.org
+TERMUX_PKG_HOMEPAGE="https://desktop-plus.org"
 TERMUX_PKG_DESCRIPTION="GitHub Desktop (Desktop Plus fork), a GUI for Git and GitHub"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Development"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="3.7.2.0"

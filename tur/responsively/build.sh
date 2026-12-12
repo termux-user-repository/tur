@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://responsively.app
+TERMUX_PKG_HOMEPAGE="https://responsively.app"
 TERMUX_PKG_DESCRIPTION="Developer-friendly browser for developing responsive web apps"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Development"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="2.0.0"

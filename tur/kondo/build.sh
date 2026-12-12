@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://github.com/tbillington/kondo
+TERMUX_PKG_HOMEPAGE="https://github.com/tbillington/kondo"
 TERMUX_PKG_DESCRIPTION="Cleans node_modules, target, build, and friends from your projects"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Utilities"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="0.9"

@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://nubjs.com
+TERMUX_PKG_HOMEPAGE="https://nubjs.com"
 TERMUX_PKG_DESCRIPTION="The fast all-in-one Node.js toolkit: TypeScript runner, script runner and package manager on top of stock node"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Development"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="0.11.4"
