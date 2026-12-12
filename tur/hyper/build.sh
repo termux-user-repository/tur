@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://hyper.is
+TERMUX_PKG_HOMEPAGE="https://hyper.is"
 TERMUX_PKG_DESCRIPTION="A terminal built on web technologies"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Terminal"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="3.4.1"

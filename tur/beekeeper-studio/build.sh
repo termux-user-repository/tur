@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://www.beekeeperstudio.io
+TERMUX_PKG_HOMEPAGE="https://www.beekeeperstudio.io"
 TERMUX_PKG_DESCRIPTION="Modern and easy to use SQL client and database manager"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Databases"
 TERMUX_PKG_LICENSE="GPL-3.0, custom"
 TERMUX_PKG_LICENSE_FILE="LICENSE.md, LICENSE-COMMERCIAL.md"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"

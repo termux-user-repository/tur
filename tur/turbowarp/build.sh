@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://desktop.turbowarp.org
+TERMUX_PKG_HOMEPAGE="https://desktop.turbowarp.org"
 TERMUX_PKG_DESCRIPTION="Scratch mod with a compiler, dark mode and a bunch of addons"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Development"
 TERMUX_PKG_LICENSE="GPL-3.0"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="1.17.1"
