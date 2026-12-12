@@ -1,0 +1,20 @@
+--- a/uv_compat/tty.rs
++++ b/uv_compat/tty.rs
+@@ -397,7 +397,16 @@
+     unsafe { __errno_location() }
+   }
+ 
+-  #[cfg(not(any(target_os = "macos", target_os = "linux")))]
++  // Bionic (Android) also provides __errno_location.
++  #[cfg(target_os = "android")]
++  fn errno_location() -> *mut c_int {
++    unsafe extern "C" {
++      fn __errno_location() -> *mut c_int;
++    }
++    unsafe { __errno_location() }
++  }
++
++  #[cfg(not(any(target_os = "macos", target_os = "linux", target_os = "android")))]
+   fn errno_location() -> *mut c_int {
+     compile_error!(
+       "errno_location not implemented for this platform — \
