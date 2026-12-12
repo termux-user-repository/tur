@@ -3,11 +3,11 @@ TERMUX_PKG_DESCRIPTION="The glamourous AI coding agent for your favourite termin
 TERMUX_PKG_LICENSE="custom"
 TERMUX_PKG_LICENSE_FILE="LICENSE.md"
 TERMUX_PKG_MAINTAINER="@ancientcatz"
-TERMUX_PKG_VERSION="0.104.0"
+TERMUX_PKG_VERSION="1.0.0"
 TERMUX_PKG_SRCURL=https://github.com/charmbracelet/crush/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz
-TERMUX_PKG_SHA256=10a6a60bcb75007eb2b9688ce0e7ef277d4deb338e31551f0ff687e0bbdfca40
+TERMUX_PKG_SHA256=c0acae1d1870bd524064de36ffad45f0c82e0dbab25a93949b2da75f7a8aadef
 TERMUX_PKG_BUILD_IN_SRC=true
-TERMUX_PKG_AUTO_UPDATE=false
+TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_UPDATE_TAG_TYPE="latest-release-tag"
 
 termux_step_pre_configure() {
