@@ -1,0 +1,24 @@
+Add timeouts to the online hiscore HTTP request.
+
+The upstream highscore server (score.phk.at) is no longer reachable.
+curl_easy_perform() ran with no timeout, so the report thread could
+hang for minutes on connect.  Add a 5s connect timeout and 10s total
+transfer timeout; also set CURLOPT_NOSIGNAL since the request runs in
+an SDL worker thread (avoids SIGALRM/SIGPIPE races with a threaded
+resolver).
+
+Applies on top of 0003-remove-register-keyword.patch.
+--- a/hiscore.cc
++++ b/hiscore.cc
+@@ -59,6 +59,11 @@
+ 	curl_easy_setopt(curl_handle, CURLOPT_WRITEFUNCTION, WriteMemoryCallback);
+ 	curl_easy_setopt(curl_handle, CURLOPT_WRITEDATA, (void *)&chunk);
+ 	curl_easy_setopt(curl_handle, CURLOPT_USERAGENT, "libcurl-agent/1.0");
++	/* Upstream highscore server (score.phk.at) is dead; avoid the report
++	   thread hanging forever on connect. NOSIGNAL for thread safety. */
++	curl_easy_setopt(curl_handle, CURLOPT_CONNECTTIMEOUT, 5L);
++	curl_easy_setopt(curl_handle, CURLOPT_TIMEOUT, 10L);
++	curl_easy_setopt(curl_handle, CURLOPT_NOSIGNAL, 1L);
+ 	curl_easy_perform(curl_handle);
+ 	curl_easy_cleanup(curl_handle);
+ 	ready=true;

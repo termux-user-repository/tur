@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Enemylines3
+Comment=Semi-abstract first person 3d-shooter game
+Exec=enemylines3
+Icon=enemylines3
+Terminal=false
+Type=Application
+Categories=Game;ArcadeGame;
+Keywords=3d;shooter;
