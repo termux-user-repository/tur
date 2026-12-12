@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://www.mongodb.com/products/tools/compass
+TERMUX_PKG_HOMEPAGE="https://www.mongodb.com/products/tools/compass"
 TERMUX_PKG_DESCRIPTION="The GUI for MongoDB"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Databases"
 # License: SSPL-1.0
 TERMUX_PKG_LICENSE="custom"
 TERMUX_PKG_LICENSE_FILE="LICENSE"

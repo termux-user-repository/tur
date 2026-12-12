@@ -1,5 +1,6 @@
 TERMUX_PKG_HOMEPAGE="https://github.com/rokartur/rscode"
 TERMUX_PKG_DESCRIPTION="VS Code rebuilt as a native app in Rust"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Development"
 TERMUX_PKG_LICENSE="Apache-2.0, MIT"
 TERMUX_PKG_LICENSE_FILE="LICENSE.txt, NOTICE.txt"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"

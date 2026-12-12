@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://shopify.github.io/shadowenv/
+TERMUX_PKG_HOMEPAGE="https://shopify.github.io/shadowenv/"
 TERMUX_PKG_DESCRIPTION="Reversible directory-local environment variable manipulations"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Shell"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="4.0.0"

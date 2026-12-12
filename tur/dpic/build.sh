@@ -1,5 +1,6 @@
 TERMUX_PKG_HOMEPAGE="https://ece.uwaterloo.ca/~aplevich/dpic/"
 TERMUX_PKG_DESCRIPTION="Implementation of the pic little language for creating line drawings and illustrations"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Multimedia"
 TERMUX_PKG_LICENSE="custom"
 TERMUX_PKG_LICENSE_FILE="Copyright.txt"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
