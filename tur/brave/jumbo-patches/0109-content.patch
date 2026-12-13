@@ -1,0 +1,2109 @@
+From 943a8c834c77219426620b196603d993d4c984c1 Mon Sep 17 00:00:00 2001
+From: Chongyun Lee <licy183@termux.dev>
+Date: Fri, 18 Apr 2025 23:54:01 +0800
+Subject: [PATCH] reland jumbo 9
+
+Enable jumbo build for the following component(s)/source_set(s):
+
+- //content:browser
+- //content:devtools_protocol
+- //content/child:child
+- //content/common:common
+- //content/gpu:gpu_sources
+- //content/public/browser:browser_sources
+- //content/public/child:child_sources
+- //content/public/common:common_sources
+- //content/public/renderer:renderer_sources
+- //content/renderer:renderer
+- //content/services/auction_worklet:auction_worklet
+- //content/utility:utility
+
+---
+ content/browser/BUILD.gn                      | 214 +++++++++++-------
+ .../aggregation_service_storage_sql.cc        |   4 +
+ content/browser/devtools/BUILD.gn             |   2 +-
+ .../devtools/protocol/emulation_handler.cc    |   4 +
+ .../devtools/protocol/fedcm_handler.cc        |   2 +-
+ .../render_frame_devtools_agent_host.cc       |   4 +
+ .../web_contents_devtools_agent_host.cc       |   4 +
+ .../direct_sockets_service_impl.cc            |   4 +
+ .../file_system_access_change_source.cc       |   4 +
+ .../file_system_access_watcher_manager.cc     |   4 +
+ content/browser/find_request_manager.cc       |   2 +-
+ content/browser/gpu/gpu_disk_cache_factory.cc |   2 +-
+ content/browser/guest_page_holder_impl.cc     |   2 +-
+ content/browser/hid/hid_service.cc            |   4 +
+ content/browser/host_zoom_map_impl.cc         |   2 +-
+ .../in_memory_federated_permission_context.cc |   2 +-
+ .../installed_app_provider_impl.cc            |   6 +-
+ content/browser/media/cdm_storage_common.cc   |   4 +
+ content/browser/media/cdm_storage_database.cc |   4 +
+ .../preloading/prefetch/prefetch_service.cc   |   4 +
+ .../prefetch/prefetch_serving_handle.cc       |   4 +
+ .../prefetch_url_loader_interceptor.cc        |   4 +
+ .../prerender_commit_deferring_condition.cc   |   4 +
+ ..._vary_search_commit_deferring_condition.cc |   4 +
+ .../media/media_devices_manager.cc            |   6 +
+ .../media/media_stream_manager.cc             |   6 +
+ ...render_frame_audio_input_stream_factory.cc |   4 +
+ .../page_lifecycle_state_manager.cc           |   6 +-
+ .../randomized_confidence_utils.cc            |   2 +-
+ .../renderer_host/render_frame_host_impl.cc   |  66 +++---
+ ...ender_frame_host_impl_interface_binders.cc |   2 +-
+ .../render_frame_host_manager.cc              |  66 +++---
+ .../renderer_host/render_frame_proxy_host.cc  |   4 +
+ .../renderer_host/render_message_filter.cc    |   2 +-
+ .../renderer_host/render_process_host_impl.cc |  44 ++--
+ ...der_process_host_impl_receiver_bindings.cc |   4 +-
+ .../renderer_host/render_view_host_impl.cc    |   2 +-
+ .../renderer_host/render_widget_host_impl.cc  |   2 +-
+ .../render_widget_host_view_aura.cc           |   6 +-
+ .../render_widget_host_view_base.cc           |   4 +-
+ .../renderer_cancellation_throttle.cc         |   8 +-
+ .../spare_render_process_host_manager_impl.cc |  14 +-
+ .../cross_origin_opener_policy_reporter.cc    |   4 +
+ .../dip/document_isolation_policy_reporter.cc |   4 +
+ content/browser/site_info.cc                  |   2 +-
+ content/browser/webid/accounts_fetcher.cc     |   4 +
+ .../email_verifier_network_request_manager.cc |  10 +
+ .../browser/webid/delegation/jwt_signer.cc    |   6 +-
+ .../browser/webid/network_request_manager.cc  |   4 +
+ content/browser/webid/webid_utils.cc          |   2 +
+ .../browser/webui/web_ui_data_source_impl.cc  |  10 +-
+ content/child/BUILD.gn                        |   5 +-
+ content/common/BUILD.gn                       |   5 +-
+ content/gpu/BUILD.gn                          |   5 +-
+ content/public/browser/BUILD.gn               |   3 +-
+ content/public/child/BUILD.gn                 |   4 +-
+ content/public/common/BUILD.gn                |   3 +-
+ content/public/renderer/BUILD.gn              |   5 +-
+ content/renderer/BUILD.gn                     |   5 +-
+ .../service_worker_subresource_loader.cc      |   4 +
+ .../web_service_worker_provider_impl.cc       |   4 +
+ content/test/BUILD.gn                         |   5 +-
+ content/utility/BUILD.gn                      |   3 +-
+ 65 files changed, 441 insertions(+), 222 deletions(-)
+
+--- a/content/browser/BUILD.gn
++++ b/content/browser/BUILD.gn
+@@ -7,6 +7,7 @@ import("//base/allocator/partition_alloc
+ import("//build/buildflag_header.gni")
+ import("//build/config/compiler/pgo/pgo.gni")
+ import("//build/config/features.gni")
++import("//build/config/jumbo.gni")
+ import("//build/config/linux/pangocairo/pangocairo.gni")
+ import("//build/config/ozone.gni")
+ import("//build/config/ui.gni")
+@@ -111,7 +112,131 @@ if (is_ios) {
+   import("//build/config/apple/mobile_config.gni")  # For `target_platform`
+ }
+ 
+-source_set("browser") {
++jumbo_static_library("devtools_protocol") {
++  configs += [
++    "//build/config:precompiled_headers",
++    "//content:content_implementation",
++  ]
++
++  deps = [
++    "//base",
++    "//content/browser/devtools:devtools_background_services_proto",
++    "//content/browser/devtools:protocol_sources",
++    "//content/common:buildflags",
++    "//services/viz/privileged/mojom",
++    "//third_party/blink/public/mojom:mojom_platform",
++    "//third_party/inspector_protocol:crdtp",
++  ]
++
++  sources = [
++    "$target_gen_dir/devtools/protocol/audits.cc",
++    "$target_gen_dir/devtools/protocol/audits.h",
++    "$target_gen_dir/devtools/protocol/background_service.cc",
++    "$target_gen_dir/devtools/protocol/background_service.h",
++    "$target_gen_dir/devtools/protocol/browser.cc",
++    "$target_gen_dir/devtools/protocol/browser.h",
++    "$target_gen_dir/devtools/protocol/debugger.cc",
++    "$target_gen_dir/devtools/protocol/debugger.h",
++    "$target_gen_dir/devtools/protocol/device_access.cc",
++    "$target_gen_dir/devtools/protocol/device_access.h",
++    "$target_gen_dir/devtools/protocol/device_orientation.cc",
++    "$target_gen_dir/devtools/protocol/device_orientation.h",
++    "$target_gen_dir/devtools/protocol/digital_credentials.cc",
++    "$target_gen_dir/devtools/protocol/digital_credentials.h",
++    "$target_gen_dir/devtools/protocol/dom.cc",
++    "$target_gen_dir/devtools/protocol/dom.h",
++    "$target_gen_dir/devtools/protocol/emulation.cc",
++    "$target_gen_dir/devtools/protocol/emulation.h",
++    "$target_gen_dir/devtools/protocol/fed_cm.cc",
++    "$target_gen_dir/devtools/protocol/fed_cm.h",
++    "$target_gen_dir/devtools/protocol/fetch.cc",
++    "$target_gen_dir/devtools/protocol/fetch.h",
++    "$target_gen_dir/devtools/protocol/find_in_page.cc",
++    "$target_gen_dir/devtools/protocol/find_in_page.h",
++    "$target_gen_dir/devtools/protocol/forward.h",
++    "$target_gen_dir/devtools/protocol/input.cc",
++    "$target_gen_dir/devtools/protocol/input.h",
++    "$target_gen_dir/devtools/protocol/inspector.cc",
++    "$target_gen_dir/devtools/protocol/inspector.h",
++    "$target_gen_dir/devtools/protocol/io.cc",
++    "$target_gen_dir/devtools/protocol/io.h",
++    "$target_gen_dir/devtools/protocol/log.cc",
++    "$target_gen_dir/devtools/protocol/log.h",
++    "$target_gen_dir/devtools/protocol/memory.cc",
++    "$target_gen_dir/devtools/protocol/memory.h",
++    "$target_gen_dir/devtools/protocol/network.cc",
++    "$target_gen_dir/devtools/protocol/network.h",
++    "$target_gen_dir/devtools/protocol/overlay.cc",
++    "$target_gen_dir/devtools/protocol/overlay.h",
++    "$target_gen_dir/devtools/protocol/page.cc",
++    "$target_gen_dir/devtools/protocol/page.h",
++    "$target_gen_dir/devtools/protocol/preload.cc",
++    "$target_gen_dir/devtools/protocol/preload.h",
++    "$target_gen_dir/devtools/protocol/protocol.h",
++    "$target_gen_dir/devtools/protocol/runtime.cc",
++    "$target_gen_dir/devtools/protocol/runtime.h",
++    "$target_gen_dir/devtools/protocol/schema.cc",
++    "$target_gen_dir/devtools/protocol/schema.h",
++    "$target_gen_dir/devtools/protocol/security.cc",
++    "$target_gen_dir/devtools/protocol/security.h",
++    "$target_gen_dir/devtools/protocol/service_worker.cc",
++    "$target_gen_dir/devtools/protocol/service_worker.h",
++    "$target_gen_dir/devtools/protocol/storage.cc",
++    "$target_gen_dir/devtools/protocol/storage.h",
++    "$target_gen_dir/devtools/protocol/system_info.cc",
++    "$target_gen_dir/devtools/protocol/system_info.h",
++    "$target_gen_dir/devtools/protocol/target.cc",
++    "$target_gen_dir/devtools/protocol/target.h",
++    "$target_gen_dir/devtools/protocol/tethering.cc",
++    "$target_gen_dir/devtools/protocol/tethering.h",
++    "$target_gen_dir/devtools/protocol/tracing.cc",
++    "$target_gen_dir/devtools/protocol/tracing.h",
++    "$target_gen_dir/devtools/protocol/web_mcp.cc",
++    "$target_gen_dir/devtools/protocol/web_mcp.h",
++  ]
++  if (!is_android) {
++    # The WebAuthn devtools protocol API is not supported in Android yet.
++    sources += [
++      "$target_gen_dir/devtools/protocol/web_authn.cc",
++      "$target_gen_dir/devtools/protocol/web_authn.h",
++    ]
++  }
++
++  if (use_viz_debugger) {
++    sources += [
++      "$target_gen_dir/devtools/protocol/visual_debugger.cc",
++      "$target_gen_dir/devtools/protocol/visual_debugger.h",
++    ]
++  }
++
++  if (enable_bluetooth_emulation) {
++    deps += [
++      "//device/bluetooth:fake_bluetooth",
++      "//device/bluetooth/public/mojom:fake_bluetooth_interfaces",
++    ]
++
++    sources += [
++      "$target_gen_dir/devtools/protocol/bluetooth_emulation.cc",
++      "$target_gen_dir/devtools/protocol/bluetooth_emulation.h",
++    ]
++  }
++
++  if (use_clang_profiling_inside_sandbox && chrome_pgo_phase == 1) {
++    sources += [
++      "$target_gen_dir/devtools/protocol/native_profiling.cc",
++      "$target_gen_dir/devtools/protocol/native_profiling.h",
++    ]
++  }
++
++  if (enable_smart_card) {
++    sources += [
++      "$target_gen_dir/devtools/protocol/smart_card_emulation.cc",
++      "$target_gen_dir/devtools/protocol/smart_card_emulation.h",
++    ]
++  }
++}
++
++jumbo_source_set("browser") {
+   # Only the public target should depend on this. All other targets (even
+   # internal content ones) should depend on the public one.
+   visibility = [
+@@ -223,8 +348,6 @@ source_set("browser") {
+     "//content/browser/cache_storage:cache_storage_proto",
+     "//content/browser/content_index:content_index_proto",
+     "//content/browser/cookie_store:cookie_store_proto",
+-    "//content/browser/devtools:devtools_background_services_proto",
+-    "//content/browser/devtools:protocol_sources",
+     "//content/browser/download:proto",
+     "//content/browser/file_system_access:proto",
+     "//content/browser/indexed_db:internals_mojo_bindings",
+@@ -397,6 +520,7 @@ source_set("browser") {
+     "//ui/webui/resources",
+     "//v8",
+     "//v8:v8_version",
++    ":devtools_protocol",
+   ]
+   deps += brave_content_browser_deps
+ 
+@@ -416,70 +540,6 @@ source_set("browser") {
+   ]
+ 
+   sources = [
+-    "$target_gen_dir/devtools/protocol/audits.cc",
+-    "$target_gen_dir/devtools/protocol/audits.h",
+-    "$target_gen_dir/devtools/protocol/background_service.cc",
+-    "$target_gen_dir/devtools/protocol/background_service.h",
+-    "$target_gen_dir/devtools/protocol/browser.cc",
+-    "$target_gen_dir/devtools/protocol/browser.h",
+-    "$target_gen_dir/devtools/protocol/debugger.cc",
+-    "$target_gen_dir/devtools/protocol/debugger.h",
+-    "$target_gen_dir/devtools/protocol/device_access.cc",
+-    "$target_gen_dir/devtools/protocol/device_access.h",
+-    "$target_gen_dir/devtools/protocol/device_orientation.cc",
+-    "$target_gen_dir/devtools/protocol/device_orientation.h",
+-    "$target_gen_dir/devtools/protocol/digital_credentials.cc",
+-    "$target_gen_dir/devtools/protocol/digital_credentials.h",
+-    "$target_gen_dir/devtools/protocol/dom.cc",
+-    "$target_gen_dir/devtools/protocol/dom.h",
+-    "$target_gen_dir/devtools/protocol/emulation.cc",
+-    "$target_gen_dir/devtools/protocol/emulation.h",
+-    "$target_gen_dir/devtools/protocol/fed_cm.cc",
+-    "$target_gen_dir/devtools/protocol/fed_cm.h",
+-    "$target_gen_dir/devtools/protocol/fetch.cc",
+-    "$target_gen_dir/devtools/protocol/fetch.h",
+-    "$target_gen_dir/devtools/protocol/find_in_page.cc",
+-    "$target_gen_dir/devtools/protocol/find_in_page.h",
+-    "$target_gen_dir/devtools/protocol/forward.h",
+-    "$target_gen_dir/devtools/protocol/input.cc",
+-    "$target_gen_dir/devtools/protocol/input.h",
+-    "$target_gen_dir/devtools/protocol/inspector.cc",
+-    "$target_gen_dir/devtools/protocol/inspector.h",
+-    "$target_gen_dir/devtools/protocol/io.cc",
+-    "$target_gen_dir/devtools/protocol/io.h",
+-    "$target_gen_dir/devtools/protocol/log.cc",
+-    "$target_gen_dir/devtools/protocol/log.h",
+-    "$target_gen_dir/devtools/protocol/memory.cc",
+-    "$target_gen_dir/devtools/protocol/memory.h",
+-    "$target_gen_dir/devtools/protocol/network.cc",
+-    "$target_gen_dir/devtools/protocol/network.h",
+-    "$target_gen_dir/devtools/protocol/overlay.cc",
+-    "$target_gen_dir/devtools/protocol/overlay.h",
+-    "$target_gen_dir/devtools/protocol/page.cc",
+-    "$target_gen_dir/devtools/protocol/page.h",
+-    "$target_gen_dir/devtools/protocol/preload.cc",
+-    "$target_gen_dir/devtools/protocol/preload.h",
+-    "$target_gen_dir/devtools/protocol/protocol.h",
+-    "$target_gen_dir/devtools/protocol/runtime.cc",
+-    "$target_gen_dir/devtools/protocol/runtime.h",
+-    "$target_gen_dir/devtools/protocol/schema.cc",
+-    "$target_gen_dir/devtools/protocol/schema.h",
+-    "$target_gen_dir/devtools/protocol/security.cc",
+-    "$target_gen_dir/devtools/protocol/security.h",
+-    "$target_gen_dir/devtools/protocol/service_worker.cc",
+-    "$target_gen_dir/devtools/protocol/service_worker.h",
+-    "$target_gen_dir/devtools/protocol/storage.cc",
+-    "$target_gen_dir/devtools/protocol/storage.h",
+-    "$target_gen_dir/devtools/protocol/system_info.cc",
+-    "$target_gen_dir/devtools/protocol/system_info.h",
+-    "$target_gen_dir/devtools/protocol/target.cc",
+-    "$target_gen_dir/devtools/protocol/target.h",
+-    "$target_gen_dir/devtools/protocol/tethering.cc",
+-    "$target_gen_dir/devtools/protocol/tethering.h",
+-    "$target_gen_dir/devtools/protocol/tracing.cc",
+-    "$target_gen_dir/devtools/protocol/tracing.h",
+-    "$target_gen_dir/devtools/protocol/web_mcp.cc",
+-    "$target_gen_dir/devtools/protocol/web_mcp.h",
+     "about_url_loader_factory.cc",
+     "about_url_loader_factory.h",
+     "accessibility/accessibility_tree_formatter_blink.cc",
+@@ -2433,8 +2493,6 @@ source_set("browser") {
+     ]
+ 
+     sources += [
+-      "$target_gen_dir/devtools/protocol/bluetooth_emulation.cc",
+-      "$target_gen_dir/devtools/protocol/bluetooth_emulation.h",
+       "devtools/protocol/bluetooth_emulation_handler.cc",
+       "devtools/protocol/bluetooth_emulation_handler.h",
+     ]
+@@ -2450,6 +2508,12 @@ source_set("browser") {
+     "permissions/permission_util.cc",
+     "permissions/permission_util.h",
+   ]
++  jumbo_excluded_sources = [
++    # It requires CloneTraits<std::vector<bool>>
++    "webid/document_metadata.cc",
++    # Class `ClientMetadata` conflict
++    "webid/idp_network_request_manager.cc",
++  ]
+ 
+   if (enable_compute_pressure) {
+     sources += [
+@@ -2472,8 +2536,6 @@ source_set("browser") {
+ 
+   if (use_viz_debugger) {
+     sources += [
+-      "$target_gen_dir/devtools/protocol/visual_debugger.cc",
+-      "$target_gen_dir/devtools/protocol/visual_debugger.h",
+       "devtools/protocol/visual_debugger_handler.cc",
+       "devtools/protocol/visual_debugger_handler.h",
+     ]
+@@ -2557,8 +2619,6 @@ source_set("browser") {
+ 
+   if (enable_smart_card) {
+     sources += [
+-      "$target_gen_dir/devtools/protocol/smart_card_emulation.cc",
+-      "$target_gen_dir/devtools/protocol/smart_card_emulation.h",
+       "devtools/protocol/smart_card_emulation_handler.cc",
+       "devtools/protocol/smart_card_emulation_handler.h",
+       "smart_card/smart_card_histograms.cc",
+@@ -2855,6 +2915,9 @@ source_set("browser") {
+         "renderer_host/render_widget_host_view_tvos_uiview.h",
+         "renderer_host/render_widget_host_view_tvos_uiview.mm",
+       ]
++      jumbo_excluded_sources += [
++        "media/capture/desktop_capture_device.cc",
++      ]
+     }
+ 
+     frameworks += [ "IOSurface.framework" ]
+@@ -3345,6 +3408,12 @@ source_set("browser") {
+       "web_contents/web_contents_view_android.h",
+     ]
+ 
++    jumbo_excluded_sources += [
++      # Files with kJavaLangClass and similar constants:
++      # Bug https://crbug.com/787557.
++      "android/java/java_method.cc",  # and in gin_java_bound_object.cc.
++    ]
++
+     deps += [
+       ":fontations_name_table_ffi",
+       ":reflection_jni_headers",
+@@ -3376,9 +3445,6 @@ source_set("browser") {
+   } else {
+     # Not Android.
+     sources += [
+-      # The WebAuthn devtools protocol API is not supported in Android yet.
+-      "$target_gen_dir/devtools/protocol/web_authn.cc",
+-      "$target_gen_dir/devtools/protocol/web_authn.h",
+       "ai/echo_ai_decision_model.cc",
+       "ai/echo_ai_decision_model.h",
+       "devtools/protocol/webauthn_handler.cc",
+@@ -3627,8 +3693,6 @@ source_set("browser") {
+ 
+   if (use_clang_profiling_inside_sandbox && chrome_pgo_phase == 1) {
+     sources += [
+-      "$target_gen_dir/devtools/protocol/native_profiling.cc",
+-      "$target_gen_dir/devtools/protocol/native_profiling.h",
+       "devtools/protocol/native_profiling_handler.cc",
+       "devtools/protocol/native_profiling_handler.h",
+       "profiling_utils.cc",
+--- a/content/browser/devtools/BUILD.gn
++++ b/content/browser/devtools/BUILD.gn
+@@ -94,7 +94,7 @@ action("concatenate_protocols") {
+ }
+ 
+ inspector_protocol_generate("protocol_sources") {
+-  visibility = [ "//content/browser" ]
++  visibility = [ "//content/browser:*" ]
+   deps = [ ":concatenate_protocols" ]
+   inspector_protocol_dir = "//third_party/inspector_protocol"
+   out_dir = target_gen_dir
+--- a/content/browser/devtools/protocol/emulation_handler.cc
++++ b/content/browser/devtools/protocol/emulation_handler.cc
+@@ -47,6 +47,8 @@
+ #include "ui/display/mojom/screen_orientation.mojom.h"
+ #include "ui/events/gesture_detection/gesture_provider_config_helper.h"
+ 
++#define kCommandIsOnlyAvailableAtTopTarget kCommandIsOnlyAvailableAtTopTarget_emulation_handler
++
+ namespace content {
+ namespace protocol {
+ 
+@@ -1413,3 +1415,5 @@ void EmulationHandler::OnOrientationLockChanged(
+ 
+ }  // namespace protocol
+ }  // namespace content
++
++#undef kCommandIsOnlyAvailableAtTopTarget
+--- a/content/browser/devtools/protocol/fedcm_handler.cc
++++ b/content/browser/devtools/protocol/fedcm_handler.cc
+@@ -349,7 +349,7 @@ webid::RequestPageData* FedCmHandler::GetPageData() {
+   if (!frame_host_) {
+     return nullptr;
+   }
+-  Page& page = frame_host_->GetPage();
++  content::Page& page = frame_host_->GetPage();
+   return PageUserData<webid::RequestPageData>::GetOrCreateForPage(page);
+ }
+ 
+--- a/content/browser/devtools/render_frame_devtools_agent_host.cc
++++ b/content/browser/devtools/render_frame_devtools_agent_host.cc
+@@ -103,6 +103,8 @@
+ #include "content/browser/devtools/protocol/visual_debugger_handler.h"
+ #endif
+ 
++#define g_agent_host_instances g_agent_host_instances_render_frame_devtools_agent_host
++
+ namespace content {
+ 
+ namespace {
+@@ -1268,3 +1270,5 @@ bool RenderFrameDevToolsAgentHost::HasSessionsWithoutTabTargetSupport() const {
+ }
+ 
+ }  // namespace content
++
++#undef g_agent_host_instances
+--- a/content/browser/devtools/web_contents_devtools_agent_host.cc
++++ b/content/browser/devtools/web_contents_devtools_agent_host.cc
+@@ -19,6 +19,8 @@
+ #include "content/browser/web_contents/web_contents_impl.h"
+ #include "content/public/common/content_features.h"
+ 
++#define GetAgentHostInstances  GetAgentHostInstances_WebContentsDevToolsAgentHost
++
+ namespace content {
+ 
+ namespace {
+@@ -464,3 +466,5 @@ void WebContentsDevToolsAgentHost::DidFinishNavigation(
+   }
+ }
+ }  // namespace content
++
++#undef GetAgentHostInstances
+--- a/content/browser/direct_sockets/direct_sockets_service_impl.cc
++++ b/content/browser/direct_sockets/direct_sockets_service_impl.cc
+@@ -64,6 +64,8 @@
+ #include "services/network/public/mojom/socket_connection_tracker.mojom.h"
+ #endif  // BUILDFLAG(IS_CHROMEOS)
+ 
++#define DocumentHelper DocumentHelper_DirectSocketsServiceImpl
++
+ namespace content {
+ 
+ namespace {
+@@ -854,3 +856,5 @@ void DirectSocketsServiceImpl::CreateRestrictedUDPSocketImpl(
+ }
+ 
+ }  // namespace content
++
++#undef DocumentHelper
+--- a/content/browser/file_system_access/file_system_access_change_source.cc
++++ b/content/browser/file_system_access/file_system_access_change_source.cc
+@@ -8,6 +8,8 @@
+ #include "base/not_fatal_until.h"
+ #include "storage/browser/file_system/sandbox_file_system_backend_delegate.h"
+ 
++#define ToFileSystemURL ToFileSystemURL_FileSystemAccessChangeSource
++
+ namespace content {
+ 
+ namespace {
+@@ -183,3 +185,5 @@ void FileSystemAccessChangeSource::NotifyOfUsageChange(size_t old_usage,
+ }
+ 
+ }  // namespace content
++
++#undef ToFileSystemURL
+--- a/content/browser/file_system_access/file_system_access_watcher_manager.cc
++++ b/content/browser/file_system_access/file_system_access_watcher_manager.cc
+@@ -38,6 +38,8 @@
+ #endif  // !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_IOS) &&
+         // !BUILDFLAG(IS_FUCHSIA)
+ 
++#define ToFileSystemURL ToFileSystemURL_FileSystemAccessWatcherManager
++
+ namespace content {
+ 
+ using WatchType = FileSystemAccessWatchScope::WatchType;
+@@ -582,3 +584,5 @@ FileSystemAccessWatcherManager::CreateOwnedSourceForScope(
+ }
+ 
+ }  // namespace content
++
++#undef ToFileSystemURL
+--- a/content/browser/find_request_manager.cc
++++ b/content/browser/find_request_manager.cc
+@@ -162,7 +162,7 @@ bool IsFindInPageDisabled(RenderFrameHost* rfh) {
+ }
+ 
+ bool IsUnattachedGuestView(RenderFrameHost* rfh) {
+-  if (base::FeatureList::IsEnabled(features::kGuestViewMPArch)) {
++  if (base::FeatureList::IsEnabled(::features::kGuestViewMPArch)) {
+     NOTIMPLEMENTED();
+     return false;
+   } else {
+--- a/content/browser/gpu/gpu_disk_cache_factory.cc
++++ b/content/browser/gpu/gpu_disk_cache_factory.cc
+@@ -21,7 +21,7 @@ void CreateFactoryInstance() {
+   CHECK(!factory_instance, base::NotFatalUntil::M159);
+   // Setup static reserved handles and their mapping to specific paths.
+   gpu::GpuDiskCacheFactory::HandleToPathMap handle_to_path_map;
+-  if (features::IsShaderDiskCacheEnabled(
++  if (::features::IsShaderDiskCacheEnabled(
+           base::CommandLine::ForCurrentProcess())) {
+     base::FilePath compositor_cache_dir =
+         GetContentClient()->browser()->GetShaderDiskCacheDirectory();
+--- a/content/browser/guest_page_holder_impl.cc
++++ b/content/browser/guest_page_holder_impl.cc
+@@ -327,7 +327,7 @@ FrameTree* GuestPageHolderImpl::CreateNewWindow(
+ bool GuestPageHolderImpl::OnRenderFrameProxyVisibilityChanged(
+     RenderFrameProxyHost* render_frame_proxy_host,
+     blink::mojom::FrameVisibility visibility) {
+-  CHECK(base::FeatureList::IsEnabled(features::kGuestViewMPArch));
++  CHECK(base::FeatureList::IsEnabled(::features::kGuestViewMPArch));
+ 
+   if (render_frame_proxy_host->frame_tree_node() != frame_tree_.root()) {
+     return false;
+--- a/content/browser/hid/hid_service.cc
++++ b/content/browser/hid/hid_service.cc
+@@ -35,6 +35,8 @@
+ #include "third_party/blink/public/mojom/frame/user_activation_notification_type.mojom.h"
+ #include "third_party/blink/public/mojom/frame/user_activation_update_types.mojom.h"
+ 
++#define DocumentHelper DocumentHelper_HidService
++
+ namespace content {
+ 
+ // Deletes the HidService when the connected document is destroyed.
+@@ -798,3 +800,5 @@ BrowserContext* HidService::GetBrowserContext() {
+ }
+ 
+ }  // namespace content
++
++#undef DocumentHelper
+--- a/content/browser/host_zoom_map_impl.cc
++++ b/content/browser/host_zoom_map_impl.cc
+@@ -83,7 +83,7 @@ bool IsIndependentSubframeZoomEnabled() {
+   // only return true here if some feature that requires subframe zoom is also
+   // enabled.
+   return base::FeatureList::IsEnabled(kSubframeZoom) &&
+-         (base::FeatureList::IsEnabled(features::kGuestViewMPArch) ||
++         (base::FeatureList::IsEnabled(::features::kGuestViewMPArch) ||
+           GetContentClient()->browser()->ShouldEnableSubframeZoom());
+ }
+ 
+--- a/content/browser/installedapp/installed_app_provider_impl.cc
++++ b/content/browser/installedapp/installed_app_provider_impl.cc
+@@ -63,7 +63,7 @@ void InstalledAppProviderImpl::FilterInstalledApps(
+     bool add_saved_related_applications,
+     FilterInstalledAppsCallback callback) {
+   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+-  if (!base::FeatureList::IsEnabled(features::kInstalledAppProvider)) {
++  if (!base::FeatureList::IsEnabled(::features::kInstalledAppProvider)) {
+     base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+         FROM_HERE,
+         base::BindOnce(std::move(callback),
+@@ -93,7 +93,7 @@ void InstalledAppProviderImpl::FilterInstalledApps(
+   base::ConcurrentCallbacks<FetchRelatedAppsTaskResult> concurrent;
+ 
+ #if BUILDFLAG(IS_WIN)
+-  if (base::FeatureList::IsEnabled(features::kFilterInstalledAppsWinMatching)) {
++  if (base::FeatureList::IsEnabled(::features::kFilterInstalledAppsWinMatching)) {
+     StartTask(std::make_unique<FetchRelatedWinAppsTask>(
+                   native_win_app_fetcher_factory_.Run()),
+               related_apps, concurrent.CreateCallback());
+@@ -102,7 +102,7 @@ void InstalledAppProviderImpl::FilterInstalledApps(
+ 
+ #if !BUILDFLAG(IS_ANDROID)
+   if (base::FeatureList::IsEnabled(
+-          features::kFilterInstalledAppsWebAppMatching)) {
++          ::features::kFilterInstalledAppsWebAppMatching)) {
+     StartTask(std::make_unique<FetchRelatedWebAppsTask>(
+                   render_frame_host().GetBrowserContext()),
+               related_apps, concurrent.CreateCallback());
+--- a/content/browser/media/cdm_storage_common.cc
++++ b/content/browser/media/cdm_storage_common.cc
+@@ -7,6 +7,8 @@
+ #include "base/strings/strcat.h"
+ #include "content/public/common/content_features.h"
+ 
++#define kUmaPrefix kUmaPrefix_CdmStorageCommon
++
+ namespace content {
+ 
+ namespace {
+@@ -30,3 +32,5 @@ std::string GetCdmStorageManagerHistogramName(const std::string& operation,
+ }
+ 
+ }  // namespace content
++
++#undef kUmaPrefix
+--- a/content/browser/media/cdm_storage_database.cc
++++ b/content/browser/media/cdm_storage_database.cc
+@@ -11,6 +11,8 @@
+ #include "sql/meta_table.h"
+ #include "sql/statement.h"
+ 
++#define kUmaPrefix kUmaPrefix_CdmStorageDatabase
++
+ namespace content {
+ 
+ namespace {
+@@ -483,3 +485,5 @@ void CdmStorageDatabase::OnDatabaseError(int error, sql::Statement* stmt) {
+ }
+ 
+ }  // namespace content
++
++#undef kUmaPrefix
+--- a/content/browser/preloading/prefetch/prefetch_service.cc
++++ b/content/browser/preloading/prefetch/prefetch_service.cc
+@@ -86,6 +86,8 @@
+ #include "url/origin.h"
+ #include "url/url_constants.h"
+ 
++#define BrowserContextFromFrameTreeNodeId BrowserContextFromFrameTreeNodeId_PrefetchService
++
+ namespace content {
+ 
+ namespace {
+@@ -2119,3 +2121,5 @@ const PrefetchContainer* PrefetchService::GetPrefetchContainerForTesting(
+ }
+ 
+ }  // namespace content
++
++#undef BrowserContextFromFrameTreeNodeId
+--- a/content/browser/preloading/prefetch/prefetch_serving_handle.cc
++++ b/content/browser/preloading/prefetch/prefetch_serving_handle.cc
+@@ -28,6 +28,8 @@
+ #include "url/gurl.h"
+ #include "url/scheme_host_port.h"
+ 
++#define BindOnceForRvalueMemberMethod BindOnceForRvalueMemberMethod_prefetch_serving_handle
++
+ namespace content {
+ namespace {
+ 
+@@ -528,3 +530,5 @@ void PrefetchServingHandle::OnGotPrefetchToServe(
+ }
+ 
+ }  // namespace content
++
++#undef BindOnceForRvalueMemberMethod
+--- a/content/browser/preloading/prefetch/prefetch_url_loader_interceptor.cc
++++ b/content/browser/preloading/prefetch/prefetch_url_loader_interceptor.cc
+@@ -23,6 +23,8 @@
+ #include "services/network/public/cpp/resource_request.h"
+ #include "services/network/public/cpp/single_request_url_loader_factory.h"
+ 
++#define BrowserContextFromFrameTreeNodeId BrowserContextFromFrameTreeNodeId_PrefetchURLLoaderInterceptor
++
+ namespace content {
+ namespace {
+ 
+@@ -355,3 +357,5 @@ void PrefetchURLLoaderInterceptor::OnGetPrefetchComplete(
+ }
+ 
+ }  // namespace content
++
++#undef BrowserContextFromFrameTreeNodeId
+--- a/content/browser/preloading/prerender/prerender_commit_deferring_condition.cc
++++ b/content/browser/preloading/prerender/prerender_commit_deferring_condition.cc
+@@ -13,6 +13,8 @@
+ #include "content/browser/renderer_host/navigation_request.h"
+ #include "content/public/browser/render_frame_host.h"
+ 
++#define GetRootPrerenderFrameTreeNode GetRootPrerenderFrameTreeNode_PrerenderCommitDeferringCondition
++
+ namespace content {
+ 
+ namespace {
+@@ -152,3 +154,5 @@ void PrerenderCommitDeferringCondition::OnHostDestroyed(
+ }
+ 
+ }  // namespace content
++
++#undef GetRootPrerenderFrameTreeNode
+--- a/content/browser/preloading/prerender/prerender_no_vary_search_commit_deferring_condition.cc
++++ b/content/browser/preloading/prerender/prerender_no_vary_search_commit_deferring_condition.cc
+@@ -15,6 +15,8 @@
+ #include "content/browser/renderer_host/navigation_request.h"
+ #include "content/public/browser/render_frame_host.h"
+ 
++#define GetRootPrerenderFrameTreeNode GetRootPrerenderFrameTreeNode_PrerenderNoVarySearchCommitDeferringCondition
++
+ namespace content {
+ 
+ namespace {
+@@ -196,3 +198,5 @@ const char* PrerenderNoVarySearchCommitDeferringCondition::TraceEventName()
+ }
+ 
+ }  // namespace content
++
++#undef GetRootPrerenderFrameTreeNode
+--- a/content/browser/renderer_host/media/media_devices_manager.cc
++++ b/content/browser/renderer_host/media/media_devices_manager.cc
+@@ -61,6 +61,9 @@
+ #include "media/device_monitors/device_monitor_mac.h"
+ #endif
+ 
++#define DeviceTypeToString DeviceTypeToString_MediaDevicesManager
++#define SendLogMessage     SendLogMessage_MediaDevicesManager
++
+ namespace content {
+ 
+ // Release video source provider in VideoCaptureDevicesChangedObserver
+@@ -2105,3 +2108,6 @@ MediaDevicesManager::EnumerationState& MediaDevicesManager::EnumerationState::
+ operator=(EnumerationState&& other) = default;
+ 
+ }  // namespace content
++
++#undef DeviceTypeToString
++#undef SendLogMessage
+--- a/content/browser/renderer_host/media/media_stream_manager.cc
++++ b/content/browser/renderer_host/media/media_stream_manager.cc
+@@ -108,6 +108,9 @@
+ 
+ using ::blink::mojom::MediaDeviceType;
+ 
++#define DeviceTypeToString DeviceTypeToString_MediaStreamManager
++#define SendLogMessage     SendLogMessage_MediaStreamManager
++
+ namespace content {
+ 
+ constinit thread_local MediaStreamManager* media_stream_manager = nullptr;
+@@ -4939,3 +4942,6 @@ void MediaStreamManager::OnVideoCaptureHostConnectionError() {
+ #endif
+ 
+ }  // namespace content
++
++#undef DeviceTypeToString
++#undef SendLogMessage
+--- a/content/browser/renderer_host/media/render_frame_audio_input_stream_factory.cc
++++ b/content/browser/renderer_host/media/render_frame_audio_input_stream_factory.cc
+@@ -43,6 +43,8 @@
+ 
+ using blink::mojom::MediaDeviceType;
+ 
++#define GotSaltAndOrigin GotSaltAndOrigin_RenderFrameAudioInputStreamFactory
++
+ namespace content {
+ 
+ namespace {
+@@ -408,3 +410,5 @@ void RenderFrameAudioInputStreamFactory::Core::
+ }
+ 
+ }  // namespace content
++
++#undef GotSaltAndOrigin
+--- a/content/browser/renderer_host/page_lifecycle_state_manager.cc
++++ b/content/browser/renderer_host/page_lifecycle_state_manager.cc
+@@ -27,7 +27,7 @@ constexpr base::TimeDelta kBackForwardCacheTimeout = base::Seconds(12);
+ constexpr base::TimeDelta kBackForwardCacheTimeout = base::Seconds(3);
+ #endif
+ base::TimeDelta GetBackForwardCacheEntryTimeout() {
+-  if (base::FeatureList::IsEnabled(features::kBackForwardCacheEntryTimeout)) {
++  if (base::FeatureList::IsEnabled(::features::kBackForwardCacheEntryTimeout)) {
+     return kBackForwardCacheTimeout;
+   } else {
+     return base::TimeDelta::Max();
+--- a/content/browser/renderer_host/randomized_confidence_utils.cc
++++ b/content/browser/renderer_host/randomized_confidence_utils.cc
+@@ -17,7 +17,7 @@ double GetConfidenceRandomizedTriggerRate() {
+   int32_t state_count = 1 + (int32_t)blink::mojom::ConfidenceLevel::kMaxValue;
+   double navigation_confidence_epsilon = std::max(
+       0.0, std::min(g_max_navigation_confidence_epsilon,
+-                    features::kNavigationConfidenceEpsilonValue.Get()));
++                    ::features::kNavigationConfidenceEpsilonValue.Get()));
+   double randomized_response_rate =
+       state_count /
+       ((state_count - 1) + std::exp(navigation_confidence_epsilon));
+--- a/content/browser/renderer_host/render_frame_host_impl.cc
++++ b/content/browser/renderer_host/render_frame_host_impl.cc
+@@ -879,8 +879,8 @@ base::TimeDelta GetSubframeProcessShutdownDelay(
+     return kZeroDelay;
+   }
+ 
+-  if (base::FeatureList::IsEnabled(features::kSubframeProcessShutdownDelay)) {
+-    return base::Seconds(features::kSubframeProcessShutdownDelaySeconds.Get());
++  if (base::FeatureList::IsEnabled(::features::kSubframeProcessShutdownDelay)) {
++    return base::Seconds(::features::kSubframeProcessShutdownDelaySeconds.Get());
+   }
+ 
+   return kSubframeProcessShutdownDelay;
+@@ -931,7 +931,7 @@ GURL GetLastDocumentURL(
+ // Return true when `mode` is enabled for kAvoidUnnecessaryBeforeUnloadCheckSync
+ // feature (see: https://crbug.com/396998476).
+ bool IsAvoidUnnecessaryBeforeUnloadCheckSyncEnabledFor(
+-    features::AvoidUnnecessaryBeforeUnloadCheckSyncMode mode) {
++    ::features::AvoidUnnecessaryBeforeUnloadCheckSyncMode mode) {
+   if (!GetContentClient()
+            ->browser()
+            ->SupportsAvoidUnnecessaryBeforeUnloadCheckSync()) {
+@@ -939,11 +939,11 @@ bool IsAvoidUnnecessaryBeforeUnloadCheckSyncEnabledFor(
+   }
+ 
+   if (!base::FeatureList::IsEnabled(
+-          features::kAvoidUnnecessaryBeforeUnloadCheckSync)) {
++          ::features::kAvoidUnnecessaryBeforeUnloadCheckSync)) {
+     return false;
+   }
+ 
+-  return features::kAvoidUnnecessaryBeforeUnloadCheckSyncMode.Get() == mode;
++  return ::features::kAvoidUnnecessaryBeforeUnloadCheckSyncMode.Get() == mode;
+ }
+ 
+ // Returns true if `host` has the Window Management permission granted.
+@@ -2690,7 +2690,7 @@ RenderFrameHostImpl::RenderFrameHostImpl(
+             base::Unretained(this)));
+   }
+ 
+-  if (!base::FeatureList::IsEnabled(features::kLazyBrowserInterfaceBroker)) {
++  if (!base::FeatureList::IsEnabled(::features::kLazyBrowserInterfaceBroker)) {
+     CreateBrokerHolder();
+   }
+ 
+@@ -2833,7 +2833,7 @@ RenderFrameHostImpl::~RenderFrameHostImpl() {
+   MaybeResetBoostRenderProcessForLoading();
+ 
+   if (is_main_frame() &&
+-      base::FeatureList::IsEnabled(features::kWebContentsDiscard)) {
++      base::FeatureList::IsEnabled(::features::kWebContentsDiscard)) {
+     // The main frame RenderWidgetHost sets is_discarding of RenderWidgetHost to
+     // true at DiscardFrame(). However, the is_discarding state is not reset if
+     // the renderer process terminates before sending a response to
+@@ -5014,7 +5014,7 @@ bool RenderFrameHostImpl::CreateRenderFrame(
+        (navigation_request->commit_params()
+             .is_cross_site_cross_browsing_context_group &&
+         base::FeatureList::IsEnabled(
+-            features::kClearCrossSiteCrossBrowsingContextGroupWindowName) &&
++            ::features::kClearCrossSiteCrossBrowsingContextGroupWindowName) &&
+         GetContentClient()
+             ->browser()
+             ->IsClearWindowNameForNewBrowsingContextGroupAllowed(context)));
+@@ -5681,7 +5681,7 @@ void RenderFrameHostImpl::DidNavigate(
+   SetLastCommittedUrl(params.url);
+   // The origin is only updated for cross-document navigations.
+   if (!was_within_same_document ||
+-      !features::IsEnforceSameDocumentOriginInvariantsEnabled()) {
++      !::features::IsEnforceSameDocumentOriginInvariantsEnabled()) {
+     SetLastCommittedOrigin(params.origin);
+   }
+ 
+@@ -6586,7 +6586,7 @@ bool RenderFrameHostImpl::VerifyFencedFrameFocusChange(
+   // TODO(crbug.com/40274134): We will later badmessage the renderer, but, for
+   // now, we will dump without crashing to monitor if any legitimate cases are
+   // reaching this point.
+-  if (base::FeatureList::IsEnabled(features::kFencedFramesEnforceFocus)) {
++  if (base::FeatureList::IsEnabled(::features::kFencedFramesEnforceFocus)) {
+     bad_message::ReceivedBadMessage(
+         GetProcess(), bad_message::RFH_FOCUS_ACROSS_FENCED_BOUNDARY);
+   } else {
+@@ -7231,7 +7231,7 @@ void RenderFrameHostImpl::SwapOuterDelegateFrame(
+   // `devtools_frame_token`) to indicate to DevTools clients that the guest has
+   // been attached to this placeholder iframe.
+   const bool should_swap_devtools_frame_token =
+-      base::FeatureList::IsEnabled(features::kGuestViewMPArch);
++      base::FeatureList::IsEnabled(::features::kGuestViewMPArch);
+   GetMojomFrameInRenderer()->Unload(
+       /*is_loading=*/false,
+       browsing_context_state_->current_replication_state().Clone(),
+@@ -7766,7 +7766,7 @@ void RenderFrameHostImpl::RunBeforeUnloadConfirm(
+ 
+   // Check if this frame could legally display a dialog.
+   if (base::FeatureList::IsEnabled(
+-          features::kEnforceUserActivationForBeforeUnload) &&
++          ::features::kEnforceUserActivationForBeforeUnload) &&
+       !CouldDisplayBeforeUnloadDialog()) {
+     SendInterventionReport(
+         "BeforeUnloadNoGesture",
+@@ -9644,7 +9644,7 @@ bool RenderFrameHostImpl::IsInactiveAndDisallowActivation(uint64_t reason) {
+       // continue to process accessibility location changes unless
+       // kDoNotEvictOnAXLocationChange is off.
+       if (base::FeatureList::IsEnabled(
+-              features::kDoNotEvictOnAXLocationChange)) {
++              ::features::kDoNotEvictOnAXLocationChange)) {
+         CHECK_NE(reason, kAXLocationChange);
+       }
+       BackForwardCacheCanStoreDocumentResult can_store_flat;
+@@ -10188,7 +10188,7 @@ void RenderFrameHostImpl::MaybeIsolateForUserActivation() {
+     // the isolation eligibility checks, such as having the corresponding
+     // feature enabled or satisfying memory requirements.
+     CHECK(base::FeatureList::IsEnabled(
+-        features::kSiteIsolationForCrossOriginOpenerPolicy));
++        ::features::kSiteIsolationForCrossOriginOpenerPolicy));
+ 
+     bool is_same_origin_activation =
+         GetParent() ? GetMainFrame()->GetLastCommittedOrigin().IsSameOriginWith(
+@@ -10596,7 +10596,7 @@ void RenderFrameHostImpl::SetCloseListener(
+ void RenderFrameHostImpl::BindBrowserInterfaceBrokerReceiver(
+     mojo::PendingReceiver<blink::mojom::BrowserInterfaceBroker> receiver) {
+   // TODO(crbug.com/458719426): Move this call to SetUpMojoConnection.
+-  if (base::FeatureList::IsEnabled(features::kLazyBrowserInterfaceBroker) &&
++  if (base::FeatureList::IsEnabled(::features::kLazyBrowserInterfaceBroker) &&
+       !broker_holder_) {
+     CreateBrokerHolder();
+   }
+@@ -12280,7 +12280,7 @@ void RenderFrameHostImpl::HandleAXLocationChanges(
+     return;
+   }
+ 
+-  if (!base::FeatureList::IsEnabled(features::kDoNotEvictOnAXLocationChange)) {
++  if (!base::FeatureList::IsEnabled(::features::kDoNotEvictOnAXLocationChange)) {
+     // If the flag is off, we should evict the back/forward cache entry.
+     if (IsInactiveAndDisallowActivation(
+             DisallowActivationReasonId::kAXLocationChange)) {
+@@ -12360,7 +12360,7 @@ CanCommitStatus RenderFrameHostImpl::CanCommitOriginAndUrl(
+   }
+ 
+   // Same-document navigations cannot change origins.
+-  if (features::IsEnforceSameDocumentOriginInvariantsEnabled() &&
++  if (::features::IsEnforceSameDocumentOriginInvariantsEnabled() &&
+       is_same_document_navigation && origin != GetLastCommittedOrigin()) {
+     LogCanCommitOriginAndUrlFailureReason("cross_origin_same_document");
+     return CanCommitStatus::CANNOT_COMMIT_ORIGIN;
+@@ -12421,7 +12421,7 @@ CanCommitStatus RenderFrameHostImpl::CanCommitOriginAndUrl(
+   // TODO(crbug.com/40580002): Remove this block in favor of the enforcement
+   // above once kEnforceSameDocumentOriginInvariants and
+   // kTreatMhtmlInitialDocumentLoadsAsCrossDocument finish launching.
+-  if (!features::IsEnforceSameDocumentOriginInvariantsEnabled()) {
++  if (!::features::IsEnforceSameDocumentOriginInvariantsEnabled()) {
+     if (is_same_document_navigation && origin != GetLastCommittedOrigin()) {
+       LogCanCommitOriginAndUrlFailureReason("cross_origin_same_document");
+       return CanCommitStatus::CANNOT_COMMIT_ORIGIN;
+@@ -12777,7 +12777,7 @@ RenderFrameHostImpl::CheckOrDispatchBeforeUnloadForFrame(
+   const bool run_beforeunload_for_legacy_frame =
+       rfh == this && !rfh->has_before_unload_handler_ &&
+       !IsAvoidUnnecessaryBeforeUnloadCheckSyncEnabledFor(
+-          features::AvoidUnnecessaryBeforeUnloadCheckSyncMode::
++          ::features::AvoidUnnecessaryBeforeUnloadCheckSyncMode::
+               kWithoutSendBeforeUnload);
+ 
+   const bool should_run_beforeunload =
+@@ -12855,7 +12855,7 @@ RenderFrameHostImpl::CheckOrDispatchBeforeUnloadForFrame(
+ bool RenderFrameHostImpl::ShouldRunBeforeUnloadAsynchronously(
+     bool subframes_only,
+     bool send_ipc) {
+-  if (!base::FeatureList::IsEnabled(features::kAsyncBeforeUnload) ||
++  if (!base::FeatureList::IsEnabled(::features::kAsyncBeforeUnload) ||
+       !send_ipc || !unload_ack_is_for_navigation_ ||
+       !frame_tree_node_->navigation_request()) {
+     return false;
+@@ -13578,8 +13578,8 @@ void RenderFrameHostImpl::CommitNavigation(
+       }
+ 
+       if (base::FeatureList::IsEnabled(
+-              features::kReduceMojoURLLoaderFactoryCloning) &&
+-          features::kUseLazyURLLoaderFactoryForSubresourceProxying.Get()) {
++              ::features::kReduceMojoURLLoaderFactoryCloning) &&
++          ::features::kUseLazyURLLoaderFactoryForSubresourceProxying.Get()) {
+         subresource_proxying_factory_bundle =
+             network::SharedURLLoaderFactory::Create(
+                 std::make_unique<content::LazyPendingSharedURLLoaderFactory>(
+@@ -14188,7 +14188,7 @@ bool RenderFrameHostImpl::IsFocused() {
+   if (!focused_frame) {
+     if (focus_emulated ||
+         base::FeatureList::IsEnabled(
+-            features::kDefaultToMainFrameFocusWhenNoSubframeFocused)) {
++            ::features::kDefaultToMainFrameFocusWhenNoSubframeFocused)) {
+       return this == GetMainFrame();
+     }
+     return false;
+@@ -15190,7 +15190,7 @@ void RenderFrameHostImpl::CreateSecurePaymentConfirmationService(
+ 
+ void RenderFrameHostImpl::CreateWebUsbService(
+     mojo::PendingReceiver<blink::mojom::WebUsbService> receiver) {
+-  if (!base::FeatureList::IsEnabled(features::kWebUsb)) {
++  if (!base::FeatureList::IsEnabled(::features::kWebUsb)) {
+     return;
+   }
+   if (!IsFeatureEnabled(network::mojom::PermissionsPolicyFeature::kUsb)) {
+@@ -15354,7 +15354,7 @@ FrameTreeNode* RenderFrameHostImpl::GetPrerenderOuterMostMainFrame() {
+ 
+ bool RenderFrameHostImpl::CancelPrerenderingForLoadingError(
+     int32_t loading_error_code) {
+-  if (!base::FeatureList::IsEnabled(features::kPrerender2ReuseHost)) {
++  if (!base::FeatureList::IsEnabled(::features::kPrerender2ReuseHost)) {
+     return CancelPrerendering(
+         PrerenderCancellationReason::BuildForLoadingError(loading_error_code));
+   }
+@@ -16813,7 +16813,7 @@ bool RenderFrameHostImpl::DidCommitNavigationInternal(
+   // policy must be identical to the values that were already present in the
+   // FrameTreeNode / RenderFrameHost before this commit.
+   if (is_same_document_navigation &&
+-      features::IsEnforceSameDocumentOriginInvariantsEnabled()) {
++      ::features::IsEnforceSameDocumentOriginInvariantsEnabled()) {
+     if (params->insecure_request_policy !=
+         frame_tree_node_->current_replication_state().insecure_request_policy) {
+       // Log crash keys to diagnose the mismatch direction.
+@@ -16996,7 +16996,7 @@ bool RenderFrameHostImpl::DidCommitNavigationInternal(
+         last_committed_origin_.scheme() == url::kFileScheme;
+     if (is_synchronous_about_blank_commit && !is_file_origin_commit &&
+         (!frame_tree_->is_guest() ||
+-         !base::FeatureList::IsEnabled(features::kGuestViewMPArch))) {
++         !base::FeatureList::IsEnabled(::features::kGuestViewMPArch))) {
+       // The renderer-reported origin should match the browser-derived one
+       // exactly, including the nonce: it's either inherited from the creator,
+       // or derived from a sandbox origin token that the browser also sends to
+@@ -18586,7 +18586,7 @@ void RenderFrameHostImpl::ContinueNavigationAfterBeforeUnloadCheck(
+           ->SupportsAvoidUnnecessaryBeforeUnloadCheckSync();
+   if (is_eligible_for_avoid_unnecessary_beforeunload &&
+       IsAvoidUnnecessaryBeforeUnloadCheckSyncEnabledFor(
+-          features::AvoidUnnecessaryBeforeUnloadCheckSyncMode::
++          ::features::AvoidUnnecessaryBeforeUnloadCheckSyncMode::
+               kWithSendBeforeUnload)) {
+     std::move(continue_navigation_closure).Run();
+     return;
+@@ -19159,7 +19159,7 @@ bool ShouldVerify(const std::string& param) {
+   // For other params, default to disable checking the param. However, it's
+   // possible to force-enable checking the param via the VerifyDidCommitParams
+   // flag's param.
+-  return GetFieldTrialParamByFeatureAsBool(features::kVerifyDidCommitParams,
++  return GetFieldTrialParamByFeatureAsBool(::features::kVerifyDidCommitParams,
+                                            param, false);
+ #endif
+ }
+@@ -19219,7 +19219,7 @@ void RenderFrameHostImpl::
+ #if !DCHECK_IS_ON()
+   // Only check for the flag if DCHECK is not enabled, so that we will always
+   // verify the params for tests.
+-  if (!base::FeatureList::IsEnabled(features::kVerifyDidCommitParams)) {
++  if (!base::FeatureList::IsEnabled(::features::kVerifyDidCommitParams)) {
+     return;
+   }
+ #endif
+@@ -20674,14 +20674,14 @@ void RenderFrameHostImpl::SetFrameTreeNode(FrameTreeNode& frame_tree_node) {
+   // the new functionality for swapping BrowsingContext on cross
+   // BrowsingInstance navigations, the BrowsingContextState is the only field
+   // that will need to be swapped.
+-  switch (features::GetBrowsingContextMode()) {
+-    case (features::BrowsingContextStateImplementationType::
++  switch (::features::GetBrowsingContextMode()) {
++    case (::features::BrowsingContextStateImplementationType::
+               kLegacyOneToOneWithFrameTreeNode):
+       browsing_context_state_ = frame_tree_node_->render_manager()
+                                     ->current_frame_host()
+                                     ->browsing_context_state();
+       break;
+-    case (features::BrowsingContextStateImplementationType::
++    case (::features::BrowsingContextStateImplementationType::
+               kSwapForCrossBrowsingInstanceNavigations):
+       // TODO(crbug.com/40205442): implement functionality for swapping on cross
+       // browsing instance navigations as needed. This will likely be removed
+@@ -20903,7 +20903,7 @@ void RenderFrameHostImpl::CookieChangeListener::OnCookieChange(
+   // - INSERTED_NO_CHANGE_OVERWRITE and INSERTED_NO_VALUE_CHANGE_OVERWRITE:
+   // because there is no cookie value change.
+   if (base::FeatureList::IsEnabled(
+-          features::kBackForwardCacheCCNSIgnoreUnchangedCookies) &&
++          ::features::kBackForwardCacheCCNSIgnoreUnchangedCookies) &&
+       (change.cause == net::CookieChangeCause::OVERWRITE ||
+        change.cause == net::CookieChangeCause::INSERTED_NO_CHANGE_OVERWRITE ||
+        change.cause ==
+--- a/content/browser/renderer_host/render_frame_host_impl_interface_binders.cc
++++ b/content/browser/renderer_host/render_frame_host_impl_interface_binders.cc
+@@ -369,7 +369,7 @@ void RenderFrameHostImpl::TearDownMojoConnection() {
+   local_main_frame_host_receiver_.reset();
+ 
+   if (broker_holder_) {
+-    if (base::FeatureList::IsEnabled(features::kLazyBrowserInterfaceBroker)) {
++    if (base::FeatureList::IsEnabled(::features::kLazyBrowserInterfaceBroker)) {
+       broker_holder_.reset();
+     } else {
+       broker_holder_->broker_receiver().reset();
+--- a/content/browser/renderer_host/render_frame_host_manager.cc
++++ b/content/browser/renderer_host/render_frame_host_manager.cc
+@@ -414,13 +414,13 @@ GetProcessReusePolicyForMainFrame(BrowserContext* browser_context,
+         MainFrameProcessReuseBlockReason::kDoesNotRequireDedicatedProcess);
+   }
+ 
+-  if (base::FeatureList::IsEnabled(features::kDisableProcessReuse)) {
++  if (base::FeatureList::IsEnabled(::features::kDisableProcessReuse)) {
+     return base::unexpected(
+         MainFrameProcessReuseBlockReason::kDisableProcessReuse);
+   }
+ 
+   if (!base::FeatureList::IsEnabled(
+-          features::kMainFrameProcessReuseAllowDevToolsAttached) &&
++          ::features::kMainFrameProcessReuseAllowDevToolsAttached) &&
+       RenderFrameDevToolsAgentHost::WasEverAttachedToAnyFrame()) {
+     return base::unexpected(
+         MainFrameProcessReuseBlockReason::kDevToolsWasEverAttached);
+@@ -434,7 +434,7 @@ GetProcessReusePolicyForMainFrame(BrowserContext* browser_context,
+   // explicitly allows it.
+   const GURL& site_url = site_info.site_url();
+   if (!base::FeatureList::IsEnabled(
+-          features::kMainFrameProcessReuseAllowIPAndLocalhost) &&
++          ::features::kMainFrameProcessReuseAllowIPAndLocalhost) &&
+       (site_url.HostIsIPAddress() ||
+        net::IsLocalHostname(site_url.GetHost()))) {
+     return base::unexpected(
+@@ -448,9 +448,9 @@ GetProcessReusePolicyForMainFrame(BrowserContext* browser_context,
+   }
+ 
+   bool process_per_site_reuse_enabled = base::FeatureList::IsEnabled(
+-      features::kProcessPerSiteUpToMainFrameThreshold);
++      ::features::kProcessPerSiteUpToMainFrameThreshold);
+   bool prerender_reuse_enabled = base::FeatureList::IsEnabled(
+-      features::kReusePrerenderingProcessForMainFrames);
++      ::features::kReusePrerenderingProcessForMainFrames);
+   bool client_allow_process_per_site = false;
+   bool client_allow_process_per_site_for_url = false;
+ 
+@@ -777,8 +777,8 @@ void RenderFrameHostManager::InitRoot(
+     const std::string& name,
+     const base::UnguessableToken& devtools_frame_token) {
+   bool is_legacy_browsing_context_state_mode =
+-      features::GetBrowsingContextMode() ==
+-      features::BrowsingContextStateImplementationType::
++      ::features::GetBrowsingContextMode() ==
++      ::features::BrowsingContextStateImplementationType::
+           kLegacyOneToOneWithFrameTreeNode;
+   scoped_refptr<BrowsingContextState> browsing_context_state =
+       base::MakeRefCounted<BrowsingContextState>(
+@@ -834,8 +834,8 @@ void RenderFrameHostManager::InitChild(
+     std::string frame_name,
+     std::string frame_unique_name) {
+   bool is_legacy_browsing_context_state_mode =
+-      features::GetBrowsingContextMode() ==
+-      features::BrowsingContextStateImplementationType::
++      ::features::GetBrowsingContextMode() ==
++      ::features::BrowsingContextStateImplementationType::
+           kLegacyOneToOneWithFrameTreeNode;
+   scoped_refptr<BrowsingContextState> browsing_context_state =
+       base::MakeRefCounted<BrowsingContextState>(
+@@ -1252,14 +1252,14 @@ void RenderFrameHostManager::PrepareForCollectingPage(
+   // in FrameTree (which, for example, is shared between the new page and
+   // the page entering BFCache), so they have to be collected explicitly above.
+   // Since proxies are not collected, we can return early here.
+-  if (features::GetBrowsingContextMode() ==
+-      features::BrowsingContextStateImplementationType::
++  if (::features::GetBrowsingContextMode() ==
++      ::features::BrowsingContextStateImplementationType::
+           kSwapForCrossBrowsingInstanceNavigations) {
+     return;
+   }
+ 
+-  CHECK_EQ(features::GetBrowsingContextMode(),
+-           features::BrowsingContextStateImplementationType::
++  CHECK_EQ(::features::GetBrowsingContextMode(),
++           ::features::BrowsingContextStateImplementationType::
+                kLegacyOneToOneWithFrameTreeNode);
+ 
+   // Prepare the proxies.
+@@ -1683,7 +1683,7 @@ void RenderFrameHostManager::DidCreateNavigationRequest(
+         frame_tree_node_->navigator().controller().GetBrowserContext();
+     DeferSpeculativeRFHAction defer_action =
+         DeferSpeculativeRFHAction::kNotDeferred;
+-    if (base::FeatureList::IsEnabled(features::kDeferSpeculativeRFHCreation) &&
++    if (base::FeatureList::IsEnabled(::features::kDeferSpeculativeRFHCreation) &&
+         CanIntentionallyDeferSpeculativeRFHForRequest(request, browser_context,
+                                                       frame_tree_node_)) {
+       // By skipping GetFrameHostForNavigation(), we are no longer calculating
+@@ -1692,7 +1692,7 @@ void RenderFrameHostManager::DidCreateNavigationRequest(
+       // on a very powerful workstation in a release build.
+       // The GetFrameHostForNavigation() function will be called in
+       // NavigationRequest::OnStartChecksComplete after staring the URL loader.
+-      if (features::kWarmupSpareProcessCreationWhenDeferRFH.Get() &&
++      if (::features::kWarmupSpareProcessCreationWhenDeferRFH.Get() &&
+           RenderProcessHostImpl::IsSpareProcessKeptAtAllTimes()) {
+         // Since Android does not create a spare renderer by default, we choose
+         // to check IsSpareProcessKeptAtAllTimes() before warming up a renderer.
+@@ -1704,9 +1704,9 @@ void RenderFrameHostManager::DidCreateNavigationRequest(
+         // TODO(crbug.com/394973143): Move the timeout logic to
+         // SpareRenderProcessHostManagerImpl
+         if (base::FeatureList::IsEnabled(
+-                features::kAndroidWarmUpSpareRendererWithTimeout)) {
++                ::features::kAndroidWarmUpSpareRendererWithTimeout)) {
+           timeout = base::Seconds(
+-              features::kAndroidSpareRendererTimeoutSeconds.Get());
++              ::features::kAndroidSpareRendererTimeoutSeconds.Get());
+         }
+         SpareRenderProcessHostManagerImpl::Get().WarmupSpare(browser_context,
+                                                              timeout);
+@@ -2911,8 +2911,8 @@ RenderFrameHostManager::ShouldSwapBrowsingInstancesForNavigation(
+             current_instance->GetRelatedActiveContentsCount()),
+         51);
+     if (base::FeatureList::IsEnabled(
+-            features::kPrefetchStateContaminationMitigation) &&
+-        features::kPrefetchStateContaminationSwapsBrowsingContextGroup.Get()) {
++            ::features::kPrefetchStateContaminationMitigation) &&
++        ::features::kPrefetchStateContaminationSwapsBrowsingContextGroup.Get()) {
+       return BrowsingContextGroupSwap::CreateSecuritySwap();
+     }
+   }
+@@ -3271,7 +3271,7 @@ RenderFrameHostManager::GetSiteInstanceForNavigation(
+     // this decision. Certain frames have different enough workloads so that
+     // it's better to avoid placing a subframe into an existing process for
+     // better performance isolation.  See https://crbug.com/899418.
+-    if (!base::FeatureList::IsEnabled(features::kDisableProcessReuse) &&
++    if (!base::FeatureList::IsEnabled(::features::kDisableProcessReuse) &&
+         GetContentClient()
+             ->browser()
+             ->ShouldEmbeddedFramesTryToReuseExistingProcess(
+@@ -3378,7 +3378,7 @@ RenderFrameHostManager::GetSiteInstanceForNavigation(
+           ProcessReuseOnCOOPType::kSameSiteNavigationInSingleWebContents;
+       process_to_reuse = current_instance->GetProcess();
+     } else if (base::FeatureList::IsEnabled(
+-                   features::kProcessReuseOnPrerenderCOOPSwap) &&
++                   ::features::kProcessReuseOnPrerenderCOOPSwap) &&
+                frame_tree_node_->frame_tree().is_prerendering()) {
+       coop_process_reuse_type = ProcessReuseOnCOOPType::kPrerender;
+       process_to_reuse = current_instance->GetProcess();
+@@ -3707,7 +3707,7 @@ RenderFrameHostManager::DetermineSiteInstanceForURL(
+     // SiteInstance if there's a "warm" locked process available for the
+     // destination. This is specifically useful on Android where NTP reuses its
+     // unlocked process for navigations.
+-    if (base::FeatureList::IsEnabled(features::kPreferWarmRendererProcess) &&
++    if (base::FeatureList::IsEnabled(::features::kPreferWarmRendererProcess) &&
+         frame_tree_node_->IsOutermostMainFrame() &&
+         dest_site_info.RequiresDedicatedProcess(
+             current_instance->GetIsolationContext())) {
+@@ -4370,8 +4370,8 @@ RenderFrameHostManager::CreateRenderFrameHost(
+   if (!render_view_host) {
+     render_view_host = frame_tree.CreateRenderViewHost(
+         site_instance->group(), frame_routing_id, renderer_initiated_creation,
+-        features::GetBrowsingContextMode() ==
+-                features::BrowsingContextStateImplementationType::
++        ::features::GetBrowsingContextMode() ==
++                ::features::BrowsingContextStateImplementationType::
+                     kSwapForCrossBrowsingInstanceNavigations
+             ? browsing_context_state
+             : nullptr,
+@@ -4439,8 +4439,8 @@ bool RenderFrameHostManager::CreateSpeculativeRenderFrameHost(
+   }
+ 
+   scoped_refptr<BrowsingContextState> browsing_context_state;
+-  if (features::GetBrowsingContextMode() ==
+-      features::BrowsingContextStateImplementationType::
++  if (::features::GetBrowsingContextMode() ==
++      ::features::BrowsingContextStateImplementationType::
+           kLegacyOneToOneWithFrameTreeNode) {
+     browsing_context_state = render_frame_host_->browsing_context_state();
+   } else {
+@@ -4710,8 +4710,8 @@ void RenderFrameHostManager::CreateRenderFrameProxy(
+       render_view_host = frame_tree_node_->frame_tree().CreateRenderViewHost(
+           group, /*main_frame_routing_id=*/IPC::mojom::kRoutingIdNone,
+           /*renderer_initiated_creation=*/false,
+-          features::GetBrowsingContextMode() ==
+-                  features::BrowsingContextStateImplementationType::
++          ::features::GetBrowsingContextMode() ==
++                  ::features::BrowsingContextStateImplementationType::
+                       kSwapForCrossBrowsingInstanceNavigations
+               ? render_frame_host_->browsing_context_state()
+               : nullptr,
+@@ -5136,7 +5136,7 @@ bool RenderFrameHostManager::ReinitializeMainRenderFrame(
+   CHECK(render_frame_host->IsRenderFrameLive());
+ 
+   if (!base::FeatureList::IsEnabled(
+-          features::kRemoveEnsureRFHVisibilityConsistent)) {
++          ::features::kRemoveEnsureRFHVisibilityConsistent)) {
+     // The RenderWidgetHostView goes away with the render process. Initializing
+     // a RenderFrame means we'll be creating (or reusing,
+     // https://crbug.com/419087) a RenderWidgetHostView. The new
+@@ -5180,8 +5180,8 @@ RenderFrameHostManager::GetFrameTokenForSiteInstanceGroup(
+   // instance after a browsing instance swap, and we want to ensure that this
+   // doesn't break anything, so we tie it to the GetBrowsingContextMode which
+   // needs it and is disabled-by-default)
+-  if (features::GetBrowsingContextMode() ==
+-          features::BrowsingContextStateImplementationType::
++  if (::features::GetBrowsingContextMode() ==
++          ::features::BrowsingContextStateImplementationType::
+               kSwapForCrossBrowsingInstanceNavigations &&
+       !render_frame_host_->GetSiteInstance()
+            ->group()
+@@ -5365,8 +5365,8 @@ void RenderFrameHostManager::CommitPending(
+     // because in the new implementation, proxies will be swapped/restored
+     // whenever the RenderFrameHost (and internal BrowsingContextState) is
+     // restored.
+-    if (features::GetBrowsingContextMode() ==
+-        features::BrowsingContextStateImplementationType::
++    if (::features::GetBrowsingContextMode() ==
++        ::features::BrowsingContextStateImplementationType::
+             kLegacyOneToOneWithFrameTreeNode) {
+       BrowsingContextState::RenderFrameProxyHostMap proxy_hosts_to_restore =
+           pending_stored_page->TakeProxyHosts();
+--- a/content/browser/renderer_host/render_frame_proxy_host.cc
++++ b/content/browser/renderer_host/render_frame_proxy_host.cc
+@@ -63,6 +63,8 @@
+ #include "ui/base/mojom/window_open_disposition.mojom-shared.h"
+ #include "ui/gfx/geometry/rect_f.h"
+ 
++#define TokenFrameMap TokenFrameMap_RenderFrameProxyHost
++
+ namespace content {
+ 
+ namespace {
+@@ -1274,3 +1276,5 @@ base::SafeRef<RenderFrameProxyHost> RenderFrameProxyHost::GetSafeRef() {
+ }
+ 
+ }  // namespace content
++
++#undef TokenFrameMap
+--- a/content/browser/renderer_host/render_message_filter.cc
++++ b/content/browser/renderer_host/render_message_filter.cc
+@@ -18,7 +18,7 @@ RenderMessageFilter::RenderMessageFilter(
+     RenderWidgetHelper* render_widget_helper)
+     : render_widget_helper_(render_widget_helper),
+       render_process_id_(render_process_id),
+-      cache_response_size_(features::kFrameRoutingCacheResponseSize.Get()) {
++      cache_response_size_(::features::kFrameRoutingCacheResponseSize.Get()) {
+   if (render_widget_helper) {
+     render_widget_helper_->Init(render_process_id_);
+   }
+--- a/content/browser/renderer_host/render_process_host_impl.cc
++++ b/content/browser/renderer_host/render_process_host_impl.cc
+@@ -538,10 +538,10 @@ bool HasEnoughMemoryForAnotherMainFrame(RenderProcessHost* host,
+       private_memory_footprint /
+       std::max(main_frame_count, static_cast<size_t>(1));
+   uint64_t process_memory_limit = base::saturated_cast<uint64_t>(
+-      features::kProcessPerSiteMainFrameTotalMemoryLimit.Get());
++      ::features::kProcessPerSiteMainFrameTotalMemoryLimit.Get());
+ 
+   double frame_size_factor =
+-      features::kProcessPerSiteMainFrameSiteScalingFactor.Get();
++      ::features::kProcessPerSiteMainFrameSiteScalingFactor.Get();
+   // Check that we have a factor of at least 1.
+   if (frame_size_factor < 1.0f) {
+     frame_size_factor = 1.0f;
+@@ -603,7 +603,7 @@ bool IsBelowReuseResourceThresholds(RenderProcessHost* host,
+     // If a threshold is specified, don't reuse `host` if it already hosts more
+     // main frames (including BFCached and prerendered) than the threshold.
+     size_t main_frame_threshold = base::checked_cast<size_t>(
+-        features::kProcessPerSiteMainFrameThreshold.Get());
++        ::features::kProcessPerSiteMainFrameThreshold.Get());
+     if (main_frame_count >= main_frame_threshold) {
+       return false;
+     }
+@@ -708,7 +708,7 @@ bool IsEmptyRendererProcessesReuseAllowed() {
+     return false;
+   }
+   return base::FeatureList::IsEnabled(
+-      features::kTrackEmptyRendererProcessesForReuse);
++      ::features::kTrackEmptyRendererProcessesForReuse);
+ }
+ 
+ class SiteProcessCountTracker : public base::SupportsUserData::Data,
+@@ -1898,7 +1898,7 @@ RenderProcessHostImpl::~RenderProcessHostImpl() {
+   UnregisterHost(GetID());
+ 
+   // Remove the cache handles for the client at teardown if relevant.
+-  if (features::IsShaderDiskCacheEnabled(
++  if (::features::IsShaderDiskCacheEnabled(
+           base::CommandLine::ForCurrentProcess())) {
+     if (GetGpuDiskCacheFactorySingleton()) {
+         gpu_client_->RemoveDiskCacheHandles();
+@@ -1938,7 +1938,7 @@ bool RenderProcessHostImpl::Init() {
+   // `chrome://top-chrome/` with other Top Chrome WebUIs. In this case, we
+   // cannot distinguish it by lock URL and must fallback to checking if it is a
+   // Top Chrome WebUI process in general.
+-  if (features::kInitialWebUIUseSeparateProcess.Get()) {
++  if (::features::kInitialWebUIUseSeparateProcess.Get()) {
+     is_initial_web_ui = GetContentClient()->browser()->IsInitialWebUIURL(
+         GetProcessLock().GetProcessLockURL());
+   } else {
+@@ -2024,7 +2024,7 @@ bool RenderProcessHostImpl::Init() {
+   // stored on the channels. Note that we also check if the factory is
+   // initialized because in tests the factory may never have been initialized.
+   if (!GetBrowserContext()->IsOffTheRecord() &&
+-      features::IsShaderDiskCacheEnabled(
++      ::features::IsShaderDiskCacheEnabled(
+           base::CommandLine::ForCurrentProcess())) {
+     if (auto* cache_factory = GetGpuDiskCacheFactorySingleton()) {
+       for (const gpu::GpuDiskCacheType type : gpu::kGpuDiskCacheTypes) {
+@@ -3750,8 +3750,8 @@ bool RenderProcessHostImpl::IsForTopChromeWebUI() const {
+ }
+ 
+ bool RenderProcessHostImpl::ShouldSendGpuChannelEarly() const {
+-  return base::FeatureList::IsEnabled(features::kSendGPUChannelEarly) &&
+-         (!features::kSendGPUChannelEarlyTopChromeOnly.Get() ||
++  return base::FeatureList::IsEnabled(::features::kSendGPUChannelEarly) &&
++         (!::features::kSendGPUChannelEarlyTopChromeOnly.Get() ||
+           IsForTopChromeWebUI());
+ }
+ 
+@@ -3784,8 +3784,8 @@ bool RenderProcessHostImpl::ShouldPauseChannelUntilProcessLaunched() {
+   }
+ 
+   if (base::FeatureList::IsEnabled(
+-          features::kSkipIPCChannelPausingForNonGuests)) {
+-    if (features::kSkipIPCChannelPausingForNonGuestsInternalWebUiOnly.Get()) {
++          ::features::kSkipIPCChannelPausingForNonGuests)) {
++    if (::features::kSkipIPCChannelPausingForNonGuestsInternalWebUiOnly.Get()) {
+ #if !BUILDFLAG(IS_ANDROID)
+       // Skip pausing if we're on initial WebUI, so return false in that case.
+       return !IsForTopChromeWebUI();
+@@ -3894,7 +3894,7 @@ void RenderProcessHostImpl::AppendRendererCommandLine(
+     command_line->AppendSwitch(switches::kDisallowV8FeatureFlagOverrides);
+   }
+ 
+-  if (features::IsTouchTextEditingRedesignEnabled()) {
++  if (::features::IsTouchTextEditingRedesignEnabled()) {
+     command_line->AppendSwitchASCII(
+         blink::switches::kTouchTextSelectionStrategy,
+         blink::switches::kTouchTextSelectionStrategy_Direction);
+@@ -5389,7 +5389,7 @@ bool RenderProcessHost::IsProcessLimitReached() {
+     // users, as the experiment is configured with "starts_active" set to false
+     // (meaning it only collects data from users who reach this code).
+ #if !BUILDFLAG(IS_ANDROID)
+-    if (base::FeatureList::IsEnabled(features::kRemoveRendererProcessLimit)) {
++    if (base::FeatureList::IsEnabled(::features::kRemoveRendererProcessLimit)) {
+       // This is used for tests. To avoid changing test behaviors, don't
+       // change the behavior when it is set.
+       if (g_max_renderer_count_override) {
+@@ -5519,7 +5519,7 @@ RenderProcessHost* RenderProcessHostImpl::GetProcessHostForSiteInstance(
+     case ProcessReusePolicy::
+         kReusePendingOrCommittedSiteWithMainFrameThreshold: {
+       CHECK(base::FeatureList::IsEnabled(
+-          features::kProcessPerSiteUpToMainFrameThreshold));
++          ::features::kProcessPerSiteUpToMainFrameThreshold));
+       [[fallthrough]];
+     }
+     case ProcessReusePolicy::kReusePrerenderingProcessForMainFrame: {
+@@ -5602,7 +5602,7 @@ RenderProcessHost* RenderProcessHostImpl::GetProcessHostForSiteInstance(
+     base::UmaHistogramBoolean(
+         "BrowserRenderProcessHost.ExistingRendererIsInitializedAndNotDead",
+         render_process_host->IsInitializedAndNotDead());
+-    if (base::FeatureList::IsEnabled(features::kEnsureExistingRendererAlive)) {
++    if (base::FeatureList::IsEnabled(::features::kEnsureExistingRendererAlive)) {
+       render_process_host->Init();
+     }
+   }
+--- a/content/browser/renderer_host/render_process_host_impl_receiver_bindings.cc
++++ b/content/browser/renderer_host/render_process_host_impl_receiver_bindings.cc
+@@ -240,7 +240,7 @@ void RenderProcessHostImpl::RegisterMojoInterfaces() {
+   } else {
+     // If we don't initialize DWriteFontProxy, we should have FontDataService
+     // enabled.
+-    CHECK(features::IsFontDataServiceEnabled());
++    CHECK(::features::IsFontDataServiceEnabled());
+   }
+ #endif
+ 
+@@ -357,7 +357,7 @@ void RenderProcessHostImpl::IOThreadHostImpl::BindHostReceiver(
+   }
+ 
+ #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_CHROMEOS)
+-  if (features::IsFontDataServiceEnabled()) {
++  if (::features::IsFontDataServiceEnabled()) {
+     if (auto font_data_receiver =
+             receiver.As<font_data_service::mojom::FontDataService>()) {
+       font_data_service::FontDataServiceImpl::ConnectToFontService(
+--- a/content/browser/renderer_host/render_view_host_impl.cc
++++ b/content/browser/renderer_host/render_view_host_impl.cc
+@@ -538,7 +538,7 @@ bool RenderViewHostImpl::CreateRenderView(
+                   frame_tree_node->current_frame_host()->GetFrameToken()));
+     } else if (frame_tree_->is_prerendering() &&
+                (!base::FeatureList::IsEnabled(
+-                    features::kPrerenderMoreCorrectSpeculativeRFHCreation) ||
++                    ::features::kPrerenderMoreCorrectSpeculativeRFHCreation) ||
+                 main_rfh->lifecycle_state() ==
+                     RenderFrameHostLifecycleStateImpl::kSpeculative)) {
+       // During prerender, the browser may need to create new speculative local
+--- a/content/browser/renderer_host/render_widget_host_impl.cc
++++ b/content/browser/renderer_host/render_widget_host_impl.cc
+@@ -2366,7 +2366,7 @@ void RenderWidgetHostImpl::GetSnapshotFromBrowser(
+   if (from_surface) {
+     pending_surface_browser_snapshots_.insert(
+         std::make_pair(snapshot_id, std::move(callback)));
+-    if (base::FeatureList::IsEnabled(features::kCDPScreenshotNewSurface)) {
++    if (base::FeatureList::IsEnabled(::features::kCDPScreenshotNewSurface)) {
+       // 1. Force content redraw in the renderer.
+       blink_widget_->ForceRedraw(base::DoNothing());
+       // 2. Force a repaint to ensure that surface is updated.
+--- a/content/browser/renderer_host/render_widget_host_view_aura.cc
++++ b/content/browser/renderer_host/render_widget_host_view_aura.cc
+@@ -188,7 +188,7 @@ BASE_FEATURE(kRenderWidgetHostHiddenCheck, base::FEATURE_ENABLED_BY_DEFAULT);
+ const std::wstring_view kArabic101KeyboardLayoutName = L"00000401";
+ 
+ // This state helps relieve unnecessary calls to GetKeyboardLayoutName() and
+-// IsEnabled(features::kArabicIndicDigitInput) for the purposes of
++// IsEnabled(::features::kArabicIndicDigitInput) for the purposes of
+ // Arabic-Indic digit input. Declared static because keyboard layout state is
+ // per-thread and RWHVA is only allocated on the UI thread.
+ struct ArabicIndicDigitInputState {
+@@ -202,7 +202,7 @@ ArabicIndicDigitInputState arabic_indic_digit_input_state;
+ void UpdateArabicIndicDigitInputStateIfNecessary() {
+   if (!arabic_indic_digit_input_state.feature_initialized) {
+     arabic_indic_digit_input_state.feature_enabled =
+-        base::FeatureList::IsEnabled(features::kArabicIndicDigitInput);
++        base::FeatureList::IsEnabled(::features::kArabicIndicDigitInput);
+     arabic_indic_digit_input_state.feature_initialized = true;
+   }
+ 
+@@ -3705,7 +3705,7 @@ void RenderWidgetHostViewAura::CreateSelectionController() {
+   tsc_config.tap_slop = ui::GestureConfiguration::GetInstance()
+                             ->max_touch_move_in_pixels_for_click();
+   tsc_config.enable_longpress_drag_selection =
+-      features::IsTouchTextEditingRedesignEnabled();
++      ::features::IsTouchTextEditingRedesignEnabled();
+   selection_controller_ = std::make_unique<ui::TouchSelectionController>(
+       selection_controller_client_.get(), tsc_config);
+ }
+--- a/content/browser/renderer_host/render_widget_host_view_base.cc
++++ b/content/browser/renderer_host/render_widget_host_view_base.cc
+@@ -207,7 +207,7 @@ void RenderWidgetHostViewBase::CopyMainAndPopupFromSurface(
+     base::OnceCallback<void(const content::CopyFromSurfaceResult&)> callback) {
+   if (!main_host || !main_frame_host) {
+     if (base::FeatureList::IsEnabled(
+-            features::kCopyFromSurfaceAlwaysCallCallback)) {
++            ::features::kCopyFromSurfaceAlwaysCallCallback)) {
+       std::move(callback).Run(base::unexpected<content::CopyFromSurfaceError>(
+           content::CopyFromSurfaceError::kFrameGone));
+     }
+@@ -282,7 +282,7 @@ void RenderWidgetHostViewBase::CopyMainAndPopupFromSurface(
+             was_capturing_popup ? has_popup : !!unbounded_window;
+         if (!secondary_surface_available) {
+           if (base::FeatureList::IsEnabled(
+-                  features::kCopyFromSurfaceAlwaysCallCallback)) {
++                  ::features::kCopyFromSurfaceAlwaysCallCallback)) {
+             std::move(final_callback).Run(main_result);
+           }
+           return;
+--- a/content/browser/renderer_host/renderer_cancellation_throttle.cc
++++ b/content/browser/renderer_host/renderer_cancellation_throttle.cc
+@@ -17,7 +17,7 @@ namespace {
+ // UMA, 99% of navigations' cancellation window ends in under 2000ms, and all
+ // cancellation windows end in under 10000ms, so setting this to 11000ms.
+ const base::FeatureParam<base::TimeDelta> throttle_timeout{
+-    &features::kRendererCancellationThrottleImprovements, "timeout",
++    &::features::kRendererCancellationThrottleImprovements, "timeout",
+     base::Milliseconds(11000)};
+ 
+ }  // namespace
+@@ -65,7 +65,7 @@ RendererCancellationThrottle::WillCommitWithoutUrlLoader() {
+ NavigationThrottle::ThrottleCheckResult
+ RendererCancellationThrottle::WaitForRendererCancellationIfNeeded() {
+   if (base::FeatureList::IsEnabled(
+-          features::kSkipRendererCancellationThrottle)) {
++          ::features::kSkipRendererCancellationThrottle)) {
+     return NavigationThrottle::PROCEED;
+   }
+ 
+@@ -120,7 +120,7 @@ void RendererCancellationThrottle::NavigationCancellationWindowEnded() {
+   renderer_cancellation_timeout_timer_.Stop();
+ 
+   if (!base::FeatureList::IsEnabled(
+-          features::kRendererCancellationThrottleImprovements)) {
++          ::features::kRendererCancellationThrottleImprovements)) {
+     request->GetRenderFrameHost()
+         ->GetRenderWidgetHost()
+         ->RendererIsResponsive();
+@@ -142,7 +142,7 @@ void RendererCancellationThrottle::OnTimeout() {
+       "Navigation.RendererCancellationThrottle.NotCancelled.TimeoutIsHit",
+       true);
+   if (base::FeatureList::IsEnabled(
+-          features::kRendererCancellationThrottleImprovements)) {
++          ::features::kRendererCancellationThrottleImprovements)) {
+     // Resume the navigation once it hits the timeout, without marking the
+     // renderer as unresponsive.
+     did_resume_navigation_ = true;
+--- a/content/browser/renderer_host/spare_render_process_host_manager_impl.cc
++++ b/content/browser/renderer_host/spare_render_process_host_manager_impl.cc
+@@ -233,7 +233,7 @@ size_t GetSpareRPHCount() {
+   if (base::SysInfo::AmountOfTotalPhysicalMemory() < base::GiB(4)) {
+     return 1u;
+   }
+-  return features::kMultipleSpareRPHsCount.Get();
++  return ::features::kMultipleSpareRPHsCount.Get();
+ }
+ 
+ void LogAllocationContext(const std::string& source_uma_name,
+@@ -821,17 +821,17 @@ void SpareRenderProcessHostManagerImpl::PrepareForFutureRequests(
+   if (RenderProcessHostImpl::IsSpareProcessKeptAtAllTimes()) {
+     std::optional<base::TimeDelta> timeout = std::nullopt;
+     if (base::FeatureList::IsEnabled(
+-            features::kAndroidWarmUpSpareRendererWithTimeout)) {
+-      if (features::kAndroidSpareRendererCreationTiming.Get() !=
+-          features::kAndroidSpareRendererCreationDelayedDuringLoading) {
++            ::features::kAndroidWarmUpSpareRendererWithTimeout)) {
++      if (::features::kAndroidSpareRendererCreationTiming.Get() !=
++          ::features::kAndroidSpareRendererCreationDelayedDuringLoading) {
+         // The creation of the spare renderer will be managed in
+         // WebContentsImpl::DidStopLoading or
+         // WebContentsImpl::OnFirstVisuallyNonEmptyPaint.
+         return;
+       }
+-      if (features::kAndroidSpareRendererTimeoutSeconds.Get() > 0) {
++      if (::features::kAndroidSpareRendererTimeoutSeconds.Get() > 0) {
+         timeout =
+-            base::Seconds(features::kAndroidSpareRendererTimeoutSeconds.Get());
++            base::Seconds(::features::kAndroidSpareRendererTimeoutSeconds.Get());
+       }
+     }
+     // Always keep around a spare process for the most recently requested
+@@ -1173,7 +1173,7 @@ bool SpareRenderProcessHostManagerImpl::
+ 
+ void SpareRenderProcessHostManagerImpl::OnApplicationStateChange(
+     base::android::ApplicationState state) {
+-  if (!features::kAndroidSpareRendererKillWhenBackgrounded.Get()) {
++  if (!::features::kAndroidSpareRendererKillWhenBackgrounded.Get()) {
+     return;
+   }
+   using ApplicationState = base::android::ApplicationState;
+--- a/content/browser/security/coop/cross_origin_opener_policy_reporter.cc
++++ b/content/browser/security/coop/cross_origin_opener_policy_reporter.cc
+@@ -19,6 +19,8 @@
+ #include "services/network/public/mojom/source_location.mojom.h"
+ #include "url/origin.h"
+ 
++#define kType kType_CrossOriginOpenerPolicyReporter
++
+ namespace content {
+ 
+ namespace {
+@@ -293,3 +295,5 @@ void CrossOriginOpenerPolicyReporter::QueueNavigationReport(
+ }
+ 
+ }  // namespace content
++
++#undef kType
+--- a/content/browser/security/dip/document_isolation_policy_reporter.cc
++++ b/content/browser/security/dip/document_isolation_policy_reporter.cc
+@@ -12,6 +12,8 @@
+ #include "services/network/public/cpp/url_util.h"
+ #include "services/network/public/mojom/network_context.mojom.h"
+ 
++#define kType kType_DocumentIsolationPolicyReporter
++
+ namespace content {
+ 
+ namespace {
+@@ -102,3 +104,5 @@ void DocumentIsolationPolicyReporter::QueueAndNotify(
+ }
+ 
+ }  // namespace content
++
++#undef kType
+--- a/content/browser/site_info.cc
++++ b/content/browser/site_info.cc
+@@ -69,7 +69,7 @@ bool IsWebUIAndUsesTLDForProcessLockURL(const GURL& url) {
+   }
+ 
+ #if !BUILDFLAG(IS_ANDROID)
+-  if (features::kInitialWebUIUseSeparateProcess.Get() &&
++  if (::features::kInitialWebUIUseSeparateProcess.Get() &&
+       GetContentClient()->browser()->IsInitialWebUIURL(url)) {
+     // If initial WebUIs need to use a different process separate from other
+     // WebUIs, use the full URL for process lock instead of just the TLD.
+--- a/content/browser/webid/accounts_fetcher.cc
++++ b/content/browser/webid/accounts_fetcher.cc
+@@ -20,6 +20,8 @@
+ #include "net/http/http_status_code.h"
+ #include "third_party/blink/public/mojom/devtools/console_message.mojom-shared.h"
+ 
++#define IsFrameActive IsFrameActive_AccountsFetcher
++
+ namespace content::webid {
+ 
+ using ::blink::mojom::FederatedRequestResult;
+@@ -943,3 +945,5 @@ bool AccountsFetcher::IsMultiIdpActiveMode() const {
+ }
+ 
+ }  // namespace content::webid
++
++#undef IsFrameActive
+--- a/content/browser/webid/delegation/email_verifier_network_request_manager.cc
++++ b/content/browser/webid/delegation/email_verifier_network_request_manager.cc
+@@ -28,6 +28,11 @@
+ #include "services/network/public/mojom/client_security_state.mojom.h"
+ #include "url/origin.h"
+ 
++#define kWellKnownPath       kWellKnownPath_EmailVerifierNetworkRequestManager
++#define kIssuanceTokenKey    kIssuanceTokenKey_EmailVerifierNetworkRequestManager
++#define OnWellKnownParsed    OnWellKnownParsed_EmailVerifierNetworkRequestManager
++#define OnTokenRequestParsed OnTokenRequestParsed_EmailVerifierNetworkRequestManager
++
+ namespace content::webid {
+ 
+ namespace {
+@@ -240,3 +245,8 @@ void EmailVerifierNetworkRequestManager::DownloadAndParseUncredentialedUrl(
+ }
+ 
+ }  // namespace content::webid
++
++#undef kWellKnownPath
++#undef kIssuanceTokenKey
++#undef OnWellKnownParsed
++#undef OnTokenRequestParsed
+--- a/content/browser/webid/delegation/jwt_signer.cc
++++ b/content/browser/webid/delegation/jwt_signer.cc
+@@ -48,7 +48,7 @@ T NumBitsToBytes(T x) {
+   return (x / 8) + (7 + (x % 8)) / 8;
+ }
+ 
+-std::optional<std::string> Base64UrlDecode(const std::string_view& base64) {
++std::optional<std::string> Base64UrlDecode_jwt_signer(const std::string_view& base64) {
+   std::string str;
+   if (!base::Base64UrlDecode(
+           base64, base::Base64UrlDecodePolicy::IGNORE_PADDING, &str)) {
+@@ -57,6 +57,8 @@ std::optional<std::string> Base64UrlDecode(const std::string_view& base64) {
+   return str;
+ }
+ 
++#define Base64UrlDecode Base64UrlDecode_jwt_signer
++
+ int GetGroupDegreeInBytes(EC_KEY* ec) {
+   const EC_GROUP* group = EC_KEY_get0_group(ec);
+   return NumBitsToBytes(EC_GROUP_get_degree(group));
+@@ -347,3 +349,5 @@ Verifier CreateJwtVerifier(const Jwk& jwk, const Header& header) {
+ }
+ 
+ }  // namespace content::sdjwt
++
++#undef Base64UrlDecode
+--- a/content/browser/webid/network_request_manager.cc
++++ b/content/browser/webid/network_request_manager.cc
+@@ -27,6 +27,8 @@
+ #include "services/network/public/mojom/url_response_head.mojom.h"
+ #include "third_party/blink/public/common/mime_util/mime_util.h"
+ 
++#define maxResponseSizeInKiB maxResponseSizeInKiB_NetworkRequestManager
++
+ namespace content::webid {
+ 
+ using DownloadCallback = NetworkRequestManager::DownloadCallback;
+@@ -447,3 +449,5 @@ NetworkRequestManager::CreateCredentialedResourceRequest(
+ }
+ 
+ }  // namespace content::webid
++
++#undef maxResponseSizeInKiB
+--- a/content/browser/webui/web_ui_data_source_impl.cc
++++ b/content/browser/webui/web_ui_data_source_impl.cc
+@@ -262,7 +262,7 @@ void WebUIDataSourceImpl::AddLocalizedString(std::string_view name, int ids) {
+ }
+ 
+ void WebUIDataSourceImpl::AddLocalizedStrings(
+-    base::span<const webui::LocalizedString> strings) {
++    base::span<const ::webui::LocalizedString> strings) {
+   CHECK(!resources_frozen_);
+   for (const auto& str : strings)
+     AddLocalizedString(str.name, str.id);
+@@ -308,7 +308,7 @@ void WebUIDataSourceImpl::AddResourcePath(std::string_view path,
+ }
+ 
+ void WebUIDataSourceImpl::AddResourcePaths(
+-    base::span<const webui::ResourcePath> paths) {
++    base::span<const ::webui::ResourcePath> paths) {
+   CHECK(!resources_frozen_);
+   if (paths.empty()) {
+     return;
+@@ -489,7 +489,7 @@ void WebUIDataSourceImpl::PopulateWebUIResources(
+   // Set strings last so that it won't be overridden by any other resources.
+   if (use_strings_js_) {
+     std::string generated_js;
+-    webui::AppendJsonJS(localized_strings_, &generated_js,
++    ::webui::AppendJsonJS(localized_strings_, &generated_js,
+                         /*from_js_module=*/true);
+     resource_map[kStringsJsPath] = std::move(generated_js);
+   }
+@@ -603,7 +603,7 @@ void WebUIDataSourceImpl::SendLocalizedStringsAsJSON(
+     URLDataSource::GotDataCallback callback,
+     bool from_js_module) {
+   std::string template_data;
+-  webui::AppendJsonJS(localized_strings_, &template_data, from_js_module);
++  ::webui::AppendJsonJS(localized_strings_, &template_data, from_js_module);
+   std::move(callback).Run(
+       base::MakeRefCounted<base::RefCountedString>(std::move(template_data)));
+ }
+--- a/content/child/BUILD.gn
++++ b/content/child/BUILD.gn
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
+ import("//build/config/ui.gni")
+ import("//device/vr/buildflags/buildflags.gni")
+ import("//third_party/blink/public/public_features.gni")
+@@ -10,9 +11,9 @@ if (is_android) {
+ }
+ 
+ if (is_component_build) {
+-  link_target_type = "source_set"
++  link_target_type = "jumbo_source_set"
+ } else {
+-  link_target_type = "static_library"
++  link_target_type = "jumbo_static_library"
+ }
+ 
+ target(link_target_type, "child") {
+--- a/content/common/BUILD.gn
++++ b/content/common/BUILD.gn
+@@ -3,6 +3,7 @@
+ # found in the LICENSE file.
+ 
+ import("//build/buildflag_header.gni")
++import("//build/config/jumbo.gni")
+ import("//build/config/ui.gni")
+ import("//content/public/common/zygote/features.gni")
+ import("//ipc/features.gni")
+@@ -57,7 +58,7 @@ if (is_linux || is_chromeos) {
+   }
+ }
+ 
+-source_set("common") {
++jumbo_source_set("common") {
+   # Targets external to content should always link to the public API.
+   # In addition, targets outside of the content component (shell and tests)
+   # must not link to this because it will duplicate the code in the component
+@@ -191,6 +192,9 @@ source_set("common") {
+     "webid/identity_url_loader_throttle.cc",
+     "webid/identity_url_loader_throttle.h",
+   ]
++  jumbo_excluded_sources = [
++    "content_param_traits.cc",
++  ]
+ 
+   configs += [
+     "//content:content_implementation",
+--- a/content/gpu/BUILD.gn
++++ b/content/gpu/BUILD.gn
+@@ -3,6 +3,7 @@
+ # found in the LICENSE file.
+ 
+ import("//build/config/cast.gni")
++import("//build/config/jumbo.gni")
+ import("//build/config/ui.gni")
+ import("//gpu/vulkan/features.gni")
+ import("//media/media_options.gni")
+@@ -19,9 +20,9 @@ group("gpu") {
+ }
+ 
+ if (is_component_build) {
+-  link_target_type = "source_set"
++  link_target_type = "jumbo_source_set"
+ } else {
+-  link_target_type = "static_library"
++  link_target_type = "jumbo_static_library"
+ }
+ 
+ target(link_target_type, "gpu_sources") {
+--- a/content/public/browser/BUILD.gn
++++ b/content/public/browser/BUILD.gn
+@@ -3,6 +3,7 @@
+ # found in the LICENSE file.
+ 
+ import("//brave/content/public/browser/sources.gni")
++import("//build/config/jumbo.gni")
+ import("//build/config/ui.gni")
+ import("//content/common/features.gni")
+ import("//content/public/common/features.gni")
+@@ -25,7 +26,7 @@ group("browser") {
+   }
+ }
+ 
+-source_set("browser_sources") {
++jumbo_source_set("browser_sources") {
+   # External code should depend on via ":browser" above.
+   visibility = [ "//content/*" ]
+   sources = [
+--- a/content/public/child/BUILD.gn
++++ b/content/public/child/BUILD.gn
+@@ -2,6 +2,8 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
++
+ # See //content/BUILD.gn for how this works.
+ group("child") {
+   if (is_component_build) {
+@@ -14,7 +16,7 @@ group("child") {
+   }
+ }
+ 
+-source_set("child_sources") {
++jumbo_source_set("child_sources") {
+   # External code should depend in via ":child" above.
+   visibility = [ "//content/*" ]
+ 
+--- a/content/public/common/BUILD.gn
++++ b/content/public/common/BUILD.gn
+@@ -3,6 +3,7 @@
+ # found in the LICENSE file.
+ 
+ import("//build/buildflag_header.gni")
++import("//build/config/jumbo.gni")
+ import("//build/config/ui.gni")
+ import("//content/browser/devtools/features.gni")
+ import("//content/public/common/features.gni")
+@@ -173,7 +174,7 @@ source_set("memory_consumer_update") {
+   configs += [ "//content:content_implementation" ]
+ }
+ 
+-source_set("common_sources") {
++jumbo_source_set("common_sources") {
+   # External code should depend on via ":common" above.
+   visibility = [ "//content/*" ]
+ 
+--- a/content/public/renderer/BUILD.gn
++++ b/content/public/renderer/BUILD.gn
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
+ import("//content/public/common/features.gni")
+ import("//media/media_options.gni")
+ 
+@@ -18,9 +19,9 @@ group("renderer") {
+ }
+ 
+ if (is_component_build) {
+-  link_target_type = "source_set"
++  link_target_type = "jumbo_source_set"
+ } else {
+-  link_target_type = "static_library"
++  link_target_type = "jumbo_static_library"
+ }
+ 
+ target(link_target_type, "renderer_sources") {
+--- a/content/renderer/BUILD.gn
++++ b/content/renderer/BUILD.gn
+@@ -3,6 +3,7 @@
+ # found in the LICENSE file.
+ 
+ import("//build/config/cast.gni")
++import("//build/config/jumbo.gni")
+ import("//build/config/ui.gni")
+ import("//components/vrp_flags/features.gni")
+ import("//content/common/features.gni")
+@@ -15,9 +16,9 @@ import("//third_party/webrtc/webrtc.gni")
+ import("//tools/ipc_fuzzer/ipc_fuzzer.gni")
+ 
+ if (is_component_build) {
+-  link_target_type = "source_set"
++  link_target_type = "jumbo_source_set"
+ } else {
+-  link_target_type = "static_library"
++  link_target_type = "jumbo_static_library"
+ }
+ 
+ target(link_target_type, "renderer") {
+--- a/content/renderer/service_worker/service_worker_subresource_loader.cc
++++ b/content/renderer/service_worker/service_worker_subresource_loader.cc
+@@ -53,6 +53,8 @@
+ #include "third_party/perfetto/include/perfetto/tracing/track.h"
+ #include "third_party/perfetto/include/perfetto/tracing/track_event_args.h"
+ 
++#define MojoEnumToString MojoEnumToString_ServiceWorkerSubresourceLoader
++
+ namespace content {
+ 
+ namespace {
+@@ -1640,3 +1642,5 @@ void ServiceWorkerSubresourceLoader::ValidateResponseSentToClient() {
+ }
+ 
+ }  // namespace content
++
++#undef MojoEnumToString
+--- a/content/renderer/service_worker/web_service_worker_provider_impl.cc
++++ b/content/renderer/service_worker/web_service_worker_provider_impl.cc
+@@ -28,6 +28,8 @@
+ 
+ using blink::WebURL;
+ 
++#define MojoEnumToString MojoEnumToString_WebServiceWorkerProviderImpl
++
+ namespace content {
+ 
+ namespace {
+@@ -314,3 +316,5 @@ void WebServiceWorkerProviderImpl::OnDidGetRegistrationForReady(
+ }
+ 
+ }  // namespace content
++
++#undef MojoEnumToString
+--- a/content/test/BUILD.gn
++++ b/content/test/BUILD.gn
+@@ -6,6 +6,7 @@ import("//build/config/cast.gni")
+ import("//build/config/chrome_build.gni")
+ import("//build/config/compiler/compiler.gni")
+ import("//build/config/features.gni")
++import("//build/config/jumbo.gni")
+ import("//build/config/ui.gni")
+ import("//build/nocompile.gni")
+ import("//build/win/basic_api_shim.gni")
+@@ -74,7 +75,7 @@ static_library("setup_field_trials") {
+ 
+ # Use a static library here because many test binaries depend on this but don't
+ # require many files from it. This makes linking more efficient.
+-static_library("test_support") {
++jumbo_static_library("test_support") {
+   testonly = true
+ 
+   # See comment at the top of //content/BUILD.gn for why this is disabled in
+@@ -1033,7 +1034,7 @@ source_set("default_content_test_launcher") {
+ 
+ # browsertest_support can be used by targets that run content_shell based
+ # browser tests.
+-static_library("browsertest_support") {
++jumbo_static_library("browsertest_support") {
+   testonly = true
+ 
+   # See comment at the top of //content/BUILD.gn for why this is disabled in
+--- a/content/utility/BUILD.gn
++++ b/content/utility/BUILD.gn
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
+ import("//components/on_device_translation/buildflags/features.gni")
+ import("//device/vr/buildflags/buildflags.gni")
+ import("//media/gpu/args.gni")
+@@ -10,7 +11,7 @@ import("//mojo/public/tools/bindings/mojom.gni")
+ import("//printing/buildflags/buildflags.gni")
+ import("//services/screen_ai/buildflags/features.gni")
+ 
+-source_set("utility") {
++jumbo_source_set("utility") {
+   visibility = [
+     ":for_content_tests",
+     "//content/app:*",
+--- a/content/browser/devtools/protocol/media_recorder.cc
++++ b/content/browser/devtools/protocol/media_recorder.cc
+@@ -37,6 +37,8 @@
+ #include "media/mojo/mojom/audio_stream_factory.mojom.h"
+ #include "ui/gfx/geometry/size_conversions.h"
+ 
++#define DetermineSnapshotSize DetermineSnapshotSize_media_recorder
++
+ namespace content::protocol {
+ 
+ namespace {
+@@ -711,3 +713,5 @@ void MediaRecorder::OnClosed() {
+ }
+ 
+ }  // namespace content::protocol
++
++#undef DetermineSnapshotSize
+--- a/content/browser/webrtc/webrtc_diagnostics_impl.cc
++++ b/content/browser/webrtc/webrtc_diagnostics_impl.cc
+@@ -24,6 +24,8 @@
+ #include "url/gurl.h"
+ #include "url/origin.h"
+ 
++#define kMaxMediaEntries kMaxMediaEntries_webrtc_diagnostics_impl
++
+ namespace content {
+ 
+ namespace {
+@@ -899,3 +901,5 @@ void WebRtcDiagnosticsImpl::ResetForTesting() {
+ }
+ 
+ }  // namespace content
++
++#undef kMaxMediaEntries
+--- a/content/browser/file_system_access/file_system_chooser.cc
++++ b/content/browser/file_system_access/file_system_chooser.cc
+@@ -58,7 +58,7 @@ constexpr int kMaxExtensionLength = 16;
+ constexpr gfx::Size kMinWindowSize(400, 300);
+ 
+ gfx::Size GetMinFileChooserWindowSize() {
+-  if (!base::FeatureList::IsEnabled(features::kFileChooserMinWindowSize)) {
++  if (!base::FeatureList::IsEnabled(::features::kFileChooserMinWindowSize)) {
+     return gfx::Size();
+   }
+   return kMinWindowSize;
+--- a/content/browser/webui/web_ui_data_source_impl.cc
++++ b/content/browser/webui/web_ui_data_source_impl.cc
+@@ -439,7 +439,7 @@ void WebUIDataSourceImpl::EnsureLoadTimeDataDefaultsAdded() {
+   const base::i18n::LanguageTag locale =
+       GetContentClient()->browser()->GetApplicationLocale();
+   base::DictValue defaults;
+-  webui::SetLoadTimeDataDefaults(std::string(locale.tag_string()), &defaults);
++  ::webui::SetLoadTimeDataDefaults(std::string(locale.tag_string()), &defaults);
+   AddLocalizedStrings(defaults);
+ }
+ 

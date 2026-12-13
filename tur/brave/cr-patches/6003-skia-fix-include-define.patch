@@ -1,0 +1,10 @@
+--- a/third_party/skia/src/gpu/GlobalResourceStats.h
++++ b/third_party/skia/src/gpu/GlobalResourceStats.h
+@@ -6,6 +6,7 @@
+  */
+ 
+ #ifndef skgpu_GlobalResourceStats_DEFINED
++#define skgpu_GlobalResourceStats_DEFINED
+ 
+ #include "include/gpu/GpuTypes.h"
+ 

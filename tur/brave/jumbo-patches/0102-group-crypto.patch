@@ -1,0 +1,368 @@
+From 9a1892a20b13382d995f0ab6844a5655ee5946c0 Mon Sep 17 00:00:00 2001
+From: Chongyun Lee <licy183@termux.dev>
+Date: Wed, 16 Apr 2025 02:00:34 +0800
+Subject: [PATCH] reland jumbo 2
+
+Enable jumbo build for the following component(s)/source_set(s):
+
+- //crypto:crypto
+- //dbus:dbus
+- //gin:gin
+- //google_apis:google_apis
+- //google_apis/gcm:gcm
+- //headless:headless_non_renderer
+- //ipc:ipc
+- //ipc:message_support
+- //sql:sql
+- //url:url
+
+---
+ crypto/BUILD.gn                               |  3 ++-
+ crypto/unexportable_key.cc                    |  4 +++
+ crypto/user_verifying_key.cc                  |  4 +++
+ dbus/BUILD.gn                                 |  3 ++-
+ gin/BUILD.gn                                  |  6 ++++-
+ gin/per_isolate_data.cc                       |  2 +-
+ google_apis/BUILD.gn                          |  3 ++-
+ .../gaia/oauth2_access_token_fetcher_impl.cc  |  6 +++++
+ google_apis/gaia/oauth2_mint_token_flow.cc    |  6 +++++
+ google_apis/gcm/BUILD.gn                      |  3 ++-
+ ...nstance_id_delete_token_request_handler.cc | 14 ++++++++++
+ .../gcm/engine/unregistration_request.cc      | 26 +++++++++++++++++++
+ headless/BUILD.gn                             |  6 ++++-
+ ipc/BUILD.gn                                  |  5 ++--
+ ipc/ipc_sync_channel.cc                       |  4 +++
+ sql/BUILD.gn                                  |  3 ++-
+ url/BUILD.gn                                  |  3 ++-
+ 17 files changed, 90 insertions(+), 11 deletions(-)
+
+--- a/crypto/BUILD.gn
++++ b/crypto/BUILD.gn
+@@ -3,6 +3,7 @@
+ # found in the LICENSE file.
+ 
+ import("//build/buildflag_header.gni")
++import("//build/config/jumbo.gni")
+ import("//crypto/features.gni")
+ import("//testing/test.gni")
+ 
+@@ -43,7 +44,7 @@ rust_static_library("tpm_unittests") {
+   ]
+ }
+ 
+-component("crypto") {
++jumbo_component("crypto") {
+   output_name = "crcrypto"  # Avoid colliding with OpenSSL's libcrypto.
+   sources = [
+     "aead.cc",
+--- a/crypto/unexportable_key.cc
++++ b/crypto/unexportable_key.cc
+@@ -12,6 +12,8 @@
+ #include "crypto/apple/unexportable_key_apple.h"
+ #endif
+ 
++#define g_mock_provider g_mock_provider_unexportable_key
++
+ namespace crypto {
+ 
+ namespace {
+@@ -86,3 +88,5 @@ void SetUnexportableKeyProviderForTesting(
+ 
+ }  // namespace internal
+ }  // namespace crypto
++
++#undef g_mock_provider
+--- a/crypto/user_verifying_key.cc
++++ b/crypto/user_verifying_key.cc
+@@ -8,6 +8,8 @@
+ #include "base/functional/callback.h"
+ #include "base/no_destructor.h"
+ 
++#define g_mock_provider g_mock_provider_user_verifying_key
++
+ namespace crypto {
+ 
+ namespace {
+@@ -118,3 +120,5 @@ void SetUserVerifyingKeysSupportedOverrideForTesting(
+ }  // namespace internal
+ 
+ }  // namespace crypto
++
++#undef g_mock_provider
+--- a/dbus/BUILD.gn
++++ b/dbus/BUILD.gn
+@@ -3,13 +3,14 @@
+ # found in the LICENSE file.
+ 
+ import("//build/config/features.gni")
++import("//build/config/jumbo.gni")
+ import("//build/config/ui.gni")
+ import("//testing/test.gni")
+ import("//third_party/protobuf/proto_library.gni")
+ 
+ assert(use_dbus)
+ 
+-component("dbus") {
++jumbo_component("dbus") {
+   sources = [
+     "bus.cc",
+     "bus.h",
+--- a/gin/BUILD.gn
++++ b/gin/BUILD.gn
+@@ -6,11 +6,12 @@ if (is_android) {
+   import("//build/config/android/rules.gni")
+ }
+ import("//base/allocator/partition_allocator/partition_alloc.gni")
++import("//build/config/jumbo.gni")
+ import("//testing/test.gni")
+ import("//tools/v8_context_snapshot/v8_context_snapshot.gni")
+ import("//v8/gni/v8.gni")
+ 
+-component("gin") {
++jumbo_component("gin") {
+   sources = [
+     "arguments.cc",
+     "arguments.h",
+@@ -80,6 +81,9 @@ component("gin") {
+     "wrappable.cc",
+     "wrappable.h",
+   ]
++  jumbo_excluded_sources = [
++    "converter.cc", # Fail to compile
++  ]
+ 
+   if (use_partition_alloc) {
+     sources += [
+--- a/gin/per_isolate_data.cc
++++ b/gin/per_isolate_data.cc
+@@ -46,7 +46,7 @@ static_assert(
+ 
+ PerIsolateData::PerIsolateData(
+     Isolate* isolate,
+-    ArrayBuffer::Allocator* allocator,
++    v8::ArrayBuffer::Allocator* allocator,
+     IsolateHolder::AccessMode access_mode,
+     scoped_refptr<base::SingleThreadTaskRunner> task_runner,
+     scoped_refptr<base::SingleThreadTaskRunner> user_visible_task_runner,
+--- a/google_apis/BUILD.gn
++++ b/google_apis/BUILD.gn
+@@ -4,6 +4,7 @@
+ 
+ import("//build/buildflag_header.gni")
+ import("//build/config/chrome_build.gni")
++import("//build/config/jumbo.gni")
+ import("//extensions/buildflags/buildflags.gni")
+ import("//google_apis/config.gni")
+ import("//testing/test.gni")
+@@ -102,7 +103,7 @@ config("key_defines") {
+   }
+ }
+ 
+-component("google_apis") {
++jumbo_component("google_apis") {
+   sources = [
+     "api_key_cache.cc",
+     "api_key_cache.h",
+--- a/google_apis/gaia/oauth2_access_token_fetcher_impl.cc
++++ b/google_apis/gaia/oauth2_access_token_fetcher_impl.cc
+@@ -28,6 +28,9 @@
+ #include "services/network/public/cpp/simple_url_loader.h"
+ #include "services/network/public/mojom/url_response_head.mojom.h"
+ 
++#define kAccessTokenKey kAccessTokenKey_Access
++#define kExpiresInKey   kExpiresInKey_Access
++
+ namespace {
+ 
+ constexpr char kGetAccessTokenBodyFormat[] =
+@@ -478,3 +481,6 @@ bool OAuth2AccessTokenFetcherImpl::ParseGetAccessTokenFailureResponse(
+ 
+   return true;
+ }
++
++#undef kAccessTokenKey
++#undef kExpiresInKey
+--- a/google_apis/gaia/oauth2_mint_token_flow.cc
++++ b/google_apis/gaia/oauth2_mint_token_flow.cc
+@@ -41,6 +41,9 @@
+ #include "net/http/http_status_code.h"
+ #include "services/network/public/mojom/url_response_head.mojom.h"
+ 
++#define kAccessTokenKey kAccessTokenKey_Mint
++#define kExpiresInKey   kExpiresInKey_Mint
++
+ namespace {
+ 
+ constexpr char kValueFalse[] = "false";
+@@ -737,3 +740,6 @@ OAuth2MintTokenFlow::GetNetworkTrafficAnnotationTag() {
+         }
+       })");
+ }
++
++#undef kAccessTokenKey
++#undef kExpiresInKey
+--- a/google_apis/gcm/BUILD.gn
++++ b/google_apis/gcm/BUILD.gn
+@@ -2,10 +2,11 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
+ import("//testing/test.gni")
+ import("//third_party/protobuf/proto_library.gni")
+ 
+-component("gcm") {
++jumbo_component("gcm") {
+   sources = [
+     "base/gcm_constants.cc",
+     "base/gcm_constants.h",
+--- a/google_apis/gcm/engine/instance_id_delete_token_request_handler.cc
++++ b/google_apis/gcm/engine/instance_id_delete_token_request_handler.cc
+@@ -8,6 +8,13 @@
+ #include "base/strings/string_number_conversions.h"
+ #include "google_apis/gcm/base/gcm_util.h"
+ 
++#define kGMSVersionKey kGMSVersionKey_InstanceIDDeleteTokenRequestHandler
++#define kSenderKey     kSenderKey_InstanceIDDeleteTokenRequestHandler
++#define kInstanceIDKey kInstanceIDKey_InstanceIDDeleteTokenRequestHandler
++#define kScopeKey      kScopeKey_InstanceIDDeleteTokenRequestHandler
++#define kExtraScopeKey kExtraScopeKey_InstanceIDDeleteTokenRequestHandler
++#define kTokenPrefix   kTokenPrefix_InstanceIDDeleteTokenRequestHandler
++
+ namespace gcm {
+ 
+ namespace {
+@@ -59,3 +66,10 @@ InstanceIDDeleteTokenRequestHandler::ParseResponse(
+ }
+ 
+ }  // namespace gcm
++
++#undef kGMSVersionKey
++#undef kSenderKey
++#undef kInstanceIDKey
++#undef kScopeKey
++#undef kExtraScopeKey
++#undef kTokenPrefix
+--- a/google_apis/gcm/engine/unregistration_request.cc
++++ b/google_apis/gcm/engine/unregistration_request.cc
+@@ -27,6 +27,19 @@
+ #include "services/network/public/cpp/simple_url_loader.h"
+ #include "services/network/public/mojom/url_response_head.mojom.h"
+ 
++#define kRequestContentType      kRequestContentType_UnRegistrationRequest
++#define kCategoryKey             kCategoryKey_UnRegistrationRequest
++#define kSubtypeKey              kSubtypeKey_UnRegistrationRequest
++#define kDeleteKey               kDeleteKey_UnRegistrationRequest
++#define kDeleteValue             kDeleteValue_UnRegistrationRequest
++#define kDeviceIdKey             kDeviceIdKey_UnRegistrationRequest
++#define kLoginHeader             kLoginHeader_UnRegistrationRequest
++#define kErrorPrefix             kErrorPrefix_UnRegistrationRequest
++#define kInvalidParameters       kInvalidParameters_UnRegistrationRequest
++#define kInternalServerError     kInternalServerError_UnRegistrationRequest
++#define kDeviceRegistrationError kDeviceRegistrationError_UnRegistrationRequest
++#define GetStatusFromError       GetStatusFromError_UnRegistrationRequest
++
+ namespace gcm {
+ 
+ namespace {
+@@ -296,3 +309,16 @@ void UnregistrationRequest::OnURLLoadComplete(
+ }
+ 
+ }  // namespace gcm
++
++#undef kRequestContentType
++#undef kCategoryKey
++#undef kSubtypeKey
++#undef kDeleteKey
++#undef kDeleteValue
++#undef kDeviceIdKey
++#undef kLoginHeader
++#undef kErrorPrefix
++#undef kInvalidParameters
++#undef kInternalServerError
++#undef kDeviceRegistrationError
++#undef GetStatusFromError
+--- a/headless/BUILD.gn
++++ b/headless/BUILD.gn
+@@ -4,6 +4,7 @@
+ 
+ import("//build/config/c++/c++.gni")
+ import("//build/config/chrome_build.gni")
++import("//build/config/jumbo.gni")
+ import("//build/config/python.gni")
+ import("//build/util/lastchange.gni")
+ import("//build/util/process_version.gni")
+@@ -297,7 +298,7 @@ source_set("headless_utility") {
+   ]
+ }
+ 
+-source_set("headless_browser") {
++jumbo_source_set("headless_browser") {
+   sources = [
+     "lib/browser/command_line_handler.cc",
+     "lib/browser/command_line_handler.h",
+--- a/ipc/BUILD.gn
++++ b/ipc/BUILD.gn
+@@ -4,13 +4,14 @@
+ 
+ import("//build/buildflag_header.gni")
+ import("//build/config/features.gni")
++import("//build/config/jumbo.gni")
+ import("//ipc/features.gni")
+ import("//mojo/public/tools/bindings/mojom.gni")
+ import("//testing/test.gni")
+ import("//third_party/protobuf/proto_library.gni")
+ import("//tools/ipc_fuzzer/ipc_fuzzer.gni")
+ 
+-component("ipc") {
++jumbo_component("ipc") {
+   sources = [
+     # These are the param_traits sources needed by all platforms,
+     # including ios. The rest are added in a conditional block below.
+@@ -62,7 +63,7 @@ component("ipc") {
+   }
+ }
+ 
+-component("message_support") {
++jumbo_component("message_support") {
+   sources = [
+     "ipc_message.cc",
+     "ipc_message.h",
+--- a/sql/BUILD.gn
++++ b/sql/BUILD.gn
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
+ import("//testing/test.gni")
+ import("//tools/metrics/generate_allowlist_from_histograms_file.gni")
+ 
+@@ -13,7 +14,7 @@ generate_allowlist_from_histograms_file("sql_name_variants") {
+   allow_list_name = "DatabaseTag"
+ }
+ 
+-component("sql") {
++jumbo_component("sql") {
+   sources = [
+     "database.cc",
+     "database.h",
+--- a/url/BUILD.gn
++++ b/url/BUILD.gn
+@@ -3,6 +3,7 @@
+ # found in the LICENSE file.
+ 
+ import("//build/buildflag_header.gni")
++import("//build/config/jumbo.gni")
+ import("//testing/libfuzzer/fuzzer_test.gni")
+ import("//testing/test.gni")
+ import("features.gni")
+@@ -19,7 +20,7 @@ buildflag_header("buildflags") {
+   flags = [ "USE_PLATFORM_ICU_ALTERNATIVES=$use_platform_icu_alternatives" ]
+ }
+ 
+-component("url") {
++jumbo_component("url") {
+   sources = [
+     "gurl.cc",
+     "gurl.h",

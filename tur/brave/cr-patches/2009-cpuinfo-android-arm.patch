@@ -1,0 +1,13 @@
+--- a/third_party/cpuinfo/src/src/arm/linux/init.c
++++ b/third_party/cpuinfo/src/src/arm/linux/init.c
+@@ -126,6 +126,10 @@ static bool cpuinfo_linux_is_l2_per_core(uint32_t cpu_id) {
+ 	return is_per_core;
+ }
+ 
++#ifdef __TERMUX__
++#include <arm/android/properties.c>
++#endif
++
+ struct cpuinfo_arm_isa cpuinfo_isa = {0};
+ 
+ static struct cpuinfo_package package = {{0}};

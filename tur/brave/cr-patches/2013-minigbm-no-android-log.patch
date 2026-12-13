@@ -1,0 +1,20 @@
+--- a/third_party/minigbm/src/drv.c
++++ b/third_party/minigbm/src/drv.c
+@@ -16,7 +16,7 @@
+ #include <unistd.h>
+ #include <xf86drm.h>
+ 
+-#ifdef __ANDROID__
++#if defined(__ANDROID__) && !defined(__TERMUX__)
+ #include <cutils/log.h>
+ #include <libgen.h>
+ #define MINIGBM_DEBUG "vendor.minigbm.debug"
+@@ -775,7 +775,7 @@ void drv_log_prefix(enum drv_log_level level, const char *prefix, const char *fu
+ 
+ 	va_list args;
+ 	va_start(args, format);
+-#ifdef __ANDROID__
++#if defined(__ANDROID__) && !defined(__TERMUX__)
+ 	int prio = ANDROID_LOG_ERROR;
+ 	switch (level) {
+ 	case DRV_LOGV:
