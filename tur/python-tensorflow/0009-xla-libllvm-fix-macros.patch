@@ -2,10 +2,10 @@ diff --git a/third_party/xla/third_party/llvm/workspace.bzl b/third_party/xla/th
 index 9b5614a..78d6b74 100644
 --- a/third_party/xla/third_party/llvm/workspace.bzl
 +++ b/third_party/xla/third_party/llvm/workspace.bzl
-@@ -23,6 +23,7 @@ def repo(name):
+@@ -38,6 +38,7 @@ def repo(name):
              "//third_party/llvm:toolchains.patch",
-             "//third_party/llvm:zstd.patch",
              "//third_party/llvm:lit_test.patch",
+             "//third_party/llvm:run_lit.patch",
 +            "//third_party/llvm:termux.patch",
          ],
          link_files = {"//third_party/llvm:run_lit.sh": "mlir/run_lit.sh"},
@@ -15,19 +15,11 @@ new file mode 100644
 index 0000000..59a6d4d
 --- /dev/null
 +++ b/third_party/xla/third_party/llvm/termux.patch
-@@ -0,0 +1,61 @@
+@@ -0,0 +1,65 @@
 +diff --git a/utils/bazel/llvm-project-overlay/llvm/config.bzl b/utils/bazel/llvm-project-overlay/llvm/config.bzl
 +--- a/utils/bazel/llvm-project-overlay/llvm/config.bzl
 ++++ b/utils/bazel/llvm-project-overlay/llvm/config.bzl
-+@@ -29,15 +29,12 @@
-+ posix_defines = [
-+     "LLVM_ON_UNIX=1",
-+-    "HAVE_BACKTRACE=1",
-+-    "BACKTRACE_HEADER=<execinfo.h>",
-+     r'LTDL_SHLIB_EXT=\".so\"',
-+     r'LLVM_PLUGIN_EXT=\".so\"',
-+     "LLVM_ENABLE_LLVM_EXPORT_ANNOTATIONS=1",
-+     "LLVM_ENABLE_PLUGINS=1",
++@@ -32,7 +32,6 @@
 +     "LLVM_ENABLE_THREADS=1",
 +     "HAVE_DEREGISTER_FRAME=1",
 +     "HAVE_LIBPTHREAD=1",
@@ -35,6 +27,18 @@ index 0000000..59a6d4d
 +     "HAVE_PTHREAD_H=1",
 +     "HAVE_PTHREAD_SETNAME_NP=1",
 +     "HAVE_REGISTER_FRAME=1",
++@@ -72,10 +71,7 @@
++ backtrace_defines = select({
++     "@platforms//os:emscripten": [],
++     "@platforms//os:windows": [],
++-    "//conditions:default": [
++-        "HAVE_BACKTRACE=1",
++-        "BACKTRACE_HEADER=<execinfo.h>",
++-    ],
+++    "//conditions:default": [],
++ })
++ 
++ mallinfo_defines = select({
 +diff --git a/utils/bazel/llvm-project-overlay/llvm/include/llvm/Config/config.h b/utils/bazel/llvm-project-overlay/llvm/include/llvm/Config/config.h
 +--- a/utils/bazel/llvm-project-overlay/llvm/include/llvm/Config/config.h
 ++++ b/utils/bazel/llvm-project-overlay/llvm/include/llvm/Config/config.h
@@ -68,7 +72,7 @@ index 0000000..59a6d4d
 +diff --git a/mlir/lib/ExecutionEngine/CRunnerUtils.cpp b/mlir/lib/ExecutionEngine/CRunnerUtils.cpp
 +--- a/mlir/lib/ExecutionEngine/CRunnerUtils.cpp
 ++++ b/mlir/lib/ExecutionEngine/CRunnerUtils.cpp
-+@@ -152,7 +152,7 @@
++@@ -153,7 +153,7 @@
 + extern "C" void *mlirAlignedAlloc(uint64_t alignment, uint64_t size) {
 + #ifdef _WIN32
 +   return _aligned_malloc(size, alignment);
