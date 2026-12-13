@@ -29,11 +29,11 @@ index a328d07..fb428a6 100644
  )
  
  cc_binary(
-@@ -123,7 +134,6 @@ cc_binary(
+@@ -134,7 +145,6 @@ cc_binary(
          "nasmlib/zerobuf.c",
      ],
      copts = COPTS,
 -    includes = INCLUDES,
-     visibility = ["@libjpeg_turbo//:__pkg__"],
+     visibility = ["//visibility:public"],
      deps = [
          ":nasm_2_14_02",
