@@ -1,0 +1,29 @@
+--- a/src/libmongoc/src/mongoc/mongoc-openssl.c
++++ b/src/libmongoc/src/mongoc/mongoc-openssl.c
+@@ -473,7 +473,7 @@
+ _get_issuer (X509 *cert, STACK_OF (X509) * chain)
+ {
+    X509 *issuer = NULL, *candidate = NULL;
+-   X509_NAME *issuer_name = NULL, *candidate_name = NULL;
++   const X509_NAME *issuer_name = NULL, *candidate_name = NULL;
+    int i;
+ 
+    issuer_name = X509_get_issuer_name (cert);
+@@ -605,7 +605,7 @@
+ {
+    const STACK_OF (X509_EXTENSION) *exts = NULL;
+    X509_EXTENSION *ext;
+-   ASN1_STRING *ext_data;
++   const ASN1_STRING *ext_data;
+    int idx;
+ 
+    exts = _get_extensions (cert);
+@@ -1015,7 +1015,7 @@
+ char *
+ _mongoc_openssl_extract_subject (const char *filename, const char *passphrase)
+ {
+-   X509_NAME *subject = NULL;
++   const X509_NAME *subject = NULL;
+    X509 *cert = NULL;
+    BIO *certbio = NULL;
+    BIO *strbio = NULL;
