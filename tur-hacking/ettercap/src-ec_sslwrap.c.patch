@@ -1,0 +1,16 @@
+diff --git a/src/ec_sslwrap.c b/src/ec_sslwrap.c
+index b9f26a1..1ec0a72 100644
+--- a/src/ec_sslwrap.c
++++ b/src/ec_sslwrap.c
+@@ -1078,8 +1078,9 @@ static X509 *sslw_create_selfsigned(X509 *server_cert)
+ #endif
+       if (ext) {
+ #ifdef HAVE_OPAQUE_RSA_DSA_DH
+-         os->data[7] = 0xe7;
+-         os->data[8] = 0x7e;
++         unsigned char *os_data = (unsigned char *)ASN1_STRING_get0_data(os);
++         os_data[7] = 0xe7;
++         os_data[8] = 0x7e;
+          X509_EXTENSION_set_data (ext, os);
+ #else
+          ext->value->data[7] = 0xe7;
