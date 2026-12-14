@@ -212,12 +212,12 @@ _setup_standalone_toolchain_current_ndk_newer_gcc() {
 		cp -R $GCC_STANDALONE_TOOLCHAIN_TMP/sysroot/usr/include/$TERMUX_HOST_PLATFORM/* $GCC_STANDALONE_TOOLCHAIN_TMP/sysroot/usr/include/
 		# Fix the libdir in libgfortran.la file
 		if [ "$TERMUX_ARCH" = "x86_64" ]; then
-			local _orig_prefix="'/home/runner/work/ndk-toolchain-gcc-$GCC_MAJOR_VERSION/ndk-toolchain-gcc-$GCC_MAJOR_VERSION/tmp/newer-toolchain/$TERMUX_HOST_PLATFORM/lib/../lib64'/libquadmath.la"
+			local _orig_prefix="'/home/runner/work/ndk-toolchain-gcc-$GCC_MAJOR_VERSION/ndk-toolchain-gcc-$GCC_MAJOR_VERSION/[a-z]*/newer-toolchain/$TERMUX_HOST_PLATFORM/lib/../lib64'/libquadmath.la"
 			local _targ_prefix="'$GCC_STANDALONE_TOOLCHAIN/$TERMUX_HOST_PLATFORM/lib/../lib64'/libquadmath.la"
 			sed -i "s|$_orig_prefix|$_targ_prefix|g" $GCC_STANDALONE_TOOLCHAIN_TMP/$TERMUX_HOST_PLATFORM/lib64/libgfortran.la
 		fi
 		if [ "$TERMUX_ARCH" = "i686" ]; then
-			local _orig_prefix="'/home/runner/work/ndk-toolchain-gcc-$GCC_MAJOR_VERSION/ndk-toolchain-gcc-$GCC_MAJOR_VERSION/tmp/newer-toolchain/$TERMUX_HOST_PLATFORM/lib'/libquadmath.la"
+			local _orig_prefix="'/home/runner/work/ndk-toolchain-gcc-$GCC_MAJOR_VERSION/ndk-toolchain-gcc-$GCC_MAJOR_VERSION/[a-z]*/newer-toolchain/$TERMUX_HOST_PLATFORM/lib'/libquadmath.la"
 			local _targ_prefix="'$GCC_STANDALONE_TOOLCHAIN/$TERMUX_HOST_PLATFORM/lib'/libquadmath.la"
 			sed -i "s|$_orig_prefix|$_targ_prefix|g" $GCC_STANDALONE_TOOLCHAIN_TMP/$TERMUX_HOST_PLATFORM/lib/libgfortran.la
 		fi
