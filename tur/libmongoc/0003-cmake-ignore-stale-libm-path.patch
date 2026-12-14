@@ -1,0 +1,14 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -377,6 +377,11 @@
+            message (FATAL_ERROR "System libbson built without static library target")
+    endif ()
+    set (BSON_STATIC_LIBRARIES mongo::bson_static)
++   if (TARGET mongo::detail::c_platform)
++      get_target_property (_bson_platform_libs mongo::detail::c_platform INTERFACE_LINK_LIBRARIES)
++      list (FILTER _bson_platform_libs EXCLUDE REGEX "/libm\\.a$")
++      set_property (TARGET mongo::detail::c_platform PROPERTY INTERFACE_LINK_LIBRARIES "${_bson_platform_libs}")
++   endif ()
+ endif ()
+ 
+ set (BUILD_SOURCE_DIR ${CMAKE_BINARY_DIR})
