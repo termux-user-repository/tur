@@ -3,6 +3,7 @@ TERMUX_PKG_DESCRIPTION="A local DNS server to obtain the fastest website IP for 
 TERMUX_PKG_LICENSE="GPL-3.0"
 TERMUX_PKG_MAINTAINER="@termux-user-repository"
 TERMUX_PKG_VERSION="48.5"
+TERMUX_PKG_REVISION=1
 _REAL_VERSION="${TERMUX_PKG_VERSION/\~/-}"
 TERMUX_PKG_SRCURL=https://github.com/pymumu/smartdns/archive/refs/tags/Release$_REAL_VERSION.tar.gz
 TERMUX_PKG_SHA256=6ee3ad6fbf6da63d0fb160dfca649b81c107d93e0658e758495696f0cbaf2216
