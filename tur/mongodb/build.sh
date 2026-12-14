@@ -7,7 +7,7 @@ build/install/MPL-2
 build/install/THIRD-PARTY-NOTICES"
 TERMUX_PKG_MAINTAINER="@termux-user-repository"
 TERMUX_PKG_VERSION=6.1.0
-TERMUX_PKG_REVISION=2
+TERMUX_PKG_REVISION=3
 TERMUX_PKG_SRCURL=https://github.com/mongodb/mongo/archive/refs/tags/r$TERMUX_PKG_VERSION.tar.gz
 TERMUX_PKG_SHA256=f9aa08d43b87694085b06744025702f80acf0efd373b77704a7fd32a7f54eca5
 TERMUX_PKG_DEPENDS="libcurl, libstemmer, liblzma, libyaml-cpp, openssl, zlib, zstd"
@@ -25,7 +25,7 @@ termux_step_host_build() {
 	python3 -m pip install --no-build-isolation "pyyaml==5.4.1"
 	python3 -m pip install -r $TERMUX_PKG_SRCDIR/buildscripts/requirements.txt
 	python3 -m pip install -r $TERMUX_PKG_SRCDIR/etc/pip/compile-requirements.txt
-	python3 -m pip install jsonschema memory_profiler puremagic networkx cxxfilt)
+	python3 -m pip install jsonschema memory_profiler puremagic networkx cxxfilt legacy-cgi)
 }
 
 termux_step_pre_configure() {

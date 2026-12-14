@@ -1,0 +1,148 @@
+--- a/src/mongo/util/net/ssl_manager_openssl.cpp	2026-12-15 00:00:21.696711382 +0200
++++ b/src/mongo/util/net/ssl_manager_openssl.cpp	2026-12-15 00:00:21.699491118 +0200
+@@ -387,7 +387,7 @@
+     return UniqueVerifiedChainPolyfill(SSL_get0_verified_chain(s));
+ }
+ 
+-SSLX509Name convertX509ToSSLX509Name(X509_NAME* x509Name) {
++SSLX509Name convertX509ToSSLX509Name(const X509_NAME* x509Name) {
+     std::vector<std::vector<SSLX509Name::Entry>> entries;
+ 
+     int count = X509_NAME_entry_count(x509Name);
+@@ -414,8 +414,10 @@
+                 OBJ_obj2txt(buffer, sizeof(buffer), X509_NAME_ENTRY_get_object(entry), 1) > 0);
+ 
+         const auto* str = X509_NAME_ENTRY_get_data(entry);
+-        rdn.emplace_back(
+-            buffer, str->type, std::string(reinterpret_cast<const char*>(str->data), str->length));
++        rdn.emplace_back(buffer,
++                         ASN1_STRING_type(str),
++                         std::string(reinterpret_cast<const char*>(ASN1_STRING_get0_data(str)),
++                                     ASN1_STRING_length(str)));
+     }
+     if (!rdn.empty()) {
+         entries.push_back(std::move(rdn));
+@@ -3362,7 +3364,7 @@
+             const GENERAL_NAME* currentName = sk_GENERAL_NAME_value(sanNames, i);
+             if (currentName && currentName->type == GEN_DNS) {
+                 std::string dnsName(
+-                    reinterpret_cast<char*>(ASN1_STRING_data(currentName->d.dNSName)));
++                    reinterpret_cast<const char*>(ASN1_STRING_get0_data(currentName->d.dNSName)));
+                 auto swCIDRDNSName = CIDR::parse(dnsName);
+                 if (swCIDRDNSName.isOK()) {
+                     LOGV2_WARNING(23237,
+@@ -3383,14 +3385,18 @@
+                 auto ipAddrStruct = currentName->d.iPAddress;
+                 struct sockaddr_storage ss;
+                 memset(&ss, 0, sizeof(ss));
+-                if (ipAddrStruct->length == 4) {
++                if (ASN1_STRING_length(ipAddrStruct) == 4) {
+                     struct sockaddr_in* sa = reinterpret_cast<struct sockaddr_in*>(&ss);
+                     sa->sin_family = AF_INET;
+-                    memcpy(&(sa->sin_addr), ipAddrStruct->data, ipAddrStruct->length);
+-                } else if (ipAddrStruct->length == 16) {
++                    memcpy(&(sa->sin_addr),
++                           ASN1_STRING_get0_data(ipAddrStruct),
++                           ASN1_STRING_length(ipAddrStruct));
++                } else if (ASN1_STRING_length(ipAddrStruct) == 16) {
+                     struct sockaddr_in6* sa = reinterpret_cast<struct sockaddr_in6*>(&ss);
+                     sa->sin6_family = AF_INET6;
+-                    memcpy(&(sa->sin6_addr), ipAddrStruct->data, ipAddrStruct->length);
++                    memcpy(&(sa->sin6_addr),
++                           ASN1_STRING_get0_data(ipAddrStruct),
++                           ASN1_STRING_length(ipAddrStruct));
+                 }
+                 auto ipAddress =
+                     SockAddr(reinterpret_cast<struct sockaddr*>(&ss), sizeof(ss)).getAddr();
+@@ -3484,15 +3490,16 @@
+     stdx::unordered_set<RoleName> roles;
+     for (int i = 0; i < extCount; i++) {
+         X509_EXTENSION* ex = sk_X509_EXTENSION_value(exts, i);
+-        ASN1_OBJECT* obj = X509_EXTENSION_get_object(ex);
++        const ASN1_OBJECT* obj = X509_EXTENSION_get_object(ex);
+ 
+         if (!OBJ_cmp(obj, rolesObj)) {
+             // We've found an extension which has our roles OID
+-            ASN1_OCTET_STRING* data = X509_EXTENSION_get_data(ex);
++            const ASN1_OCTET_STRING* data = X509_EXTENSION_get_data(ex);
+ 
+-            return parsePeerRoles(
+-                ConstDataRange(reinterpret_cast<char*>(data->data),
+-                               reinterpret_cast<char*>(data->data) + data->length));
++            return parsePeerRoles(ConstDataRange(
++                reinterpret_cast<const char*>(ASN1_STRING_get0_data(data)),
++                reinterpret_cast<const char*>(ASN1_STRING_get0_data(data)) +
++                    ASN1_STRING_length(data)));
+         }
+     }
+ 
+@@ -3516,14 +3523,15 @@
+     ASN1_OBJECT* featuresObj = OBJ_nid2obj(NID_tlsfeature);
+     for (int i = 0; i < extCount; i++) {
+         X509_EXTENSION* ex = sk_X509_EXTENSION_value(exts, i);
+-        ASN1_OBJECT* obj = X509_EXTENSION_get_object(ex);
++        const ASN1_OBJECT* obj = X509_EXTENSION_get_object(ex);
+ 
+         if (!OBJ_cmp(obj, featuresObj)) {
+             // We've found an extension which has the features OID
+-            ASN1_OCTET_STRING* data = X509_EXTENSION_get_data(ex);
+-            return parseTLSFeature(
+-                ConstDataRange(reinterpret_cast<char*>(data->data),
+-                               reinterpret_cast<char*>(data->data) + data->length));
++            const ASN1_OCTET_STRING* data = X509_EXTENSION_get_data(ex);
++            return parseTLSFeature(ConstDataRange(
++                reinterpret_cast<const char*>(ASN1_STRING_get0_data(data)),
++                reinterpret_cast<const char*>(ASN1_STRING_get0_data(data)) +
++                    ASN1_STRING_length(data)));
+         }
+     }
+     return boost::none;
+--- a/src/mongo/util/net/openssl_init.cpp	2026-12-15 07:30:25.260111748 +0200
++++ b/src/mongo/util/net/openssl_init.cpp	2026-12-15 07:30:25.264389794 +0200
+@@ -79,26 +79,10 @@
+ 
+         // The `guard` callback will cause an invocation of `getID`, so it must be destroyed first.
+         static thread_local ManagedId managedId;
+-        static thread_local ScopeGuard guard([] { ERR_remove_state(0); });
+-
+         return managedId.id;
+     }
+ 
+-    static void lockingCallback(int mode, int type, const char* file, int line) {
+-        if (mode & CRYPTO_LOCK) {
+-            mutexes()[type]->lock();
+-        } else {
+-            mutexes()[type]->unlock();
+-        }
+-    }
+-
+     static void init() {
+-        CRYPTO_set_id_callback(&SSLThreadInfo::getID);
+-        CRYPTO_set_locking_callback(&SSLThreadInfo::lockingCallback);
+-
+-        while ((int)mutexes().size() < CRYPTO_num_locks()) {
+-            mutexes().emplace_back(std::make_unique<stdx::recursive_mutex>());
+-        }
+     }
+ 
+ private:
+@@ -166,19 +150,10 @@
+ 
+ MONGO_INITIALIZER_GENERAL(SetupOpenSSL, ("default"), ("CryptographyInitialized"))
+ (InitializerContext*) {
+-    SSL_library_init();
+-    SSL_load_error_strings();
+-    ERR_load_crypto_strings();
+-
+     if (sslGlobalParams.sslFIPSMode) {
+         setupFIPS();
+     }
+ 
+-    // Add all digests and ciphers to OpenSSL's internal table
+-    // so that encryption/decryption is backwards compatible
+-    OpenSSL_add_all_algorithms();
+-
+-    // Setup OpenSSL multithreading callbacks and mutexes
+     SSLThreadInfo::init();
+ }
+ 
