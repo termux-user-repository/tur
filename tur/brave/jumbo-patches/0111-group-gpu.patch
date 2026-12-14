@@ -1,0 +1,1329 @@
+From ad7b4ee246c9bff21b03296a15daff6ce27e3b1c Mon Sep 17 00:00:00 2001
+From: Chongyun Lee <licy183@termux.dev>
+Date: Sat, 19 Apr 2025 02:40:34 +0800
+Subject: [PATCH] reland jumbo 11
+
+Enable jumbo build for the following component(s)/source_set(s):
+
+- //gpu/command_buffer/client:client_sources
+- //gpu/command_buffer/client:gles2_c_lib
+- //gpu/command_buffer/client:gles2_implementation
+- //gpu/command_buffer/client:gles2_implementation_no_check
+- //gpu/command_buffer/common:common_base_sources
+- //gpu/command_buffer/common:common_sources
+- //gpu/command_buffer/service:service_sources
+- //gpu/config:config_sources
+- //gpu/ipc/service:service
+- //gpu/vulkan:vulkan
+- //media/audio:audio
+- //media/base/ipc:ipc
+- //media/base:base
+- //media/capture:capture_base
+- //media/capture:capture_device_specific
+- //media/capture:capture_lib
+- //media/cast:common
+- //media/cast:encoding
+- //media/cast:sender
+- //media/filters:filters
+- //media/mojo/clients:clients
+- //media/mojo/common:common
+- //media/mojo/services:services
+- //printing:metafile
+- //services/cert_verifier/cert_net_url_loader:cert_net_url_loader
+- //services/network/public/cpp:cpp
+- //services/network/public/cpp:cpp_base
+- //services/network/public/cpp:crash_keys
+- //services/network/public/cpp:ip_address_mojom_support
+- //services/network/public/cpp:web_platform
+- //services/network:network_service
+- //services/webnn:webnn_service
+- //storage:browser
+
+---
+ gpu/BUILD.gn                                  |  3 ++-
+ gpu/command_buffer/client/BUILD.gn            |  9 ++++----
+ gpu/command_buffer/common/BUILD.gn            |  3 ++-
+ gpu/command_buffer/service/BUILD.gn           |  7 ++++---
+ gpu/command_buffer/service/graphite_utils.cc  |  5 +++++
+ .../angle_vulkan_image_backing_factory.cc     |  4 ++++
+ .../dawn_egl_image_representation.cc          |  4 ++++
+ .../dawn_gl_texture_representation.cc         |  4 ++++
+ .../shared_image/egl_image_backing_factory.cc |  4 ++++
+ .../gl_texture_image_backing_factory.cc       |  4 ++++
+ .../ozone_image_backing_factory.cc            |  4 ++++
+ .../shared_image_representation.cc            |  3 +++
+ .../wrapped_graphite_texture_backing.cc       |  6 ++++++
+ .../wrapped_sk_image_backing_factory.cc       |  4 ++++
+ gpu/config/BUILD.gn                           |  3 ++-
+ gpu/config/webgpu_blocklist_impl.h            |  3 +++
+ gpu/ipc/service/BUILD.gn                      |  3 ++-
+ gpu/vulkan/BUILD.gn                           |  3 ++-
+ media/audio/BUILD.gn                          |  3 ++-
+ media/audio/fake_audio_manager.cc             |  6 ++++++
+ media/audio/pulse/audio_manager_pulse.cc      |  6 ++++++
+ media/base/BUILD.gn                           |  5 ++++-
+ media/base/android/BUILD.gn                   |  3 ++-
+ media/base/ipc/BUILD.gn                       |  4 +++-
+ media/base/mac/BUILD.gn                       |  4 +++-
+ media/base/win/BUILD.gn                       |  4 +++-
+ media/capture/BUILD.gn                        |  7 ++++---
+ media/cast/BUILD.gn                           |  7 ++++---
+ media/cast/encoding/av1_encoder.cc            | 20 ++++++++++++++++++
+ media/cast/encoding/vpx_encoder.cc            | 21 +++++++++++++++++++
+ media/cast/sender/audio_sender.cc             |  6 ++++++
+ media/cast/sender/openscreen_frame_sender.cc  |  4 ++++
+ media/cast/sender/video_sender.cc             |  6 ++++++
+ media/filters/BUILD.gn                        |  3 ++-
+ .../h264_to_annex_b_bitstream_converter.cc    |  8 +++++++
+ .../h265_to_annex_b_bitstream_converter.cc    |  8 +++++++
+ media/filters/media_file_checker.cc           |  4 ++++
+ media/media_options.gni                       |  6 +++++-
+ media/mojo/clients/BUILD.gn                   |  4 +++-
+ media/mojo/common/BUILD.gn                    |  4 +++-
+ media/mojo/services/BUILD.gn                  |  3 ++-
+ printing/BUILD.gn                             |  3 ++-
+ .../cert_net_url_loader/BUILD.gn              |  3 ++-
+ services/network/BUILD.gn                     |  5 +++--
+ .../http_server_properties_pref_delegate.cc   |  4 ++++
+ .../known_legacy_scope_domains_delegate.cc    |  4 ++++
+ services/network/public/cpp/BUILD.gn          | 17 +++++++++------
+ .../cross_origin_embedder_policy_parser.cc    |  8 +++++++
+ .../cpp/document_isolation_policy_parser.cc   |  8 +++++++
+ services/network/url_loader.cc                |  4 ++++
+ .../web_bundle_url_loader_factory.cc          |  4 ++++
+ .../frame_timing_details_mojom_traits.cc      |  4 ++++
+ services/webnn/BUILD.gn                       |  3 ++-
+ storage/browser/BUILD.gn                      |  5 +++--
+ 54 files changed, 252 insertions(+), 42 deletions(-)
+
+--- a/gpu/BUILD.gn
++++ b/gpu/BUILD.gn
+@@ -3,6 +3,7 @@
+ # found in the LICENSE file.
+ 
+ import("//build/config/cronet/config.gni")
++import("//build/config/jumbo.gni")
+ import("//build/config/ui.gni")
+ import("//gpu/vulkan/features.gni")
+ import("//mojo/public/tools/fuzzers/mojolpm.gni")
+@@ -74,7 +75,7 @@ component("webgpu") {
+   public_deps = [ "//gpu/command_buffer/client:webgpu_sources" ]
+ }
+ 
+-static_library("test_support") {
++jumbo_static_library("test_support") {
+   testonly = true
+   sources = [
+     "command_buffer/client/client_test_helper.cc",
+--- a/gpu/command_buffer/client/BUILD.gn
++++ b/gpu/command_buffer/client/BUILD.gn
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
+ import("//build/config/ozone.gni")
+ import("//skia/features.gni")
+ import("//ui/gl/features.gni")
+@@ -50,7 +51,7 @@ source_set("export") {
+   sources = [ "gpu_command_buffer_client_export.h" ]
+ }
+ 
+-source_set("client_sources") {
++jumbo_source_set("client_sources") {
+   # External code should depend on this via //gpu/client above rather than
+   # depending on this directly or the component build will break.
+   visibility = [ ":client" ]
+@@ -233,7 +234,7 @@ source_set("webgpu_interface") {
+ }
+ 
+ # Library emulates GLES2 using command_buffers.
+-component("gles2_implementation") {
++jumbo_component("gles2_implementation") {
+   sources = gles2_implementation_source_files
+ 
+   defines = [ "GLES2_IMPL_IMPLEMENTATION" ]
+@@ -328,7 +329,7 @@ source_set("webgpu_sources") {
+ }
+ 
+ # Library emulates GLES2 using command_buffers.
+-component("gles2_implementation_no_check") {
++jumbo_component("gles2_implementation_no_check") {
+   sources = gles2_implementation_source_files
+ 
+   defines = [ "GLES2_IMPL_IMPLEMENTATION" ]
+@@ -351,7 +352,7 @@ component("gles2_implementation_no_check") {
+   ]
+ }
+ 
+-component("gles2_c_lib") {
++jumbo_component("gles2_c_lib") {
+   sources = gles2_c_lib_source_files
+   defines = [ "GLES2_C_LIB_IMPLEMENTATION" ]
+ 
+--- a/gpu/command_buffer/common/BUILD.gn
++++ b/gpu/command_buffer/common/BUILD.gn
+@@ -7,6 +7,7 @@
+ # non-component build. This needs to match the GYP build which was likely an
+ # attempt to make larger components to help with loading.
+ 
++import("//build/config/jumbo.gni")
+ import("//ui/gl/features.gni")
+ 
+ config("implementation") {
+@@ -45,7 +46,7 @@ group("webgpu") {
+   public_deps = [ ":webgpu_sources" ]
+ }
+ 
+-source_set("common_sources") {
++jumbo_source_set("common_sources") {
+   visibility = [ ":common" ]
+ 
+   sources = [
+--- a/gpu/command_buffer/service/BUILD.gn
++++ b/gpu/command_buffer/service/BUILD.gn
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
+ import("//build/config/ui.gni")
+ import("//gpu/vulkan/features.gni")
+ import("//skia/features.gni")
+@@ -26,9 +27,9 @@ group("gles2") {
+ }
+ 
+ if (is_component_build) {
+-  link_target_type = "source_set"
++  link_target_type = "jumbo_source_set"
+ } else {
+-  link_target_type = "static_library"
++  link_target_type = "jumbo_static_library"
+ }
+ 
+ source_set("service_sources") {
+@@ -669,7 +670,7 @@ proto_library("disk_cache_proto") {
+ }
+ 
+ if (is_android) {
+-  static_library("android_texture_owner_test_support") {
++  jumbo_static_library("android_texture_owner_test_support") {
+     testonly = true
+     sources = [
+       "mock_texture_owner.cc",
+--- a/gpu/command_buffer/service/graphite_utils.cc
++++ b/gpu/command_buffer/service/graphite_utils.cc
+@@ -13,6 +13,8 @@
+ #include "third_party/skia/include/gpu/graphite/GraphiteTypes.h"
+ #include "third_party/skia/include/gpu/graphite/Surface.h"
+ 
++#define ReadPixelsContext ReadPixelsContext_GrahpiteUtils
++#define OnReadPixelsDone  OnReadPixelsDone_GrahpiteUtils
+ namespace gpu {
+ namespace {
+ 
+@@ -112,3 +114,6 @@ bool GraphiteReadPixelsSync(GraphiteSharedContext* context,
+ }
+ 
+ }  // namespace gpu
++
++#undef ReadPixelsContext
++#undef OnReadPixelsDone
+--- a/gpu/command_buffer/service/shared_image/angle_vulkan_image_backing_factory.cc
++++ b/gpu/command_buffer/service/shared_image/angle_vulkan_image_backing_factory.cc
+@@ -14,6 +14,8 @@
+ #include "gpu/vulkan/vulkan_implementation.h"
+ #include "ui/gl/gl_surface_egl.h"
+ 
++#define kSupportedUsage kSupportedUsage_AngleVulkanImageBackingFactory
++
+ namespace gpu {
+ namespace {
+ 
+@@ -166,3 +168,5 @@ SharedImageBackingType AngleVulkanImageBackingFactory::GetBackingType() {
+ }
+ 
+ }  // namespace gpu
++
++#undef kSupportedUsage
+--- a/gpu/command_buffer/service/shared_image/dawn_egl_image_representation.cc
++++ b/gpu/command_buffer/service/shared_image/dawn_egl_image_representation.cc
+@@ -10,6 +10,8 @@
+ 
+ #include <dawn/native/OpenGLBackend.h>
+ 
++#define ToSharedImageAccessGLMode ToSharedImageAccessGLMode_DawnEGLImage
++
+ namespace {
+ GLenum ToSharedImageAccessGLMode(wgpu::TextureUsage usage) {
+   if (usage &
+@@ -110,3 +112,5 @@ void DawnEGLImageRepresentation::EndAccess() {
+ }
+ 
+ }  // namespace gpu
++
++#undef ToSharedImageAccessGLMode
+--- a/gpu/command_buffer/service/shared_image/dawn_gl_texture_representation.cc
++++ b/gpu/command_buffer/service/shared_image/dawn_gl_texture_representation.cc
+@@ -11,6 +11,8 @@
+ #include "gpu/command_buffer/service/texture_manager.h"
+ #include "gpu/config/gpu_finch_features.h"
+ 
++#define ToSharedImageAccessGLMode ToSharedImageAccessGLMode_DawnGLTexture
++
+ namespace {
+ GLenum ToSharedImageAccessGLMode(wgpu::TextureUsage usage) {
+   if (usage &
+@@ -100,3 +102,5 @@ void DawnGLTextureRepresentation::EndAccess() {
+ }
+ 
+ }  // namespace gpu
++
++#undef ToSharedImageAccessGLMode
+--- a/gpu/command_buffer/service/shared_image/egl_image_backing_factory.cc
++++ b/gpu/command_buffer/service/shared_image/egl_image_backing_factory.cc
+@@ -18,6 +18,8 @@
+ #include "ui/gl/gl_implementation.h"
+ #include "ui/gl/shared_gl_fence_egl.h"
+ 
++#define kSupportedUsage kSupportedUsage_EGLImageBackingFactory
++
+ namespace gpu {
+ namespace {
+ 
+@@ -151,3 +153,5 @@ SharedImageBackingType EGLImageBackingFactory::GetBackingType() {
+ }
+ 
+ }  // namespace gpu
++
++#undef kSupportedUsage
+--- a/gpu/command_buffer/service/shared_image/gl_texture_image_backing_factory.cc
++++ b/gpu/command_buffer/service/shared_image/gl_texture_image_backing_factory.cc
+@@ -19,6 +19,8 @@
+ #include "ui/gl/gl_implementation.h"
+ #include "ui/gl/progress_reporter.h"
+ 
++#define kSupportedUsage kSupportedUsage_GLTextureImageBackingFactory
++
+ namespace gpu {
+ namespace {
+ 
+@@ -229,3 +231,5 @@ bool GLTextureImageBackingFactory::IsSupportedForAccessStream(
+ }
+ 
+ }  // namespace gpu
++
++#undef kSupportedUsage
+--- a/gpu/command_buffer/service/shared_image/ozone_image_backing_factory.cc
++++ b/gpu/command_buffer/service/shared_image/ozone_image_backing_factory.cc
+@@ -36,6 +36,8 @@
+ #include "gpu/vulkan/vulkan_device_queue.h"
+ #endif  // BUILDFLAG(ENABLE_VULKAN)
+ 
++#define kSupportedUsage kSupportedUsage_OzoneImageBackingFactory
++
+ namespace gpu {
+ namespace {
+ 
+@@ -430,3 +432,5 @@ SharedImageBackingType OzoneImageBackingFactory::GetBackingType() {
+ }
+ 
+ }  // namespace gpu
++
++#undef kSupportedUsage
+--- a/gpu/command_buffer/service/shared_image/shared_image_representation.cc
++++ b/gpu/command_buffer/service/shared_image/shared_image_representation.cc
+@@ -36,6 +36,9 @@
+ #include "ui/gfx/win/d3d_shared_fence.h"
+ #endif
+ 
++// Macro 'None' from X11/X.h will cause confliction
++#undef None
++
+ namespace gpu {
+ 
+ namespace {
+--- a/gpu/command_buffer/service/shared_image/wrapped_graphite_texture_backing.cc
++++ b/gpu/command_buffer/service/shared_image/wrapped_graphite_texture_backing.cc
+@@ -36,6 +36,9 @@
+ #include "gpu/command_buffer/service/shared_image/dawn_fallback_image_representation.h"
+ #endif
+ 
++#define ReadPixelsContext ReadPixelsContext_WrappedGrahpiteTextureBacking
++#define OnReadPixelsDone  OnReadPixelsDone_WrappedGrahpiteTextureBacking
++
+ namespace gpu {
+ namespace {
+ 
+@@ -572,3 +575,6 @@ WrappedGraphiteTextureBacking::ProduceDawn(
+ #endif  // BUILDFLAG(SKIA_USE_DAWN)
+ 
+ }  // namespace gpu
++
++#undef ReadPixelsContext
++#undef OnReadPixelsDone
+--- a/gpu/command_buffer/service/shared_image/wrapped_sk_image_backing_factory.cc
++++ b/gpu/command_buffer/service/shared_image/wrapped_sk_image_backing_factory.cc
+@@ -25,6 +25,8 @@
+ #include "third_party/skia/include/gpu/ganesh/GrDirectContext.h"
+ #include "third_party/skia/include/gpu/ganesh/GrTypes.h"
+ 
++#define kSupportedUsage kSupportedUsage_WrappedSKImageBackingFactory
++
+ namespace gpu {
+ namespace {
+ constexpr SharedImageUsageSet kSupportedUsage =
+@@ -256,3 +258,5 @@ bool WrappedSkImageBackingFactory::IsSupportedForAccessStream(
+ }
+ 
+ }  // namespace gpu
++
++#undef kSupportedUsage
+--- a/gpu/config/BUILD.gn
++++ b/gpu/config/BUILD.gn
+@@ -4,6 +4,7 @@
+ 
+ import("//build/config/cast.gni")
+ import("//build/config/chrome_build.gni")
++import("//build/config/jumbo.gni")
+ import("//build/config/ui.gni")
+ import("//gpu/vulkan/features.gni")
+ import("//skia/features.gni")
+@@ -79,7 +80,7 @@ action("workaround_list") {
+   }
+ }
+ 
+-component("config") {
++jumbo_source_set("config") {
+   sources = [
+     "device_perf_info.cc",
+     "device_perf_info.h",
+--- a/gpu/config/webgpu_blocklist_impl.h
++++ b/gpu/config/webgpu_blocklist_impl.h
+@@ -5,6 +5,9 @@
+ #ifndef GPU_CONFIG_WEBGPU_BLOCKLIST_IMPL_H_
+ #define GPU_CONFIG_WEBGPU_BLOCKLIST_IMPL_H_
+ 
++// Macro 'None' from X11/X.h will cause confliction
++#undef None
++
+ #include <cstdint>
+ #include <string>
+ 
+--- a/gpu/ipc/service/BUILD.gn
++++ b/gpu/ipc/service/BUILD.gn
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
+ import("//build/config/ui.gni")
+ import("//gpu/vulkan/features.gni")
+ import("//skia/features.gni")
+@@ -17,7 +18,7 @@ declare_args() {
+   subpixel_font_rendering_disabled = false
+ }
+ 
+-component("service") {
++jumbo_component("service") {
+   output_name = "gpu_ipc_service"
+   sources = [
+     "command_buffer_stub.cc",
+--- a/gpu/vulkan/BUILD.gn
++++ b/gpu/vulkan/BUILD.gn
+@@ -4,6 +4,7 @@
+ 
+ import("//build/buildflag_header.gni")
+ import("//build/config/dcheck_always_on.gni")
++import("//build/config/jumbo.gni")
+ import("//build/config/ozone.gni")
+ import("//build/config/ui.gni")
+ import("//build_overrides/wayland.gni")
+@@ -77,7 +78,7 @@ if (enable_vulkan) {
+     ]
+   }
+ 
+-  component("vulkan") {
++  jumbo_component("vulkan") {
+     output_name = "vulkan_wrapper"
+ 
+     sources = [
+--- a/media/audio/BUILD.gn
++++ b/media/audio/BUILD.gn
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
+ import("//build/config/linux/pkg_config.gni")
+ import("//media/media_options.gni")
+ import("//testing/libfuzzer/fuzzer_test.gni")
+@@ -25,7 +26,7 @@ config("platform_config") {
+   }
+ }
+ 
+-source_set("audio") {
++jumbo_source_set("audio") {
+   # Do not expand the visibility here without double-checking with OWNERS, this
+   # is a roll-up target which is part of the //media component. Most other DEPs
+   # should be using //media and not directly DEP this roll-up target.
+--- a/media/audio/fake_audio_manager.cc
++++ b/media/audio/fake_audio_manager.cc
+@@ -9,6 +9,9 @@
+ #include "media/base/audio_parameters.h"
+ #include "media/base/channel_layout.h"
+ 
++#define kDefaultSampleRate      kDefaultSampleRate_Fake
++#define kDefaultInputBufferSize kDefaultInputBufferSize_Fake
++
+ namespace media {
+ 
+ namespace {
+@@ -86,3 +89,6 @@ AudioParameters FakeAudioManager::GetInputStreamParameters(
+ }
+ 
+ }  // namespace media
++
++#undef kDefaultSampleRate
++#undef kDefaultInputBufferSize
+--- a/media/audio/pulse/audio_manager_pulse.cc
++++ b/media/audio/pulse/audio_manager_pulse.cc
+@@ -23,6 +23,9 @@
+ #include "media/base/audio_parameters.h"
+ #include "media/base/channel_layout.h"
+ 
++#define kDefaultSampleRate      kDefaultSampleRate_Pulse
++#define kDefaultInputBufferSize kDefaultInputBufferSize_Pulse
++
+ namespace media {
+ 
+ using pulse::AutoPulseLock;
+@@ -460,3 +463,6 @@ void AudioManagerPulse::DefaultSourceInfoCallback(pa_context* context,
+ }
+ 
+ }  // namespace media
++
++#undef kDefaultSampleRate
++#undef kDefaultInputBufferSize
+--- a/media/base/BUILD.gn
++++ b/media/base/BUILD.gn
+@@ -3,6 +3,7 @@
+ # found in the LICENSE file.
+ 
+ import("//build/config/arm.gni")
++import("//build/config/jumbo.gni")
+ import("//build/config/linux/pkg_config.gni")
+ import("//build/config/ozone.gni")
+ import("//build/config/ui.gni")
+@@ -13,7 +14,7 @@ if (is_android) {
+   import("//build/config/android/rules.gni")
+ }
+ 
+-source_set("base") {
++jumbo_source_set("base") {
+   # Do not expand the visibility here without double-checking with OWNERS, this
+   # is a roll-up target which is part of the //media component. Most other DEPs
+   # should be using //media and not directly DEP this roll-up target.
+@@ -466,6 +467,8 @@ source_set("base") {
+       "libaom_thread_wrapper.cc",
+       "libaom_thread_wrapper.h",
+     ]
++    jumbo_excluded_sources = [ "libaom_thread_wrapper.cc"]
++
+     deps += [ "//third_party/libaom" ]
+   }
+ 
+--- a/media/base/android/BUILD.gn
++++ b/media/base/android/BUILD.gn
+@@ -4,6 +4,7 @@
+ 
+ import("//build/config/android/config.gni")
+ import("//build/config/arm.gni")
++import("//build/config/jumbo.gni")
+ import("//build/config/ui.gni")
+ import("//media/media_options.gni")
+ 
+@@ -14,7 +15,7 @@ if (is_android) {
+   # This is bundled into //media, so all dependencies should be on //media.
+   # APK targets that depend on this indirectly, should also
+   # depend on :media_java to get the corresponding Java classes.
+-  source_set("android") {
++  jumbo_source_set("android") {
+     visibility = [
+       "//media",
+       "//media/filters",
+--- a/media/base/ipc/BUILD.gn
++++ b/media/base/ipc/BUILD.gn
+@@ -2,7 +2,9 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
+-source_set("ipc") {
++import("//build/config/jumbo.gni")
++
++jumbo_source_set("ipc") {
+   sources = [
+     "media_param_traits.cc",
+     "media_param_traits.h",
+--- a/media/base/mac/BUILD.gn
++++ b/media/base/mac/BUILD.gn
+@@ -2,9 +2,11 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
++
+ assert(is_apple)
+ 
+-source_set("mac") {
++jumbo_source_set("mac") {
+   # Note: This source_set is depended on only by //media. In the component
+   # build, if other component targets also depend on it, multiple copies of
+   # the ObjC classes declared in the files below will cause warnings at
+--- a/media/base/win/BUILD.gn
++++ b/media/base/win/BUILD.gn
+@@ -2,6 +2,8 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
++
+ assert(is_win)
+ 
+ config("delay_load_mf") {
+@@ -13,7 +15,7 @@ config("delay_load_mf") {
+   ]
+ }
+ 
+-source_set("media_foundation_util") {
++jumbo_component("media_foundation_util") {
+   sources = [
+     "dxgi_device_manager.cc",
+     "dxgi_device_manager.h",
+--- a/media/capture/BUILD.gn
++++ b/media/capture/BUILD.gn
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
+ import("//build/config/ui.gni")
+ import("//media/media_options.gni")
+ import("//testing/test.gni")
+@@ -30,7 +31,7 @@ component("capture_switches") {
+ }
+ 
+ # Things needed by //media/capture/mojom/video_capture_types.mojom.
+-component("capture_base") {
++jumbo_component("capture_base") {
+   defines = [ "CAPTURE_IMPLEMENTATION" ]
+   sources = [
+     "capture_export.h",
+@@ -52,7 +53,7 @@ component("capture_base") {
+ }
+ 
+ # Target which allows breakout of platform-specific BUILD.gn files.
+-source_set("capture_device_specific") {
++jumbo_source_set("capture_device_specific") {
+   visibility = [
+     ":capture_lib",
+     "//media/capture/video/android",
+@@ -126,7 +127,7 @@ source_set("capture_device_specific") {
+   ]
+ }
+ 
+-component("capture_lib") {
++jumbo_component("capture_lib") {
+   defines = [ "CAPTURE_IMPLEMENTATION" ]
+   sources = [
+     "video/create_video_capture_device_factory.cc",
+--- a/media/cast/BUILD.gn
++++ b/media/cast/BUILD.gn
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
+ import("//testing/libfuzzer/fuzzer_test.gni")
+ import("//testing/test.gni")
+ import("//third_party/libaom/options.gni")
+@@ -12,7 +13,7 @@ proto_library("logging_proto") {
+ }
+ 
+ # Common code shared by all cast components.
+-source_set("common") {
++jumbo_source_set("common") {
+   sources = [
+     "cast_callbacks.h",
+     "cast_config.cc",
+@@ -64,7 +65,7 @@ source_set("common") {
+   ]
+ }
+ 
+-source_set("encoding") {
++jumbo_source_set("encoding") {
+   sources = [
+     "encoding/audio_encoder.cc",
+     "encoding/audio_encoder.h",
+@@ -103,7 +104,7 @@ source_set("encoding") {
+   }
+ }
+ 
+-source_set("sender") {
++jumbo_source_set("sender") {
+   sources = [
+     "sender/audio_sender.cc",
+     "sender/audio_sender.h",
+--- a/media/cast/sender/audio_sender.cc
++++ b/media/cast/sender/audio_sender.cc
+@@ -18,6 +18,9 @@
+ #include "media/cast/sender/frame_sender.h"
+ #include "third_party/openscreen/src/cast/streaming/public/sender.h"
+ 
++#define kHistogramDroppedFrames kHistogramDroppedFrames_AS
++#define kHistogramFrameDropped  kHistogramFrameDropped_AS
++
+ namespace media::cast {
+ namespace {
+ 
+@@ -160,3 +163,6 @@ void AudioSender::OnEncodedAudioFrame(
+ }
+ 
+ }  // namespace media::cast
++
++#undef kHistogramDroppedFrames
++#undef kHistogramFrameDropped
+--- a/media/cast/sender/openscreen_frame_sender.cc
++++ b/media/cast/sender/openscreen_frame_sender.cc
+@@ -22,6 +22,8 @@
+ #include "third_party/openscreen/src/cast/streaming/public/encoded_frame.h"
+ #include "third_party/perfetto/include/perfetto/tracing/track.h"
+ 
++#define kMaxFrameBurst kMaxFrameBurst_OFS
++
+ namespace media::cast {
+ namespace {
+ 
+@@ -357,3 +359,5 @@ CastStreamingFrameDropReason OpenscreenFrameSender::ShouldDropNextFrame(
+ }
+ 
+ }  // namespace media::cast
++
++#undef kMaxFrameBurst
+--- a/media/cast/sender/video_sender.cc
++++ b/media/cast/sender/video_sender.cc
+@@ -28,6 +28,9 @@
+ #include "third_party/openscreen/src/cast/streaming/public/sender.h"
+ #include "third_party/perfetto/include/perfetto/tracing/track.h"
+ 
++#define kHistogramDroppedFrames kHistogramDroppedFrames_VS
++#define kHistogramFrameDropped  kHistogramFrameDropped_VS
++
+ namespace media::cast {
+ 
+ namespace {
+@@ -506,3 +509,6 @@ void VideoSender::ReportResourceUtilization(double utilization,
+ }
+ 
+ }  // namespace media::cast
++
++#undef kHistogramDroppedFrames
++#undef kHistogramFrameDropped
+--- a/media/filters/BUILD.gn
++++ b/media/filters/BUILD.gn
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
+ import("//media/gpu/args.gni")
+ import("//media/media_options.gni")
+ 
+@@ -47,7 +48,7 @@ if (media_use_symphonia_demuxer) {
+   }
+ }
+ 
+-source_set("filters") {
++jumbo_source_set("filters") {
+   # Do not expand the visibility here without double-checking with OWNERS, this
+   # is a roll-up target which is part of the //media component. Most other DEPs
+   # should be using //media and not directly DEP this roll-up target.
+--- a/media/filters/h264_to_annex_b_bitstream_converter.cc
++++ b/media/filters/h264_to_annex_b_bitstream_converter.cc
+@@ -15,6 +15,10 @@
+ #include "media/formats/mp4/box_definitions.h"
+ #include "media/parsers/h264_parser.h"
+ 
++#define kStartCodePrefix        kStartCodePrefix_H264
++#define kParamSetStartCodeSize  kParamSetStartCodeSize_H264
++#define IsAccessUnitBoundaryNal IsAccessUnitBoundaryNal_H264
++
+ namespace media {
+ 
+ static const uint8_t kStartCodePrefix[3] = {0, 0, 1};
+@@ -309,3 +313,7 @@ bool H264ToAnnexBBitstreamConverter::WriteParamSet(
+ }
+ 
+ }  // namespace media
++
++#undef kStartCodePrefix
++#undef kParamSetStartCodeSize
++#undef IsAccessUnitBoundaryNal
+--- a/media/filters/h265_to_annex_b_bitstream_converter.cc
++++ b/media/filters/h265_to_annex_b_bitstream_converter.cc
+@@ -14,6 +14,10 @@
+ #include "media/formats/mp4/hevc.h"
+ #include "media/parsers/h265_nalu_parser.h"
+ 
++#define kStartCodePrefix        kStartCodePrefix_H265
++#define kParamSetStartCodeSize  kParamSetStartCodeSize_H265
++#define IsAccessUnitBoundaryNal IsAccessUnitBoundaryNal_H265
++
+ namespace media {
+ namespace {
+ 
+@@ -267,3 +271,7 @@ bool H265ToAnnexBBitstreamConverter::WriteParamSet(
+ }
+ 
+ }  // namespace media
++
++#undef kStartCodePrefix
++#undef kParamSetStartCodeSize
++#undef IsAccessUnitBoundaryNal
+--- a/media/filters/media_file_checker.cc
++++ b/media/filters/media_file_checker.cc
+@@ -22,6 +22,8 @@
+ #include "media/filters/ffmpeg_glue.h"
+ #include "media/filters/file_data_source.h"
+ 
++#define Decoder Decoder_MediaFileChecker
++
+ namespace media {
+ 
+ namespace {
+@@ -119,3 +121,5 @@ bool MediaFileChecker::Start(base::TimeDelta check_time) {
+ }
+ 
+ }  // namespace media
++
++#undef Decoder
+--- a/media/media_options.gni
++++ b/media/media_options.gni
+@@ -6,6 +6,7 @@ import("//build/config/cast.gni")
+ import("//build/config/chrome_build.gni")
+ import("//build/config/chromeos/args.gni")
+ import("//build/config/features.gni")
++import("//build/config/jumbo.gni")
+ import("//build/config/ui.gni")
+ import("//media/gpu/args.gni")
+ import("//testing/libfuzzer/fuzzer_test.gni")
+@@ -107,7 +108,7 @@ declare_args() {
+   # Enable logging override, e.g. enable DVLOGs through level 2 at build time.
+   # On Cast devices, these are logged as INFO.
+   # When enabled on Fuchsia, these are logged as VLOGs.
+-  enable_logging_override = is_cast_media_device
++  enable_logging_override = !use_jumbo_build && is_cast_media_device
+ 
+   enable_dav1d_decoder = use_blink
+ 
+@@ -215,6 +216,9 @@ assert(!enable_hevc_parser_and_hw_decoder || enable_platform_hevc,
+ assert(!enable_platform_dolby_vision || enable_platform_hevc,
+        "enable_platform_hevc required for enable_platform_dolby_vision")
+ 
++# Logging override must not be enabled in jumbo builds.
++assert(!use_jumbo_build || !enable_logging_override)
++
+ # Use another declare_args() to pick up possible overrides of |use_cras|.
+ declare_args() {
+   # Enables runtime selection of PulseAudio library.
+--- a/media/mojo/clients/BUILD.gn
++++ b/media/mojo/clients/BUILD.gn
+@@ -4,8 +4,10 @@
+ 
+ import("//media/media_options.gni")
+ 
++import("//build/config/jumbo.gni")
++
+ # Implementations of media C++ interfaces using corresponding mojo services.
+-source_set("clients") {
++jumbo_source_set("clients") {
+   visibility = [
+     ":test_support",
+     "//chromecast/*",
+--- a/media/mojo/common/BUILD.gn
++++ b/media/mojo/common/BUILD.gn
+@@ -2,7 +2,9 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
+-source_set("common") {
++import("//build/config/jumbo.gni")
++
++jumbo_source_set("common") {
+   sources = [
+     "audio_data_s16_converter.cc",
+     "audio_data_s16_converter.h",
+--- a/media/mojo/services/BUILD.gn
++++ b/media/mojo/services/BUILD.gn
+@@ -3,6 +3,7 @@
+ # found in the LICENSE file.
+ 
+ import("//build/config/cast.gni")
++import("//build/config/jumbo.gni")
+ import("//media/gpu/args.gni")
+ import("//media/media_options.gni")
+ import("//mojo/public/tools/fuzzers/mojolpm.gni")
+@@ -11,7 +12,7 @@ import("//testing/test.gni")
+ enable_playback_events_recorder =
+     enable_cast_receiver && (is_fuchsia || is_android)
+ 
+-component("services") {
++jumbo_component("services") {
+   output_name = "media_mojo_services"
+   sources = [
+     "deferred_destroy_unique_receiver_set.h",
+--- a/printing/BUILD.gn
++++ b/printing/BUILD.gn
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
+ import("//build/config/linux/pkg_config.gni")
+ import("//build/config/sysroot.gni")
+ import("//build/config/ui.gni")
+@@ -144,7 +145,7 @@ source_set("native_drawing_context") {
+   deps = [ "//base" ]
+ }
+ 
+-component("metafile") {
++jumbo_component("metafile") {
+   sources = [
+     "metafile.cc",
+     "metafile.h",
+--- a/services/cert_verifier/cert_net_url_loader/BUILD.gn
++++ b/services/cert_verifier/cert_net_url_loader/BUILD.gn
+@@ -2,10 +2,11 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
+ import("//crypto/features.gni")
+ import("//testing/test.gni")
+ 
+-component("cert_net_url_loader") {
++jumbo_component("cert_net_url_loader") {
+   sources = [
+     "cert_net_fetcher_url_loader.cc",
+     "cert_net_fetcher_url_loader.h",
+--- a/services/network/BUILD.gn
++++ b/services/network/BUILD.gn
+@@ -3,13 +3,14 @@
+ # found in the LICENSE file.
+ 
+ import("//build/config/features.gni")
++import("//build/config/jumbo.gni")
+ import("//components/vrp_flags/features.gni")
+ import("//mojo/public/tools/bindings/mojom.gni")
+ import("//net/features.gni")
+ import("//services/network/public/cpp/features.gni")
+ import("//testing/libfuzzer/fuzzer_test.gni")
+ 
+-component("network_service") {
++jumbo_component("network_service") {
+   sources = [
+     "accept_ch_frame_interceptor.cc",
+     "accept_ch_frame_interceptor.h",
+@@ -689,7 +690,7 @@ source_set("tests") {
+   configs += [ "//build/config/compiler:no_exit_time_destructors" ]
+ }
+ 
+-source_set("test_support") {
++jumbo_source_set("test_support") {
+   testonly = true
+ 
+   sources = [
+--- a/services/network/http_server_properties_pref_delegate.cc
++++ b/services/network/http_server_properties_pref_delegate.cc
+@@ -10,6 +10,8 @@
+ #include "components/prefs/pref_registry_simple.h"
+ #include "components/prefs/pref_service.h"
+ 
++#define kPrefPath kPrefPath_HttpServerPropertiesPrefDelegate
++
+ const char kPrefPath[] = "net.http_server_properties";
+ 
+ namespace network {
+@@ -58,3 +60,5 @@ void HttpServerPropertiesPrefDelegate::WaitForPrefLoad(
+ }
+ 
+ }  // namespace network
++
++#undef kPrefPath
+--- a/services/network/known_legacy_scope_domains_delegate.cc
++++ b/services/network/known_legacy_scope_domains_delegate.cc
+@@ -10,6 +10,8 @@
+ #include "components/prefs/pref_registry_simple.h"
+ #include "components/prefs/pref_service.h"
+ 
++#define kPrefPath kPrefPath_KnownLegacyScopeDomainsPrefDelegate
++
+ namespace {
+ const std::string_view kPrefPath = "net.known_legacy_scope_domains";
+ }  // namespace
+@@ -65,3 +67,5 @@ bool KnownLegacyScopeDomainsPrefDelegate::IsPrefReady() {
+ }
+ 
+ }  // namespace network
++
++#undef kPrefPath
+--- a/services/network/public/cpp/BUILD.gn
++++ b/services/network/public/cpp/BUILD.gn
+@@ -3,6 +3,7 @@
+ # found in the LICENSE file.
+ 
+ import("//build/buildflag_header.gni")
++import("//build/config/jumbo.gni")
+ import("//mojo/public/tools/bindings/mojom.gni")
+ import("//net/features.gni")
+ import("//services/network/public/cpp/features.gni")
+@@ -44,7 +45,7 @@ blink_python_runner("make_generated_permissions_policy_features") {
+   ]
+ }
+ 
+-component("crash_keys") {
++jumbo_component("crash_keys") {
+   sources = [
+     "crash_keys.cc",
+     "crash_keys.h",
+@@ -53,7 +54,7 @@ component("crash_keys") {
+   defines = [ "IS_NETWORK_CPP_CRASH_KEYS_IMPL" ]
+ }
+ 
+-component("cpp") {
++jumbo_component("cpp") {
+   output_name = "network_cpp"
+ 
+   sources = [
+@@ -231,7 +232,7 @@ component("cpp") {
+ 
+ # These interfaces are put in their own target so that modules that only
+ # need to depend on mojom_ip_address does not depend on the entire cpp_base.
+-component("ip_address_mojom_support") {
++jumbo_component("ip_address_mojom_support") {
+   sources = [
+     "address_family_mojom_traits.cc",
+     "address_family_mojom_traits.h",
+@@ -450,7 +451,7 @@ source_set("is_potentially_trustworthy") {
+   defines = [ "IS_NETWORK_CPP_IS_POTENTIALLY_TRUSTWORTHY_IMPL" ]
+ }
+ 
+-component("web_platform") {
++jumbo_component("web_platform") {
+   sources = [
+     "client_hints.cc",
+     "client_hints.h",
+@@ -614,7 +615,7 @@ component("http_request_headers_mojom_support") {
+   defines = [ "IS_NETWORK_CPP_HTTP_REQUEST_HEADERS_IMPL" ]
+ }
+ 
+-component("cpp_base") {
++jumbo_component("cpp_base") {
+   output_name = "network_cpp_base"
+ 
+   sources = [
+--- a/services/network/public/cpp/cross_origin_embedder_policy_parser.cc
++++ b/services/network/public/cpp/cross_origin_embedder_policy_parser.cc
+@@ -13,6 +13,10 @@
+ #include "net/http/structured_headers.h"
+ #include "services/network/public/cpp/cross_origin_embedder_policy.h"
+ 
++#define kHeaderName           kHeaderName_CrossOriginEmbedder
++#define kReportOnlyHeaderName kReportOnlyHeaderName_CrossOriginEmbedder
++#define Parse                 Parse_CrossOriginEmbedder
++
+ namespace network {
+ 
+ namespace {
+@@ -77,3 +81,7 @@ CrossOriginEmbedderPolicy ParseCrossOriginEmbedderPolicy(
+ }
+ 
+ }  // namespace network
++
++#undef kHeaderName
++#undef kReportOnlyHeaderName
++#undef Parse
+--- a/services/network/public/cpp/document_isolation_policy_parser.cc
++++ b/services/network/public/cpp/document_isolation_policy_parser.cc
+@@ -13,6 +13,10 @@
+ #include "net/http/structured_headers.h"
+ #include "services/network/public/cpp/document_isolation_policy.h"
+ 
++#define kHeaderName           kHeaderName_DocumentIsolation
++#define kReportOnlyHeaderName kReportOnlyHeaderName_DocumentIsolation
++#define Parse                 Parse_DocumentIsolation
++
+ namespace network {
+ 
+ namespace {
+@@ -76,3 +80,7 @@ DocumentIsolationPolicy ParseDocumentIsolationPolicy(
+ }
+ 
+ }  // namespace network
++
++#undef kHeaderName
++#undef kReportOnlyHeaderName
++#undef Parse
+--- a/services/network/url_loader.cc
++++ b/services/network/url_loader.cc
+@@ -138,6 +138,8 @@
+ #include "third_party/abseil-cpp/absl/container/inlined_vector.h"
+ #include "url/origin.h"
+ 
++#define kBlockedBodyAllocationSize kBlockedBodyAllocationSize_URLLoader
++
+ namespace network {
+ 
+ namespace {
+@@ -2717,3 +2719,5 @@ void URLLoader::PerformSyntheticResponseFallback() {
+ }
+ 
+ }  // namespace network
++
++#undef kBlockedBodyAllocationSize
+--- a/services/network/web_bundle/web_bundle_url_loader_factory.cc
++++ b/services/network/web_bundle/web_bundle_url_loader_factory.cc
+@@ -39,6 +39,8 @@
+ #include "services/network/web_bundle/web_bundle_chunked_buffer.h"
+ #include "services/network/web_bundle/web_bundle_memory_quota_consumer.h"
+ 
++#define kBlockedBodyAllocationSize kBlockedBodyAllocationSize_WebBundleURLLoaderFactory
++
+ namespace network {
+ 
+ namespace {
+@@ -931,3 +933,5 @@ void WebBundleURLLoaderFactory::OnWebBundleFetchFailed() {
+ }
+ 
+ }  // namespace network
++
++#undef kBlockedBodyAllocationSize
+--- a/services/viz/public/cpp/compositing/frame_timing_details_mojom_traits.cc
++++ b/services/viz/public/cpp/compositing/frame_timing_details_mojom_traits.cc
+@@ -8,6 +8,8 @@
+ #include "ui/gfx/mojom/presentation_feedback_mojom_traits.h"
+ #include "ui/gfx/mojom/swap_timings_mojom_traits.h"
+ 
++#define Traits Traits_FrameTimingDetailsMojomTraits
++
+ namespace mojo {
+ 
+ using Traits = StructTraits<viz::mojom::FrameTimingDetailsDataView,
+@@ -29,3 +31,5 @@ bool Traits::Read(viz::mojom::FrameTimingDetailsDataView data,
+ }
+ 
+ }  // namespace mojo
++
++#undef Traits
+--- a/services/webnn/BUILD.gn
++++ b/services/webnn/BUILD.gn
+@@ -3,6 +3,7 @@
+ # found in the LICENSE file.
+ 
+ import("//build/buildflag_header.gni")
++import("//build/config/jumbo.gni")
+ import("//mojo/public/tools/fuzzers/mojolpm.gni")
+ import("//services/on_device_model/on_device_model.gni")
+ import("//services/webnn/features.gni")
+@@ -113,7 +114,7 @@ if (webnn_use_tflite || webnn_use_litert) {
+   }
+ }
+ 
+-component("webnn_service") {
++jumbo_component("webnn_service") {
+   _configs = configs
+   configs = []
+   configs = [ "//third_party/tflite:tflite_shim_config" ] + _configs
+--- a/storage/browser/BUILD.gn
++++ b/storage/browser/BUILD.gn
+@@ -1,10 +1,11 @@
+ # Copyright 2014 The Chromium Authors
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
++import("//build/config/jumbo.gni")
+ import("//mojo/public/tools/bindings/mojom.gni")
+ import("//testing/test.gni")
+ 
+-component("browser") {
++jumbo_component("browser") {
+   output_name = "storage_browser"
+   sources = [
+     "blob/blob_builder_from_stream.cc",
+@@ -347,7 +348,7 @@ source_set("unittests") {
+   configs += [ "//build/config/compiler:no_exit_time_destructors" ]
+ }
+ 
+-static_library("test_support") {
++jumbo_static_library("test_support") {
+   testonly = true
+ 
+   sources = [
+--- a/gpu/config/webgpu_blocklist_impl.cc
++++ b/gpu/config/webgpu_blocklist_impl.cc
+@@ -2,6 +2,9 @@
+ // Use of this source code is governed by a BSD-style license that can be
+ // found in the LICENSE file.
+ 
++// Macro 'None' from X11/X.h will cause confliction
++#undef None
++
+ #include "gpu/config/webgpu_blocklist_impl.h"
+ 
+ #include <array>
+--- a/gpu/command_buffer/service/gpu_persistent_cache.cc
++++ b/gpu/command_buffer/service/gpu_persistent_cache.cc
+@@ -39,6 +39,9 @@
+ #include "ipc/common/gpu_client_ids.h"
+ #include "ui/gl/gl_bindings.h"
+ 
++#define GLBlobCacheGetCallback GLBlobCacheGetCallback_GpuPersistentCache
++#define GLBlobCacheSetCallback GLBlobCacheSetCallback_GpuPersistentCache
++
+ namespace gpu {
+ 
+ namespace {
+@@ -1125,3 +1128,6 @@ bool GpuPersistentCacheCollection::OnMemoryDump(
+ }
+ 
+ }  // namespace gpu
++
++#undef GLBlobCacheGetCallback
++#undef GLBlobCacheSetCallback
+--- a/media/filters/audio_file_reader.cc
++++ b/media/filters/audio_file_reader.cc
+@@ -35,6 +35,9 @@
+ #include "media/filters/symphonia_audio_decoder.h"
+ #endif
+ 
++#define kAACPrimingFrameCount   kAACPrimingFrameCount_AudioFileReader
++#define kAACRemainderFrameCount kAACRemainderFrameCount_AudioFileReader
++
+ namespace media {
+ 
+ namespace {
+@@ -476,3 +479,6 @@ const AVStream* AudioFileReader::stream() const {
+ }
+ 
+ }  // namespace media
++
++#undef kAACPrimingFrameCount
++#undef kAACRemainderFrameCount
+--- a/gpu/command_buffer/service/webgpu_decoder_impl.cc
++++ b/gpu/command_buffer/service/webgpu_decoder_impl.cc
+@@ -11,6 +11,9 @@
+ #include <string_view>
+ #include <vector>
+ 
++// Macro 'Status' from X11/Xlib.h will cause confliction
++#undef Status
++
+ #include "base/auto_reset.h"
+ #include "base/bits.h"
+ #include "base/compiler_specific.h"
+--- a/media/audio/alsa/alsa_input.cc
++++ b/media/audio/alsa/alsa_input.cc
+@@ -21,6 +21,8 @@
+ #include "media/base/audio_sample_types.h"
+ #include "media/base/audio_timestamp_helper.h"
+ 
++#define kAlsaSampleFormat kAlsaSampleFormat_alsa_input
++
+ namespace media {
+ 
+ constexpr snd_pcm_format_t kAlsaSampleFormat = SND_PCM_FORMAT_S16;
+@@ -370,3 +372,5 @@ void AlsaPcmInputStream::HandleError(const char* method,
+ }
+ 
+ }  // namespace media
++
++#undef kAlsaSampleFormat
+--- a/media/audio/alsa/audio_manager_alsa.cc
++++ b/media/audio/alsa/audio_manager_alsa.cc
+@@ -27,6 +27,9 @@
+ #include "media/base/limits.h"
+ #include "media/base/media_switches.h"
+ 
++#define kMaxOutputStreams kMaxOutputStreams_alsa
++#define kSampleFormat     kSampleFormat_alsa
++
+ namespace media {
+ 
+ // Maximum number of output streams that can be open simultaneously.
+@@ -383,3 +386,6 @@ AudioInputStream* AudioManagerAlsa::MakeInputStream(
+ }
+ 
+ }  // namespace media
++
++#undef kMaxOutputStreams
++#undef kSampleFormat
+--- a/media/audio/pulse/pulse_input.cc
++++ b/media/audio/pulse/pulse_input.cc
+@@ -16,6 +16,8 @@
+ #include "media/audio/pulse/pulse_util.h"
+ #include "media/base/audio_timestamp_helper.h"
+ 
++#define kSampleFormat kSampleFormat_PulseInput
++
+ namespace media {
+ 
+ using Error = AudioInputStream::AudioInputCallback::Error;
+@@ -434,3 +436,5 @@ bool PulseAudioInputStream::GetSourceInformation(pa_source_info_cb_t callback) {
+ }
+ 
+ }  // namespace media
++
++#undef kSampleFormat
+--- a/services/network/public/cpp/declarative_performance_observer_parser.cc
++++ b/services/network/public/cpp/declarative_performance_observer_parser.cc
+@@ -14,6 +14,8 @@
+ #include "base/containers/map_util.h"
+ #include "net/http/structured_headers.h"
+ 
++#define kReportTo kReportTo_declarative_performance_observer_parser
++
+ namespace network {
+ 
+ namespace {
+@@ -118,3 +120,5 @@ ParseDeclarativePerformanceObserverPolicy(std::string_view header) {
+ }
+ 
+ }  // namespace network
++
++#undef kReportTo
+--- a/gpu/ipc/service/gpu_init_2.cc
++++ b/gpu/ipc/service/gpu_init_2.cc
+@@ -78,6 +78,13 @@
+ #include "third_party/dawn/include/dawn/webgpu_cpp.h"  // nogncheck
+ #endif
+ 
++#define CollectGraphicsInfo CollectGraphicsInfo_gpu_init_2
++#define InitializeDawnProcs InitializeDawnProcs_gpu_init_2
++#define InitializePlatformOverlaySettings InitializePlatformOverlaySettings_gpu_init_2
++#define CanAccessDeviceFile CanAccessDeviceFile_gpu_init_2
++#define DisableInProcessGpuVulkan DisableInProcessGpuVulkan_gpu_init_2
++#define MatchGLInfo MatchGLInfo_gpu_init_2
++
+ namespace gpu {
+ 
+ namespace {
+@@ -1218,3 +1225,10 @@ bool GpuInit2::InitializeVulkan() {
+ }
+ 
+ }  // namespace gpu
++
++#undef CollectGraphicsInfo
++#undef InitializeDawnProcs
++#undef InitializePlatformOverlaySettings
++#undef CanAccessDeviceFile
++#undef DisableInProcessGpuVulkan
++#undef MatchGLInfo

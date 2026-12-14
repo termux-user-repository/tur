@@ -1,0 +1,97 @@
+--- a/content/shell/app/shell_main_delegate.cc
++++ b/content/shell/app/shell_main_delegate.cc
+@@ -93,6 +93,10 @@
+ #include "content/shell/common/shell_switches.h"
+ #endif
+ 
++#ifdef __TERMUX__
++#include "sandbox/policy/switches.h"
++#endif
++
+ namespace {
+ 
+ enum class LoggingDest {
+@@ -292,6 +296,15 @@ bool ShellMainDelegate::ShouldInitializeMojo(InvokedIn invoked_in) {
+ }
+ 
+ void ShellMainDelegate::PreSandboxStartup() {
++// Disable sandbox on Termux.
++#ifdef __TERMUX__
++  if (!base::CommandLine::ForCurrentProcess()->HasSwitch(
++          sandbox::policy::switches::kNoSandbox)) {
++    base::CommandLine::ForCurrentProcess()->AppendSwitch(
++          sandbox::policy::switches::kNoSandbox);
++  }
++#endif
++
+ // Disable platform crash handling and initialize the crash reporter, if
+ // requested.
+ // TODO(crbug.com/40188745): Implement crash reporter integration for Fuchsia.
+--- a/chrome/browser/ui/startup/bad_flags_prompt.cc
++++ b/chrome/browser/ui/startup/bad_flags_prompt.cc
+@@ -94,12 +94,14 @@ const char* const kBadFlags[] = {
+     network::switches::kNetLogCaptureMode,
+ 
+     // These flags disable sandbox-related security.
++#ifndef __TERMUX__
+     sandbox::policy::switches::kDisableGpuSandbox,
+     sandbox::policy::switches::kDisableLandlockSandbox,
+     sandbox::policy::switches::kDisableSeccompFilterSandbox,
+     sandbox::policy::switches::kDisableSetuidSandbox,
+     sandbox::policy::switches::kDisableWebNNCompilerSandbox,
+     sandbox::policy::switches::kNoSandbox,
++#endif
+ #if BUILDFLAG(IS_WIN)
+     sandbox::policy::switches::kAllowThirdPartyModules,
+ #endif
+--- a/chrome/app/chrome_main_delegate.cc
++++ b/chrome/app/chrome_main_delegate.cc
+@@ -256,6 +256,10 @@
+ #endif  // !defined(BUILDING_CHROME_RENDERER)
+ 
+ 
++#ifdef __TERMUX__
++#include "sandbox/policy/switches.h"
++#endif
++
+ #if !defined(BUILDING_CHROME_RENDERER)
+ base::LazyInstance<ChromeContentGpuClient>::DestructorAtExit
+     g_chrome_content_gpu_client = LAZY_INSTANCE_INITIALIZER;
+@@ -1219,6 +1223,14 @@ std::optional<int> ChromeMainDelegate::BasicStartupComplete() {
+       *base::CommandLine::ForCurrentProcess();
+ #endif  // !defined(BUILDING_CHROME_RENDERER)
+ 
++// Disable sandbox on Termux.
++#ifdef __TERMUX__
++  if (!command_line.HasSwitch(sandbox::policy::switches::kNoSandbox)) {
++    base::CommandLine::ForCurrentProcess()->AppendSwitch(
++        sandbox::policy::switches::kNoSandbox);
++  }
++#endif
++
+   // Only allow disabling web security via the command-line flag if the user has
+   // specified a distinct profile directory. This still enables tests to disable
+   // web security by setting the kWebKitWebSecurityEnabled pref directly.
+--- a/content/shell/browser/shell_content_browser_client.cc
++++ b/content/shell/browser/shell_content_browser_client.cc
+@@ -145,6 +145,10 @@
+ #include "media/mojo/services/media_foundation_preferences.h"
+ #endif  // BUILDFLAG(IS_WIN)
+ 
++#ifdef __TERMUX__
++#include "sandbox/policy/switches.h"
++#endif
++
+ namespace content {
+ 
+ namespace {
+@@ -459,6 +463,9 @@ void ShellContentBrowserClient::AppendExtraCommandLineSwitches(
+       // signal
+       // to shell_main.cc that it's a browser test.
+       switches::kBrowserTest,
++#endif
++#ifdef __TERMUX__
++      sandbox::policy::switches::kNoSandbox
+ #endif
+       switches::kCrashDumpsDir,
+       switches::kEnableCrashReporter,

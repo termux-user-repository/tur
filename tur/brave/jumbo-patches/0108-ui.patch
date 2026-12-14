@@ -1,0 +1,1947 @@
+From b0672f17cc84794dac9399bf69d371756a7d94d7 Mon Sep 17 00:00:00 2001
+From: Chongyun Lee <licy183@termux.dev>
+Date: Fri, 18 Apr 2025 20:35:28 +0800
+Subject: [PATCH] reland jumbo 8
+
+Enable jumbo build for the following component(s)/source_set(s):
+
+- //ui/accessibility/platform:platform
+- //ui/accessibility:accessibility_internal
+- //ui/accessibility:ax_base
+- //ui/aura:aura
+- //ui/base/clipboard:clipboard
+- //ui/base/clipboard:clipboard_types
+- //ui/base/clipboard:url_file_parser
+- //ui/base/ime/init:init
+- //ui/base/ime/linux:linux
+- //ui/base/ime:ime
+- //ui/base/ime:ime_types
+- //ui/base/prediction:prediction
+- //ui/base/x:x
+- //ui/base:base
+- //ui/color:color
+- //ui/color:color_headers
+- //ui/color:color_provider_key
+- //ui/color:mixers
+- //ui/compositor:compositor
+- //ui/display/manager:manager
+- //ui/display/types:types
+- //ui/display/util:util
+- //ui/display:display
+- //ui/events/blink:blink
+- //ui/events/blink:blink_features
+- //ui/events/devices/x11:x11
+- //ui/events/devices:devices
+- //ui/events/ipc:ipc
+- //ui/events/keycodes:x11
+- //ui/events/keycodes:xkb
+- //ui/events/ozone/evdev:evdev
+- //ui/events/platform/x11:x11
+- //ui/events/platform:platform
+- //ui/events:dom_keycode_converter
+- //ui/events:events
+- //ui/events:events_base
+- //ui/events:gesture_detection
+- //ui/events:keyboard_hook
+- //ui/events:velocity_tracker
+- //ui/gfx/animation:animation
+- //ui/gfx/codec:codec
+- //ui/gfx/geometry:geometry
+- //ui/gfx/geometry:geometry_skia
+- //ui/gfx/ipc/geometry:geometry
+- //ui/gfx/ipc:ipc
+- //ui/gfx/range:range
+- //ui/gfx/x:x
+- //ui/gfx:color_space
+- //ui/gfx:color_utils
+- //ui/gfx:gfx
+- //ui/gfx:gfx_skia
+- //ui/gfx:gfx_switches
+- //ui/gfx:memory_buffer_sources
+- //ui/gl/init:init
+- //ui/gl:gl
+- //ui/gtk:gtk
+- //ui/latency:latency
+- //ui/message_center/public/cpp:cpp
+- //ui/message_center:message_center
+- //ui/native_theme:native_theme
+- //ui/native_theme:native_theme_browser
+- //ui/ozone:ozone
+- //ui/ozone:ozone_base
+- //ui/platform_window/stub:stub
+- //ui/platform_window/win:win
+- //ui/platform_window:platform_window
+# - //ui/resources:?
+- //ui/shell_dialogs:shell_dialogs
+- //ui/snapshot:snapshot
+- //ui/snapshot:snapshot_export
+- //ui/touch_selection:touch_selection
+- //ui/views/controls/webview:webview
+- //ui/views:views
+- //ui/views_content_client:views_content_client
+- //ui/web_dialogs:web_dialogs
+- //ui/wm/public:public
+- //ui/wm:wm
+
+---
+ ui/accessibility/BUILD.gn                         |  5 +++--
+ ui/accessibility/platform/BUILD.gn                |  3 ++-
+ .../inspect/ax_inspect_utils_auralinux.cc         |  2 ++
+ ui/aura/BUILD.gn                                  |  5 +++--
+ ui/base/BUILD.gn                                  | 11 ++++++++---
+ ui/base/clipboard/BUILD.gn                        |  9 +++++----
+ ui/base/ime/BUILD.gn                              |  5 +++--
+ ui/base/ime/ash/BUILD.gn                          |  4 +++-
+ ui/base/ime/fuchsia/BUILD.gn                      |  4 +++-
+ ui/base/ime/init/BUILD.gn                         |  3 ++-
+ ui/base/ime/linux/BUILD.gn                        |  3 ++-
+ ui/base/ime/mac/BUILD.gn                          |  4 +++-
+ ui/base/ime/win/BUILD.gn                          |  5 ++++-
+ ui/base/prediction/BUILD.gn                       |  4 +++-
+ ui/base/x/BUILD.gn                                |  3 ++-
+ ui/base/x/selection_owner.cc                      |  6 +++++-
+ ui/base/x/x11_display_manager.cc                  |  4 ++++
+ ui/base/x/x11_drag_context.cc                     | 12 ++++++++++++
+ ui/base/x/x11_drag_drop_client.cc                 | 12 ++++++++++++
+ ui/color/BUILD.gn                                 |  7 ++++---
+ ui/compositor/BUILD.gn                            |  5 +++--
+ ui/display/BUILD.gn                               |  5 +++--
+ ui/display/manager/BUILD.gn                       |  3 ++-
+ ui/display/types/BUILD.gn                         |  4 +++-
+ ui/display/util/BUILD.gn                          |  3 ++-
+ ui/events/BUILD.gn                                | 15 ++++++++-------
+ ui/events/blink/BUILD.gn                          |  5 +++--
+ ui/events/devices/BUILD.gn                        |  3 ++-
+ ui/events/devices/x11/BUILD.gn                    |  3 ++-
+ ui/events/ipc/BUILD.gn                            |  4 +++-
+ ui/events/keycodes/BUILD.gn                       |  5 +++--
+ ui/events/ozone/evdev/BUILD.gn                    |  3 ++-
+ ui/events/platform/BUILD.gn                       |  3 ++-
+ ui/events/platform/x11/BUILD.gn                   |  3 ++-
+ ui/gfx/BUILD.gn                                   | 15 ++++++++-------
+ ui/gfx/animation/BUILD.gn                         |  3 ++-
+ ui/gfx/codec/BUILD.gn                             |  3 ++-
+ ui/gfx/codec/jpeg_codec.cc                        |  4 ++++
+ ui/gfx/codec/png_codec.cc                         |  4 ++++
+ ui/gfx/geometry/BUILD.gn                          |  6 ++++--
+ ui/gfx/geometry/transform_operations.cc           |  4 ++++
+ ui/gfx/ipc/BUILD.gn                               |  4 +++-
+ ui/gfx/ipc/color/BUILD.gn                         |  4 +++-
+ ui/gfx/ipc/geometry/BUILD.gn                      |  4 +++-
+ ui/gfx/range/BUILD.gn                             |  4 +++-
+ ui/gfx/x/BUILD.gn                                 |  3 ++-
+ ui/gfx/x/randr_output_manager.cc                  | 10 ++++++++++
+ ui/gfx/x/x11_crtc_resizer.cc                      |  8 ++++++++
+ ui/gl/BUILD.gn                                    | 15 ++++++++++++---
+ ui/gl/gl_display_egl_util.cc                      |  4 ++++
+ ui/gl/init/BUILD.gn                               |  3 ++-
+ ui/gtk/BUILD.gn                                   | 10 ++++++++--
+ ui/latency/BUILD.gn                               |  5 +++--
+ ui/message_center/BUILD.gn                        |  3 ++-
+ ui/message_center/public/cpp/BUILD.gn             |  3 ++-
+ ui/native_theme/BUILD.gn                          |  3 ++-
+ ui/ozone/BUILD.gn                                 | 11 ++++++-----
+ ui/platform_window/BUILD.gn                       |  3 ++-
+ ui/platform_window/stub/BUILD.gn                  |  4 +++-
+ ui/platform_window/win/BUILD.gn                   |  4 +++-
+ ui/resources/BUILD.gn                             |  1 +
+ ui/shell_dialogs/BUILD.gn                         |  3 ++-
+ ui/snapshot/BUILD.gn                              |  5 +++--
+ ui/surface/BUILD.gn                               |  3 ++-
+ ui/touch_selection/BUILD.gn                       |  3 ++-
+ ui/views/BUILD.gn                                 | 11 ++++++++---
+ ui/views/animation/pulsing_ink_drop_mask.cc       |  6 ++++++
+ ui/views/animation/pulsing_path_ink_drop_mask.cc  |  6 ++++++
+ ui/views/bubble/bubble_frame_view.cc              |  2 +-
+ ui/views/controls/webview/BUILD.gn                |  3 ++-
+ ui/views/examples/BUILD.gn                        |  5 +++--
+ .../desktop_aura/desktop_native_widget_aura.cc    |  2 +-
+ .../desktop_window_tree_host_platform.cc          |  4 ++--
+ ui/views_content_client/BUILD.gn                  |  3 ++-
+ ui/web_dialogs/BUILD.gn                           |  6 ++++--
+ ui/wm/BUILD.gn                                    |  5 +++--
+ ui/wm/public/BUILD.gn                             |  3 ++-
+ 79 files changed, 290 insertions(+), 108 deletions(-)
+
+--- a/ui/accessibility/BUILD.gn
++++ b/ui/accessibility/BUILD.gn
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
+ import("//build/config/linux/pkg_config.gni")
+ import("//build/config/ui.gni")
+ import("//extensions/buildflags/buildflags.gni")
+@@ -45,7 +46,7 @@ mojom_component("ax_features_mojo") {
+ # The rule of thumb (for now) is that it's anything platform-neutral (no
+ # platform/ directory) that relates to data structs (actions, nodes, trees, etc)
+ # and interfaces. No heavy weight logic yet.
+-component("ax_base") {
++jumbo_component("ax_base") {
+   defines = [ "AX_BASE_IMPLEMENTATION" ]
+ 
+   sources = [
+@@ -160,7 +161,7 @@ group("accessibility") {
+   ]
+ }
+ 
+-component("accessibility_internal") {
++jumbo_component("accessibility_internal") {
+   defines = [ "AX_IMPLEMENTATION" ]
+ 
+   sources = [
+--- a/ui/accessibility/platform/BUILD.gn
++++ b/ui/accessibility/platform/BUILD.gn
+@@ -3,6 +3,7 @@
+ # found in the LICENSE file.
+ 
+ import("//build/config/features.gni")
++import("//build/config/jumbo.gni")
+ import("//build/config/linux/pkg_config.gni")
+ import("//build/config/ui.gni")
+ import("//extensions/buildflags/buildflags.gni")
+@@ -26,7 +27,7 @@ if (is_android) {
+   import("//build/config/android/rules.gni")
+ }
+ 
+-component("platform") {
++jumbo_component("platform") {
+   output_name = "accessibility_platform"
+ 
+   defines = [ "IS_AX_PLATFORM_IMPL" ]
+--- a/ui/accessibility/platform/inspect/ax_inspect_utils_auralinux.cc
++++ b/ui/accessibility/platform/inspect/ax_inspect_utils_auralinux.cc
+@@ -41,11 +41,13 @@ const char* GetNameForPlatformConstant(
+ #define QUOTE(X) \
+   { X, #X }
+ 
++#ifndef ATSPI_CHECK_VERSION
+ #define ATSPI_CHECK_VERSION(major, minor, micro)                           \
+   (major) < ATSPI_MAJOR_VERSION ||                                         \
+       ((major) == ATSPI_MAJOR_VERSION && (minor) < ATSPI_MINOR_VERSION) || \
+       ((major) == ATSPI_MAJOR_VERSION && (minor) == ATSPI_MINOR_VERSION && \
+        (micro) <= ATSPI_MICRO_VERSION)
++#endif
+ 
+ #define CHECK_ATSPI_ERROR_NULLPTR(error) \
+   if (error) {                           \
+--- a/ui/aura/BUILD.gn
++++ b/ui/aura/BUILD.gn
+@@ -2,10 +2,11 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
+ import("//build/config/ui.gni")
+ import("//testing/test.gni")
+ 
+-component("aura") {
++jumbo_component("aura") {
+   public = [
+     "client/aura_constants.h",
+     "client/capture_client.h",
+@@ -177,7 +178,7 @@ component("aura") {
+   }
+ }
+ 
+-static_library("test_support") {
++jumbo_static_library("test_support") {
+   testonly = true
+   sources = [
+     "test/aura_test_base.cc",
+--- a/ui/base/BUILD.gn
++++ b/ui/base/BUILD.gn
+@@ -6,6 +6,7 @@ import("//build/buildflag_header.gni")
+ import("//build/config/compiler/compiler.gni")
+ import("//build/config/dcheck_always_on.gni")
+ import("//build/config/features.gni")
++import("//build/config/jumbo.gni")
+ import("//build/config/linux/gtk/gtk.gni")
+ import("//build/config/linux/pangocairo/pangocairo.gni")
+ import("//build/config/locales.gni")
+@@ -124,7 +125,7 @@ source_set("webui_resource_path") {
+   sources = [ "webui/resource_path.h" ]
+ }
+ 
+-component("base") {
++jumbo_component("base") {
+   output_name = "ui_base"
+ 
+   sources = [
+@@ -232,6 +233,10 @@ component("base") {
+ 
+   libs = []
+ 
++  jumbo_excluded_sources = [
++    "resource/resource_bundle.cc",
++  ]
++
+   if (is_android) {
+     sources += [
+       "device_form_factor_android.cc",
+@@ -713,7 +718,7 @@ component("features") {
+ }
+ 
+ if (is_win || is_mac || is_linux || is_chromeos) {
+-  static_library("pixel_diff_test_support") {
++  jumbo_static_library("pixel_diff_test_support") {
+     testonly = true
+     sources = [
+       "test/skia_gold_matching_algorithm.cc",
+@@ -779,7 +784,7 @@ if (is_android) {
+   }
+ }
+ 
+-static_library("test_support") {
++jumbo_static_library("test_support") {
+   testonly = true
+   sources = [
+     "data_transfer_policy/mock_data_transfer_policy_controller.cc",
+--- a/ui/base/clipboard/BUILD.gn
++++ b/ui/base/clipboard/BUILD.gn
+@@ -4,6 +4,7 @@
+ 
+ import("///build/config/ozone.gni")
+ import("//build/config/features.gni")
++import("//build/config/jumbo.gni")
+ import("//build/config/ui.gni")
+ import("//testing/libfuzzer/fuzzer_test.gni")
+ 
+@@ -11,7 +12,7 @@ if (is_ios) {
+   import("//build/config/apple/mobile_config.gni")  # For `target_platform`
+ }
+ 
+-component("clipboard_types") {
++jumbo_component("clipboard_types") {
+   output_name = "ui_base_clipboard_types"
+   sources = [
+     "clipboard_buffer.h",
+@@ -97,7 +98,7 @@ component("file_info") {
+ 
+ # This is a source set because it needs to be included only on the Mac for the
+ # final executable, but needs to be included on any platform for the fuzzer.
+-source_set("url_file_parser") {
++jumbo_source_set("url_file_parser") {
+   sources = [
+     "url_file_parser.cc",
+     "url_file_parser.h",
+@@ -106,7 +107,7 @@ source_set("url_file_parser") {
+   deps = [ "//base" ]
+ }
+ 
+-component("clipboard") {
++jumbo_component("clipboard") {
+   output_name = "ui_base_clipboard"
+ 
+   sources = [
+@@ -223,7 +224,7 @@ component("clipboard") {
+   }
+ }
+ 
+-source_set("clipboard_test_support") {
++jumbo_source_set("clipboard_test_support") {
+   testonly = true
+ 
+   if (use_blink) {
+--- a/ui/base/ime/BUILD.gn
++++ b/ui/base/ime/BUILD.gn
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
+ import("//build/config/ui.gni")
+ 
+ source_set("text_input_types") {
+@@ -13,7 +14,7 @@ source_set("text_input_types") {
+   ]
+ }
+ 
+-component("ime_types") {
++jumbo_component("ime_types") {
+   output_name = "ui_base_ime_types"
+   sources = [
+     "autocorrect_info.h",
+@@ -57,7 +58,7 @@ component("ime_types") {
+   }
+ }
+ 
+-component("ime") {
++jumbo_component("ime") {
+   output_name = "ui_base_ime"
+   sources = [
+     "constants.h",
+--- a/ui/base/ime/ash/BUILD.gn
++++ b/ui/base/ime/ash/BUILD.gn
+@@ -2,6 +2,8 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
++
+ assert(is_chromeos)
+ 
+ source_set("ime_types") {
+@@ -20,7 +22,7 @@ source_set("typing_session_manager") {
+   ]
+ }
+ 
+-component("ash") {
++jumbo_component("ash") {
+   output_name = "ui_base_ime_ash"
+ 
+   sources = [
+--- a/ui/base/ime/fuchsia/BUILD.gn
++++ b/ui/base/ime/fuchsia/BUILD.gn
+@@ -2,9 +2,11 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
++
+ assert(is_fuchsia)
+ 
+-component("fuchsia") {
++jumbo_component("fuchsia") {
+   output_name = "ui_base_ime_fuchsia"
+ 
+   sources = [
+--- a/ui/base/ime/init/BUILD.gn
++++ b/ui/base/ime/init/BUILD.gn
+@@ -2,9 +2,10 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
+ import("//build/config/ui.gni")
+ 
+-component("init") {
++jumbo_component("init") {
+   output_name = "ui_base_ime_init"
+ 
+   sources = [
+--- a/ui/base/ime/linux/BUILD.gn
++++ b/ui/base/ime/linux/BUILD.gn
+@@ -2,11 +2,12 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
+ import("//build/config/linux/pangocairo/pangocairo.gni")
+ 
+ assert(is_linux)
+ 
+-component("linux") {
++jumbo_component("linux") {
+   output_name = "ui_base_ime_linux"
+   sources = [
+     "fake_input_method_context.cc",
+--- a/ui/base/ime/mac/BUILD.gn
++++ b/ui/base/ime/mac/BUILD.gn
+@@ -2,9 +2,11 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
++
+ assert(is_mac)
+ 
+-component("mac") {
++jumbo_component("mac") {
+   output_name = "ui_base_ime_mac"
+ 
+   sources = [
+--- a/ui/base/ime/win/BUILD.gn
++++ b/ui/base/ime/win/BUILD.gn
+@@ -2,9 +2,11 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
++
+ assert(is_win)
+ 
+-component("win") {
++jumbo_component("win") {
+   output_name = "ui_base_ime_win"
+   sources = [
+     "input_method_win_base.cc",
+@@ -28,6 +30,7 @@ component("win") {
+     "virtual_keyboard_debounce_timer.cc",
+     "virtual_keyboard_debounce_timer.h",
+   ]
++  jumbo_excluded_sources = [ "tsf_text_store.cc" ]
+ 
+   defines = [ "IS_UI_BASE_IME_WIN_IMPL" ]
+ 
+--- a/ui/base/prediction/BUILD.gn
++++ b/ui/base/prediction/BUILD.gn
+@@ -2,7 +2,9 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
+-component("prediction") {
++import("//build/config/jumbo.gni")
++
++jumbo_component("prediction") {
+   sources = [
+     "empty_filter.cc",
+     "empty_filter.h",
+--- a/ui/base/x/BUILD.gn
++++ b/ui/base/x/BUILD.gn
+@@ -3,6 +3,7 @@
+ # found in the LICENSE file.
+ 
+ import("//build/config/features.gni")
++import("//build/config/jumbo.gni")
+ import("//build/config/linux/gtk/gtk.gni")
+ import("//build/config/ozone.gni")
+ import("//build/config/ui.gni")
+@@ -10,7 +11,7 @@ import("//testing/libfuzzer/fuzzer_test.gni")
+ 
+ assert(ozone_platform_x11)
+ 
+-component("x") {
++jumbo_component("x") {
+   output_name = "ui_base_x"
+ 
+   sources = [
+--- a/ui/base/x/selection_owner.cc
++++ b/ui/base/x/selection_owner.cc
+@@ -77,11 +77,13 @@ bool GetAtomPairArrayProperty(
+   return true;
+ }
+ 
+-x11::Window GetSelectionOwner(x11::Atom selection) {
++x11::Window GetSelectionOwner_SelectionOwner(x11::Atom selection) {
+   auto response = x11::Connection::Get()->GetSelectionOwner({selection}).Sync();
+   return response ? response->owner : x11::Window::None;
+ }
+ 
++#define GetSelectionOwner GetSelectionOwner_SelectionOwner
++
+ void SetSelectionOwner(x11::Window window,
+                        x11::Atom selection,
+                        x11::Time time = x11::Time::CurrentTime) {
+@@ -420,3 +422,5 @@ SelectionOwner::IncrementalTransfer::operator=(IncrementalTransfer&&) = default;
+ SelectionOwner::IncrementalTransfer::~IncrementalTransfer() = default;
+ 
+ }  // namespace ui
++
++#undef GetSelectionOwner
+--- a/ui/base/x/x11_display_manager.cc
++++ b/ui/base/x/x11_display_manager.cc
+@@ -20,6 +20,8 @@
+ #include "ui/linux/linux_ui.h"
+ #endif
+ 
++#define kMinXrandrVersion kMinXrandrVersion_X11DisplayManager
++
+ namespace ui {
+ 
+ namespace {
+@@ -139,3 +141,5 @@ std::string XDisplayManager::GetCurrentWorkspace() {
+ }
+ 
+ }  // namespace ui
++
++#undef kMinXrandrVersion
+--- a/ui/base/x/x11_drag_context.cc
++++ b/ui/base/x/x11_drag_context.cc
+@@ -20,6 +20,12 @@
+ #include "ui/base/x/selection_utils.h"
+ #endif
+ 
++#define kXdndTypeList   kXdndTypeList_DragContext
++#define kXdndActionCopy kXdndActionCopy_DragContext
++#define kXdndActionMove kXdndActionMove_DragContext
++#define kXdndActionLink kXdndActionLink_DragContext
++#define kXdndActionList kXdndActionList_DragContext
++
+ namespace ui {
+ 
+ namespace {
+@@ -266,3 +272,9 @@ bool XDragContext::DispatchPropertyNotifyEvent(
+ }
+ 
+ }  // namespace ui
++
++#undef kXdndTypeList
++#undef kXdndActionCopy
++#undef kXdndActionMove
++#undef kXdndActionLink
++#undef kXdndActionList
+--- a/ui/base/x/x11_drag_drop_client.cc
++++ b/ui/base/x/x11_drag_drop_client.cc
+@@ -30,6 +30,12 @@
+ //
+ // All the readings are freely available online.
+ 
++#define kXdndTypeList   kXdndTypeList_DragDropClient
++#define kXdndActionCopy kXdndActionCopy_DragDropClient
++#define kXdndActionMove kXdndActionMove_DragDropClient
++#define kXdndActionLink kXdndActionLink_DragDropClient
++#define kXdndActionList kXdndActionList_DragDropClient
++
+ namespace ui {
+ 
+ // Window property on the source window and message used by the XDS protocol.
+@@ -753,3 +759,9 @@ void XDragDropClient::EndMoveLoop() {
+ }
+ 
+ }  // namespace ui
++
++#undef kXdndTypeList
++#undef kXdndActionCopy
++#undef kXdndActionMove
++#undef kXdndActionLink
++#undef kXdndActionList
+--- a/ui/color/BUILD.gn
++++ b/ui/color/BUILD.gn
+@@ -3,6 +3,7 @@
+ # found in the LICENSE file.
+ 
+ import("//build/buildflag_header.gni")
++import("//build/config/jumbo.gni")
+ import("//mojo/public/tools/bindings/mojom.gni")
+ import("//testing/test.gni")
+ import("//ui/base/ui_features.gni")
+@@ -45,7 +46,7 @@ source_set("color_provider_utils_internal") {
+ }
+ 
+ # Keep the deps on this target to a minimum so that chromeos can depend on it.
+-component("color_provider_key") {
++jumbo_component("color_provider_key") {
+   sources = [
+     "color_provider_key.cc",
+     "color_provider_key.h",
+@@ -61,7 +62,7 @@ component("color_provider_key") {
+   ]
+ }
+ 
+-component("color") {
++jumbo_component("color") {
+   sources = [
+     "color_metrics.cc",
+     "color_mixer.cc",
+@@ -174,7 +175,7 @@ if (is_win) {
+   }
+ }
+ 
+-component("mixers") {
++jumbo_component("mixers") {
+   sources = [
+     "color_mixers.cc",
+     "color_mixers.h",
+--- a/ui/compositor/BUILD.gn
++++ b/ui/compositor/BUILD.gn
+@@ -2,10 +2,11 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
+ import("//build/config/ui.gni")
+ import("//testing/test.gni")
+ 
+-component("compositor") {
++jumbo_component("compositor") {
+   sources = [
+     "animation_throughput_reporter.cc",
+     "animation_throughput_reporter.h",
+@@ -156,7 +157,7 @@ component("compositor") {
+   }
+ }
+ 
+-static_library("test_support") {
++jumbo_static_library("test_support") {
+   testonly = true
+   sources = [
+     "test/begin_main_frame_waiter.cc",
+--- a/ui/display/BUILD.gn
++++ b/ui/display/BUILD.gn
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
+ import("//build/config/ui.gni")
+ import("//remoting/remoting_enable.gni")
+ import("//testing/test.gni")
+@@ -16,7 +17,7 @@ component("display_features") {
+   deps = [ "//base" ]
+ }
+ 
+-component("display") {
++jumbo_component("display") {
+   sources = [
+     "display.cc",
+     "display.h",
+@@ -196,7 +197,7 @@ if (is_chromeos) {
+   }
+ }
+ 
+-static_library("test_support") {
++jumbo_static_library("test_support") {
+   testonly = true
+   sources = [
+     "test/display_matchers.cc",
+--- a/ui/display/manager/BUILD.gn
++++ b/ui/display/manager/BUILD.gn
+@@ -2,11 +2,12 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
+ import("//build/config/ui.gni")
+ 
+ assert(is_chromeos)
+ 
+-component("manager") {
++jumbo_component("manager") {
+   sources = [
+     "apply_content_protection_task.cc",
+     "apply_content_protection_task.h",
+--- a/ui/display/types/BUILD.gn
++++ b/ui/display/types/BUILD.gn
+@@ -2,7 +2,9 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
+-component("types") {
++import("//build/config/jumbo.gni")
++
++jumbo_component("types") {
+   output_name = "display_types"
+   sources = [
+     "display_color_management.cc",
+--- a/ui/display/util/BUILD.gn
++++ b/ui/display/util/BUILD.gn
+@@ -2,10 +2,11 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
+ import("//build/config/ui.gni")
+ import("//testing/libfuzzer/fuzzer_test.gni")
+ 
+-component("util") {
++jumbo_component("util") {
+   output_name = "display_util"
+   sources = [
+     "display_util.cc",
+--- a/ui/events/BUILD.gn
++++ b/ui/events/BUILD.gn
+@@ -3,6 +3,7 @@
+ # found in the LICENSE file.
+ 
+ import("//build/config/features.gni")
++import("//build/config/jumbo.gni")
+ import("//build/config/ozone.gni")
+ import("//build/config/ui.gni")
+ import("//testing/test.gni")
+@@ -18,7 +19,7 @@ if (is_ios) {
+   import("//ios/build/config.gni")
+ }
+ 
+-static_library("dom_keycode_converter") {
++jumbo_static_library("dom_keycode_converter") {
+   public = [
+     "keycodes/dom/dom_code.h",
+     "keycodes/dom/dom_codes_array.h",
+@@ -127,7 +128,7 @@ if (is_android) {
+   }
+ }
+ 
+-component("events_base") {
++jumbo_component("events_base") {
+   sources = [
+     "base_event_utils.cc",
+     "base_event_utils.h",
+@@ -244,7 +245,7 @@ if (is_android) {
+   }
+ }
+ 
+-component("events") {
++jumbo_component("events") {
+   public = [
+     "cocoa/cocoa_event_utils.h",
+     "event.h",
+@@ -457,7 +458,7 @@ component("events") {
+   }
+ }
+ 
+-component("keyboard_hook") {
++jumbo_component("keyboard_hook") {
+   public = [ "keyboard_hook.h" ]
+ 
+   defines = [ "IS_KEYBOARD_HOOK_IMPL" ]
+@@ -511,7 +512,7 @@ component("keyboard_hook") {
+   }
+ }
+ 
+-component("gesture_detection") {
++jumbo_component("gesture_detection") {
+   sources = [
+     "gesture_detection/filtered_gesture_provider.cc",
+     "gesture_detection/filtered_gesture_provider.h",
+@@ -569,7 +570,7 @@ component("gesture_detection") {
+   }
+ }
+ 
+-component("velocity_tracker") {
++jumbo_component("velocity_tracker") {
+   sources = [
+     "velocity_tracker/bitset_32.h",
+     "velocity_tracker/motion_event.cc",
+@@ -592,7 +593,7 @@ component("velocity_tracker") {
+   ]
+ }
+ 
+-static_library("test_support") {
++jumbo_static_library("test_support") {
+   sources = [
+     "test/event_generator.cc",
+     "test/event_generator.h",
+--- a/ui/events/blink/BUILD.gn
++++ b/ui/events/blink/BUILD.gn
+@@ -2,9 +2,10 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
+ import("//build/config/ui.gni")
+ 
+-component("blink_features") {
++jumbo_component("blink_features") {
+   defines = [ "IS_BLINK_FEATURES_IMPL" ]
+ 
+   sources = [
+@@ -15,7 +16,7 @@ component("blink_features") {
+   deps = [ "//base" ]
+ }
+ 
+-source_set("blink") {
++jumbo_source_set("blink") {
+   sources = [
+     "blink_event_util.cc",
+     "blink_event_util.h",
+--- a/ui/events/devices/BUILD.gn
++++ b/ui/events/devices/BUILD.gn
+@@ -3,6 +3,7 @@
+ # found in the LICENSE file.
+ 
+ import("//build/config/features.gni")
++import("//build/config/jumbo.gni")
+ 
+ if (is_android) {
+   import("//build/config/android/config.gni")
+@@ -14,7 +15,7 @@ if (is_ios) {
+   import("//build/config/apple/mobile_config.gni")  # For `target_platform`
+ }
+ 
+-component("devices") {
++jumbo_component("devices") {
+   sources = [
+     "device_data_manager.cc",
+     "device_data_manager.h",
+--- a/ui/events/devices/x11/BUILD.gn
++++ b/ui/events/devices/x11/BUILD.gn
+@@ -2,12 +2,13 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
+ import("//build/config/ozone.gni")
+ import("//build/config/ui.gni")
+ 
+ assert(ozone_platform_x11)
+ 
+-component("x11") {
++jumbo_component("x11") {
+   output_name = "events_devices_x11"
+ 
+   sources = [
+--- a/ui/events/ipc/BUILD.gn
++++ b/ui/events/ipc/BUILD.gn
+@@ -2,7 +2,9 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
+-component("ipc") {
++import("//build/config/jumbo.gni")
++
++jumbo_component("ipc") {
+   output_name = "ui_events_ipc"
+ 
+   sources = [
+--- a/ui/events/keycodes/BUILD.gn
++++ b/ui/events/keycodes/BUILD.gn
+@@ -2,11 +2,12 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
+ import("//build/config/ozone.gni")
+ import("//build/config/ui.gni")
+ import("//ui/base/ui_features.gni")
+ 
+-source_set("xkb") {
++jumbo_source_set("xkb") {
+   sources = [
+     "keyboard_code_conversion_xkb.cc",
+     "keyboard_code_conversion_xkb.h",
+@@ -26,7 +27,7 @@ source_set("xkb") {
+ }
+ 
+ if (ozone_platform_x11) {
+-  component("x11") {
++  jumbo_component("x11") {
+     output_name = "keycodes_x11"
+ 
+     sources = [
+--- a/ui/events/ozone/evdev/BUILD.gn
++++ b/ui/events/ozone/evdev/BUILD.gn
+@@ -3,6 +3,7 @@
+ # found in the LICENSE file.
+ 
+ import("//build/config/chromeos/args.gni")
++import("//build/config/jumbo.gni")
+ import("//build/config/linux/pkg_config.gni")
+ import("//build/config/ui.gni")
+ 
+@@ -43,7 +44,7 @@ if (use_libinput) {
+   }
+ }
+ 
+-component("evdev") {
++jumbo_component("evdev") {
+   output_name = "events_ozone_evdev"
+ 
+   sources = [
+--- a/ui/events/platform/BUILD.gn
++++ b/ui/events/platform/BUILD.gn
+@@ -2,9 +2,10 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
+ import("//build/config/ui.gni")
+ 
+-component("platform") {
++jumbo_component("platform") {
+   sources = [
+     # Allow this target to include events_export.h without depending on the
+     # events target (which would be circular).
+--- a/ui/events/platform/x11/BUILD.gn
++++ b/ui/events/platform/x11/BUILD.gn
+@@ -2,12 +2,13 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
+ import("//build/config/ozone.gni")
+ import("//build/config/ui.gni")
+ 
+ assert(ozone_platform_x11)
+ 
+-component("x11") {
++jumbo_component("x11") {
+   output_name = "x11_events_platform"
+ 
+   sources = [
+--- a/ui/gfx/BUILD.gn
++++ b/ui/gfx/BUILD.gn
+@@ -3,6 +3,7 @@
+ # found in the LICENSE file.
+ 
+ import("//build/config/features.gni")
++import("//build/config/jumbo.gni")
+ import("//build/config/ozone.gni")
+ import("//build/config/ui.gni")
+ import("//device/vr/buildflags/buildflags.gni")
+@@ -22,7 +23,7 @@ if (is_android) {
+ }
+ 
+ # Used for color generation at build time without importing all the gfx.
+-component("color_utils") {
++jumbo_component("color_utils") {
+   sources = [
+     "color_palette.h",
+     "color_utils.cc",
+@@ -36,7 +37,7 @@ component("color_utils") {
+   ]
+ }
+ 
+-component("gfx_skia") {
++jumbo_component("gfx_skia") {
+   sources = [
+     "gfx_skia_export.h",
+     "skia_span_util.cc",
+@@ -69,7 +70,7 @@ config("gfx_impl_define") {
+   defines = [ "IS_GFX_IMPL" ]
+ }
+ 
+-component("gfx") {
++jumbo_component("gfx") {
+   sources = [
+     "break_list.h",
+     "color_analysis.cc",
+@@ -426,7 +427,7 @@ component("gfx") {
+   }
+ }
+ 
+-component("color_space") {
++jumbo_component("color_space") {
+   sources = [
+     "color_space.cc",
+     "color_space.h",
+@@ -574,7 +575,7 @@ group("memory_buffer") {
+ }
+ 
+ # Cannot be a static_library in component builds due to exported functions
+-source_set("memory_buffer_sources") {
++jumbo_source_set("memory_buffer_sources") {
+   visibility = [ ":*" ]  # Depend on through ":memory_buffer".
+ 
+   # TODO(brettw) refactor this so these sources are in a coherent directory
+@@ -672,7 +673,7 @@ source_set("memory_buffer_sources") {
+ }
+ 
+ # TODO(ccameron): This can be moved into a separate source_set.
+-component("gfx_switches") {
++jumbo_component("gfx_switches") {
+   sources = [
+     "switches.cc",
+     "switches.h",
+@@ -684,7 +685,7 @@ component("gfx_switches") {
+   deps = [ "//base" ]
+ }
+ 
+-static_library("test_support") {
++jumbo_static_library("test_support") {
+   testonly = true
+   sources = [
+     "animation/animation_test_api.cc",
+--- a/ui/gfx/animation/BUILD.gn
++++ b/ui/gfx/animation/BUILD.gn
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
+ import("//build/config/ui.gni")
+ 
+ if (is_android) {
+@@ -9,7 +10,7 @@ if (is_android) {
+   import("//build/config/android/rules.gni")
+ }
+ 
+-component("animation") {
++jumbo_component("animation") {
+   sources = [
+     "animation.cc",
+     "animation.h",
+--- a/ui/gfx/codec/BUILD.gn
++++ b/ui/gfx/codec/BUILD.gn
+@@ -3,10 +3,11 @@
+ # found in the LICENSE file.
+ 
+ import("//build/config/features.gni")
++import("//build/config/jumbo.gni")
+ import("//build/config/ui.gni")
+ import("//testing/libfuzzer/fuzzer_test.gni")
+ 
+-component("codec") {
++jumbo_component("codec") {
+   sources = [
+     "codec_export.h",
+     "jpeg_codec.cc",
+--- a/ui/gfx/codec/jpeg_codec.cc
++++ b/ui/gfx/codec/jpeg_codec.cc
+@@ -18,6 +18,8 @@
+ #include "third_party/skia/include/encode/SkJpegEncoder.h"
+ #include "ui/gfx/codec/vector_wstream.h"
+ 
++#define PreparationOutput PreparationOutput_JPEGCodec
++
+ namespace gfx {
+ 
+ // Encoder ---------------------------------------------------------------------
+@@ -189,3 +191,5 @@ SkBitmap JPEGCodec::Decode(base::span<const uint8_t> input) {
+ }
+ 
+ }  // namespace gfx
++
++#undef PreparationOutput
+--- a/ui/gfx/codec/png_codec.cc
++++ b/ui/gfx/codec/png_codec.cc
+@@ -19,6 +19,8 @@
+ #include "ui/gfx/codec/vector_wstream.h"
+ #include "ui/gfx/geometry/size.h"
+ 
++#define PreparationOutput PreparationOutput_PNGCodec
++
+ namespace gfx {
+ 
+ PNGCodec::DecodeOutput::DecodeOutput() = default;
+@@ -296,3 +298,5 @@ PNGCodec::Comment::Comment(const std::string& k, const std::string& t)
+ PNGCodec::Comment::~Comment() = default;
+ 
+ }  // namespace gfx
++
++#undef PreparationOutput
+--- a/ui/gfx/geometry/BUILD.gn
++++ b/ui/gfx/geometry/BUILD.gn
+@@ -2,7 +2,9 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
+-component("geometry") {
++import("//build/config/jumbo.gni")
++
++jumbo_component("geometry") {
+   sources = [
+     "axis_transform2d.cc",
+     "axis_transform2d.h",
+@@ -84,7 +86,7 @@ component("geometry") {
+   }
+ }
+ 
+-component("geometry_skia") {
++jumbo_component("geometry_skia") {
+   sources = [
+     "linear_gradient.cc",
+     "linear_gradient.h",
+--- a/ui/gfx/geometry/transform_operations.cc
++++ b/ui/gfx/geometry/transform_operations.cc
+@@ -14,6 +14,8 @@
+ #include "ui/gfx/geometry/transform_util.h"
+ #include "ui/gfx/geometry/vector3d_f.h"
+ 
++#define TanDegrees TanDegrees_TransformOperations
++
+ namespace gfx {
+ 
+ TransformOperations::TransformOperations() = default;
+@@ -388,3 +390,5 @@ bool TransformOperations::ComputeDecomposedTransform(
+ }
+ 
+ }  // namespace gfx
++
++#undef TanDegrees
+--- a/ui/gfx/ipc/BUILD.gn
++++ b/ui/gfx/ipc/BUILD.gn
+@@ -2,7 +2,9 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
+-component("ipc") {
++import("//build/config/jumbo.gni")
++
++jumbo_component("ipc") {
+   output_name = "gfx_ipc"
+ 
+   sources = [
+--- a/ui/gfx/ipc/geometry/BUILD.gn
++++ b/ui/gfx/ipc/geometry/BUILD.gn
+@@ -2,7 +2,9 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
+-component("geometry") {
++import("//build/config/jumbo.gni")
++
++jumbo_component("geometry") {
+   output_name = "gfx_ipc_geometry"
+ 
+   sources = [
+--- a/ui/gfx/range/BUILD.gn
++++ b/ui/gfx/range/BUILD.gn
+@@ -2,7 +2,9 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
+-component("range") {
++import("//build/config/jumbo.gni")
++
++jumbo_component("range") {
+   sources = [
+     "gfx_range_export.h",
+     "range.cc",
+--- a/ui/gfx/x/BUILD.gn
++++ b/ui/gfx/x/BUILD.gn
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
+ import("//build/config/ozone.gni")
+ import("//build/config/ui.gni")
+ import("//tools/generate_library_loader/generate_library_loader.gni")
+@@ -150,7 +151,7 @@ source_set("build_xprotos") {
+   ]
+ }
+ 
+-component("x") {
++jumbo_component("x") {
+   output_name = "gfx_x11"
+ 
+   sources = [
+--- a/ui/gfx/x/randr_output_manager.cc
++++ b/ui/gfx/x/randr_output_manager.cc
+@@ -50,6 +50,11 @@
+ //      Output being resized to the new CRD mode (which re-enables it), and it
+ //      will re-enable any other CRTCs that were disabled.
+ 
++#define kInvalidMode        kInvalidMode_DisplayLayoutDiff
++#define kDisabledCrtc       kDisabledCrtc_DisplayLayoutDiff
++#define PixelsToMillimeters PixelsToMillimeters_DisplayLayoutDiff
++#define kMillimetersPerInch kMillimetersPerInch_DisplayLayoutDiff
++
+ namespace {
+ 
+ constexpr auto kInvalidMode = static_cast<x11::RandR::Mode>(0);
+@@ -559,3 +564,8 @@ std::string RandROutputManager::GetModeNameForOutput(
+ }
+ 
+ }  // namespace x11
++
++#undef kInvalidMode
++#undef kDisabledCrtc
++#undef PixelsToMillimeters
++#undef kMillimetersPerInch
+--- a/ui/gfx/x/x11_crtc_resizer.cc
++++ b/ui/gfx/x/x11_crtc_resizer.cc
+@@ -17,6 +17,10 @@
+ #include "ui/gfx/x/connection.h"
+ #include "ui/gfx/x/future.h"
+ 
++#define kInvalidMode        kInvalidMode_X11CrtcResizer
++#define kDisabledCrtc       kDisabledCrtc_X11CrtcResizer
++#define PixelsToMillimeters PixelsToMillimeters_X11CrtcResizer
++
+ namespace {
+ 
+ constexpr auto kInvalidMode = static_cast<x11::RandR::Mode>(0);
+@@ -551,3 +555,7 @@ x11::Window X11CrtcResizer::FindAppWindow(
+ }
+ 
+ }  // namespace x11
++
++#undef kInvalidMode
++#undef kDisabledCrtc
++#undef PixelsToMillimeters
+--- a/ui/gl/BUILD.gn
++++ b/ui/gl/BUILD.gn
+@@ -4,6 +4,7 @@
+ 
+ import("//build/buildflag_header.gni")
+ import("//build/config/chrome_build.gni")
++import("//build/config/jumbo.gni")
+ import("//build/config/linux/pkg_config.gni")
+ import("//build/config/ozone.gni")
+ import("//build/config/ui.gni")
+@@ -86,7 +87,7 @@ if (use_angle_stubs) {
+   }
+ }
+ 
+-component("gl") {
++jumbo_component("gl") {
+   output_name = "gl_wrapper"  # Avoid colliding with OS X"s libGL.dylib.
+ 
+   sources = [
+@@ -189,6 +190,10 @@ component("gl") {
+     "trace_util.h",
+   ]
+ 
++  jumbo_excluded_sources = [
++    "presenter.cc",
++  ]
++
+   configs += [
+     "//build/config/compiler:wglobal_constructors",
+     "//build/config:precompiled_headers",
+@@ -239,6 +244,9 @@ component("gl") {
+       "gl_angle_util_vulkan.cc",
+       "gl_angle_util_vulkan.h",
+     ]
++    jumbo_excluded_sources += [
++      "gl_angle_util_vulkan.cc",
++    ]
+   }
+ 
+   if (use_ozone) {
+@@ -497,7 +505,7 @@ if (is_mac) {
+   }
+ }
+ 
+-static_library("gl_unittest_utils") {
++jumbo_static_library("gl_unittest_utils") {
+   testonly = true
+   sources = [
+     "egl_bindings_autogen_mock.cc",
+@@ -529,7 +537,7 @@ static_library("gl_unittest_utils") {
+   ]
+ }
+ 
+-static_library("test_support") {
++jumbo_static_library("test_support") {
+   testonly = true
+   sources = [
+     "test/gl_surface_test_support.cc",
+--- a/ui/gl/gl_display_egl_util.cc
++++ b/ui/gl/gl_display_egl_util.cc
+@@ -9,6 +9,8 @@
+ #include "base/no_destructor.h"
+ #include "base/scoped_environment_variable_override.h"
+ 
++#define g_instance g_instance_gl_display_egl_util
++
+ namespace gl {
+ 
+ namespace {
+@@ -57,3 +59,5 @@ void GLDisplayEglUtil::SetInstance(GLDisplayEglUtil* gl_display_util) {
+ }
+ 
+ }  // namespace gl
++
++#undef g_instance
+--- a/ui/gl/init/BUILD.gn
++++ b/ui/gl/init/BUILD.gn
+@@ -2,10 +2,11 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
+ import("//build/config/ui.gni")
+ import("//ui/gl/features.gni")
+ 
+-component("init") {
++jumbo_component("init") {
+   output_name = "gl_init"
+ 
+   public = [
+--- a/ui/gtk/BUILD.gn
++++ b/ui/gtk/BUILD.gn
+@@ -3,6 +3,7 @@
+ # found in the LICENSE file.
+ 
+ import("//build/config/features.gni")
++import("//build/config/jumbo.gni")
+ import("//build/config/linux/gtk/gtk.gni")
+ import("//build/config/linux/pkg_config.gni")
+ import("//build/config/ozone.gni")
+@@ -70,7 +71,7 @@ generate_stubs("gtk_stubs") {
+   logging_include = "ui/gtk/log_noop.h"
+ }
+ 
+-component("gtk") {
++jumbo_component("gtk") {
+   visibility = [
+     ":gtk_unittests",
+     "//ui/linux:linux_ui_factory",
+@@ -88,6 +89,7 @@ component("gtk") {
+     "select_file_dialog_linux_gtk.h",
+     "window_frame_provider_gtk.h",
+   ]
++  jumbo_excluded_sources = []
+ 
+   sources = [
+     "gtk_color_mixers.cc",
+@@ -184,6 +186,11 @@ component("gtk") {
+       "x/gtk_ui_platform_x11.cc",
+       "x/gtk_ui_platform_x11.h",
+     ]
++    jumbo_excluded_sources += [
++      # invalid operands to binary expression ('x11::EventMask' and 'x11::EventMask')
++      "x/gtk_event_loop_x11.cc",
++      "x/gtk_ui_platform_x11.cc",
++    ]
+     deps += [
+       "//ui/base/x",
+       "//ui/events/platform/x11",
+--- a/ui/latency/BUILD.gn
++++ b/ui/latency/BUILD.gn
+@@ -2,9 +2,10 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
+ import("//testing/test.gni")
+ 
+-source_set("latency") {
++jumbo_source_set("latency") {
+   sources = [
+     "latency_info.cc",
+     "latency_info.h",
+@@ -20,7 +21,7 @@ source_set("latency") {
+   public_deps = [ "//services/metrics/public/cpp:metrics_cpp" ]
+ }
+ 
+-source_set("test_support") {
++jumbo_source_set("test_support") {
+   testonly = true
+   sources = [ "latency_info_test_support.cc" ]
+ 
+--- a/ui/message_center/BUILD.gn
++++ b/ui/message_center/BUILD.gn
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
+ import("//build/config/ui.gni")
+ import("//components/vector_icons/vector_icons.gni")
+ import("//testing/test.gni")
+@@ -29,7 +30,7 @@ aggregate_vector_icons("message_center_vector_icons") {
+ }
+ 
+ # TODO(msw|mukai|dewittj): Move ash-specific files: crbug.com/585175
+-component("message_center") {
++jumbo_component("message_center") {
+   deps = [
+     "//base",
+     "//ui/base",
+--- a/ui/message_center/public/cpp/BUILD.gn
++++ b/ui/message_center/public/cpp/BUILD.gn
+@@ -2,10 +2,11 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
+ import("//build/config/ui.gni")
+ 
+ # C++ headers and sources that can be used outside message_center.
+-component("cpp") {
++jumbo_component("cpp") {
+   output_name = "ui_message_center_cpp"
+ 
+   sources = [
+--- a/ui/native_theme/BUILD.gn
++++ b/ui/native_theme/BUILD.gn
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
+ import("//build/config/ui.gni")
+ import("//testing/test.gni")
+ 
+@@ -10,7 +11,7 @@ if (is_android) {
+   import("//third_party/jni_zero/jni_zero.gni")
+ }
+ 
+-component("native_theme") {
++jumbo_component("native_theme") {
+   sources = [
+     "caption_style.cc",
+     "caption_style.h",
+--- a/ui/ozone/BUILD.gn
++++ b/ui/ozone/BUILD.gn
+@@ -3,6 +3,7 @@
+ # found in the LICENSE file.
+ 
+ import("//build/buildflag_header.gni")
++import("//build/config/jumbo.gni")
+ import("//build/config/ozone.gni")
+ import("//build/config/python.gni")
+ import("//build/config/ui.gni")
+@@ -79,7 +80,7 @@ constructor_list_cc_file = "$target_gen_dir/constructor_list.cc"
+ 
+ test_constructor_list_cc_file = "$target_gen_dir/test_constructor_list.cc"
+ 
+-component("ozone_base") {
++jumbo_component("ozone_base") {
+   sources = [
+     "public/gl_ozone.h",
+     "public/gpu_platform_support_host.cc",
+@@ -293,7 +294,7 @@ source_set("ozone_switches") {
+   ]
+ }
+ 
+-component("ozone") {
++jumbo_component("ozone") {
+   visibility = []
+   visibility = [ "*" ]
+   public_deps = [ ":platform" ]
+@@ -307,7 +308,7 @@ source_set("drm_modifiers_filter") {
+   visibility += [ "//gpu/vulkan" ]
+ }
+ 
+-source_set("test_support_internal") {
++jumbo_source_set("test_support_internal") {
+   testonly = true
+ 
+   sources = [
+@@ -353,7 +354,7 @@ source_set("ui_test_support_headers") {
+   visibility += ozone_external_platform_visibility
+ }
+ 
+-static_library("ui_test_support") {
++jumbo_static_library("ui_test_support") {
+   visibility = []
+   visibility = [ "//ui/views:test_support" ]
+ 
+@@ -389,7 +390,7 @@ source_set("ozone_interactive_ui_tests") {
+   deps = ozone_platform_interactive_ui_tests_sources
+ }
+ 
+-static_library("test_support") {
++jumbo_static_library("test_support") {
+   visibility = []
+   visibility = [
+     ":*",
+--- a/ui/platform_window/BUILD.gn
++++ b/ui/platform_window/BUILD.gn
+@@ -2,9 +2,10 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
+ import("//build/config/ui.gni")
+ 
+-component("platform_window") {
++jumbo_component("platform_window") {
+   sources = [
+     "extensions/begin_frame_source_extension.cc",
+     "extensions/begin_frame_source_extension.h",
+--- a/ui/platform_window/stub/BUILD.gn
++++ b/ui/platform_window/stub/BUILD.gn
+@@ -2,7 +2,9 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
+-component("stub") {
++import("//build/config/jumbo.gni")
++
++jumbo_component("stub") {
+   output_name = "stub_window"
+ 
+   deps = [
+--- a/ui/platform_window/win/BUILD.gn
++++ b/ui/platform_window/win/BUILD.gn
+@@ -2,7 +2,9 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
+-component("win") {
++import("//build/config/jumbo.gni")
++
++jumbo_component("win") {
+   output_name = "win_window"
+ 
+   deps = [
+--- a/ui/resources/BUILD.gn
++++ b/ui/resources/BUILD.gn
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
+ import("//tools/grit/grit_rule.gni")
+ import("//tools/grit/repack.gni")
+ import("//ui/webui/webui_features.gni")
+--- a/ui/shell_dialogs/BUILD.gn
++++ b/ui/shell_dialogs/BUILD.gn
+@@ -3,6 +3,7 @@
+ # found in the LICENSE file.
+ 
+ import("//build/config/features.gni")
++import("//build/config/jumbo.gni")
+ import("//build/config/ui.gni")
+ import("//testing/test.gni")
+ 
+@@ -16,7 +17,7 @@ if (is_ios) {
+   import("//build/config/apple/mobile_config.gni")  # For `target_platform`
+ }
+ 
+-component("shell_dialogs") {
++jumbo_component("shell_dialogs") {
+   sources = [
+     "base_shell_dialog.cc",
+     "base_shell_dialog.h",
+--- a/ui/snapshot/BUILD.gn
++++ b/ui/snapshot/BUILD.gn
+@@ -2,10 +2,11 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
+ import("//build/config/ui.gni")
+ import("//testing/test.gni")
+ 
+-component("snapshot") {
++jumbo_component("snapshot") {
+   sources = [
+     "screenshot_grabber.cc",
+     "screenshot_grabber.h",
+@@ -80,7 +81,7 @@ component("snapshot") {
+   }
+ }
+ 
+-source_set("snapshot_export") {
++jumbo_source_set("snapshot_export") {
+   sources = [ "snapshot_export.h" ]
+   visibility = [ ":*" ]
+ }
+--- a/ui/touch_selection/BUILD.gn
++++ b/ui/touch_selection/BUILD.gn
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
+ import("//build/config/ui.gni")
+ import("//testing/test.gni")
+ 
+@@ -9,7 +10,7 @@ if (is_android) {
+   import("//build/config/android/rules.gni")
+ }
+ 
+-component("touch_selection") {
++jumbo_component("touch_selection") {
+   output_name = "ui_touch_selection"
+ 
+   sources = [
+--- a/ui/views/BUILD.gn
++++ b/ui/views/BUILD.gn
+@@ -4,6 +4,7 @@
+ 
+ import("//build/buildflag_header.gni")
+ import("//build/config/features.gni")
++import("//build/config/jumbo.gni")
+ import("//build/config/ozone.gni")
+ import("//build/config/ui.gni")
+ import("//build/nocompile.gni")
+@@ -104,7 +105,7 @@ buildflag_header("buildflags") {
+   ]
+ }
+ 
+-component("views") {
++jumbo_component("views") {
+   all_dependent_configs = [ ":flags" ]
+ 
+   public = [
+@@ -608,6 +609,10 @@ component("views") {
+     "window/window_button_order_provider.cc",
+     "window/window_shape.cc",
+   ]
++  jumbo_excluded_sources = [
++    # explicit specialization of 'GetProperty<views::FocusManager *>' after instantiation
++    "view_class_properties.cc",
++  ]
+ 
+   # Other targets in this file (e.g. tests) get access to the internal headers.
+   friend = [ ":*" ]
+@@ -1053,7 +1058,7 @@ component("views") {
+ }
+ 
+ if (is_win || is_mac || is_linux || is_chromeos) {
+-  static_library("view_pixel_diff_test_support") {
++  jumbo_static_library("view_pixel_diff_test_support") {
+     testonly = true
+     sources = [
+       "test/view_skia_gold_pixel_diff.cc",
+@@ -1072,7 +1077,7 @@ if (is_win || is_mac || is_linux || is_chromeos) {
+   }
+ }
+ 
+-source_set("test_support") {
++jumbo_source_set("test_support") {
+   testonly = true
+   sources = [
+     "accessibility/tree/view_accessibility_ax_tree_source_test_api.h",
+--- a/ui/views/animation/pulsing_ink_drop_mask.cc
++++ b/ui/views/animation/pulsing_ink_drop_mask.cc
+@@ -8,6 +8,9 @@
+ #include "ui/compositor/paint_recorder.h"
+ #include "ui/views/view_class_properties.h"
+ 
++#define kFeaturePromoPulseDuration kFeaturePromoPulseDuration_PulsingInkDropMask
++#define kFeaturePromoPulseInsetDip kFeaturePromoPulseInsetDip_PulsingInkDropMask
++
+ namespace {
+ // Cycle duration of ink drop pulsing animation used for in-product help.
+ constexpr base::TimeDelta kFeaturePromoPulseDuration = base::Milliseconds(800);
+@@ -67,3 +70,6 @@ void PulsingInkDropMask::AnimationProgressed(const gfx::Animation* animation) {
+   layer_container_->SchedulePaint();
+ }
+ }  // namespace views
++
++#undef kFeaturePromoPulseDuration
++#undef kFeaturePromoPulseInsetDip
+--- a/ui/views/animation/pulsing_path_ink_drop_mask.cc
++++ b/ui/views/animation/pulsing_path_ink_drop_mask.cc
+@@ -12,6 +12,9 @@
+ #include "ui/gfx/geometry/skia_conversions.h"
+ #include "ui/views/view_class_properties.h"
+ 
++#define kFeaturePromoPulseDuration kFeaturePromoPulseDuration_PulsingPathInkDropMask
++#define kFeaturePromoPulseInsetDip kFeaturePromoPulseInsetDip_PulsingPathInkDropMask
++
+ namespace {
+ 
+ // Cycle duration of ink drop pulsing animation used for in-product help.
+@@ -112,3 +115,6 @@ void PulsingPathInkDropMask::AnimationProgressed(
+   layer_container_->SchedulePaint();
+ }
+ }  // namespace views
++
++#undef kFeaturePromoPulseDuration
++#undef kFeaturePromoPulseInsetDip
+--- a/ui/views/bubble/bubble_frame_view.cc
++++ b/ui/views/bubble/bubble_frame_view.cc
+@@ -171,7 +171,7 @@ std::unique_ptr<Label> BubbleFrameView::CreateDefaultTitleLabel(
+     const std::u16string& title_text) {
+   std::unique_ptr<Label> label = CreateLabelWithContextAndStyle(
+       title_text, style::CONTEXT_DIALOG_TITLE, style::STYLE_PRIMARY);
+-  if (base::FeatureList::IsEnabled(features::kBubbleFrameViewTitleIsHeading)) {
++  if (base::FeatureList::IsEnabled(::features::kBubbleFrameViewTitleIsHeading)) {
+     label->GetViewAccessibility().SetRole(ax::mojom::Role::kHeading);
+     label->GetViewAccessibility().SetHierarchicalLevel(1);
+   }
+@@ -182,7 +182,7 @@ std::unique_ptr<Label> BubbleFrameView::CreateDefaultTitleLabel(
+ std::unique_ptr<Button> BubbleFrameView::CreateCloseButton(
+     Button::PressedCallback callback) {
+   auto close_button = CreateVectorImageButtonWithNativeTheme(
+-      std::move(callback), features::IsRoundedIconsEnabled()
++      std::move(callback), ::features::IsRoundedIconsEnabled()
+                                ? vector_icons::kCloseIcon
+                                : vector_icons::kCloseChromeRefreshOldIcon);
+   close_button->SetTooltipText(l10n_util::GetStringUTF16(IDS_APP_CLOSE));
+@@ -199,7 +199,7 @@ std::unique_ptr<Button> BubbleFrameView::CreateCloseButton(
+ std::unique_ptr<Button> BubbleFrameView::CreateMinimizeButton(
+     Button::PressedCallback callback) {
+   auto minimize_button = CreateVectorImageButtonWithNativeTheme(
+-      std::move(callback), features::IsRoundedIconsEnabled()
++      std::move(callback), ::features::IsRoundedIconsEnabled()
+                                ? kChromeMinimizeIcon
+                                : kWindowControlMinimizeOldIcon);
+   minimize_button->SetTooltipText(
+--- a/ui/views/controls/webview/BUILD.gn
++++ b/ui/views/controls/webview/BUILD.gn
+@@ -2,12 +2,13 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
+ import("//build/config/ozone.gni")
+ import("//build/config/ui.gni")
+ 
+ assert(toolkit_views)
+ 
+-component("webview") {
++jumbo_component("webview") {
+   sources = [
+     "simple_web_view.h",
+     "simple_web_view_dialog_delegate.h",
+--- a/ui/views/examples/BUILD.gn
++++ b/ui/views/examples/BUILD.gn
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
+ import("//build/config/ui.gni")
+ import("//testing/test.gni")
+ import("//tools/grit/grit_rule.gni")
+@@ -13,7 +14,7 @@ if (is_mac) {
+   import("views_examples.gni")
+ }
+ 
+-component("views_examples_lib") {
++jumbo_component("views_examples_lib") {
+   testonly = true
+ 
+   sources = [
+@@ -410,7 +411,7 @@ if (is_mac) {
+   }
+ }
+ 
+-component("views_examples_with_content_lib") {
++jumbo_component("views_examples_with_content_lib") {
+   testonly = true
+   sources = [
+     "examples_window_with_content.cc",
+--- a/ui/views/widget/desktop_aura/desktop_window_tree_host_platform.cc
++++ b/ui/views/widget/desktop_aura/desktop_window_tree_host_platform.cc
+@@ -351,7 +351,7 @@ void DesktopWindowTreeHostPlatform::OnActiveWindowChanged(bool active) {
+   // active bubble or an inactive bubble (e.g. one shown via ShowInactive()),
+   // forward it to the platform window so key events are routed correctly.
+   if (!base::FeatureList::IsEnabled(
+-          features::kOzoneBubblesUsePlatformWidgets) ||
++          ::features::kOzoneBubblesUsePlatformWidgets) ||
+       !active || IsActive()) {
+     return;
+   }
+@@ -861,7 +861,7 @@ void DesktopWindowTreeHostPlatform::SetFullscreen(bool fullscreen,
+     return;
+   }
+ 
+-  if (!base::FeatureList::IsEnabled(features::kAsyncFullscreenWindowState)) {
++  if (!base::FeatureList::IsEnabled(::features::kAsyncFullscreenWindowState)) {
+     // The state must change synchronously to let media react on fullscreen
+     // changes.
+     CHECK_EQ(fullscreen, IsFullscreen(), base::NotFatalUntil::M163);
+--- a/ui/views_content_client/BUILD.gn
++++ b/ui/views_content_client/BUILD.gn
+@@ -2,9 +2,10 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
+ import("//build/config/ui.gni")
+ 
+-component("views_content_client") {
++jumbo_component("views_content_client") {
+   testonly = true
+   sources = [
+     "views_content_browser_client.cc",
+--- a/ui/web_dialogs/BUILD.gn
++++ b/ui/web_dialogs/BUILD.gn
+@@ -4,7 +4,9 @@
+ 
+ assert(!is_android)
+ 
+-component("web_dialogs") {
++import("//build/config/jumbo.gni")
++
++jumbo_component("web_dialogs") {
+   sources = [
+     "web_dialog_delegate.cc",
+     "web_dialog_delegate.h",
+@@ -33,7 +35,7 @@ component("web_dialogs") {
+   }
+ }
+ 
+-static_library("test_support") {
++jumbo_static_library("test_support") {
+   sources = [
+     "test/test_web_contents_handler.cc",
+     "test/test_web_contents_handler.h",
+--- a/ui/wm/BUILD.gn
++++ b/ui/wm/BUILD.gn
+@@ -2,13 +2,14 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
+ import("//build/config/ui.gni")
+ import("//testing/test.gni")
+ import("//ui/base/ui_features.gni")
+ 
+ assert(use_aura)
+ 
+-component("wm") {
++jumbo_component("wm") {
+   output_name = "ui_wm"
+   sources = [
+     "core/accelerator_delegate.h",
+@@ -108,7 +109,7 @@ component("wm") {
+   }
+ }
+ 
+-static_library("test_support") {
++jumbo_static_library("test_support") {
+   testonly = true
+   sources = [
+     "test/testing_cursor_client_observer.cc",
+--- a/ui/wm/public/BUILD.gn
++++ b/ui/wm/public/BUILD.gn
+@@ -2,11 +2,12 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
+ import("//build/config/ui.gni")
+ 
+ assert(use_aura)
+ 
+-component("public") {
++jumbo_component("public") {
+   output_name = "wm_public"
+ 
+   public = [
+--- a/ui/views/bubble/tooltip_icon.cc
++++ b/ui/views/bubble/tooltip_icon.cc
+@@ -126,7 +126,7 @@ void TooltipIcon::RemoveObserver(Observer* observer) {
+ 
+ void TooltipIcon::SetDrawAsHovered(bool hovered) {
+   SetImage(ui::ImageModel::FromVectorIcon(
+-      features::IsRoundedIconsEnabled() ? vector_icons::kInfoIcon
++      ::features::IsRoundedIconsEnabled() ? vector_icons::kInfoIcon
+                                         : vector_icons::kInfoOutlineOldIcon,
+       hovered ? ui::kColorHelpIconActive : ui::kColorHelpIconInactive,
+       tooltip_icon_size_));
+--- a/ui/views/controls/button/checkbox.cc
++++ b/ui/views/controls/button/checkbox.cc
+@@ -262,7 +262,7 @@ SkColor Checkbox::GetIconCheckColor(int icon_state) const {
+ }
+ 
+ const gfx::VectorIcon& Checkbox::GetVectorIcon() const {
+-  return GetChecked() ? features::IsRoundedIconsEnabled()
++  return GetChecked() ? ::features::IsRoundedIconsEnabled()
+                             ? kCheckIcon
+                             : kCheckboxCheckCr2023OldIcon
+                       : kCheckboxCustomIcon;
+--- a/ui/views/controls/throbber.cc
++++ b/ui/views/controls/throbber.cc
+@@ -93,7 +93,7 @@ void Throbber::OnPaint(gfx::Canvas* canvas) {
+       canvas->Translate(gfx::Vector2d((width() - kCheckmarkDipSize) / 2,
+                                       (height() - kCheckmarkDipSize) / 2));
+       gfx::PaintVectorIcon(canvas,
+-                           features::IsRoundedIconsEnabled()
++                           ::features::IsRoundedIconsEnabled()
+                                ? vector_icons::kCheckCircleFilledIcon
+                                : vector_icons::kCheckCircleOldIcon,
+                            kCheckmarkDipSize, color);
+--- a/ui/views/controls/tree/tree_view.cc
++++ b/ui/views/controls/tree/tree_view.cc
+@@ -111,7 +111,7 @@ TreeView::TreeView()
+   SetFocusBehavior(FocusBehavior::ALWAYS);
+ 
+   folder_icon_ = ui::ImageModel::FromVectorIcon(
+-      features::IsRoundedIconsEnabled()
++      ::features::IsRoundedIconsEnabled()
+           ? vector_icons::kFolderFlippableIcon
+           : vector_icons::kFolderChromeRefreshOldIcon,
+       ui::kColorIcon);
+@@ -1246,7 +1246,7 @@ void TreeView::PaintExpandControl(gfx::Canvas* canvas,
+                                   const gfx::Rect& node_bounds,
+                                   bool expanded) {
+   gfx::ImageSkia arrow = gfx::CreateVectorIcon(
+-      features::IsRoundedIconsEnabled() ? vector_icons::kArrowRightFlippableIcon
++      ::features::IsRoundedIconsEnabled() ? vector_icons::kArrowRightFlippableIcon
+                                         : vector_icons::kSubmenuArrowOldIcon,
+       color_utils::DeriveDefaultIconColor(
+           drawing_provider()->GetTextColorForNode(this, nullptr)));
+--- a/ui/views/controls/menu/menu_item_view.cc
++++ b/ui/views/controls/menu/menu_item_view.cc
+@@ -1897,7 +1897,7 @@ void MenuItemView::UpdateSelectionBasedState(bool paint_as_selected) {
+                                    : ui::kColorMenuIconDisabled)
+             : ui::ColorVariant(colors.icon_color);
+     submenu_arrow_image_view_->SetImage(ui::ImageModel::FromVectorIcon(
+-        features::IsRoundedIconsEnabled()
++        ::features::IsRoundedIconsEnabled()
+             ? vector_icons::kKeyboardArrowRightFlippableIcon
+             : vector_icons::kSubmenuArrowChromeRefreshOldIcon,
+         arrow_color));
+@@ -1906,14 +1906,14 @@ void MenuItemView::UpdateSelectionBasedState(bool paint_as_selected) {
+   if (type_ == Type::kCheckbox && delegate &&
+       delegate->IsItemChecked(GetCommand())) {
+     radio_check_image_view_->SetImage(ui::ImageModel::FromVectorIcon(
+-        features::IsRoundedIconsEnabled() ? kCheckIcon : kMenuCheckOldIcon,
++        ::features::IsRoundedIconsEnabled() ? kCheckIcon : kMenuCheckOldIcon,
+         colors.icon_color));
+   } else if (type_ == Type::kRadio) {
+     const bool toggled = delegate && delegate->IsItemChecked(GetCommand());
+     const gfx::VectorIcon& radio_icon =
+-        toggled ? features::IsRoundedIconsEnabled() ? kRadioButtonCheckedIcon
++        toggled ? ::features::IsRoundedIconsEnabled() ? kRadioButtonCheckedIcon
+                                                     : kMenuRadioSelectedOldIcon
+-        : features::IsRoundedIconsEnabled() ? kCircleIcon
++        : ::features::IsRoundedIconsEnabled() ? kCircleIcon
+                                             : kMenuRadioEmptyOldIcon;
+     const SkColor radio_icon_color = GetColorProvider()->GetColor(
+         toggled ? ui::kColorRadioButtonForegroundChecked

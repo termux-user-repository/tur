@@ -1,0 +1,4890 @@
+From dbba7d201bb39ff5ec85fe4fa3736e0210a5cff2 Mon Sep 17 00:00:00 2001
+From: Chongyun Lee <licy183@termux.dev>
+Date: Tue, 22 Apr 2025 01:56:53 +0800
+Subject: [PATCH] reland jumbo 12
+
+Enable jumbo build for almost every target in //chrome
+
+Enable jumbo build for the following template(s):
+- //tools/json_schema_compiler/json_schema_api.gni -> template("generated_types")
+
+---
+ chrome/browser/BUILD.gn                       | 28 +++++++++++++++++++
+ chrome/browser/actor/BUILD.gn                 |  4 +++
+ .../browser/actor/tools/media_control_tool.cc |  4 +++
+ .../autofill/personal_data_manager_factory.cc |  4 +++
+ chrome/browser/devtools/BUILD.gn              |  5 ++++
+ .../device/adb/adb_device_provider.cc         |  6 ++++
+ .../devtools/device/android_device_manager.cc |  4 +++
+ .../devtools/device/android_web_socket.cc     |  4 +++
+ .../device/devtools_device_discovery.cc       |  4 +++
+ .../device/port_forwarding_controller.cc      |  4 +++
+ .../devtools/device/usb/android_usb_socket.cc |  4 +++
+ .../device/usb/usb_device_provider.cc         |  6 ++++
+ .../devtools/devtools_file_system_indexer.cc  |  4 +++
+ .../browser/devtools/devtools_file_watcher.cc |  4 +++
+ ...wnload_offline_content_provider_factory.cc |  4 +--
+ .../analysis/content_analysis_views.cc        |  6 ++++
+ .../analysis/files_request_handler.cc         |  4 +++
+ .../analysis/page_print_request_handler.cc    |  4 +++
+ .../browser/browser_signals_decorator.cc      |  4 +++
+ .../common/context_signals_decorator.cc       |  4 +++
+ .../signals/signals_service_impl.cc           |  4 +++
+ .../enterprise_block_controller_client.cc     |  4 +++
+ .../enterprise_warn_controller_client.cc      |  4 +++
+ .../reporting/crash_reporting_context.cc      |  4 +++
+ .../extension_install_event_router.cc         |  4 +++
+ .../reporting/telomere_reporting_context.cc   | 10 +++++--
+ .../reporting/telomere_reporting_context.h    |  2 +-
+ .../identifiers/profile_id_service_factory.h  |  2 +-
+ .../api/image_writer_private/tar_extractor.cc |  6 ++++
+ .../api/image_writer_private/xz_extractor.cc  |  4 +++
+ .../api/image_writer_private/zip_extractor.cc |  4 +++
+ .../extensions/api/tabs/tabs_event_router.cc  | 20 ++++++-------
+ .../extensions/api/tabs/tabs_event_router.h   | 12 ++++----
+ ...ent_router_platform_delegate_non_android.h |  2 +-
+ .../browser_extension_window_controller.cc    |  2 +-
+ .../browser/extensions/browser_window_util.cc |  6 ++--
+ .../extensions/extension_management.cc        |  2 +-
+ .../extensions/extension_view_host_factory.cc |  2 +-
+ .../extensions/extension_view_host_factory.h  |  2 +-
+ chrome/browser/glic/BUILD.gn                  |  5 ++++
+ .../glic/common/glic_panel_hotkey_delegate.cc |  4 +++
+ .../host/context/glic_focused_tab_manager.cc  |  4 +++
+ .../access_code_cast_discovery_interface.cc   |  4 +++
+ .../dial/dial_media_sink_service_impl.cc      |  4 +++
+ .../discovery/mdns/cast_media_sink_service.cc |  4 +++
+ .../mdns/cast_media_sink_service_impl.cc      |  4 +++
+ ...rome_local_presentation_manager_factory.cc |  4 +++
+ .../cast/cast_app_discovery_service.cc        |  4 +++
+ .../cast/cast_media_route_provider.cc         |  4 +++
+ .../providers/cast/mirroring_activity.cc      |  4 +++
+ .../dial/dial_media_route_provider.cc         |  4 +++
+ .../media/webrtc/tab_desktop_media_list.cc    |  4 +++
+ .../metrics/tab_stats/tab_stats_tracker.cc    |  2 +-
+ .../modules/file_suggestion/drive_service.cc  |  6 ++++
+ .../calendar/google_calendar_page_handler.cc  |  6 ++++
+ .../gws_hp_page_load_metrics_observer.cc      |  2 ++
+ ...th_predictor_page_load_metrics_observer.cc |  5 ++++
+ .../top_chrome_webui_metrics_observer.cc      |  6 ++++
+ .../account_password_store_factory.cc         |  6 +++-
+ .../chrome_password_manager_client.cc         |  4 +++
+ ...password_form_filling_submission_helper.cc |  6 ++++
+ .../change_password_form_finder.cc            |  6 ++++
+ .../password_change_submission_verifier.cc    |  4 +++
+ .../profile_password_store_factory.cc         |  4 +++
+ ...er_main_extra_parts_performance_manager.cc |  4 +++
+ .../metrics/metrics_provider_common.cc        |  2 +-
+ .../policies/background_tab_loading_policy.cc |  4 +++
+ .../policies/page_discarding_helper.cc        |  4 +++
+ .../policies/working_set_trimmer_policy.cc    |  4 +++
+ chrome/browser/permissions/BUILD.gn           |  4 +++
+ .../extension_install_policy_invalidator.cc   |  8 ++++++
+ .../cloud/user_cloud_policy_invalidator.cc    |  4 +++
+ .../user_fm_registration_token_uploader.cc    |  4 +++
+ .../lcp_critical_path_predictor_util.cc       |  4 +++
+ .../prewarm_http_disk_cache_manager.cc        |  4 +++
+ .../bookmarkbar_preload_pipeline.cc           |  4 +++
+ .../search_prefetch_service_factory.cc        |  4 +++
+ .../push_messaging_unsubscribed_entry.cc      |  6 ++++
+ .../cookies_get_signal_processor.cc           |  4 +++
+ .../script_injection_signal_processor.cc      |  4 +++
+ .../save_to_drive/multipart_drive_uploader.cc |  8 ++++++
+ chrome/browser/share/share_history.cc         |  4 +++
+ .../sharing/sharing_message_bridge_factory.cc |  4 +++
+ .../sharing/sharing_service_factory.cc        |  4 +++
+ ...ion_refresh_cookie_debug_report_fetcher.cc |  4 +++
+ ...und_session_refresh_cookie_fetcher_impl.cc |  6 ++++
+ ...ound_session_registration_fetcher_param.cc |  4 +++
+ ..._key_obsolete_profile_garbage_collector.cc |  4 +++
+ ...ystem_log_source_data_collector_adaptor.cc |  4 +--
+ chrome/browser/ui/BUILD.gn                    | 18 ++++++++++++
+ .../keyboard_lock_controller.cc               |  6 ++++
+ .../presentation_request_notification_item.cc |  4 +++
+ chrome/browser/ui/lens/BUILD.gn               |  4 +++
+ .../ui/lens/lens_media_link_handler.cc        |  4 +++
+ .../ui/lens/lens_overlay_gen204_controller.cc |  8 ++++++
+ .../lens/lens_overlay_languages_controller.cc |  4 +++
+ .../ui/lens/lens_overlay_url_builder.cc       |  4 +++
+ .../browser/ui/lens/lens_query_flow_router.cc |  4 +++
+ ...ens_search_contextualization_controller.cc |  4 +++
+ .../unused_site_permissions_manager.cc        |  8 ++++++
+ .../tab_group_sync_delegate_desktop.cc        |  6 ++++
+ .../autofill/save_address_profile_view.cc     |  4 +++
+ .../autofill/update_address_profile_view.cc   |  4 +++
+ .../saved_tab_group_everything_menu.cc        |  4 +++
+ .../saved_tab_group_overflow_button.cc        |  4 +++
+ .../price_tracking_bubble_dialog_view.cc      |  4 +++
+ .../price_tracking_email_dialog_view.cc       |  4 +++
+ .../controls/rich_controls_container_view.cc  |  4 +++
+ .../desktop_media_list_controller.cc          |  4 +++
+ .../desktop_media_picker_views.cc             |  4 +++
+ .../share_this_tab_dialog_views.cc            |  6 ++++
+ .../bubble/download_bubble_security_view.cc   |  6 ++++
+ .../file_system_access_icon_view.cc           |  4 +++
+ .../ui/views/frame/contents_container_view.cc |  4 +++
+ .../frame/multi_contents_drop_target_view.cc  |  4 +++
+ .../ui/views/frame/tab_modal_dialog_host.cc   |  4 +++
+ .../cast_device_footer_view.cc                | 12 ++++++++
+ .../cast_device_selector_view.cc              | 10 +++++++
+ .../media_notification_device_entry_ui.cc     |  4 +++
+ .../cookie_controls_bubble_view_impl.cc       |  4 +++
+ .../cookie_controls_content_view.cc           |  4 +++
+ .../cookie_controls_page_action_controller.cc |  4 +++
+ .../media_router/cast_browser_controller.cc   |  4 +++
+ .../omnibox_local_answer_header_view.cc       |  4 +++
+ .../ui/views/overlay/back_to_tab_button.cc    |  4 +++
+ .../views/overlay/back_to_tab_label_button.cc |  4 +++
+ .../about_this_site_side_panel_coordinator.cc |  6 ++++
+ .../merchant_trust_side_panel_coordinator.cc  |  6 ++++
+ .../password_generation_popup_view_views.cc   |  4 +++
+ .../embedded_permission_prompt_base_view.cc   |  6 ++++
+ ...exclusive_access_permission_prompt_view.cc |  4 +++
+ .../profile_picker_flow_controller.cc         |  4 +++
+ .../views/site_data/related_app_row_view.cc   |  4 +++
+ .../ui/views/site_data/site_data_row_view.cc  |  6 ++++
+ .../tab_sharing_status_message_view.cc        |  4 +++
+ .../views/tab_sharing/tab_sharing_ui_views.cc |  4 +++
+ .../tabs/groups/avatar_container_view.cc      |  4 +++
+ .../views/tabs/groups/manage_sharing_row.cc   |  4 +++
+ .../tabs/tab_group_editor_bubble_view.cc      |  4 +++
+ .../vertical_tab_group_header_view.cc         |  4 +++
+ .../tabs/vertical/vertical_tab_group_view.cc  |  6 ++++
+ .../vertical_tab_link_drop_handler.cc         |  4 +++
+ .../ui/views/toolbar/toolbar_ink_drop_util.cc |  4 +++
+ .../partial_translate_bubble_view.cc          |  6 ++++
+ .../views/translate/translate_bubble_view.cc  |  6 ++++
+ .../isolated_web_app_installer_view_impl.cc   |  4 +++
+ .../authenticator_client_pin_entry_view.cc    |  4 +++
+ .../webauthn/authenticator_common_views.cc    |  4 +++
+ .../authenticator_gpm_account_info_view.cc    |  6 ++++
+ .../authenticator_gpm_arbitrary_pin_view.cc   |  4 +++
+ .../webauthn/authenticator_gpm_pin_view.cc    |  4 +++
+ ...ator_hybrid_and_security_key_sheet_view.cc |  4 +++
+ .../ui/views/webauthn/ring_progress_bar.cc    |  4 +++
+ .../ui/webauthn/account_hover_list_model.cc   |  4 +++
+ .../platform_cert_sources.cc                  |  6 ++++
+ .../certificate_manager/user_cert_sources.cc  |  6 ++++
+ .../signin/profile_customization_handler.cc   |  4 +++
+ .../version_history_client.cc                 |  4 +++
+ .../web_applications/install_bounce_metric.cc |  4 +++
+ .../isolated_web_app_update_discovery_task.cc |  6 ++++
+ .../browser/webauthn/challenge_url_fetcher.cc |  4 +++
+ chrome/browser/webauthn/enclave_manager.cc    |  4 +++
+ ...derated_identity_api_permission_context.cc |  5 ++--
+ chrome/common/extensions/api/BUILD.gn         |  2 ++
+ chrome/renderer/actor/key_dispatcher.cc       |  4 +++
+ .../extensions/api/app_hooks_delegate.cc      |  4 +++
+ .../cpp/sandboxed_seven_zip_analyzer.cc       |  4 +++
+ .../public/cpp/sandboxed_zip_analyzer.cc      |  4 +++
+ .../single_file_tar_file_extractor.cc         |  4 +++
+ .../chromedriver/chrome/navigation_tracker.cc |  4 +++
+ .../inspector_protocol/crdtp/protocol_core.h  |  2 +-
+ .../json_schema_compiler/json_schema_api.gni  | 10 ++++++-
+ 172 files changed, 788 insertions(+), 40 deletions(-)
+
+--- a/chrome/browser/actor/tools/media_control_tool.cc
++++ b/chrome/browser/actor/tools/media_control_tool.cc
+@@ -22,6 +22,8 @@
+ #include "third_party/abseil-cpp/absl/functional/overload.h"
+ #include "third_party/abseil-cpp/absl/strings/str_format.h"
+ 
++#define GetPrimaryMainFrameOfTab GetPrimaryMainFrameOfTab_media_control_tool
++
+ namespace actor {
+ 
+ namespace {
+@@ -128,3 +130,5 @@ ActorSurfaceHandle MediaControlTool::GetTargetActorSurface() const {
+ }
+ 
+ }  // namespace actor
++
++#undef GetPrimaryMainFrameOfTab
+--- a/chrome/browser/autofill/personal_data_manager_factory.cc
++++ b/chrome/browser/autofill/personal_data_manager_factory.cc
+@@ -20,6 +20,8 @@
+ #include "components/strike_database/strike_database.h"
+ #include "components/variations/service/variations_service.h"
+ 
++#define GetCountryCodeFromVariations GetCountryCodeFromVariations_personal_data_manager_factory
++
+ namespace autofill {
+ 
+ namespace {
+@@ -106,3 +108,5 @@ PersonalDataManagerFactory::BuildServiceInstanceForBrowserContext(
+ }
+ 
+ }  // namespace autofill
++
++#undef GetCountryCodeFromVariations
+--- a/chrome/browser/devtools/BUILD.gn
++++ b/chrome/browser/devtools/BUILD.gn
+@@ -106,6 +106,8 @@ inspector_protocol_generate("protocol_generated_sources") {
+ }
+ 
+ jumbo_source_set("devtools_contents_resizing_strategy") {
++  # Conflict with //chrome/browser/devtools:devtools
++  never_build_jumbo = true
+   public = [
+     "devtools_contents_resizing_strategy.h",
+     "devtools_dock_side.h",
+@@ -128,6 +130,7 @@ jumbo_static_library("devtools") {
+     "chrome_devtools_session_base.cc",
+     "chrome_devtools_session_base.h",
+   ]
++  jumbo_excluded_sources = []
+ 
+   configs += [ "//build/config:precompiled_headers" ]
+ 
+@@ -239,6 +242,10 @@ jumbo_static_library("devtools") {
+       "visual_logging.cc",
+       "visual_logging.h",
+     ]
++    jumbo_excluded_sources += [
++      # Conflict with //chrome/browser/devtools:devtools_contents_resizing_strategy
++      "devtools_contents_resizing_strategy.cc",
++    ]
+     deps += [
+       "//chrome/browser:browser_features",
+       "//chrome/browser:browser_process",
+@@ -443,6 +450,10 @@ jumbo_static_library("devtools") {
+       "serialize_host_descriptions.cc",
+       "serialize_host_descriptions.h",
+     ]
++    jumbo_excluded_sources += [
++      # kCancelButtonId also exists in devtools_ui_bindings.cc
++      "devtools_connection_dialog.cc",
++    ]
+     if (enable_service_discovery) {
+       sources += [
+         "device/cast_device_provider.cc",
+--- a/chrome/browser/devtools/device/adb/adb_device_provider.cc
++++ b/chrome/browser/devtools/device/adb/adb_device_provider.cc
+@@ -11,6 +11,9 @@
+ #include "base/strings/stringprintf.h"
+ #include "chrome/browser/devtools/device/adb/adb_client_socket.h"
+ 
++#define kHostTransportCommand kHostTransportCommand_AdbDeviceProvider
++#define RunCommand            RunCommand_AdbDeviceProvider
++
+ namespace {
+ 
+ const char kHostDevicesCommand[] = "host:devices";
+@@ -79,3 +82,6 @@ void AdbDeviceProvider::OpenSocket(const std::string& serial,
+ }
+ 
+ AdbDeviceProvider::~AdbDeviceProvider() = default;
++
++#undef kHostTransportCommand
++#undef RunCommand
+--- a/chrome/browser/devtools/device/android_device_manager.cc
++++ b/chrome/browser/devtools/device/android_device_manager.cc
+@@ -41,6 +41,8 @@
+ 
+ using content::BrowserThread;
+ 
++#define kBufferSize kBufferSize_AndroidDeviceManager
++
+ namespace {
+ 
+ const char kDevToolsAdbBridgeThreadName[] = "Chrome_DevToolsADBThread";
+@@ -631,3 +633,5 @@ void AndroidDeviceManager::UpdateDevices(
+   devices_.swap(new_devices);
+   std::move(callback).Run(response);
+ }
++
++#undef kBufferSize
+--- a/chrome/browser/devtools/device/android_web_socket.cc
++++ b/chrome/browser/devtools/device/android_web_socket.cc
+@@ -22,6 +22,8 @@
+ using content::BrowserThread;
+ using net::WebSocket;
+ 
++#define kBufferSize kBufferSize_AndroidWebSocket
++
+ namespace {
+ 
+ const int kBufferSize = 16 * 1024;
+@@ -252,3 +254,5 @@ AndroidDeviceManager::Device::CreateWebSocket(
+     AndroidWebSocket::Delegate* delegate) {
+   return new AndroidWebSocket(this, socket_name, path, delegate);
+ }
++
++#undef kBufferSize
+--- a/chrome/browser/devtools/device/devtools_device_discovery.cc
++++ b/chrome/browser/devtools/device/devtools_device_discovery.cc
+@@ -35,6 +35,8 @@ using RemoteBrowser = DevToolsDeviceDiscovery::RemoteBrowser;
+ using RemoteDevice = DevToolsDeviceDiscovery::RemoteDevice;
+ using RemotePage = DevToolsDeviceDiscovery::RemotePage;
+ 
++#define kWebViewSocketPrefix kWebViewSocketPrefix_DevToolsDeviceDiscovery
++
+ namespace {
+ 
+ const char kPageListRequest[] = "/json/list";
+@@ -754,3 +756,5 @@ void DevToolsDeviceDiscovery::ReceivedDeviceList(
+   // |callback_| should be run last as it may destroy |this|.
+   callback_.Run(complete_devices);
+ }
++
++#undef kWebViewSocketPrefix
+--- a/chrome/browser/devtools/device/port_forwarding_controller.cc
++++ b/chrome/browser/devtools/device/port_forwarding_controller.cc
+@@ -46,6 +46,8 @@
+ 
+ using content::BrowserThread;
+ 
++#define kBufferSize kBufferSize_PortForwardingController
++
+ namespace {
+ 
+ const int kBufferSize = 16 * 1024;
+@@ -683,3 +685,5 @@ void PortForwardingController::UpdateConnections() {
+   for (auto it = registry_.begin(); it != registry_.end(); ++it)
+     it->second->UpdateForwardingMap(forwarding_map_);
+ }
++
++#undef kBufferSize
+--- a/chrome/browser/devtools/device/usb/android_usb_socket.cc
++++ b/chrome/browser/devtools/device/usb/android_usb_socket.cc
+@@ -16,6 +16,8 @@
+ #include "net/base/net_errors.h"
+ #include "net/traffic_annotation/network_traffic_annotation.h"
+ 
++#define kMaxPayload kMaxPayload_AndroidUsbSocket
++
+ namespace {
+ 
+ const int kMaxPayload = 4096;
+@@ -253,3 +255,5 @@ void AndroidUsbSocket::RespondToWriter(int result) {
+   if (!write_callback_.is_null())
+     std::move(write_callback_).Run(result);
+ }
++
++#undef kMaxPayload
+--- a/chrome/browser/devtools/device/usb/usb_device_provider.cc
++++ b/chrome/browser/devtools/device/usb/usb_device_provider.cc
+@@ -18,6 +18,9 @@
+ #include "net/base/net_errors.h"
+ #include "net/socket/stream_socket.h"
+ 
++#define kLocalAbstractCommand kLocalAbstractCommand_UsbDeviceProvider
++#define kBufferSize           kBufferSize_UsbDeviceProvider
++
+ namespace {
+ 
+ const char kLocalAbstractCommand[] = "localabstract:%s";
+@@ -152,3 +155,6 @@ void UsbDeviceProvider::EnumeratedDevices(SerialsCallback callback,
+   }
+   std::move(callback).Run(std::move(result));
+ }
++
++#undef kLocalAbstractCommand
++#undef kBufferSize
+--- a/chrome/browser/devtools/devtools_file_system_indexer.cc
++++ b/chrome/browser/devtools/devtools_file_system_indexer.cc
+@@ -36,6 +36,8 @@ using std::map;
+ using std::string;
+ using std::vector;
+ 
++#define impl_task_runner impl_task_runner_devtools_file_system_indexer
++
+ namespace {
+ 
+ using std::set;
+@@ -524,3 +526,5 @@ void DevToolsFileSystemIndexer::SearchInPathOnImplSequence(
+   content::GetUIThreadTaskRunner({})->PostTask(
+       FROM_HERE, BindOnce(std::move(callback), std::move(result)));
+ }
++
++#undef impl_task_runner
+--- a/chrome/browser/devtools/devtools_file_watcher.cc
++++ b/chrome/browser/devtools/devtools_file_watcher.cc
+@@ -36,6 +36,8 @@ constexpr base::TimeDelta kDefaultThrottleTimeout = base::Milliseconds(200);
+ 
+ }  // namespace
+ 
++#define impl_task_runner impl_task_runner_devtools_file_watcher
++
+ // DevToolsFileWatcher::SharedFileWatcher --------------------------------------
+ 
+ class DevToolsFileWatcher::SharedFileWatcher
+@@ -305,3 +307,5 @@ void DevToolsFileWatcher::AddWatchOnImpl(base::FilePath path) {
+ void DevToolsFileWatcher::RemoveWatchOnImpl(base::FilePath path) {
+   shared_watcher_->RemoveWatch(std::move(path));
+ }
++
++#undef impl_task_runner
+--- a/chrome/browser/download/download_offline_content_provider_factory.cc
++++ b/chrome/browser/download/download_offline_content_provider_factory.cc
+@@ -17,7 +17,7 @@
+ #include "components/offline_items_collection/core/offline_content_aggregator.h"
+ 
+ namespace {
+-void OnProfileCreated(DownloadOfflineContentProvider* provider,
++void OnProfileCreated_Factory(DownloadOfflineContentProvider* provider,
+                       Profile* profile) {
+   provider->OnProfileCreated(profile);
+ }
+@@ -55,7 +55,7 @@ DownloadOfflineContentProviderFactory::BuildServiceInstanceFor(
+ 
+   auto provider =
+       std::make_unique<DownloadOfflineContentProvider>(aggregator, name_space);
+-  auto callback = base::BindOnce(&OnProfileCreated, provider.get());
++  auto callback = base::BindOnce(&OnProfileCreated_Factory, provider.get());
+   FullBrowserTransitionManager::Get()->RegisterCallbackOnProfileCreation(
+       key, std::move(callback));
+   return provider;
+--- a/chrome/browser/enterprise/connectors/analysis/content_analysis_views.cc
++++ b/chrome/browser/enterprise/connectors/analysis/content_analysis_views.cc
+@@ -9,6 +9,9 @@
+ #include "ui/views/background.h"
+ #include "ui/views/border.h"
+ 
++#define kSideImageSize   kSideImageSize_ContentAnalysisBaseView
++#define kSideImageInsets kSideImageInsets_ContentAnalysisBaseView
++
+ namespace enterprise_connectors {
+ 
+ namespace {
+@@ -77,3 +80,6 @@ void ContentAnalysisSideIconImageView::OnThemeChanged() {
+ BEGIN_METADATA(ContentAnalysisSideIconSpinnerView)
+ END_METADATA
+ }  // namespace enterprise_connectors
++
++#undef kSideImageSize
++#undef kSideImageInsets
+--- a/chrome/browser/enterprise/connectors/analysis/files_request_handler.cc
++++ b/chrome/browser/enterprise/connectors/analysis/files_request_handler.cc
+@@ -34,6 +34,8 @@
+ #include "content/public/browser/browser_task_traits.h"
+ #include "content/public/browser/browser_thread.h"
+ 
++#define GetFactoryStorage GetFactoryStorage_FileRequestHandler
++
+ namespace enterprise_connectors {
+ 
+ namespace {
+@@ -351,3 +353,5 @@ void FilesRequestHandler::CreateFileOpeningJob(
+ }
+ 
+ }  // namespace enterprise_connectors
++
++#undef GetFactoryStorage
+--- a/chrome/browser/enterprise/connectors/analysis/page_print_request_handler.cc
++++ b/chrome/browser/enterprise/connectors/analysis/page_print_request_handler.cc
+@@ -19,6 +19,8 @@
+ #include "components/enterprise/connectors/core/reporting_constants.h"
+ #include "components/safe_browsing/content/browser/web_ui/web_ui_content_info_singleton.h"
+ 
++#define TestFactoryStorage TestFactoryStorage_PagePrintRequestHandler
++
+ namespace enterprise_connectors {
+ 
+ namespace {
+@@ -210,3 +212,5 @@ void PagePrintRequestHandler::FinishLargeDataRequestEarly(
+ }
+ 
+ }  // namespace enterprise_connectors
++
++#undef TestFactoryStorage
+--- a/chrome/browser/enterprise/connectors/device_trust/signals/decorators/browser/browser_signals_decorator.cc
++++ b/chrome/browser/enterprise/connectors/device_trust/signals/decorators/browser/browser_signals_decorator.cc
+@@ -30,6 +30,8 @@
+ #include "components/device_signals/core/common/win/win_types.h"
+ #endif
+ 
++#define kLatencyHistogramVariant kLatencyHistogramVariant_Browser
++
+ namespace enterprise_connectors {
+ 
+ namespace {
+@@ -178,3 +180,5 @@ void BrowserSignalsDecorator::OnAllSignalsReceived(
+ }
+ 
+ }  // namespace enterprise_connectors
++
++#undef kLatencyHistogramVariant
+--- a/chrome/browser/enterprise/connectors/device_trust/signals/decorators/common/context_signals_decorator.cc
++++ b/chrome/browser/enterprise/connectors/device_trust/signals/decorators/common/context_signals_decorator.cc
+@@ -13,6 +13,8 @@
+ #include "components/device_signals/core/common/signals_constants.h"
+ #include "components/enterprise/device_trust/core/metrics_utils.h"
+ 
++#define kLatencyHistogramVariant_Context
++
+ namespace enterprise_connectors {
+ 
+ namespace {
+@@ -98,3 +100,5 @@ void ContextSignalsDecorator::OnSignalsFetched(
+ }
+ 
+ }  // namespace enterprise_connectors
++
++#undef kLatencyHistogramVariant
+--- a/chrome/browser/enterprise/connectors/interstitials/enterprise_block_controller_client.cc
++++ b/chrome/browser/enterprise/connectors/interstitials/enterprise_block_controller_client.cc
+@@ -16,6 +16,8 @@
+ #include "content/public/browser/web_contents.h"
+ #include "content/public/common/referrer.h"
+ 
++#define GetMetricsHelper GetMetricsHelper_Block
++
+ namespace {
+ std::unique_ptr<security_interstitials::MetricsHelper> GetMetricsHelper(
+     const GURL& url) {
+@@ -45,3 +47,5 @@ EnterpriseBlockControllerClient::~EnterpriseBlockControllerClient() = default;
+ void EnterpriseBlockControllerClient::GoBack() {
+   SecurityInterstitialControllerClient::GoBackAfterNavigationCommitted();
+ }
++
++#undef GetMetricsHelper
+--- a/chrome/browser/enterprise/connectors/interstitials/enterprise_warn_controller_client.cc
++++ b/chrome/browser/enterprise/connectors/interstitials/enterprise_warn_controller_client.cc
+@@ -16,6 +16,8 @@
+ #include "content/public/browser/web_contents.h"
+ #include "content/public/common/referrer.h"
+ 
++#define GetMetricsHelper GetMetricsHelper_Warn
++
+ namespace {
+ std::unique_ptr<security_interstitials::MetricsHelper> GetMetricsHelper(
+     const GURL& url) {
+@@ -51,3 +53,5 @@ void EnterpriseWarnControllerClient::Proceed() {
+   // The reload will just work.
+   Reload();
+ }
++
++#undef GetMetricsHelper
+--- a/chrome/browser/enterprise/connectors/reporting/crash_reporting_context.cc
++++ b/chrome/browser/enterprise/connectors/reporting/crash_reporting_context.cc
+@@ -28,6 +28,8 @@
+ #include "components/enterprise/connectors/core/features.h"
+ #endif
+ 
++#define kKeyVersion kKeyVersion_CrashReportingContext
++
+ namespace enterprise_connectors {
+ 
+ #if !BUILDFLAG(IS_CHROMEOS)
+@@ -268,3 +270,5 @@ void CrashReportingContext::RemoveProfile(BrowserCrashEventRouter* router) {
+ CrashReportingContext::~CrashReportingContext() = default;
+ 
+ }  // namespace enterprise_connectors
++
++#undef kKeyVersion
+--- a/chrome/browser/enterprise/connectors/reporting/extension_install_event_router.cc
++++ b/chrome/browser/enterprise/connectors/reporting/extension_install_event_router.cc
+@@ -23,6 +23,8 @@
+ 
+ using ::chrome::cros::reporting::proto::BrowserExtensionInstallEvent;
+ 
++#define kKeyVersion kKeyVersion_ExtensionInstallEventRouter
++
+ namespace enterprise_connectors {
+ 
+ 
+@@ -161,3 +163,5 @@ ExtensionInstallEventRouterFactory::GetBrowserContextToUse(
+ }
+ 
+ }  // namespace enterprise_connectors
++
++#undef kKeyVersion
+--- a/chrome/browser/enterprise/identifiers/profile_id_service_factory.h
++++ b/chrome/browser/enterprise/identifiers/profile_id_service_factory.h
+@@ -25,7 +25,7 @@ class ProfileIdServiceFactory : public ProfileKeyedServiceFactory {
+  private:
+   // BrowserContextKeyedServiceFactory implementation:
+   std::unique_ptr<KeyedService> BuildServiceInstanceForBrowserContext(
+-      content::BrowserContext* context) const override;
++      ::content::BrowserContext* context) const override;
+ };
+ 
+ }  // namespace enterprise
+--- a/chrome/browser/extensions/api/image_writer_private/tar_extractor.cc
++++ b/chrome/browser/extensions/api/image_writer_private/tar_extractor.cc
+@@ -16,6 +16,9 @@
+ // TarExtractor extracts a .tar file. The actual .tar file extraction is
+ // performed in a utility process.
+ 
++#define kExtractedBinFileName kExtractedBinFileName_TAR
++#define kExpectedMagic        kExpectedMagic_TAR
++
+ namespace extensions {
+ namespace image_writer {
+ 
+@@ -156,3 +159,6 @@ void TarExtractor::RunFailureCallbackAndDeleteThis(
+ 
+ }  // namespace image_writer
+ }  // namespace extensions
++
++#undef kExtractedBinFileName
++#undef kExpectedMagic
+--- a/chrome/browser/extensions/api/image_writer_private/xz_extractor.cc
++++ b/chrome/browser/extensions/api/image_writer_private/xz_extractor.cc
+@@ -15,6 +15,8 @@
+ // XzExtractor extracts a .tar.xz file. Xz extraction uses third party
+ // libraries, so actual .tar.xz extraction is performed in a utility process.
+ 
++#define kExpectedMagic kExpectedMagic_xz
++
+ namespace extensions::image_writer {
+ 
+ namespace {
+@@ -145,3 +147,5 @@ void XzExtractor::RunFailureCallbackAndDeleteThis(const std::string& error_id) {
+ }
+ 
+ }  // namespace extensions::image_writer
++
++#undef kExpectedMagic
+--- a/chrome/browser/extensions/api/image_writer_private/zip_extractor.cc
++++ b/chrome/browser/extensions/api/image_writer_private/zip_extractor.cc
+@@ -14,6 +14,8 @@
+ #include "base/task/thread_pool.h"
+ #include "chrome/browser/extensions/api/image_writer_private/error_constants.h"
+ 
++#define kExpectedMagic kExpectedMagic_zip
++
+ namespace extensions::image_writer {
+ 
+ namespace {
+@@ -113,3 +115,5 @@ void ZipExtractor::OnComplete() {
+ }
+ 
+ }  // namespace extensions::image_writer
++
++#undef kExpectedMagic
+--- a/chrome/browser/extensions/api/tabs/tabs_event_router.cc
++++ b/chrome/browser/extensions/api/tabs/tabs_event_router.cc
+@@ -117,7 +117,7 @@ TabsEventRouter::TabEntry::TabEntry(TabsEventRouter& router,
+     : WebContentsObserver(&contents),
+       router_(router) {
+   // We should only get here for WebContents that are tabs.
+-  tabs::TabInterface* tab = tabs::TabInterface::GetFromContents(&contents);
++  ::tabs::TabInterface* tab = ::tabs::TabInterface::GetFromContents(&contents);
+   CHECK(tab);
+ 
+   pinned_state_subscription_ =
+@@ -204,13 +204,13 @@ void TabsEventRouter::TabEntry::OnRecentlyAudibleStateChanged(
+   router_->TabUpdated(this, {kAudibleKey});
+ }
+ 
+-void TabsEventRouter::TabEntry::OnPinnedStateChanged(tabs::TabInterface* tab,
++void TabsEventRouter::TabEntry::OnPinnedStateChanged(::tabs::TabInterface* tab,
+                                                      bool new_pinned_state) {
+   router_->TabUpdated(this, {kPinnedKey});
+ }
+ 
+ void TabsEventRouter::TabEntry::OnGroupChanged(
+-    tabs::TabInterface* tab,
++    ::tabs::TabInterface* tab,
+     std::optional<tab_groups::TabGroupId> new_group) {
+   router_->TabUpdated(this, {kGroupIdKey});
+ }
+@@ -243,7 +243,7 @@ void TabsEventRouter::TrackTabList(TabListInterface& tab_list) {
+   tab_list_observations_.AddObservation(&tab_list);
+ 
+   // Bootstrap: monitor all pre-existing tabs in the tab list.
+-  std::vector<tabs::TabInterface*> tabs = tab_list.GetAllTabs();
++  std::vector<::tabs::TabInterface*> tabs = tab_list.GetAllTabs();
+   for (size_t i = 0u; i < tabs.size(); ++i) {
+     OnTabAdded(tab_list, tabs[i], i);
+   }
+@@ -407,7 +407,7 @@ void TabsEventRouter::DispatchEvent(
+ 
+ void TabsEventRouter::UpdateTabIndices(TabListInterface& tab_list,
+                                        int first_index) {
+-  const std::vector<tabs::TabInterface*> tabs = tab_list.GetAllTabs();
++  const std::vector<::tabs::TabInterface*> tabs = tab_list.GetAllTabs();
+   for (size_t i = static_cast<size_t>(std::max(first_index, 0));
+        i < tabs.size(); ++i) {
+     content::WebContents* web_contents = tabs[i]->GetContents();
+@@ -424,7 +424,7 @@ void TabsEventRouter::UpdateTabIndices(TabListInterface& tab_list,
+ }
+ 
+ void TabsEventRouter::OnTabAdded(TabListInterface& tab_list,
+-                                 tabs::TabInterface* tab,
++                                 ::tabs::TabInterface* tab,
+                                  int index) {
+   content::WebContents* contents = tab->GetContents();
+   CHECK(contents);
+@@ -479,7 +479,7 @@ void TabsEventRouter::OnTabAdded(TabListInterface& tab_list,
+ }
+ 
+ void TabsEventRouter::OnActiveTabChanged(TabListInterface& tab_list,
+-                                         tabs::TabInterface* tab) {
++                                         ::tabs::TabInterface* tab) {
+   content::WebContents* tab_contents = tab->GetContents();
+   CHECK(tab_contents);
+ 
+@@ -514,7 +514,7 @@ void TabsEventRouter::OnActiveTabChanged(TabListInterface& tab_list,
+ }
+ 
+ void TabsEventRouter::OnTabRemoved(TabListInterface& tab_list,
+-                                   tabs::TabInterface* tab,
++                                   ::tabs::TabInterface* tab,
+                                    TabRemovedReason removed_reason) {
+   content::WebContents* web_contents = tab->GetContents();
+   CHECK(web_contents);
+@@ -541,7 +541,7 @@ void TabsEventRouter::OnTabRemoved(TabListInterface& tab_list,
+ }
+ 
+ void TabsEventRouter::OnTabMoved(TabListInterface& tab_list,
+-                                 tabs::TabInterface* tab,
++                                 ::tabs::TabInterface* tab,
+                                  int from_index,
+                                  int to_index) {
+   CHECK(tab);
+@@ -570,7 +570,7 @@ void TabsEventRouter::OnTabMoved(TabListInterface& tab_list,
+ 
+ void TabsEventRouter::OnHighlightedTabsChanged(
+     TabListInterface& tab_list,
+-    const std::set<tabs::TabInterface*>& highlighted_tabs) {
++    const std::set<::tabs::TabInterface*>& highlighted_tabs) {
+   api::tabs::OnHighlighted::HighlightInfo highlight_info;
+   highlight_info.tab_ids.reserve(highlighted_tabs.size());
+   highlight_info.window_id = -1;
+@@ -582,7 +582,7 @@ void TabsEventRouter::OnHighlightedTabsChanged(
+     return;
+   }
+ 
+-  for (tabs::TabInterface* tab : highlighted_tabs) {
++  for (::tabs::TabInterface* tab : highlighted_tabs) {
+     content::WebContents* web_contents = tab->GetContents();
+     CHECK(web_contents);
+ 
+@@ -612,7 +612,7 @@ void TabsEventRouter::OnHighlightedTabsChanged(
+ 
+ void TabsEventRouter::OnWebContentsReplaced(
+     TabListInterface& tab_list,
+-    tabs::TabInterface* tab,
++    ::tabs::TabInterface* tab,
+     content::WebContents* old_contents,
+     content::WebContents* new_contents) {
+   // Notify listeners that the next tabs closing or being added are due to
+--- a/chrome/browser/extensions/browser_extension_window_controller.cc
++++ b/chrome/browser/extensions/browser_extension_window_controller.cc
+@@ -167,7 +167,7 @@ BrowserWindowInterface* BrowserExtensionWindowController::GetBrowser() const {
+ 
+ content::WebContents* BrowserExtensionWindowController::GetActiveTab() const {
+   // In some situations, especially tests, there may not be an active tab.
+-  tabs::TabInterface* active_tab = tab_list_->GetActiveTab();
++  ::tabs::TabInterface* active_tab = tab_list_->GetActiveTab();
+   return active_tab ? active_tab->GetContents() : nullptr;
+ }
+ 
+--- a/chrome/browser/extensions/browser_window_util.cc
++++ b/chrome/browser/extensions/browser_window_util.cc
+@@ -53,8 +53,8 @@ bool BrowserMatchesHelper(BrowserWindowInterface& browser,
+ 
+ BrowserWindowInterface* GetBrowserForTabContents(
+     content::WebContents& tab_contents) {
+-  tabs::TabInterface* tab =
+-      tabs::TabInterface::MaybeGetFromContents(&tab_contents);
++  ::tabs::TabInterface* tab =
++      ::tabs::TabInterface::MaybeGetFromContents(&tab_contents);
+   return tab ? tab->GetBrowserWindowInterface() : nullptr;
+ }
+ 
+--- a/chrome/browser/extensions/extension_view_host_factory.cc
++++ b/chrome/browser/extensions/extension_view_host_factory.cc
+@@ -280,7 +280,7 @@ ExtensionViewHostFactory::CreateSidePanelHost(
+     const Extension& extension,
+     const GURL& url,
+     BrowserWindowInterface* browser,
+-    tabs::TabInterface* tab_interface) {
++    ::tabs::TabInterface* tab_interface) {
+   CHECK(browser == nullptr ^ tab_interface == nullptr,
+         base::NotFatalUntil::M161);
+ 
+--- a/chrome/browser/extensions/extension_view_host_factory.h
++++ b/chrome/browser/extensions/extension_view_host_factory.h
+@@ -46,7 +46,7 @@ class ExtensionViewHostFactory {
+       const Extension& extension,
+       const GURL& url,
+       BrowserWindowInterface* browser,
+-      tabs::TabInterface* tab_interface);
++      ::tabs::TabInterface* tab_interface);
+ };
+ 
+ }  // namespace extensions
+--- a/chrome/browser/glic/host/context/glic_focused_tab_manager.cc
++++ b/chrome/browser/glic/host/context/glic_focused_tab_manager.cc
+@@ -24,6 +24,8 @@
+ #include "ui/base/cocoa/appkit_utils.h"
+ #endif
+ 
++#define IsWeakPtrSame IsWeakPtrSame_glic_focused_tab_manager
++
+ namespace glic {
+ 
+ namespace {
+@@ -472,3 +474,5 @@ void GlicPinAwareDetachedFocusedTabManager::NotifyFocusedTabDataChanged(
+ }
+ 
+ }  // namespace glic
++
++#undef IsWeakPtrSame
+--- a/chrome/browser/media/router/discovery/access_code/access_code_cast_discovery_interface.cc
++++ b/chrome/browser/media/router/discovery/access_code/access_code_cast_discovery_interface.cc
+@@ -40,6 +40,8 @@ using endpoint_fetcher::EndpointFetcher;
+ using endpoint_fetcher::EndpointResponse;
+ using endpoint_fetcher::FetchErrorType;
+ 
++#define kLoggerComponent kLoggerComponent_AccessCodeCastDiscoveryInterface
++
+ namespace media_router {
+ 
+ namespace {
+@@ -437,3 +439,5 @@ AccessCodeCastDiscoveryInterface::ConstructDiscoveryDeviceFromJson(
+ }
+ 
+ }  // namespace media_router
++
++#undef kLoggerComponent
+--- a/chrome/browser/media/router/discovery/dial/dial_media_sink_service_impl.cc
++++ b/chrome/browser/media/router/discovery/dial/dial_media_sink_service_impl.cc
+@@ -16,6 +16,8 @@
+ #include "chrome/browser/media/router/media_router_feature.h"
+ #include "components/media_router/common/mojom/media_router.mojom.h"
+ 
++#define kLoggerComponent kLoggerComponent_DialMediaSinkServiceImpl
++
+ namespace media_router {
+ 
+ using SinkAppStatus = DialMediaSinkServiceImpl::SinkAppStatus;
+@@ -397,3 +399,5 @@ std::vector<MediaSinkInternal> DialMediaSinkServiceImpl::GetAvailableSinks(
+ }
+ 
+ }  // namespace media_router
++
++#undef kLoggerComponent
+--- a/chrome/browser/media/router/discovery/mdns/cast_media_sink_service.cc
++++ b/chrome/browser/media/router/discovery/mdns/cast_media_sink_service.cc
+@@ -16,6 +16,8 @@
+ #include "components/media_router/common/providers/cast/channel/cast_socket_service.h"
+ #include "components/prefs/pref_service.h"
+ 
++#define kLoggerComponent kLoggerComponent_CastMediaSinkService
++
+ namespace media_router {
+ 
+ constexpr char kLoggerComponent[] = "CastMediaSinkService";
+@@ -195,3 +197,5 @@ void CastMediaSinkService::RunSinksDiscoveredCallback(
+ }
+ 
+ }  // namespace media_router
++
++#undef kLoggerComponent
+--- a/chrome/browser/media/router/discovery/mdns/cast_media_sink_service_impl.cc
++++ b/chrome/browser/media/router/discovery/mdns/cast_media_sink_service_impl.cc
+@@ -29,6 +29,8 @@
+ #include "net/base/backoff_entry.h"
+ #include "net/base/net_errors.h"
+ 
++#define kLoggerComponent kLoggerComponent_CastMediaSinkServiceImpl
++
+ namespace media_router {
+ 
+ namespace {
+@@ -801,3 +803,5 @@ bool CastMediaSinkServiceImpl::HasSinkWithIPAddress(
+ }
+ 
+ }  // namespace media_router
++
++#undef kLoggerComponent
+--- a/chrome/browser/media/router/presentation/chrome_local_presentation_manager_factory.cc
++++ b/chrome/browser/media/router/presentation/chrome_local_presentation_manager_factory.cc
+@@ -8,6 +8,8 @@
+ #include "chrome/browser/profiles/incognito_helpers.h"
+ #include "components/keyed_service/content/browser_context_dependency_manager.h"
+ 
++#define service_factory service_factory_chrome_local_presentation_manager_factory
++
+ namespace media_router {
+ 
+ namespace {
+@@ -35,3 +37,5 @@ ChromeLocalPresentationManagerFactory::GetBrowserContextToUse(
+ }
+ 
+ }  // namespace media_router
++
++#undef service_factory
+--- a/chrome/browser/media/router/providers/cast/cast_app_discovery_service.cc
++++ b/chrome/browser/media/router/providers/cast/cast_app_discovery_service.cc
+@@ -14,6 +14,8 @@
+ #include "components/media_router/common/providers/cast/channel/cast_socket.h"
+ #include "components/media_router/common/providers/cast/channel/cast_socket_service.h"
+ 
++#define kLoggerComponent kLoggerComponent_CastAppDiscoveryService
++
+ namespace media_router {
+ 
+ namespace {
+@@ -257,3 +259,5 @@ bool CastAppDiscoveryServiceImpl::ShouldRefreshAppAvailability(
+ }
+ 
+ }  // namespace media_router
++
++#undef kLoggerComponent
+--- a/chrome/browser/media/router/providers/cast/cast_media_route_provider.cc
++++ b/chrome/browser/media/router/providers/cast/cast_media_route_provider.cc
+@@ -37,6 +37,8 @@
+ #include "net/base/url_util.h"
+ #include "url/origin.h"
+ 
++#define kLoggerComponent kLoggerComponent_CastMediaRouteProvider
++
+ namespace media_router {
+ 
+ namespace {
+@@ -353,3 +355,5 @@ void CastMediaRouteProvider::OnSinkQueryUpdated(
+ }
+ 
+ }  // namespace media_router
++
++#undef kLoggerComponent
+--- a/chrome/browser/media/router/providers/cast/mirroring_activity.cc
++++ b/chrome/browser/media/router/providers/cast/mirroring_activity.cc
+@@ -70,6 +70,8 @@ using mirroring::mojom::SessionError;
+ using mirroring::mojom::SessionParameters;
+ using mirroring::mojom::SessionType;
+ 
++#define kLoggerComponent kLoggerComponent_MirroringService
++
+ namespace media_router {
+ 
+ namespace {
+@@ -990,3 +992,5 @@ void MirroringActivity::OnMirroringResumed() {
+ }
+ 
+ }  // namespace media_router
++
++#undef kLoggerComponent
+--- a/chrome/browser/media/router/providers/dial/dial_media_route_provider.cc
++++ b/chrome/browser/media/router/providers/dial/dial_media_route_provider.cc
+@@ -25,6 +25,8 @@
+ #include "ui/base/l10n/l10n_util.h"
+ #include "url/origin.h"
+ 
++#define kLoggerComponent kLoggerComponent_DialMediaRouteProvider
++
+ namespace media_router {
+ 
+ namespace {
+@@ -704,3 +706,5 @@ DialMediaRouteProvider::MediaSinkQuery::MediaSinkQuery() = default;
+ DialMediaRouteProvider::MediaSinkQuery::~MediaSinkQuery() = default;
+ 
+ }  // namespace media_router
++
++#undef kLoggerComponent
+--- a/chrome/browser/media/webrtc/tab_desktop_media_list.cc
++++ b/chrome/browser/media/webrtc/tab_desktop_media_list.cc
+@@ -38,6 +38,8 @@ using content::BrowserThread;
+ using content::DesktopMediaID;
+ using content::WebContents;
+ 
++#define HandleCapturedBitmap HandleCapturedBitmap_TabDesktopMediaList
++
+ namespace {
+ 
+ // Update the list once per second.
+@@ -431,3 +433,5 @@ TabDesktopMediaList::RefreshCompleter::~RefreshCompleter() {
+     list_->CompleteRefreshAfterThumbnailProcessing();
+   }
+ }
++
++#undef HandleCapturedBitmap
+--- a/chrome/browser/new_tab_page/modules/file_suggestion/drive_service.cc
++++ b/chrome/browser/new_tab_page/modules/file_suggestion/drive_service.cc
+@@ -38,6 +38,9 @@
+ #include "services/network/public/cpp/resource_request.h"
+ #include "services/network/public/cpp/shared_url_loader_factory.h"
+ 
++#define kTrafficAnnotation kTrafficAnnotation_DriverService
++#define kMaxResponseSize   kMaxResponseSize_DriverService
++
+ namespace {
+ #if BUILDFLAG(IS_LINUX)
+ constexpr char kPlatform[] = "LINUX";
+@@ -418,3 +421,6 @@ void DriveService::ProcessParsedJson(std::optional<base::DictValue> dict) {
+   }
+   callbacks_.clear();
+ }
++
++#undef kTrafficAnnotation
++#undef kMaxResponseSize
+--- a/chrome/browser/new_tab_page/modules/v2/calendar/google_calendar_page_handler.cc
++++ b/chrome/browser/new_tab_page/modules/v2/calendar/google_calendar_page_handler.cc
+@@ -28,6 +28,9 @@
+ #include "google_apis/gaia/gaia_constants.h"
+ #include "mojo/public/cpp/bindings/callback_helpers.h"
+ 
++#define kTrafficAnnotation kTrafficAnnotation_GoogleCalendarPageHandler
++#define kMaxResponseSize   kMaxResponseSize_GoogleCalendarPageHandler
++
+ namespace {
+ 
+ constexpr net::NetworkTrafficAnnotationTag kTrafficAnnotation =
+@@ -221,3 +224,6 @@ void GoogleCalendarPageHandler::OnRequestComplete(
+   }
+   std::move(callback).Run(std::move(result));
+ }
++
++#undef kTrafficAnnotation
++#undef kMaxResponseSize
+--- a/chrome/browser/page_load_metrics/observers/gws_hp_page_load_metrics_observer.cc
++++ b/chrome/browser/page_load_metrics/observers/gws_hp_page_load_metrics_observer.cc
+@@ -142,3 +142,5 @@ std::string GWSHpPageLoadMetricsObserver::AddHistogramSuffix(
+ 
+   return histogram_name + suffix;
+ }
++
++#undef HISTOGRAM_PREFIX
+--- a/chrome/browser/page_load_metrics/observers/lcp_critical_path_predictor_page_load_metrics_observer.cc
++++ b/chrome/browser/page_load_metrics/observers/lcp_critical_path_predictor_page_load_metrics_observer.cc
+@@ -22,6 +22,8 @@
+ #include "net/base/url_util.h"
+ #include "third_party/blink/public/common/features.h"
+ 
++#define IsSameSite IsSameSite_LcpCriticalPathPredictorPageLoadMetricsObserver
++
+ namespace internal {
+ 
+ #define HISTOGRAM_PREFIX "PageLoad.Clients.LCPP."
+@@ -944,3 +946,6 @@ void LcpCriticalPathPredictorPageLoadMetricsObserver::
+                      : max_lcpp_histogram_buckets,
+       max_lcpp_histogram_buckets);
+ }
++
++#undef HISTOGRAM_PREFIX
++#undef IsSameSite
+--- a/chrome/browser/page_load_metrics/observers/top_chrome_webui_metrics_observer.cc
++++ b/chrome/browser/page_load_metrics/observers/top_chrome_webui_metrics_observer.cc
+@@ -15,6 +15,9 @@
+ #include "components/page_load_metrics/browser/page_load_metrics_util.h"
+ #include "content/public/common/url_constants.h"
+ 
++#define GetMetricName     GetMetricName_top_chrome_webui_metrics_observer
++#define GetBackgroundTime GetBackgroundTime_top_chrome_webui_metrics_observer
++
+ namespace {
+ 
+ std::string GetMetricName(const std::string& webui_name,
+@@ -99,3 +102,6 @@ void TopChromeWebUIMetricsObserver::RecordFirstContentfulPaint(
+   PAGE_LOAD_SHORT_HISTOGRAM(
+       GetMetricName(webui_name, "RequestToFirstContentfulPaint"), duration);
+ }
++
++#undef GetMetricName
++#undef GetBackgroundTime
+--- a/chrome/browser/password_manager/chrome_password_manager_client.cc
++++ b/chrome/browser/password_manager/chrome_password_manager_client.cc
+@@ -237,6 +237,8 @@ using password_manager::PasswordStoreBackendError;
+ using password_manager::metrics_util::PasswordType;
+ using sessions::SerializedNavigationEntry;
+ 
++#define Logger SavePasswordProgressLogger
++
+ // Shorten the name to spare line breaks. The code provides enough context
+ // already.
+ using Logger = autofill::SavePasswordProgressLogger;
+@@ -2391,3 +2393,5 @@ void ChromePasswordManagerClient::ResetErrorMessageDelegate() {
+ #endif
+ 
+ WEB_CONTENTS_USER_DATA_KEY_IMPL(ChromePasswordManagerClient);
++
++#undef Logger
+--- a/chrome/browser/password_manager/password_change/change_password_form_finder.cc
++++ b/chrome/browser/password_manager/password_change/change_password_form_finder.cc
+@@ -26,6 +26,9 @@
+ #include "components/password_manager/core/browser/password_manager_client.h"
+ #include "content/public/browser/web_contents.h"
+ 
++#define GetLoggerIfAvailable    GetLoggerIfAvailable_change_password_form_finder
++#define GetAIPageContentOptions GetAIPageContentOptions_change_password_form_finder
++
+ namespace {
+ 
+ using Logger = password_manager::BrowserSavePasswordProgressLogger;
+@@ -289,3 +292,6 @@ void ChangePasswordFormFinder::OnFormNotFound() {
+   CHECK(failure_callback_);
+   std::move(failure_callback_).Run(ErrorCase::kFormNotFound);
+ }
++
++#undef GetLoggerIfAvailable
++#undef GetAIPageContentOptions
+--- a/chrome/browser/password_manager/password_change/password_change_submission_verifier.cc
++++ b/chrome/browser/password_manager/password_change/password_change_submission_verifier.cc
+@@ -29,6 +29,8 @@
+ #include "services/metrics/public/cpp/ukm_source_id.h"
+ #include "third_party/abseil-cpp/absl/cleanup/cleanup.h"
+ 
++#define GetAIPageContentOptions GetAIPageContentOptions_PasswordChangeSubmissionVerifier
++
+ namespace {
+ 
+ using PasswordChangeOutcome = optimization_guide::proto ::
+@@ -249,3 +251,5 @@ void PasswordChangeSubmissionVerifier::OnExecutionResponseCallback(
+ 
+   std::move(callback_).Run(SubmissionVerificationResult::kFailure);
+ }
++
++#undef GetAIPageContentOptions
+--- a/chrome/browser/performance_manager/chrome_browser_main_extra_parts_performance_manager.cc
++++ b/chrome/browser/performance_manager/chrome_browser_main_extra_parts_performance_manager.cc
+@@ -97,6 +97,8 @@
+ #include "components/performance_manager/public/freezing/freezing.h"
+ #endif  // BUILDFLAG(IS_ANDROID)
+ 
++#define g_instance g_instance_chrome_browser_main_extra_parts_performance_manager
++
+ namespace {
+ 
+ ChromeBrowserMainExtraPartsPerformanceManager* g_instance = nullptr;
+@@ -546,3 +548,5 @@ void ChromeBrowserMainExtraPartsPerformanceManager::OnProfileWillBeDestroyed(
+         profile);
+   }
+ }
++
++#undef g_instance
+--- a/chrome/browser/performance_manager/metrics/metrics_provider_common.cc
++++ b/chrome/browser/performance_manager/metrics/metrics_provider_common.cc
+@@ -237,7 +237,7 @@ void MetricsProviderCommon::RecordA11yFlags() {
+ }
+ 
+ void MetricsProviderCommon::ProvideCurrentSessionData(
+-    metrics::ChromeUserMetricsExtension* /*uma_proto*/) {
++    ::metrics::ChromeUserMetricsExtension* /*uma_proto*/) {
+   RecordA11yFlags();
+ }
+ 
+--- a/chrome/browser/performance_manager/policies/background_tab_loading_policy.cc
++++ b/chrome/browser/performance_manager/policies/background_tab_loading_policy.cc
+@@ -39,6 +39,8 @@
+ #include "third_party/blink/public/common/permissions/permission_utils.h"
+ #include "url/gurl.h"
+ 
++#define kDescriberName kDescriberName_BackgroundTabLoadingPolicy
++
+ namespace performance_manager {
+ 
+ namespace policies {
+@@ -722,3 +724,5 @@ void BackgroundTabLoadingPolicy::UpdateHasRestoredTabsToLoad() {
+ }  // namespace policies
+ 
+ }  // namespace performance_manager
++
++#undef kDescriberName
+--- a/chrome/browser/performance_manager/policies/page_discarding_helper.cc
++++ b/chrome/browser/performance_manager/policies/page_discarding_helper.cc
+@@ -29,6 +29,8 @@
+ 
+ using performance_manager::mechanism::PageDiscarder;
+ 
++#define kDescriberName kDescriberName_PageDiscardingHelper
++
+ namespace performance_manager::policies {
+ namespace {
+ 
+@@ -375,3 +377,5 @@ base::DictValue PageDiscardingHelper::DescribePageNodeData(
+ }
+ 
+ }  // namespace performance_manager::policies
++
++#undef kDescriberName
+--- a/chrome/browser/performance_manager/policies/working_set_trimmer_policy.cc
++++ b/chrome/browser/performance_manager/policies/working_set_trimmer_policy.cc
+@@ -21,6 +21,8 @@
+ #include "chrome/browser/performance_manager/policies/working_set_trimmer_policy_chromeos.h"
+ #endif
+ 
++#define kDescriberName kDescriberName_WorkingSetTrimmerPolicy
++
+ namespace performance_manager {
+ namespace policies {
+ 
+@@ -131,3 +133,5 @@ WorkingSetTrimmerPolicy::CreatePolicyForPlatform() {
+ 
+ }  // namespace policies
+ }  // namespace performance_manager
++
++#undef kDescriberName
+--- a/chrome/browser/permissions/BUILD.gn
++++ b/chrome/browser/permissions/BUILD.gn
+@@ -63,6 +63,10 @@ jumbo_source_set("permissions") {
+     "quiet_notification_permission_ui_state.cc",
+     "quiet_notification_permission_ui_state.h",
+   ]
++  jumbo_excluded_sources = [
++    # FIXME: Too many conflicts, reference to 'PermissionUmaUtil' is ambiguous
++    "prediction_service/permissions_ai_ui_selector.cc",
++  ]
+ 
+   public_deps = [
+     "//chrome/browser/media/webrtc",
+--- a/chrome/browser/policy/cloud/extension_install_policy_invalidator.cc
++++ b/chrome/browser/policy/cloud/extension_install_policy_invalidator.cc
+@@ -15,6 +15,10 @@
+ #include "components/policy/core/common/cloud/policy_invalidation_util.h"
+ #include "components/policy/policy_constants.h"
+ 
++#define kDevicePolicyInvalidatorTypeName kDevicePolicyInvalidatorTypeName_extension_install_policy_invalidator
++#define kBrowserPolicyInvalidatorTypeName kBrowserPolicyInvalidatorTypeName_extension_install_policy_invalidator
++#define kUserPolicyInvalidatorTypeName kUserPolicyInvalidatorTypeName_extension_install_policy_invalidator
++
+ namespace policy {
+ 
+ namespace {
+@@ -105,3 +109,7 @@ ExtensionInstallPolicyInvalidator::~ExtensionInstallPolicyInvalidator() =
+     default;
+ 
+ }  // namespace policy
++
++#undef kDevicePolicyInvalidatorTypeName
++#undef kBrowserPolicyInvalidatorTypeName
++#undef kUserPolicyInvalidatorTypeName
+--- a/chrome/browser/policy/cloud/user_cloud_policy_invalidator.cc
++++ b/chrome/browser/policy/cloud/user_cloud_policy_invalidator.cc
+@@ -19,6 +19,8 @@
+ #include "components/policy/core/common/features.h"
+ #include "extensions/buildflags/buildflags.h"
+ 
++#define GetInvalidationProvider GetInvalidationProvider_UserCloudPolicyInvalidator
++
+ namespace {
+ 
+ invalidation::ProfileInvalidationProvider* GetInvalidationProvider(
+@@ -106,3 +108,5 @@ void UserCloudPolicyInvalidator::OnProfileInitializationComplete(
+ }
+ 
+ }  // namespace policy
++
++#undef GetInvalidationProvider
+--- a/chrome/browser/policy/cloud/user_fm_registration_token_uploader.cc
++++ b/chrome/browser/policy/cloud/user_fm_registration_token_uploader.cc
+@@ -24,6 +24,8 @@
+ #include "chrome/browser/ash/cert_provisioning/cert_provisioning_common.h"
+ #endif
+ 
++#define GetInvalidationProvider GetInvalidationProvider_UserFmRegistrationTokenUploader
++
+ namespace {
+ 
+ // Returns a set of all project numbers that will be used by user.
+@@ -91,3 +93,5 @@ void UserFmRegistrationTokenUploader::OnProfileInitializationComplete(
+ }
+ 
+ }  // namespace policy
++
++#undef GetInvalidationProvider
+--- a/chrome/browser/predictors/lcp_critical_path_predictor/lcp_critical_path_predictor_util.cc
++++ b/chrome/browser/predictors/lcp_critical_path_predictor/lcp_critical_path_predictor_util.cc
+@@ -23,6 +23,8 @@
+ #include "third_party/blink/public/common/features.h"
+ #include "url/origin.h"
+ 
++#define IsSameSite IsSameSite_Util
++
+ namespace predictors {
+ 
+ namespace {
+@@ -1602,3 +1604,5 @@ void LcppDataMap::GetPreconnectAndPrefetchRequest(
+ }
+ 
+ }  // namespace predictors
++
++#undef IsSameSite
+--- a/chrome/browser/predictors/lcp_critical_path_predictor/prewarm_http_disk_cache_manager.cc
++++ b/chrome/browser/predictors/lcp_critical_path_predictor/prewarm_http_disk_cache_manager.cc
+@@ -19,6 +19,8 @@
+ #include "third_party/blink/public/common/features.h"
+ #include "third_party/perfetto/include/perfetto/tracing/track_event_args.h"
+ 
++#define IsSameSite IsSameSite_PrewarmHttpDiskCacheManager
++
+ namespace predictors {
+ 
+ namespace {
+@@ -313,3 +315,5 @@ void PrewarmHttpDiskCacheManager::DoComplete() {
+ }
+ 
+ }  // namespace predictors
++
++#undef IsSameSite
+--- a/chrome/browser/preloading/bookmarkbar_preload/bookmarkbar_preload_pipeline.cc
++++ b/chrome/browser/preloading/bookmarkbar_preload/bookmarkbar_preload_pipeline.cc
+@@ -22,6 +22,8 @@
+ #include "third_party/blink/public/mojom/loader/referrer.mojom.h"
+ #include "ui/base/page_transition_types.h"
+ 
++#define IsSearchUrl IsSearchUrl_BookmarkBarPreloadPipeline
++
+ namespace {
+ 
+ constexpr char kHistogramPrerenderBookmarkBarIsPrerenderingSrpUrl[] =
+@@ -178,3 +180,5 @@ void BookmarkBarPreloadPipeline::
+   prefetch_handle_->SetOnPrefetchCompletedOrFailedCallback(
+       std::move(on_prefetch_completed_or_failed));
+ }
++
++#undef IsSearchUrl
+--- a/chrome/browser/preloading/prefetch/search_prefetch/search_prefetch_service_factory.cc
++++ b/chrome/browser/preloading/prefetch/search_prefetch/search_prefetch_service_factory.cc
+@@ -12,6 +12,8 @@
+ #include "chrome/browser/profiles/profile_selections.h"
+ #include "content/public/browser/browser_context.h"
+ 
++#define GetProfileSelections GetProfileSelections_SearchPrefetchServiceFactory
++
+ namespace {
+ ProfileSelections GetProfileSelections() {
+   // Note SearchPrefetchService partially supports Incognito profile. For now,
+@@ -61,3 +63,5 @@ SearchPrefetchServiceFactory::BuildServiceInstanceForBrowserContext(
+   Profile* profile = Profile::FromBrowserContext(context);
+   return std::make_unique<SearchPrefetchService>(profile);
+ }
++
++#undef GetProfileSelections
+--- a/chrome/browser/push_messaging/push_messaging_unsubscribed_entry.cc
++++ b/chrome/browser/push_messaging/push_messaging_unsubscribed_entry.cc
+@@ -20,6 +20,9 @@
+ #include "components/prefs/pref_service.h"
+ #include "components/prefs/scoped_user_pref_update.h"
+ 
++#define kPrefValueSeparator kPrefValueSeparator_PushMessagingUnsubscribedEntry
++#define MakePrefValue       MakePrefValue_PushMessagingUnsubscribedEntry
++
+ namespace {
+ 
+ // Ok to use '#' as separator since only the origin of the url is used.
+@@ -133,3 +136,6 @@ void PushMessagingUnsubscribedEntry::DCheckValid() const {
+            base::NotFatalUntil::M162);
+ #endif  // DCHECK_IS_ON()
+ }
++
++#undef kPrefValueSeparator
++#undef MakePrefValue
+--- a/chrome/browser/safe_browsing/extension_telemetry/cookies_get_signal_processor.cc
++++ b/chrome/browser/safe_browsing/extension_telemetry/cookies_get_signal_processor.cc
+@@ -8,6 +8,8 @@
+ #include "chrome/browser/safe_browsing/extension_telemetry/cookies_get_signal.h"
+ #include "components/safe_browsing/core/common/proto/csd.pb.h"
+ 
++#define kMaxArgSets kMaxArgSets_CookiesGetSignalProcessor
++
+ namespace safe_browsing {
+ 
+ namespace {
+@@ -110,3 +112,5 @@ void CookiesGetSignalProcessor::SetMaxArgSetsForTest(size_t max_arg_sets) {
+ }
+ 
+ }  // namespace safe_browsing
++
++#undef kMaxArgSets
+--- a/chrome/browser/safe_browsing/extension_telemetry/script_injection_signal_processor.cc
++++ b/chrome/browser/safe_browsing/extension_telemetry/script_injection_signal_processor.cc
+@@ -7,6 +7,8 @@
+ #include "base/check.h"
+ #include "chrome/browser/safe_browsing/extension_telemetry/script_injection_signal.h"
+ 
++#define kMaxAggregatedSignals kMaxAggregatedSignals_script_injection_signal_processor
++
+ namespace safe_browsing {
+ 
+ namespace {
+@@ -99,3 +101,5 @@ void ScriptInjectionSignalProcessor::SetMaxAggregatedSignalsForTest(
+ }
+ 
+ }  // namespace safe_browsing
++
++#undef kMaxAggregatedSignals
+--- a/chrome/browser/save_to_drive/multipart_drive_uploader.cc
++++ b/chrome/browser/save_to_drive/multipart_drive_uploader.cc
+@@ -25,6 +25,10 @@
+ #include "net/http/http_status_code.h"
+ #include "url/gurl.h"
+ 
++#define kMetadataContentType kMetadataContentType_multipart_drive_uploader
++#define kDriveUploadUrl      kDriveUploadUrl_multipart_drive_uploader
++#define kDataContentType     kDataContentType_multipart_drive_uploader
++
+ namespace save_to_drive {
+ namespace {
+ 
+@@ -130,3 +134,7 @@ void MultipartDriveUploader::HandleUploadResponse(
+ }
+ 
+ }  // namespace save_to_drive
++
++#undef kMetadataContentType
++#undef kDriveUploadUrl
++#undef kDataContentType
+--- a/chrome/browser/share/share_history.cc
++++ b/chrome/browser/share/share_history.cc
+@@ -26,6 +26,8 @@
+ #include "chrome/browser/share/jni_headers/ShareHistoryBridge_jni.h"
+ #endif
+ 
++#define MakeDefaultDbForProfile MakeDefaultDbForProfile_share_history
++
+ namespace sharing {
+ 
+ namespace {
+@@ -264,3 +266,5 @@ static void JNI_ShareHistoryBridge_Clear(Profile* profile) {
+ #if BUILDFLAG(IS_ANDROID)
+ DEFINE_JNI(ShareHistoryBridge)
+ #endif
++
++#undef MakeDefaultDbForProfile
+--- a/chrome/browser/sharing/sharing_message_bridge_factory.cc
++++ b/chrome/browser/sharing/sharing_message_bridge_factory.cc
+@@ -10,6 +10,8 @@
+ #include "components/sync/base/report_unrecoverable_error.h"
+ #include "components/sync/model/client_tag_based_data_type_processor.h"
+ 
++#define kServiceName kServiceName_SharingMessageBridge
++
+ namespace {
+ constexpr char kServiceName[] = "SharingMessageBridge";
+ }  // namespace
+@@ -53,3 +55,5 @@ SharingMessageBridgeFactory::BuildServiceInstanceForBrowserContext(
+   return std::make_unique<SharingMessageBridgeImpl>(
+       std::move(change_processor));
+ }
++
++#undef kServiceName
+--- a/chrome/browser/sharing/sharing_service_factory.cc
++++ b/chrome/browser/sharing/sharing_service_factory.cc
+@@ -52,6 +52,8 @@
+ #include "content/public/browser/sms_fetcher.h"
+ #include "content/public/browser/storage_partition.h"
+ 
++#define kServiceName kServiceName_SharingService
++
+ namespace {
+ constexpr char kServiceName[] = "SharingService";
+ 
+@@ -185,3 +187,5 @@ SharingServiceFactory::BuildServiceInstanceForBrowserContext(
+ bool SharingServiceFactory::ServiceIsNULLWhileTesting() const {
+   return true;
+ }
++
++#undef kServiceName
+--- a/chrome/browser/signin/bound_session_credentials/bound_session_refresh_cookie_debug_report_fetcher.cc
++++ b/chrome/browser/signin/bound_session_credentials/bound_session_refresh_cookie_debug_report_fetcher.cc
+@@ -23,6 +23,8 @@
+ #include "url/gurl.h"
+ #include "url/origin.h"
+ 
++#define UpdateDebugInfoAndSerializeToHeader UpdateDebugInfoAndSerializeToHeader_Debug
++
+ namespace {
+ std::string UpdateDebugInfoAndSerializeToHeader(
+     bound_session_credentials::RotationDebugInfo& debug_info) {
+@@ -123,3 +125,5 @@ void BoundSessionRefreshCookieDebugReportFetcher::OnURLLoaderComplete(
+       headers ? headers->response_code() : net_error);
+   std::move(callback_).Run(Result::kSuccess);
+ }
++
++#undef UpdateDebugInfoAndSerializeToHeader
+--- a/chrome/browser/signin/bound_session_credentials/bound_session_refresh_cookie_fetcher_impl.cc
++++ b/chrome/browser/signin/bound_session_credentials/bound_session_refresh_cookie_fetcher_impl.cc
+@@ -38,6 +38,9 @@
+ #include "services/network/public/mojom/cookie_access_observer.mojom.h"
+ #include "services/network/public/mojom/url_response_head.mojom.h"
+ 
++#define UpdateDebugInfoAndSerializeToHeader UpdateDebugInfoAndSerializeToHeader_Impl
++#define kChallengeItemKey                   kChallengeItemKey_Impl
++
+ namespace {
+ constexpr char kChallengeItemKey[] = "challenge";
+ constexpr char kSessionIdItemKey[] = "session_id";
+@@ -515,3 +518,6 @@ void BoundSessionRefreshCookieFetcherImpl::Clone(
+     mojo::PendingReceiver<network::mojom::CookieAccessObserver> observer) {
+   cookie_observers_.Add(this, std::move(observer));
+ }
++
++#undef UpdateDebugInfoAndSerializeToHeader
++#undef kChallengeItemKey
+--- a/chrome/browser/signin/bound_session_credentials/bound_session_registration_fetcher_param.cc
++++ b/chrome/browser/signin/bound_session_credentials/bound_session_registration_fetcher_param.cc
+@@ -13,6 +13,8 @@
+ #include "net/http/structured_headers.h"
+ #include "url/gurl.h"
+ 
++#define kChallengeItemKey kChallengeItemKey_Param
++
+ namespace {
+ constexpr char kRegistrationListHeaderName[] =
+     "Sec-Session-Google-Registration-List";
+@@ -141,3 +143,5 @@ BoundSessionRegistrationFetcherParam::MaybeCreateFromListHeader(
+ 
+   return params;
+ }
++
++#undef kChallengeItemKey
+--- a/chrome/browser/signin/bound_session_credentials/unexportable_key_obsolete_profile_garbage_collector.cc
++++ b/chrome/browser/signin/bound_session_credentials/unexportable_key_obsolete_profile_garbage_collector.cc
+@@ -32,6 +32,8 @@
+ #include "components/unexportable_keys/features.h"
+ #include "components/unexportable_keys/unexportable_key_service.h"
+ 
++#define kGarbageCollectionDelay kGarbageCollectionDelay_UnexportableKeyObsoleteProfileGarbageCollector
++
+ namespace unexportable_keys {
+ 
+ namespace {
+@@ -158,3 +160,5 @@ void UnexportableKeyObsoleteProfileGarbageCollector::
+ }
+ 
+ }  // namespace unexportable_keys
++
++#undef kGarbageCollectionDelay
+--- a/chrome/browser/support_tool/system_log_source_data_collector_adaptor.cc
++++ b/chrome/browser/support_tool/system_log_source_data_collector_adaptor.cc
+@@ -33,7 +33,7 @@ namespace {
+ // the pair of `system_logs_response` and the detected PII map.
+ // Takes the ownership of `system_logs_response` and returns it back in the
+ // returned pair.
+-std::pair<std::unique_ptr<system_logs::SystemLogsResponse>, PIIMap> DetectPII(
++std::pair<std::unique_ptr<system_logs::SystemLogsResponse>, PIIMap> DetectPII_OnceHandler(
+     std::unique_ptr<system_logs::SystemLogsResponse> system_logs_response,
+     scoped_refptr<redaction::RedactionToolContainer> redaction_tool_container) {
+   CHECK(system_logs_response, base::NotFatalUntil::M163);
+@@ -126,7 +126,7 @@ void SystemLogSourceDataCollectorAdaptor::OnDataFetched(
+   system_logs_response_ = std::move(system_logs_response);
+   task_runner_for_redaction_tool->PostTaskAndReplyWithResult(
+       FROM_HERE,
+-      base::BindOnce(&DetectPII, std::move(system_logs_response_),
++      base::BindOnce(&DetectPII_OnceHandler, std::move(system_logs_response_),
+                      redaction_tool_container),
+       base::BindOnce(&SystemLogSourceDataCollectorAdaptor::OnPIIDetected,
+                      weak_ptr_factory_.GetWeakPtr(),
+--- a/chrome/browser/ui/BUILD.gn
++++ b/chrome/browser/ui/BUILD.gn
+@@ -1276,6 +1276,7 @@ jumbo_source_set("crypto_module_password_dialog") {
+     "//base",
+     "//ui/gfx",
+   ]
++  jumbo_excluded_sources = []
+ 
+   if (use_nss_certs) {
+     public += [ "crypto_module_delegate_nss.h" ]
+@@ -1564,6 +1565,8 @@ jumbo_source_set("url_identity") {
+ }
+ 
+ jumbo_source_set("ui_features") {
++  # Conflicts with //components/eye_dropper:eye_dropper
++  never_build_jumbo = true
+   sources = [
+     "ui_features.cc",
+     "ui_features.h",
+--- a/chrome/browser/ui/exclusive_access/keyboard_lock_controller.cc
++++ b/chrome/browser/ui/exclusive_access/keyboard_lock_controller.cc
+@@ -22,6 +22,9 @@
+ using base::TimeTicks;
+ using content::WebContents;
+ 
++#define kHoldEscapeTime             kHoldEscapeTime_keyboard_lock_controller
++#define IsUnmodifiedEscKeyDownEvent IsUnmodifiedEscKeyDownEvent_keyboard_lock_controller
++
+ namespace {
+ 
+ // Amount of time the user must hold ESC to exit full screen.
+@@ -293,3 +296,6 @@ void KeyboardLockController::NotifyLockRequestResult() {
+     std::move(lock_state_callback_for_test_).Run();
+   }
+ }
++
++#undef kHoldEscapeTime
++#undef IsUnmodifiedEscKeyDownEvent
+--- a/chrome/browser/ui/global_media_controls/presentation_request_notification_item.cc
++++ b/chrome/browser/ui/global_media_controls/presentation_request_notification_item.cc
+@@ -16,6 +16,8 @@
+ #include "services/media_session/public/cpp/media_metadata.h"
+ #include "ui/gfx/image/image_skia.h"
+ 
++#define GetWebContentsFromPresentationRequest GetWebContentsFromPresentationRequest_Item
++
+ namespace {
+ 
+ content::MediaSession* g_media_session_for_test = nullptr;
+@@ -235,3 +237,5 @@ bool PresentationRequestNotificationItem::ShouldShowMediaSessionMetadata()
+   return routed_frame->GetLastCommittedOrigin().IsSameOriginWith(
+       request_.frame_origin);
+ }
++
++#undef GetWebContentsFromPresentationRequest
+--- a/chrome/browser/ui/lens/BUILD.gn
++++ b/chrome/browser/ui/lens/BUILD.gn
+@@ -44,6 +44,10 @@ jumbo_source_set("backend_logic_impl") {
+     "page_content_type_conversions.cc",
+     "page_content_type_conversions.h",
+   ]
++  jumbo_excluded_sources = [
++    # reference to overloaded function could not be resolved; did you mean to call it?
++    "lens_overlay_query_controller.cc",
++  ]
+   public_deps = [
+     ":backend_logic_public",
+     "//base",
+--- a/chrome/browser/ui/lens/lens_media_link_handler.cc
++++ b/chrome/browser/ui/lens/lens_media_link_handler.cc
+@@ -8,6 +8,8 @@
+ #include "content/public/browser/media_session.h"
+ #include "content/public/browser/web_contents.h"
+ 
++#define kYoutubeHost kYoutubeHost_LensMediaLinkHandler
++
+ namespace lens {
+ 
+ namespace {
+@@ -61,3 +63,5 @@ content::MediaSession* LensMediaLinkHandler::GetMediaSessionIfExists() {
+ }
+ 
+ }  // namespace lens
++
++#undef kYoutubeHost
+--- a/chrome/browser/ui/lens/lens_overlay_gen204_controller.cc
++++ b/chrome/browser/ui/lens/lens_overlay_gen204_controller.cc
+@@ -28,6 +28,10 @@
+ #include "services/network/public/cpp/shared_url_loader_factory.h"
+ #include "third_party/lens_server_proto/lens_overlay_request_id.pb.h"
+ 
++#define kMaxDownloadBytes     kMaxDownloadBytes_Gen204
++#define kTrafficAnnotationTag kTrafficAnnotationTag_Gen204
++#define kGen204IdentifierQueryParameter kGen204IdentifierQueryParameter_Gen204
++
+ namespace lens {
+ 
+ namespace {
+@@ -331,3 +335,7 @@ void LensOverlayGen204Controller::OnGen204NetworkResponse(
+ }
+ 
+ }  // namespace lens
++
++#undef kMaxDownloadBytes
++#undef kTrafficAnnotationTag
++#undef kGen204IdentifierQueryParameter
+--- a/chrome/browser/ui/lens/lens_overlay_languages_controller.cc
++++ b/chrome/browser/ui/lens/lens_overlay_languages_controller.cc
+@@ -23,6 +23,8 @@
+ #include "services/network/public/cpp/simple_url_loader.h"
+ #include "ui/base/l10n/l10n_util.h"
+ 
++#define kTrafficAnnotationTag kTrafficAnnotationTag_LensOverlayLanguagesController
++
+ namespace lens {
+ 
+ namespace {
+@@ -175,3 +177,5 @@ LensOverlayLanguagesController::InitializeURLLoader() {
+ }
+ 
+ }  // namespace lens
++
++#undef kTrafficAnnotationTag
+--- a/chrome/browser/ui/lens/lens_overlay_url_builder.cc
++++ b/chrome/browser/ui/lens/lens_overlay_url_builder.cc
+@@ -34,6 +34,8 @@
+ #include "third_party/zlib/google/compression_utils.h"
+ #include "url/gurl.h"
+ 
++#define kVisualInputTypeQueryParameterKey kVisualInputTypeQueryParameterKey_URLBuilder
++
+ namespace lens {
+ namespace {
+ 
+@@ -559,3 +561,5 @@ std::optional<std::string> ExtractVideoNameIfExists(const GURL& url) {
+ }
+ 
+ }  // namespace lens
++
++#undef kVisualInputTypeQueryParameterKey
+--- a/chrome/browser/ui/lens/lens_query_flow_router.cc
++++ b/chrome/browser/ui/lens/lens_query_flow_router.cc
+@@ -50,6 +50,8 @@
+ #include "third_party/lens_server_proto/lens_overlay_server.pb.h"
+ #include "third_party/omnibox_proto/chrome_aim_entry_point.pb.h"
+ 
++#define IsVisualSelectionType IsVisualSelectionType_LensQueryFlowRouter
++
+ namespace {
+ bool IsVisualSelectionType(lens::LensOverlaySelectionType selection_type) {
+   return selection_type == lens::REGION_SEARCH ||
+@@ -1329,3 +1331,5 @@ Profile* LensQueryFlowRouter::profile() const {
+ }
+ 
+ }  // namespace lens
++
++#undef IsVisualSelectionType
+--- a/chrome/browser/ui/lens/lens_search_contextualization_controller.cc
++++ b/chrome/browser/ui/lens/lens_search_contextualization_controller.cc
+@@ -37,6 +37,8 @@
+ #include "pdf/mojom/pdf.mojom.h"
+ #endif  // BUILDFLAG(ENABLE_PDF)
+ 
++#define kByteChangeTolerancePercent kByteChangeTolerancePercent_Controller
++
+ namespace {
+ 
+ // The amount of change in bytes that is considered a significant change and
+@@ -1296,3 +1298,5 @@ bool LensSearchContextualizationController::IsProtectedPageFeatureEnabled() {
+ }
+ 
+ }  // namespace lens
++
++#undef kByteChangeTolerancePercent
+--- a/chrome/browser/ui/safety_hub/unused_site_permissions_manager.cc
++++ b/chrome/browser/ui/safety_hub/unused_site_permissions_manager.cc
+@@ -54,6 +54,10 @@ constexpr base::TimeDelta kRevocationThresholdNoDelayForTesting = base::Days(0);
+ constexpr base::TimeDelta kRevocationThresholdWithDelayForTesting =
+     base::Minutes(5);
+ 
++#define IsWebsiteSetting             IsWebsiteSetting_UnunsedSitePermissionsManager
++#define IsContentSetting             IsContentSetting_UnunsedSitePermissionsManager
++#define IsChooserPermissionSupported IsChooserPermissionSupported_UnunsedSitePermissionsManager
++
+ namespace {
+ namespace permissions_features = ::permissions;
+ 
+@@ -789,3 +793,7 @@ void UnusedSitePermissionsManager::MaybePerformLastVisitedBackfill(
+       "ListCountOnCompletion",
+       untimestamped_permissions_.size());
+ }
++
++#undef IsWebsiteSetting
++#undef IsContentSetting
++#undef IsChooserPermissionSupported
+--- a/chrome/browser/ui/tabs/saved_tab_groups/tab_group_sync_delegate_desktop.cc
++++ b/chrome/browser/ui/tabs/saved_tab_groups/tab_group_sync_delegate_desktop.cc
+@@ -29,6 +29,9 @@
+ #include "ui/base/mojom/window_open_disposition.mojom-shared.h"
+ #include "ui/gfx/range/range.h"
+ 
++#define ScopedLocalObservationPauserImpl ScopedLocalObservationPauserImpl_TabGroupSyncDelegateDesktop
++#define kDelayBeforeMetricsLogged        kDelayBeforeMetricsLogged_TabGroupSyncDelegateDesktop
++
+ namespace tab_groups {
+ namespace {
+ 
+@@ -437,3 +440,6 @@ void TabGroupSyncDelegateDesktop::RecordHourlyMetrics() {
+ }
+ 
+ }  // namespace tab_groups
++
++#undef ScopedLocalObservationPauserImpl
++#undef kDelayBeforeMetricsLogged
+--- a/chrome/browser/ui/views/autofill/save_address_profile_view.cc
++++ b/chrome/browser/ui/views/autofill/save_address_profile_view.cc
+@@ -42,6 +42,8 @@
+ #include "ui/views/style/typography_provider.h"
+ #include "ui/views/view_class_properties.h"
+ 
++#define kIconSize kIconSize_SaveAddressProfileView
++
+ namespace autofill {
+ 
+ namespace {
+@@ -320,3 +322,5 @@ DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(SaveAddressProfileView,
+                                       kEditButtonViewId);
+ 
+ }  // namespace autofill
++
++#undef kIconSize
+--- a/chrome/browser/ui/views/autofill/update_address_profile_view.cc
++++ b/chrome/browser/ui/views/autofill/update_address_profile_view.cc
+@@ -30,6 +30,8 @@
+ #include "ui/views/metadata/view_factory.h"
+ #include "ui/views/style/typography.h"
+ 
++#define kIconSize kIconSize_UpdateAddressProfileView
++
+ namespace autofill {
+ 
+ namespace {
+@@ -330,3 +332,5 @@ DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(UpdateAddressProfileView,
+                                       kEditButtonViewId);
+ 
+ }  // namespace autofill
++
++#undef kIconSize
+--- a/chrome/browser/ui/views/bookmarks/saved_tab_groups/saved_tab_group_everything_menu.cc
++++ b/chrome/browser/ui/views/bookmarks/saved_tab_groups/saved_tab_group_everything_menu.cc
+@@ -31,6 +31,8 @@
+ #include "ui/views/controls/menu/menu_model_adapter.h"
+ #include "ui/views/widget/widget.h"
+ 
++#define kUIUpdateIconSize kUIUpdateIconSize_SavedTabGroupEverythingMenu
++
+ namespace {
+ constexpr int kUIUpdateIconSize = 16;
+ 
+@@ -439,3 +441,5 @@ void STGEverythingMenu::OnMenuClosed(views::MenuItemView* menu) {
+ STGEverythingMenu::~STGEverythingMenu() = default;
+ 
+ }  // namespace tab_groups
++
++#undef kUIUpdateIconSize
+--- a/chrome/browser/ui/views/bookmarks/saved_tab_groups/saved_tab_group_overflow_button.cc
++++ b/chrome/browser/ui/views/bookmarks/saved_tab_groups/saved_tab_group_overflow_button.cc
+@@ -22,6 +22,8 @@
+ #include "ui/views/controls/button/menu_button.h"
+ #include "ui/views/view_class_properties.h"
+ 
++#define kUIUpdateIconSize kUIUpdateIconSize_SavedTabGroupOverflowButton
++
+ namespace {
+ static constexpr int kUIUpdateIconSize = 20;
+ }  // namespace
+@@ -68,3 +70,5 @@ BEGIN_METADATA(SavedTabGroupOverflowButton)
+ END_METADATA
+ 
+ }  // namespace tab_groups
++
++#undef kUIUpdateIconSize
+--- a/chrome/browser/ui/views/commerce/price_tracking_bubble_dialog_view.cc
++++ b/chrome/browser/ui/views/commerce/price_tracking_bubble_dialog_view.cc
+@@ -26,6 +26,8 @@
+ #include "ui/views/view_tracker.h"
+ #include "ui/views/view_utils.h"
+ 
++#define CreateBodyLabel CreateBodyLabel_PriceTrackingBubbleDialogView
++
+ namespace {
+ 
+ std::unique_ptr<views::StyledLabel> CreateBodyLabel(std::u16string& body_text) {
+@@ -252,3 +254,5 @@ PriceTrackingBubbleDialogView* PriceTrackingBubbleCoordinator::GetBubble()
+ bool PriceTrackingBubbleCoordinator::IsShowing() {
+   return tracker_.view() != nullptr;
+ }
++
++#undef CreateBodyLabel
+--- a/chrome/browser/ui/views/commerce/price_tracking_email_dialog_view.cc
++++ b/chrome/browser/ui/views/commerce/price_tracking_email_dialog_view.cc
+@@ -39,6 +39,8 @@
+ 
+ DEFINE_ELEMENT_IDENTIFIER_VALUE(kPriceTrackingEmailConsentDialogId);
+ 
++#define CreateBodyLabel CreateBodyLabel_PriceTrackingEmailDialogView
++
+ namespace {
+ 
+ // The margin separating the two paragraphs in this dialog.
+@@ -240,3 +242,5 @@ PriceTrackingEmailDialogView* PriceTrackingEmailDialogCoordinator::GetBubble()
+ bool PriceTrackingEmailDialogCoordinator::IsShowing() {
+   return tracker_.view() != nullptr;
+ }
++
++#undef CreateBodyLabel
+--- a/chrome/browser/ui/views/controls/rich_controls_container_view.cc
++++ b/chrome/browser/ui/views/controls/rich_controls_container_view.cc
+@@ -19,6 +19,8 @@
+ #include "ui/views/style/typography.h"
+ #include "ui/views/widget/widget.h"
+ 
++#define CreateLabelWrapper CreateLabelWrapper_RichControlsContainerView
++
+ namespace {
+ 
+ using Util = ::content_settings::CookieControlsUtil;
+@@ -177,3 +179,5 @@ int RichControlsContainerView::GetMinBubbleWidth() const {
+ 
+ BEGIN_METADATA(RichControlsContainerView)
+ END_METADATA
++
++#undef CreateLabelWrapper
+--- a/chrome/browser/ui/views/desktop_capture/desktop_media_list_controller.cc
++++ b/chrome/browser/ui/views/desktop_capture/desktop_media_list_controller.cc
+@@ -18,6 +18,8 @@
+ #include "content/public/browser/browser_thread.h"
+ #include "ui/base/metadata/metadata_impl_macros.h"
+ 
++#define ShouldAutoAcceptThisTabCapture ShouldAutoAcceptThisTabCapture_DesktopMediaListController
++
+ namespace {
+ 
+ bool ShouldAutoAcceptThisTabCapture() {
+@@ -394,3 +396,5 @@ bool DesktopMediaListController::ShouldAutoReject(
+   }
+   return auto_reject_capture_;
+ }
++
++#undef ShouldAutoAcceptThisTabCapture
+--- a/chrome/browser/ui/views/desktop_capture/desktop_media_picker_views.cc
++++ b/chrome/browser/ui/views/desktop_capture/desktop_media_picker_views.cc
+@@ -102,6 +102,8 @@ const DesktopMediaSourceViewStyle& GetSingleScreenStyle() {
+   return style;
+ }
+ 
++#define RecordUmaCancellation          RecordUmaCancellation_DesktopMediaPickerViews
++
+ namespace {
+ 
+ // These values are persisted to logs. Entries should not be renumbered and
+@@ -1575,3 +1577,5 @@ std::unique_ptr<DesktopMediaPicker> DesktopMediaPicker::Create(
+     return std::make_unique<DesktopMediaPickerImpl>();
+   }
+ }
++
++#undef RecordUmaCancellation
+--- a/chrome/browser/ui/views/desktop_capture/share_this_tab_dialog_views.cc
++++ b/chrome/browser/ui/views/desktop_capture/share_this_tab_dialog_views.cc
+@@ -52,6 +52,9 @@
+ #include "ui/aura/window_tree_host.h"
+ #endif
+ 
++#define RecordUmaCancellation          RecordUmaCancellation_ShareThisTabDialogView
++#define ShouldAutoAcceptThisTabCapture ShouldAutoAcceptThisTabCapture_ShareThisTabDialogView
++
+ namespace {
+ 
+ using ::blink::mojom::MediaStreamRequestResult;
+@@ -494,3 +497,6 @@ void ShareThisTabMediaPicker::NotifyDialogResult(
+   content::GetUIThreadTaskRunner({})->PostTask(
+       FROM_HERE, base::BindOnce(std::move(callback_), result));
+ }
++
++#undef RecordUmaCancellation
++#undef ShouldAutoAcceptThisTabCapture
+--- a/chrome/browser/ui/views/download/bubble/download_bubble_security_view.cc
++++ b/chrome/browser/ui/views/download/bubble/download_bubble_security_view.cc
+@@ -37,6 +37,9 @@
+ #include "ui/views/view_class_properties.h"
+ #include "ui/views/window/dialog_client_view.h"
+ 
++#define kProgressBarHeight kProgressBarHeight_SecurityView
++#define kNumColumns        kNumColumns_SecurityView
++
+ namespace {
+ using offline_items_collection::ContentId;
+ 
+@@ -796,5 +799,8 @@ void DownloadBubbleSecurityView::OnContentIdChanged() {
+   did_log_action_ = false;
+ }
+ 
++#undef kProgressBarHeight
++#undef kNumColumns
++
+ BEGIN_METADATA(DownloadBubbleSecurityView)
+ END_METADATA
+--- a/chrome/browser/ui/views/frame/contents_container_view.cc
++++ b/chrome/browser/ui/views/frame/contents_container_view.cc
+@@ -53,6 +53,8 @@
+ #include "ui/views/widget/native_widget_aura.h"
+ #endif
+ 
++#define kContentOutlineThickness kContentOutlineThickness_ContentsContainerView
++
+ namespace {
+ constexpr int kSplitViewContentPadding = 4;
+ constexpr int kNewTabFooterSeparatorHeight = 1;
+@@ -683,3 +685,5 @@ views::ProposedLayout ContentsContainerView::CalculateProposedLayout(
+ 
+ BEGIN_METADATA(ContentsContainerView)
+ END_METADATA
++
++#undef kContentOutlineThickness
+--- a/chrome/browser/ui/views/frame/multi_contents_drop_target_view.cc
++++ b/chrome/browser/ui/views/frame/multi_contents_drop_target_view.cc
+@@ -31,6 +31,8 @@
+ #include "ui/views/view_class_properties.h"
+ #include "ui/views/view_utils.h"
+ 
++#define kIconSize kIconSize_MultiContentsDropTargetView
++
+ namespace {
+ 
+ constexpr float kInnerCornerRadius = 6;
+@@ -311,3 +313,5 @@ views::View::DropCallback MultiContentsDropTargetView::GetDropCallback(
+ 
+ BEGIN_METADATA(MultiContentsDropTargetView)
+ END_METADATA
++
++#undef kIconSize
+--- a/chrome/browser/ui/views/frame/tab_modal_dialog_host.cc
++++ b/chrome/browser/ui/views/frame/tab_modal_dialog_host.cc
+@@ -23,6 +23,8 @@
+ #include "ui/views/view.h"
+ #include "ui/views/widget/widget.h"
+ 
++#define kConstrainedWindowOverlap kConstrainedWindowOverlap_TabModelDialogHost
++
+ namespace {
+ // The number of pixels the constrained window should overlap the bottom
+ // of the omnibox.
+@@ -168,3 +170,5 @@ bool TabModalDialogHost::IsBottomTabInSplit() {
+          contents_container_view_ ==
+              multi_contents_view->contents_container_views().back();
+ }
++
++#undef kConstrainedWindowOverlap
+--- a/chrome/browser/ui/views/global_media_controls/cast_device_footer_view.cc
++++ b/chrome/browser/ui/views/global_media_controls/cast_device_footer_view.cc
+@@ -14,6 +14,12 @@
+ #include "ui/views/controls/button/label_button.h"
+ #include "ui/views/layout/box_layout.h"
+ 
++#define kBackgroundBorderThickness kBackgroundBorderThickness_CastDeviceFooterView
++#define kBackgroundCornerRadius    kBackgroundCornerRadius_CastDeviceFooterView
++#define kBackgroundSeparator       kBackgroundSeparator_CastDeviceFooterView
++#define kBackgroundInsets          kBackgroundInsets_CastDeviceFooterView
++#define kDeviceIconSize            kDeviceIconSize_CastDeviceFooterView
++
+ namespace {
+ 
+ constexpr int kBackgroundBorderThickness = 1;
+@@ -113,3 +119,9 @@ void CastDeviceFooterView::StopCasting() {
+ 
+ BEGIN_METADATA(CastDeviceFooterView)
+ END_METADATA
++
++#undef kBackgroundBorderThickness
++#undef kBackgroundCornerRadius
++#undef kBackgroundSeparator
++#undef kBackgroundInsets
++#undef kDeviceIconSize
+--- a/chrome/browser/ui/views/global_media_controls/cast_device_selector_view.cc
++++ b/chrome/browser/ui/views/global_media_controls/cast_device_selector_view.cc
+@@ -37,6 +37,11 @@
+ #include "base/mac/mac_util.h"
+ #endif
+ 
++#define kBackgroundBorderThickness kBackgroundBorderThickness_CastDeviceSelectorView
++#define kBackgroundCornerRadius    kBackgroundCornerRadius_CastDeviceSelectorView
++#define kBackgroundSeparator       kBackgroundSeparator_CastDeviceSelectorView
++#define kBackgroundInsets          kBackgroundInsets_CastDeviceSelectorView
++
+ namespace {
+ 
+ constexpr gfx::Size kCloseButtonSize{28, 28};
+@@ -516,3 +521,8 @@ views::View* CastDeviceSelectorView::GetPermissionRejectedViewForTesting() {
+ 
+ BEGIN_METADATA(CastDeviceSelectorView)
+ END_METADATA
++
++#undef kBackgroundBorderThickness
++#undef kBackgroundCornerRadius
++#undef kBackgroundSeparator
++#undef kBackgroundInsets
+--- a/chrome/browser/ui/views/global_media_controls/media_notification_device_entry_ui.cc
++++ b/chrome/browser/ui/views/global_media_controls/media_notification_device_entry_ui.cc
+@@ -20,6 +20,8 @@
+ #include "ui/views/controls/label.h"
+ #include "ui/views/property_effects.h"
+ 
++#define kDeviceIconSize kDeviceIconSize_MediaNotificationDeviceEntryUI
++
+ namespace {
+ 
+ constexpr int kDeviceIconSize = 20;
+@@ -179,3 +181,5 @@ END_METADATA
+ 
+ BEGIN_METADATA(CastDeviceEntryViewAsh)
+ END_METADATA
++
++#undef kDeviceIconSize
+--- a/chrome/browser/ui/views/location_bar/cookie_controls/cookie_controls_bubble_view_impl.cc
++++ b/chrome/browser/ui/views/location_bar/cookie_controls/cookie_controls_bubble_view_impl.cc
+@@ -18,6 +18,8 @@
+ #include "ui/views/view_class_properties.h"
+ #include "ui/views/view_utils.h"
+ 
++#define kMaxBubbleWidth kMaxBubbleWidth_CookieControlsBubbleViewImpl
++
+ namespace {
+ 
+ constexpr int kMaxBubbleWidth = 1000;
+@@ -154,3 +156,5 @@ bool CookieControlsBubbleViewImpl::OnCloseRequested(
+ 
+ BEGIN_METADATA(CookieControlsBubbleViewImpl)
+ END_METADATA
++
++#undef kMaxBubbleWidth
+--- a/chrome/browser/ui/views/location_bar/cookie_controls/cookie_controls_content_view.cc
++++ b/chrome/browser/ui/views/location_bar/cookie_controls/cookie_controls_content_view.cc
+@@ -29,6 +29,8 @@
+ #include "ui/views/view.h"
+ #include "ui/views/view_class_properties.h"
+ 
++#define kMaxBubbleWidth kMaxBubbleWidth_CookieControlsContentView
++
+ namespace {
+ 
+ using Util = ::content_settings::CookieControlsUtil;
+@@ -222,3 +224,5 @@ void CookieControlsContentView::NotifyToggleButtonPressedCallback() {
+ 
+ BEGIN_METADATA(CookieControlsContentView)
+ END_METADATA
++
++#undef kMaxBubbleWidth
+--- a/chrome/browser/ui/views/location_bar/cookie_controls/cookie_controls_page_action_controller.cc
++++ b/chrome/browser/ui/views/location_bar/cookie_controls/cookie_controls_page_action_controller.cc
+@@ -29,6 +29,8 @@
+ #include "ui/base/ui_base_features.h"
+ #include "ui/views/vector_icons.h"
+ 
++#define RecordOpenedAction RecordOpenedAction_cookie_controls_page_action_controller
++
+ namespace {
+ 
+ void RecordOpenedAction(CookieControlsState controls_state) {
+@@ -265,3 +267,5 @@ void CookieControlsPageActionController::ExecutePageAction(
+   bubble_delegate_->ShowBubble(toolbar_button_provider, tab_->GetContents());
+   RecordOpenedAction(controls_state_);
+ }
++
++#undef RecordOpenedAction
+--- a/chrome/browser/ui/views/media_router/cast_browser_controller.cc
++++ b/chrome/browser/ui/views/media_router/cast_browser_controller.cc
+@@ -22,6 +22,8 @@
+ #include "ui/base/models/image_model.h"
+ #include "ui/base/ui_base_features.h"
+ 
++#define kLoggerComponent kLoggerComponent_CastBrowserController
++
+ namespace media_router {
+ 
+ namespace {
+@@ -244,3 +246,5 @@ void CastBrowserController::StopObservingMirroringMediaControllerHosts() {
+ }
+ 
+ }  // namespace media_router
++
++#undef kLoggerComponent
+--- a/chrome/browser/ui/views/omnibox/omnibox_local_answer_header_view.cc
++++ b/chrome/browser/ui/views/omnibox/omnibox_local_answer_header_view.cc
+@@ -20,6 +20,8 @@
+ #include "ui/views/style/typography_provider.h"
+ #include "ui/views/view.h"
+ 
++#define kIconSize kIconSize_OmniboxLocalAnswerHeaderView
++
+ namespace {
+ // Width/height of icon and throbber.
+ static constexpr int kIconSize = 20;
+@@ -63,3 +65,5 @@ void OmniboxLocalAnswerHeaderView::SetText(const std::u16string& text) {
+ 
+ BEGIN_METADATA(OmniboxLocalAnswerHeaderView)
+ END_METADATA
++
++#undef kIconSize
+--- a/chrome/browser/ui/views/overlay/back_to_tab_button.cc
++++ b/chrome/browser/ui/views/overlay/back_to_tab_button.cc
+@@ -13,6 +13,8 @@
+ #include "ui/base/ui_base_features.h"
+ #include "ui/views/accessibility/view_accessibility.h"
+ 
++#define kBackToTabButtonSize kBackToTabButtonSize_BackToTabButton
++
+ namespace {
+ 
+ constexpr int kBackToTabButtonVerticalMargin = 5;
+@@ -49,3 +51,5 @@ void OverlayWindowBackToTabButton::SetPosition(const gfx::Size& size) {
+ 
+ BEGIN_METADATA(OverlayWindowBackToTabButton)
+ END_METADATA
++
++#undef kBackToTabButtonSize
+--- a/chrome/browser/ui/views/overlay/back_to_tab_label_button.cc
++++ b/chrome/browser/ui/views/overlay/back_to_tab_label_button.cc
+@@ -15,6 +15,8 @@
+ #include "ui/views/border.h"
+ #include "ui/views/vector_icons.h"
+ 
++#define kBackToTabButtonSize kBackToTabButtonSize_BackToTabLabelButton
++
+ namespace {
+ 
+ constexpr int kBackToTabButtonMargin = 48;
+@@ -102,3 +104,5 @@ void BackToTabLabelButton::UpdateSizingAndPosition() {
+ 
+ BEGIN_METADATA(BackToTabLabelButton)
+ END_METADATA
++
++#undef kBackToTabButtonSize
+--- a/chrome/browser/ui/views/page_info/about_this_site_side_panel_coordinator.cc
++++ b/chrome/browser/ui/views/page_info/about_this_site_side_panel_coordinator.cc
+@@ -26,6 +26,9 @@
+ #include "ui/base/mojom/window_open_disposition.mojom-shared.h"
+ #include "ui/base/page_transition_types.h"
+ 
++#define kStaticLoadingScreenURL kStaticLoadingScreenURL_AboutThisSite
++#define CreateOpenUrlParams     CreateOpenUrlParams_AboutThisSite
++
+ constexpr char kStaticLoadingScreenURL[] =
+     "https://www.gstatic.com/diner/chrome/atp_loading.html";
+ 
+@@ -200,3 +203,6 @@ GURL AboutThisSideSidePanelCoordinator::GetOpenInNewTabUrl() {
+ }
+ 
+ WEB_CONTENTS_USER_DATA_KEY_IMPL(AboutThisSideSidePanelCoordinator);
++
++#undef kStaticLoadingScreenURL
++#undef CreateOpenUrlParams
+--- a/chrome/browser/ui/views/page_info/merchant_trust_side_panel_coordinator.cc
++++ b/chrome/browser/ui/views/page_info/merchant_trust_side_panel_coordinator.cc
+@@ -31,6 +31,9 @@
+ #include "ui/base/mojom/window_open_disposition.mojom-shared.h"
+ #include "ui/base/page_transition_types.h"
+ 
++#define kStaticLoadingScreenURL kStaticLoadingScreenURL_MerchantTrust
++#define CreateOpenUrlParams     CreateOpenUrlParams_MerchantTrust
++
+ constexpr char kStaticLoadingScreenURL[] =
+     "https://www.gstatic.com/diner/chrome/atp_loading.html";
+ 
+@@ -243,3 +246,6 @@ Profile* MerchantTrustSidePanelCoordinator::GetProfile() const {
+ }
+ 
+ WEB_CONTENTS_USER_DATA_KEY_IMPL(MerchantTrustSidePanelCoordinator);
++
++#undef kStaticLoadingScreenURL
++#undef CreateOpenUrlParams
+--- a/chrome/browser/ui/views/passwords/password_generation_popup_view_views.cc
++++ b/chrome/browser/ui/views/passwords/password_generation_popup_view_views.cc
+@@ -38,6 +38,8 @@
+ #include "ui/views/view_tracker.h"
+ #include "ui/views/widget/widget.h"
+ 
++#define kIconSize kIconSize_PasswordGenerationPopupViewViews
++
+ namespace {
+ 
+ // The max width prevents the popup from growing too much when the password
+@@ -532,3 +534,5 @@ PasswordGenerationPopupViewViews::GetCancelButtonViewAccessibilityForTest() {
+ 
+ BEGIN_METADATA(PasswordGenerationPopupViewViews)
+ END_METADATA
++
++#undef kIconSize
+--- a/chrome/browser/ui/views/permissions/embedded_permission_prompt_base_view.cc
++++ b/chrome/browser/ui/views/permissions/embedded_permission_prompt_base_view.cc
+@@ -48,6 +48,9 @@ DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(EmbeddedPermissionPromptBaseView,
+ 
+ using permissions::feature_params::PermissionElementPromptPosition;
+ 
++#define DISTANCE_BUTTON_VERTICAL DISTANCE_BUTTON_VERTICAL_EMBEDDED_PERMISSION_PROMPT_BASE_VIEW
++#define AddElementIdentifierToLabel AddElementIdentifierToLabel_EmbeddedPermissionPromptBaseView
++
+ namespace {
+ 
+ constexpr int BODY_TOP_MARGIN = 10;
+@@ -532,3 +535,6 @@ gfx::Rect EmbeddedPermissionPromptBaseView::GetBubbleBounds() {
+ 
+ BEGIN_METADATA(EmbeddedPermissionPromptBaseView)
+ END_METADATA
++
++#undef DISTANCE_BUTTON_VERTICAL
++#undef AddElementIdentifierToLabel
+--- a/chrome/browser/ui/views/permissions/exclusive_access_permission_prompt_view.cc
++++ b/chrome/browser/ui/views/permissions/exclusive_access_permission_prompt_view.cc
+@@ -34,6 +34,8 @@ DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(ExclusiveAccessPermissionPromptView,
+ DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(ExclusiveAccessPermissionPromptView,
+                                       kNeverAllowId);
+ 
++#define AddElementIdentifierToLabel AddElementIdentifierToLabel_ExclusiveAccessPermissionPromptView
++
+ namespace {
+ 
+ constexpr int kBodyTopMargin = 10;
+@@ -303,3 +305,5 @@ void ExclusiveAccessPermissionPromptView::ClosingPermission() {
+ 
+ BEGIN_METADATA(ExclusiveAccessPermissionPromptView)
+ END_METADATA
++
++#undef AddElementIdentifierToLabel
+--- a/chrome/browser/ui/views/profiles/profile_picker_flow_controller.cc
++++ b/chrome/browser/ui/views/profiles/profile_picker_flow_controller.cc
+@@ -63,6 +63,8 @@
+ #include "ui/base/l10n/l10n_util.h"
+ #include "ui/base/mojom/themes.mojom.h"
+ 
++#define kAccessPoint kAccessPoint_ProfilePickerFlowController
++
+ namespace {
+ 
+ const signin_metrics::AccessPoint kAccessPoint =
+@@ -970,3 +972,5 @@ void ProfilePickerFlowController::OnDeviceSignalsDisclaimerResult(
+       break;
+   }
+ }
++
++#undef kAccessPoint
+--- a/chrome/browser/ui/views/site_data/related_app_row_view.cc
++++ b/chrome/browser/ui/views/site_data/related_app_row_view.cc
+@@ -35,6 +35,8 @@ DEFINE_CUSTOM_ELEMENT_EVENT_TYPE(kRelatedAppRowMenuItemClicked);
+ 
+ DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(RelatedAppRowView, kLinkToAppSettings);
+ 
++#define SetupTableLayout SetupTableLayout_RelatedAppRowView
++
+ namespace {
+ 
+ // TODO(crbug.com/362922563): replace this with an appropriate uninstall icon.
+@@ -164,3 +166,5 @@ void RelatedAppRowView::OnAppSettingsLinkClick() {
+ 
+ BEGIN_METADATA(RelatedAppRowView)
+ END_METADATA
++
++#undef SetupTableLayout
+--- a/chrome/browser/ui/views/site_data/site_data_row_view.cc
++++ b/chrome/browser/ui/views/site_data/site_data_row_view.cc
+@@ -40,6 +40,9 @@ DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(SiteDataRowView, kClearOnExitMenuItem);
+ 
+ DEFINE_CUSTOM_ELEMENT_EVENT_TYPE(kSiteRowMenuItemClicked);
+ 
++#define kIconSize        kIconSize_SiteDataRowView
++#define SetupTableLayout SetupTableLayout_SiteDataRowView
++
+ namespace {
+ 
+ constexpr int kIconSize = 16;
+@@ -319,3 +322,6 @@ void SiteDataRowView::SetContentSettingException(ContentSetting setting) {
+ 
+ BEGIN_METADATA(SiteDataRowView)
+ END_METADATA
++
++#undef kIconSize
++#undef SetupTableLayout
+--- a/chrome/browser/ui/views/tab_sharing/tab_sharing_status_message_view.cc
++++ b/chrome/browser/ui/views/tab_sharing/tab_sharing_status_message_view.cc
+@@ -19,6 +19,8 @@
+ #include "ui/views/metadata/view_factory.h"
+ #include "ui/views/view_class_properties.h"
+ 
++#define kRefreshButtonInsets kRefreshButtonInsets_TabSharingStatusMessageView
++
+ namespace {
+ using EndpointInfo = ::TabSharingStatusMessageView::EndpointInfo;
+ using InteractionWithControls = ::GetDisplayMediaUserInteractionWithControls;
+@@ -383,3 +385,5 @@ void TabSharingStatusMessageView::AddButton(
+ 
+ BEGIN_METADATA(TabSharingStatusMessageView)
+ END_METADATA
++
++#undef kRefreshButtonInsets
+--- a/chrome/browser/ui/views/tab_sharing/tab_sharing_ui_views.cc
++++ b/chrome/browser/ui/views/tab_sharing/tab_sharing_ui_views.cc
+@@ -84,6 +84,8 @@
+ #include "ui/views/widget/native_widget_aura.h"
+ #endif
+ 
++#define GetOriginFromId GetOriginFromId_TabSharingUIViews
++
+ namespace {
+ 
+ using TabRole = ::TabSharingInfoBarDelegate::TabRole;
+@@ -943,3 +945,5 @@ void TabSharingUIViews::OnScreenshotAllowedUpdated(
+   }
+ }
+ #endif
++
++#undef GetOriginFromId
+--- a/chrome/browser/ui/views/tabs/groups/avatar_container_view.cc
++++ b/chrome/browser/ui/views/tabs/groups/avatar_container_view.cc
+@@ -32,6 +32,8 @@
+ #include "ui/views/view_class_properties.h"
+ #include "ui/views/widget/widget.h"
+ 
++#define kIconSize kIconSize_AvatarContainerView
++
+ namespace {
+ 
+ constexpr int kCircleSize = 20;
+@@ -365,3 +367,5 @@ void ManageSharingAvatarContainer::OnThemeChanged() {
+ 
+ BEGIN_METADATA(ManageSharingAvatarContainer)
+ END_METADATA
++
++#undef kIconSize
+--- a/chrome/browser/ui/views/tabs/groups/manage_sharing_row.cc
++++ b/chrome/browser/ui/views/tabs/groups/manage_sharing_row.cc
+@@ -27,6 +27,8 @@
+ #include "ui/views/metadata/view_factory.h"
+ #include "ui/views/view_class_properties.h"
+ 
++#define GetControlInsets GetControlInsets_ManagerSharingRow
++
+ namespace {
+ 
+ // width in dips of the spacing between the icon and the label.
+@@ -224,3 +226,5 @@ void ManageSharingRow::RemoveLayerFromRegions(ui::Layer* old_layer) {
+ 
+ BEGIN_METADATA(ManageSharingRow)
+ END_METADATA
++
++#undef GetControlInsets
+--- a/chrome/browser/ui/views/toolbar/toolbar_ink_drop_util.cc
++++ b/chrome/browser/ui/views/toolbar/toolbar_ink_drop_util.cc
+@@ -31,6 +31,8 @@
+ #include "ui/views/view.h"
+ #include "ui/views/view_class_properties.h"
+ 
++#define ToolbarButtonHighlightPathGenerator ToolbarButtonHighlightPathGenerator_DropUtil
++
+ namespace {
+ class ToolbarButtonHighlightPathGenerator
+     : public views::HighlightPathGenerator {
+@@ -149,3 +151,5 @@ void CreateToolbarInkdropCallbacks(views::View* const host,
+       },
+       host, hover_color_id));
+ }
++
++#undef ToolbarButtonHighlightPathGenerator
+--- a/chrome/browser/ui/views/translate/partial_translate_bubble_view.cc
++++ b/chrome/browser/ui/views/translate/partial_translate_bubble_view.cc
+@@ -83,6 +83,9 @@
+ #include "ui/views/view_class_properties.h"
+ #include "ui/views/widget/widget.h"
+ 
++#define UseGoogleTranslateBranding UseGoogleTranslateBranding_PartialTranslateBubbleView
++#define CreateWordmarkView         CreateWordmarkView_PartialTranslateBubbleView
++
+ namespace {
+ 
+ bool UseGoogleTranslateBranding() {
+@@ -1146,3 +1149,6 @@ void PartialTranslateBubbleView::SetTextAlignmentForLocaleTextDirection(
+ 
+ BEGIN_METADATA(PartialTranslateBubbleView)
+ END_METADATA
++
++#undef UseGoogleTranslateBranding
++#undef CreateWordmarkView
+--- a/chrome/browser/ui/views/translate/translate_bubble_view.cc
++++ b/chrome/browser/ui/views/translate/translate_bubble_view.cc
+@@ -86,6 +86,9 @@
+ #include "ui/views/view_utils.h"
+ #include "ui/views/widget/widget.h"
+ 
++#define UseGoogleTranslateBranding UseGoogleTranslateBranding_TranslateBubbleView
++#define CreateWordmarkView         CreateWordmarkView_TranslateBubbleView
++
+ namespace {
+ 
+ void SetInteractiveControlsAlwaysFocusable(views::View* view) {
+@@ -1332,3 +1335,6 @@ void TranslateBubbleView::RevertOrDeclineTranslation() {
+ 
+ BEGIN_METADATA(TranslateBubbleView)
+ END_METADATA
++
++#undef UseGoogleTranslateBranding
++#undef CreateWordmarkView
+--- a/chrome/browser/ui/views/web_apps/isolated_web_apps/isolated_web_app_installer_view_impl.cc
++++ b/chrome/browser/ui/views/web_apps/isolated_web_apps/isolated_web_app_installer_view_impl.cc
+@@ -71,6 +71,8 @@
+ #include "ui/views/view_observer.h"
+ #include "ui/views/window/dialog_delegate.h"
+ 
++#define kIconSize kIconSize_IsolatedWebAppInstallerView
++
+ namespace web_app {
+ namespace {
+ 
+@@ -991,3 +993,5 @@ BEGIN_METADATA(IsolatedWebAppInstallerViewImpl)
+ END_METADATA
+ 
+ }  // namespace web_app
++
++#undef kIconSize
+--- a/chrome/browser/ui/views/webauthn/authenticator_client_pin_entry_view.cc
++++ b/chrome/browser/ui/views/webauthn/authenticator_client_pin_entry_view.cc
+@@ -27,6 +27,8 @@
+ #include "ui/views/layout/table_layout.h"
+ #include "ui/views/style/typography.h"
+ 
++#define PinTextfield PinTextfield_AuthenticatorClientPinEntryView
++
+ namespace {
+ 
+ class PinTextfield : public views::Textfield {
+@@ -133,3 +135,5 @@ bool AuthenticatorClientPinEntryView::HandleKeyEvent(
+ 
+ BEGIN_METADATA(AuthenticatorClientPinEntryView)
+ END_METADATA
++
++#undef PinTextfield
+--- a/chrome/browser/ui/views/webauthn/authenticator_common_views.cc
++++ b/chrome/browser/ui/views/webauthn/authenticator_common_views.cc
+@@ -26,6 +26,8 @@
+ #include "ui/views/style/typography.h"
+ #include "ui/views/view.h"
+ 
++#define kHorizontalInset     kHorizontalInset_AuthenticatorCommonView
++
+ namespace {
+ constexpr int kGapSize = 8;
+ constexpr int kGpmIconSize = 20;
+@@ -74,3 +76,5 @@ std::unique_ptr<views::View> CreateGpmIconWithLabel() {
+       l10n_util::GetStringUTF16(IDS_WEBAUTHN_SOURCE_GOOGLE_PASSWORD_MANAGER)));
+   return view;
+ }
++
++#undef kHorizontalInset
+--- a/chrome/browser/ui/views/webauthn/authenticator_gpm_account_info_view.cc
++++ b/chrome/browser/ui/views/webauthn/authenticator_gpm_account_info_view.cc
+@@ -18,6 +18,9 @@
+ #include "ui/views/layout/box_layout_view.h"
+ #include "ui/views/style/typography.h"
+ 
++#define kHorizontalInset     kHorizontalInset_AuthenticatorGpmAccountInfoView
++#define kBetweenChildSpacing kBetweenChildSpacing_AuthenticatorGpmAccountInfoView
++
+ namespace {
+ constexpr int kBetweenChildSpacing = 12;
+ constexpr int kHorizontalInset = 16;
+@@ -61,3 +64,6 @@ AuthenticatorGpmAccountInfoView::AuthenticatorGpmAccountInfoView(
+ }
+ 
+ AuthenticatorGpmAccountInfoView::~AuthenticatorGpmAccountInfoView() = default;
++
++#undef kHorizontalInset
++#undef kBetweenChildSpacing
+--- a/chrome/browser/ui/views/webauthn/authenticator_gpm_arbitrary_pin_view.cc
++++ b/chrome/browser/ui/views/webauthn/authenticator_gpm_arbitrary_pin_view.cc
+@@ -17,6 +17,8 @@
+ #include "ui/views/controls/textfield/textfield.h"
+ #include "ui/views/layout/box_layout.h"
+ 
++#define kBetweenChildSpacing kBetweenChildSpacing_AuthenticatorGPMArbitraryPinView
++
+ namespace {
+ constexpr int kBetweenChildSpacing = 8;
+ constexpr int kPinTextfieldWidthInChars = 25;
+@@ -78,3 +80,5 @@ void AuthenticatorGPMArbitraryPinView::ContentsChanged(
+ 
+ BEGIN_METADATA(AuthenticatorGPMArbitraryPinView)
+ END_METADATA
++
++#undef kBetweenChildSpacing
+--- a/chrome/browser/ui/views/webauthn/authenticator_gpm_pin_view.cc
++++ b/chrome/browser/ui/views/webauthn/authenticator_gpm_pin_view.cc
+@@ -21,6 +21,8 @@
+ #include "ui/views/controls/textfield/textfield.h"
+ #include "ui/views/layout/box_layout.h"
+ 
++#define kBetweenChildSpacing kBetweenChildSpacing_AuthenticatorGPMPinView
++
+ namespace {
+ constexpr int kBetweenChildSpacing = 8;
+ }  // namespace
+@@ -112,3 +114,5 @@ void AuthenticatorGPMPinView::OnRevealButtonClicked() {
+ 
+ BEGIN_METADATA(AuthenticatorGPMPinView)
+ END_METADATA
++
++#undef kBetweenChildSpacing
+--- a/chrome/browser/ui/views/webauthn/authenticator_hybrid_and_security_key_sheet_view.cc
++++ b/chrome/browser/ui/views/webauthn/authenticator_hybrid_and_security_key_sheet_view.cc
+@@ -35,6 +35,8 @@
+ #include "ui/views/style/typography.h"
+ #include "ui/views/view.h"
+ 
++#define kIconSize kIconSize_AuthenticatorHybridAndSecurityKeySheetView
++
+ namespace {
+ 
+ constexpr int kIconSize = 20;
+@@ -149,3 +151,5 @@ AuthenticatorHybridAndSecurityKeySheetView::BuildStepSpecificContent() {
+ 
+ BEGIN_METADATA(AuthenticatorHybridAndSecurityKeySheetView)
+ END_METADATA
++
++#undef kIconSize
+--- a/chrome/browser/ui/views/webauthn/ring_progress_bar.cc
++++ b/chrome/browser/ui/views/webauthn/ring_progress_bar.cc
+@@ -20,6 +20,8 @@
+ #include "ui/views/accessibility/view_accessibility.h"
+ #include "ui/views/controls/progress_ring_utils.h"
+ 
++#define kStrokeWidth kStrokeWidth_RingProcessBar
++
+ namespace {
+ constexpr float kStrokeWidth = 4;
+ constexpr base::TimeDelta kAnimationDuration = base::Milliseconds(200);
+@@ -66,3 +68,5 @@ void RingProgressBar::AnimationProgressed(const gfx::Animation* animation) {
+ 
+ BEGIN_METADATA(RingProgressBar)
+ END_METADATA
++
++#undef kStrokeWidth
+--- a/chrome/browser/ui/webauthn/account_hover_list_model.cc
++++ b/chrome/browser/ui/webauthn/account_hover_list_model.cc
+@@ -20,6 +20,8 @@
+ #include "ui/base/ui_base_features.h"
+ #include "ui/color/color_id.h"
+ 
++#define kIconSize kIconSize_AccountHoverListModel
++
+ constexpr size_t kIconSize = 20;
+ 
+ namespace {
+@@ -96,3 +98,5 @@ AccountHoverListModel::Item::Item(Item&&) = default;
+ AccountHoverListModel::Item& AccountHoverListModel::Item::operator=(Item&&) =
+     default;
+ AccountHoverListModel::Item::~Item() = default;
++
++#undef kIconSize
+--- a/chrome/browser/ui/webui/certificate_manager/platform_cert_sources.cc
++++ b/chrome/browser/ui/webui/certificate_manager/platform_cert_sources.cc
+@@ -19,6 +19,9 @@
+ #include "net/cert/x509_util.h"
+ #include "services/cert_verifier/public/mojom/cert_verifier_service_factory.mojom.h"
+ 
++#define ViewCertificateAsync    ViewCertificateAsync_PlatformCertSources
++#define ExportCertificatesAsync ExportCertificatesAsync_PlatformCertSources
++
+ namespace {
+ 
+ void PopulatePlatformRootStoreLogsAsync(
+@@ -127,3 +130,6 @@ void PlatformCertSource::ExportCertificates(
+       base::BindOnce(&ExportCertificatesAsync, trust_, export_file_name_,
+                      web_contents));
+ }
++
++#undef ViewCertificateAsync
++#undef ExportCertificatesAsync
+--- a/chrome/browser/ui/webui/certificate_manager/user_cert_sources.cc
++++ b/chrome/browser/ui/webui/certificate_manager/user_cert_sources.cc
+@@ -37,6 +37,9 @@
+ #include "ui/base/l10n/l10n_util.h"
+ #include "ui/shell_dialogs/selected_file_info.h"
+ 
++#define ViewCertificateAsync    ViewCertificateAsync_UserCertSources
++#define ExportCertificatesAsync ExportCertificatesAsync_UserCertSources
++
+ namespace {
+ 
+ void PopulateUserCertsAsync(
+@@ -413,3 +416,6 @@ void UserCertSource::TriggerReload() {
+            certificate_manager::mojom::CertificateSource::
+                kUserDistrustedCerts});
+ }
++
++#undef ViewCertificateAsync
++#undef ExportCertificatesAsync
+--- a/chrome/browser/ui/webui/signin/profile_customization_handler.cc
++++ b/chrome/browser/ui/webui/signin/profile_customization_handler.cc
+@@ -35,6 +35,8 @@
+ #include "ui/gfx/color_utils.h"
+ #include "ui/gfx/image/image.h"
+ 
++#define kAvatarSize kAvatarSize_profile_customization_handler
++
+ namespace {
+ const size_t kAvatarSize = 60;
+ }
+@@ -222,3 +224,5 @@ ProfileAttributesEntry* ProfileCustomizationHandler::GetProfileEntry() const {
+   CHECK(entry, base::NotFatalUntil::M162);
+   return entry;
+ }
++
++#undef kAvatarSize
+--- a/chrome/browser/upgrade_detector/version_history_client.cc
++++ b/chrome/browser/upgrade_detector/version_history_client.cc
+@@ -27,6 +27,8 @@
+ #include "chromeos/ash/components/channel/channel_info.h"
+ #endif  // BUILDFLAG(IS_CHROMEOS) && BUILDFLAG(GOOGLE_CHROME_BRANDING)
+ 
++#define kTrafficAnnotation kTrafficAnnotation_VersionHistoryClient
++
+ namespace {
+ 
+ // Returns the name of the current channel, as ingested by the VersionHistory
+@@ -212,3 +214,5 @@ void GetLastServedDate(base::Version version, LastServedDateCallback callback) {
+   FetchUrl(GetVersionReleasesUrl(std::move(version)),
+            base::BindOnce(&OnVersionReleasesFetched).Then(std::move(callback)));
+ }
++
++#undef kTrafficAnnotation
+--- a/chrome/browser/web_applications/install_bounce_metric.cc
++++ b/chrome/browser/web_applications/install_bounce_metric.cc
+@@ -12,6 +12,8 @@
+ #include "components/prefs/scoped_user_pref_update.h"
+ #include "content/public/browser/browser_thread.h"
+ 
++#define kInstallSource kInstallSource_InstallBounceMetric
++
+ namespace {
+ 
+ std::optional<base::Time>& GetTimeOverride() {
+@@ -123,3 +125,5 @@ void RecordWebAppUninstallation(PrefService* pref_service,
+ }
+ 
+ }  // namespace web_app
++
++#undef kInstallSource
+--- a/chrome/browser/webauthn/enclave_manager.cc
++++ b/chrome/browser/webauthn/enclave_manager.cc
+@@ -238,6 +238,8 @@ EnclaveManager::StoreKeysLock::~StoreKeysLock() {
+   manager_->store_keys_lock_depth_--;
+ }
+ 
++#define kTrafficAnnotation kTrafficAnnotation_EnclaveManager
++
+ namespace {
+ 
+ using webauthn::CheckPINInvariants;
+@@ -4991,3 +4993,5 @@ void EnclaveManager::NotifyObserversAboutOutOfContextRecoveryOutcome(
+ base::WeakPtr<EnclaveManager> EnclaveManager::GetWeakPtr() {
+   return weak_ptr_factory_.GetWeakPtr();
+ }
++
++#undef kTrafficAnnotation
+--- a/chrome/browser/webid/federated_identity_api_permission_context.cc
++++ b/chrome/browser/webid/federated_identity_api_permission_context.cc
+@@ -17,9 +17,6 @@
+ #include "third_party/blink/public/common/storage_key/storage_key.h"
+ #include "url/origin.h"
+ 
+-using PermissionStatus =
+-    content::FederatedIdentityApiPermissionContextDelegate::PermissionStatus;
+-
+ FederatedIdentityApiPermissionContext::FederatedIdentityApiPermissionContext(
+     content::BrowserContext* browser_context)
+     : host_content_settings_map_(
+@@ -36,6 +33,8 @@ FederatedIdentityApiPermissionContext::
+ content::FederatedIdentityApiPermissionContextDelegate::PermissionStatus
+ FederatedIdentityApiPermissionContext::GetApiPermissionStatus(
+     const url::Origin& relying_party_embedder) {
++  using PermissionStatus =
++      content::FederatedIdentityApiPermissionContextDelegate::PermissionStatus;
+   if (!base::FeatureList::IsEnabled(features::kFedCm))
+     return PermissionStatus::BLOCKED_VARIATIONS;
+ 
+--- a/chrome/common/extensions/api/BUILD.gn
++++ b/chrome/common/extensions/api/BUILD.gn
+@@ -63,6 +63,8 @@ generated_json_strings("generated_api_json_strings") {
+ }
+ 
+ generated_types("generated_api_types") {
++  is_jumbo_build = true
++
+   sources = chrome_extensions_api_schema_sources +
+             chrome_extensions_types_only_schema_sources +
+             chrome_extensions_manifest_only_schema_sources
+--- a/chrome/renderer/actor/key_dispatcher.cc
++++ b/chrome/renderer/actor/key_dispatcher.cc
+@@ -35,6 +35,8 @@
+ #include "ui/events/keycodes/dom/keycode_converter.h"
+ #include "ui/latency/latency_info.h"
+ 
++#define WebInputEventResultToString WebInputEventResultToString_key_dispatcher
++
+ namespace actor {
+ 
+ using ::blink::WebCoalescedInputEvent;
+@@ -406,3 +408,5 @@ KeyDispatcher::KeyParams KeyDispatcher::GetEnterKeyParams() const {
+ }
+ 
+ }  // namespace actor
++
++#undef WebInputEventResultToString
+--- a/chrome/renderer/extensions/api/app_hooks_delegate.cc
++++ b/chrome/renderer/extensions/api/app_hooks_delegate.cc
+@@ -28,6 +28,8 @@
+ #include "third_party/blink/public/web/web_document.h"
+ #include "third_party/blink/public/web/web_local_frame.h"
+ 
++#define EmptySetterCallback EmptySetterCallback_app_hooks_delegate
++
+ namespace extensions {
+ 
+ namespace {
+@@ -233,3 +235,5 @@ void AppHooksDelegate::OnAppInstallStateResponse(int request_id,
+ }
+ 
+ }  // namespace extensions
++
++#undef EmptySetterCallback
+--- a/chrome/services/file_util/public/cpp/sandboxed_seven_zip_analyzer.cc
++++ b/chrome/services/file_util/public/cpp/sandboxed_seven_zip_analyzer.cc
+@@ -15,6 +15,8 @@
+ #include "content/public/browser/browser_task_traits.h"
+ #include "content/public/browser/browser_thread.h"
+ 
++#define PrepareFileToAnalyze PrepareFileToAnalyze_sandboxed_seven_zip_analyzer
++
+ namespace {
+ 
+ // Prepares the file and temp file for analysis and returns the result on the UI
+@@ -131,3 +133,5 @@ base::WeakPtr<SandboxedSevenZipAnalyzer>
+ SandboxedSevenZipAnalyzer::GetWeakPtr() {
+   return weak_ptr_factory_.GetWeakPtr();
+ }
++
++#undef PrepareFileToAnalyze
+--- a/chrome/services/file_util/public/cpp/sandboxed_zip_analyzer.cc
++++ b/chrome/services/file_util/public/cpp/sandboxed_zip_analyzer.cc
+@@ -19,6 +19,8 @@
+ #include "content/public/browser/browser_thread.h"
+ #include "mojo/public/cpp/bindings/remote.h"
+ 
++#define PrepareFileToAnalyze PrepareFileToAnalyze_sandboxed_zip_analyzer
++
+ namespace {
+ 
+ // Prepares the file and temporary file for analysis, then returns the results
+@@ -182,3 +184,5 @@ void SandboxedZipAnalyzer::AnalyzeFileDone(
+ base::WeakPtr<SandboxedZipAnalyzer> SandboxedZipAnalyzer::GetWeakPtr() {
+   return weak_ptr_factory_.GetWeakPtr();
+ }
++
++#undef PrepareFileToAnalyze
+--- a/chrome/services/file_util/single_file_tar_file_extractor.cc
++++ b/chrome/services/file_util/single_file_tar_file_extractor.cc
+@@ -13,6 +13,8 @@
+ #include "chrome/services/file_util/single_file_tar_reader.h"
+ #include "mojo/public/cpp/bindings/remote.h"
+ 
++#define kTarBufferSize kTarBufferSize_single_file_tar_file_extractor
++
+ namespace {
+ 
+ constexpr int kTarBufferSize = 8192;
+@@ -113,3 +115,5 @@ void SingleFileTarFileExtractor::Extract(
+   extractor.CloseFiles();
+   std::move(callback).Run(result);
+ }
++
++#undef kTarBufferSize
+--- a/chrome/test/chromedriver/chrome/navigation_tracker.cc
++++ b/chrome/test/chromedriver/chrome/navigation_tracker.cc
+@@ -14,6 +14,8 @@
+ #include "chrome/test/chromedriver/chrome/status.h"
+ #include "chrome/test/chromedriver/net/timeout.h"
+ 
++#define ObjectGroup ObjectGroup_NavigationTracker
++
+ namespace {
+ 
+ // Match to content/browser/devtools/devTools_session const of same name
+@@ -447,3 +449,5 @@ void NavigationTracker::ClearFrameStates() {
+   SetCurrentFrameInvalid();
+   frame_to_state_map_.clear();
+ }
++
++#undef ObjectGroup
+--- a/third_party/inspector_protocol/crdtp/protocol_core.h
++++ b/third_party/inspector_protocol/crdtp/protocol_core.h
+@@ -387,7 +387,7 @@ bool ConvertProtocolValue(const F& from, T* to) {
+   void type::AppendSerialized(std::vector<uint8_t>* bytes) const { \
+     using namespace crdtp;                                         \
+     ContainerSerializer __serializer(bytes,                        \
+-                                     cbor::EncodeIndefiniteLengthMapStart());
++                                     crdtp::cbor::EncodeIndefiniteLengthMapStart());
+ 
+ #define CRDTP_SERIALIZE_FIELD(name, field) \
+     __serializer.AddField(MakeSpan(name), field)
+--- a/tools/json_schema_compiler/json_schema_api.gni
++++ b/tools/json_schema_compiler/json_schema_api.gni
+@@ -4,6 +4,8 @@
+ 
+ import("//third_party/ply/ply.gni")
+ 
++import("//build/config/jumbo.gni")
++
+ # This file contains templates for generating static libraries based on the
+ # corresponding output of the schema compiler tools. The output can be either
+ # the generated C++ types (generated_types template), the bundled extension
+@@ -429,7 +431,13 @@ template("generated_types") {
+     lib_deps += invoker.deps
+   }
+ 
+-  static_library(target_name) {
++  if (defined(invoker.is_jumbo_build) && invoker.is_jumbo_build) {
++    _component_mode = "jumbo_static_library"
++  } else {
++    _component_mode = "static_library"
++  }
++
++  target(_component_mode, target_name) {
+     sources = lib_sources
+     deps = lib_deps
+     public_deps = lib_public_deps
+--- a/chrome/browser/extensions/api/instance_id/instance_id_api.cc
++++ b/chrome/browser/extensions/api/instance_id/instance_id_api.cc
+@@ -17,6 +17,8 @@
+ 
+ static_assert(BUILDFLAG(ENABLE_EXTENSIONS_CORE));
+ 
++#define kDisabled kDisabled_instance_id_api
++
+ namespace extensions {
+ 
+ namespace {
+@@ -176,3 +178,5 @@ void InstanceIDDeleteIDFunction::DeleteIDCompleted(
+ }
+ 
+ }  // namespace extensions
++
++#undef kDisabled
+--- a/chrome/browser/extensions/api/messaging/launch_context.cc
++++ b/chrome/browser/extensions/api/messaging/launch_context.cc
+@@ -302,7 +302,7 @@ LaunchContext::BackgroundLaunchResult LaunchContext::LaunchInBackground(
+ 
+   if (send_connect_id && !connect_id.empty()) {
+     command_line.AppendArg(base::StrCat(
+-        {"--", switches::kNativeMessagingConnectId, "=", connect_id}));
++        {"--", ::switches::kNativeMessagingConnectId, "=", connect_id}));
+   }
+ 
+   VLOG(1) << "Launching native messaging host with command line: "
+--- a/chrome/browser/glic/host/context/glic_tab_data.cc
++++ b/chrome/browser/glic/host/context/glic_tab_data.cc
+@@ -38,6 +38,8 @@
+ #include "chrome/browser/android/tab_android.h"
+ #endif
+ 
++#define IsForeground IsForeground_glic_tab_data
++
+ namespace glic {
+ 
+ namespace {
+@@ -418,3 +420,5 @@ bool FaviconEquals(const ::SkBitmap& a, const ::SkBitmap& b) {
+ }
+ 
+ }  // namespace glic
++
++#undef IsForeground
+--- a/chrome/browser/media/router/discovery/BUILD.gn
++++ b/chrome/browser/media/router/discovery/BUILD.gn
+@@ -59,6 +59,7 @@ jumbo_static_library("discovery") {
+     "media_sink_discovery_metrics.cc",
+     "media_sink_discovery_metrics.h",
+   ]
++  jumbo_excluded_sources = []
+   deps = [
+     "//base",
+     "//base:i18n",
+@@ -92,6 +93,7 @@ jumbo_static_library("discovery") {
+ 
+   if (is_posix) {
+     sources += [ "discovery_network_list_posix.cc" ]
++    jumbo_excluded_sources += [ "discovery_network_list_posix.cc" ]
+   }
+ 
+   if (is_mac) {
+--- a/chrome/browser/ui/views/passwords/password_change/successful_password_change_view.cc
++++ b/chrome/browser/ui/views/passwords/password_change/successful_password_change_view.cc
+@@ -30,6 +30,8 @@
+ #include "ui/views/layout/flex_layout.h"
+ #include "ui/views/vector_icons.h"
+ 
++#define ComputeRowMargins ComputeRowMargins_successful_password_change_view
++
+ namespace {
+ 
+ // Returns margins for a dialog.
+@@ -245,3 +247,5 @@ void SuccessfulPasswordChangeView::OnAuthenticationResult(bool auth_result) {
+ 
+ BEGIN_METADATA(SuccessfulPasswordChangeView)
+ END_METADATA
++
++#undef ComputeRowMargins
+--- a/chrome/browser/ui/views/tabs/tab_strip_action_container.cc
++++ b/chrome/browser/ui/views/tabs/tab_strip_action_container.cc
+@@ -62,6 +62,12 @@
+ #include "base/time/time.h"
+ #endif  // !BUILDFLAG(IS_ANDROID)
+ 
++#define kExpansionInDuration  kExpansionInDuration_tab_strip_action_container
++#define kExpansionOutDuration kExpansionOutDuration_tab_strip_action_container
++#define kOpacityInDuration    kOpacityInDuration_tab_strip_action_container
++#define kOpacityOutDuration   kOpacityOutDuration_tab_strip_action_container
++#define kOpacityDelay         kOpacityDelay_tab_strip_action_container
++
+ namespace {
+ 
+ constexpr base::TimeDelta kExpansionInDuration = base::Milliseconds(500);
+@@ -989,3 +995,9 @@ void TabStripActionContainer::UpdateSeparatorVisibility() {
+ 
+ BEGIN_METADATA(TabStripActionContainer)
+ END_METADATA
++
++#undef kExpansionInDuration
++#undef kExpansionOutDuration
++#undef kOpacityInDuration
++#undef kOpacityOutDuration
++#undef kOpacityDelay
+--- a/chrome/browser/vr/renderers/grid_renderer.cc
++++ b/chrome/browser/vr/renderers/grid_renderer.cc
+@@ -6,6 +6,9 @@
+ 
+ #include "device/vr/vr_gl_util.h"
+ 
++#define kVertexShader   kVertexShader_grid_renderer
++#define kFragmentShader kFragmentShader_grid_renderer
++
+ namespace vr {
+ 
+ namespace {
+@@ -75,3 +78,6 @@ void GridRenderer::Draw(const gfx::Transform& model_view_proj_matrix,
+   glDisableVertexAttribArray(position_handle_);
+ }
+ }  // namespace vr
++
++#undef kVertexShader
++#undef kFragmentShader
+--- a/chrome/browser/vr/renderers/radial_gradient_quad_renderer.cc
++++ b/chrome/browser/vr/renderers/radial_gradient_quad_renderer.cc
+@@ -11,6 +11,17 @@
+ #include "ui/gfx/geometry/size_f.h"
+ #include "ui/gfx/geometry/transform.h"
+ 
++#define kPositionDataSize kPositionDataSize_radial_gradient_quad_renderer
++#define kPositionDataOffset kPositionDataOffset_radial_gradient_quad_renderer
++#define kOffsetScaleDataSize kOffsetScaleDataSize_radial_gradient_quad_renderer
++#define kOffsetScaleDataOffset kOffsetScaleDataOffset_radial_gradient_quad_renderer
++#define kCornerPositionDataSize kCornerPositionDataSize_radial_gradient_quad_renderer
++#define kCornerPositionDataOffset kCornerPositionDataOffset_radial_gradient_quad_renderer
++#define kDataStride kDataStride_radial_gradient_quad_renderer
++#define kInnerRectOffset kInnerRectOffset_radial_gradient_quad_renderer
++#define kVertexShader kVertexShader_radial_gradient_quad_renderer
++#define kFragmentShader kFragmentShader_radial_gradient_quad_renderer
++
+ namespace vr {
+ 
+ namespace {
+@@ -203,3 +214,14 @@ void RadialGradientQuadRenderer::Draw(
+ }
+ 
+ }  // namespace vr
++
++#undef kPositionDataSize
++#undef kPositionDataOffset
++#undef kOffsetScaleDataSize
++#undef kOffsetScaleDataOffset
++#undef kCornerPositionDataSize
++#undef kCornerPositionDataOffset
++#undef kDataStride
++#undef kInnerRectOffset
++#undef kVertexShader
++#undef kFragmentShader
+--- a/components/gwp_asan/client/BUILD.gn
++++ b/components/gwp_asan/client/BUILD.gn
+@@ -51,6 +51,7 @@ jumbo_component("client") {
+     "thread_local_random_bit_generator.h",
+     "thread_local_state.h",
+   ]
++  jumbo_excluded_sources = []
+ 
+   if (is_win) {
+     sources += [ "guarded_page_allocator_win.cc" ]
+@@ -73,6 +74,9 @@ jumbo_component("client") {
+       "sampling_malloc_shims.cc",
+       "sampling_malloc_shims.h",
+     ]
++    jumbo_excluded_sources += [
++      "extreme_lightweight_detector_malloc_shims.cc",
++    ]
+   }
+ 
+   if (use_partition_alloc) {
+@@ -82,6 +86,9 @@ jumbo_component("client") {
+       "sampling_partitionalloc_shims.cc",
+       "sampling_partitionalloc_shims.h",
+     ]
++    jumbo_excluded_sources += [
++      "sampling_partitionalloc_shims.cc",
++    ]
+   }
+ 
+   configs += [ "//build/config/compiler:wglobal_constructors" ]
+--- a/components/gwp_asan/client/lightweight_detector/poison_metadata_recorder.cc
++++ b/components/gwp_asan/client/lightweight_detector/poison_metadata_recorder.cc
+@@ -84,7 +84,7 @@ void PoisonMetadataRecorder::RecordAndZap(void* ptr, size_t size) {
+   slot_metadata.alloc_ptr = reinterpret_cast<uintptr_t>(ptr);
+ 
+   const void* trace[LightweightDetectorState::kMaxStackFrames];
+-  size_t len = AllocationInfo::GetStackTrace(trace);
++  size_t len = ::gwp_asan::internal::AllocationInfo::GetStackTrace(trace);
+   slot_metadata.dealloc.trace_len =
+       Pack(reinterpret_cast<uintptr_t*>(trace), len,
+            slot_metadata.deallocation_stack_trace,
+--- a/chrome/browser/password_manager/factories/profile_password_store_factory.cc
++++ b/chrome/browser/password_manager/factories/profile_password_store_factory.cc
+@@ -33,14 +33,18 @@
+ using password_manager::PasswordStore;
+ using password_manager::PasswordStoreInterface;
+ 
++#define BuildPasswordStore BuildPasswordStore_profile_password_store_factory
++
+ namespace {
+ 
+-network::mojom::NetworkContext* GetNetworkContext(Profile* profile) {
++network::mojom::NetworkContext* GetNetworkContext_profile_password_store_factory(Profile* profile) {
+   return g_browser_process->profile_manager()->IsValidProfile(profile)
+              ? profile->GetDefaultStoragePartition()->GetNetworkContext()
+              : nullptr;
+ }
+ 
++#define GetNetworkContext GetNetworkContext_profile_password_store_factory
++
+ scoped_refptr<RefcountedKeyedService> BuildPasswordStore(
+     content::BrowserContext* context) {
+   Profile* profile = Profile::FromBrowserContext(context);
+@@ -131,3 +135,6 @@ ProfilePasswordStoreFactory::BuildServiceInstanceFor(
+ bool ProfilePasswordStoreFactory::ServiceIsNULLWhileTesting() const {
+   return true;
+ }
++
++#undef GetNetworkContext
++#undef BuildPasswordStore
+--- a/chrome/browser/memory/BUILD.gn
++++ b/chrome/browser/memory/BUILD.gn
+@@ -42,9 +42,11 @@ jumbo_source_set("impl") {
+     "enterprise_memory_limit_evaluator.cc",
+     "enterprise_memory_limit_pref_observer.cc",
+   ]
++  jumbo_excluded_sources = []
+ 
+   if (!is_android) {
+     sources += [ "oom_memory_details.cc" ]
++    jumbo_excluded_sources += [ "oom_memory_details.cc" ]
+   }
+ 
+   deps = [
+--- a/chrome/browser/web_applications/model/web_app_icon_types.cc
++++ b/chrome/browser/web_applications/model/web_app_icon_types.cc
+@@ -11,6 +11,8 @@
+ #include "base/strings/to_string.h"
+ #include "ui/gfx/skia_util.h"
+ 
++#define BitmapMapsEqual BitmapMapsEqual_web_app_icon_types
++
+ namespace web_app {
+ 
+ namespace {
+@@ -146,3 +148,5 @@ bool operator==(const IconSizes& icon_sizes1, const IconSizes& icon_sizes2) {
+ }
+ 
+ }  // namespace web_app
++
++#undef BitmapMapsEqual
+--- a/chrome/browser/extensions/api/tabs/tabs_event_router.h
++++ b/chrome/browser/extensions/api/tabs/tabs_event_router.h
+@@ -111,10 +111,10 @@ class TabsEventRouter : public favicon::FaviconDriverObserver,
+     void OnRecentlyAudibleStateChanged(bool was_recently_audible);
+ 
+     // Called when the pin state has changed for the given tab.
+-    void OnPinnedStateChanged(tabs::TabInterface* tab, bool new_pinned_state);
++    void OnPinnedStateChanged(::tabs::TabInterface* tab, bool new_pinned_state);
+ 
+     // Called when the group state has changed for the given tab.
+-    void OnGroupChanged(tabs::TabInterface* tab,
++    void OnGroupChanged(::tabs::TabInterface* tab,
+                         std::optional<tab_groups::TabGroupId> new_group);
+ 
+     // Whether we are waiting to fire the 'complete' status change. This will
+@@ -205,22 +205,22 @@ class TabsEventRouter : public favicon::FaviconDriverObserver,
+ 
+   // TabListInterfaceObserver:
+   void OnTabAdded(TabListInterface& tab_list,
+-                  tabs::TabInterface* tab,
++                  ::tabs::TabInterface* tab,
+                   int index) override;
+   void OnActiveTabChanged(TabListInterface& tab_list,
+-                          tabs::TabInterface* tab) override;
++                          ::tabs::TabInterface* tab) override;
+   void OnTabRemoved(TabListInterface& tab_list,
+-                    tabs::TabInterface* tab,
++                    ::tabs::TabInterface* tab,
+                     TabRemovedReason removed_reason) override;
+   void OnTabMoved(TabListInterface& tab_list,
+-                  tabs::TabInterface* tab,
++                  ::tabs::TabInterface* tab,
+                   int from_index,
+                   int to_index) override;
+   void OnHighlightedTabsChanged(
+       TabListInterface& tab_list,
+-      const std::set<tabs::TabInterface*>& highlighted_tabs) override;
++      const std::set<::tabs::TabInterface*>& highlighted_tabs) override;
+   void OnWebContentsReplaced(TabListInterface& tab_list,
+-                             tabs::TabInterface* tab,
++                             ::tabs::TabInterface* tab,
+                              content::WebContents* old_contents,
+                              content::WebContents* new_contents) override;
+   void OnTabListDestroyed(TabListInterface& tab_list) override;
+--- a/chrome/browser/enterprise/data_protection/view_source_navigation_throttle.cc
++++ b/chrome/browser/enterprise/data_protection/view_source_navigation_throttle.cc
+@@ -32,6 +32,8 @@
+ #include "content/public/common/url_constants.h"
+ #include "url/gurl.h"
+ 
++#define IsEnterpriseLookupEnabled IsEnterpriseLookupEnabled_view_source_navigation_throttle
++
+ namespace enterprise_data_protection {
+ 
+ namespace {
+@@ -245,3 +247,5 @@ void ViewSourceNavigationThrottle::OnRealTimeLookupComplete(
+ }
+ 
+ }  // namespace enterprise_data_protection
++
++#undef IsEnterpriseLookupEnabled
+--- a/chrome/browser/metrics/first_web_contents_profiler.cc
++++ b/chrome/browser/metrics/first_web_contents_profiler.cc
+@@ -81,7 +81,7 @@ class FirstWebContentsProfiler : public FirstWebContentsProfilerBase {
+ FirstWebContentsProfiler::FirstWebContentsProfiler(
+     content::WebContents* web_contents)
+     : FirstWebContentsProfilerBase(web_contents) {
+-  if (base::FeatureList::IsEnabled(features::kImprovedStartupBestEffortDelay)) {
++  if (base::FeatureList::IsEnabled(::features::kImprovedStartupBestEffortDelay)) {
+     startup_in_progress_ref_ =
+         AfterStartupTaskUtils::RegisterStartupInProgressRef(
+             StartupIsCompleteReason::kFirstWebContentsProfiler);
+@@ -173,7 +173,7 @@ void BeginFirstWebContentsProfiling() {
+   content::WebContents* visible_contents = nullptr;
+   ForEachCurrentBrowserWindowInterfaceOrderedByActivation(
+       [&](BrowserWindowInterface* browser) {
+-        if (features::kWebUIReloadButtonDeferBrowserViewShow.Get()) {
++        if (::features::kWebUIReloadButtonDeferBrowserViewShow.Get()) {
+           visible_contents = GetWebContentsToProfile(browser);
+         } else {
+           visible_contents =
+--- a/chrome/browser/new_tab_page/modules/v2/calendar/outlook_calendar_page_handler.cc
++++ b/chrome/browser/new_tab_page/modules/v2/calendar/outlook_calendar_page_handler.cc
+@@ -30,6 +30,10 @@
+ #include "services/network/public/cpp/resource_request.h"
+ #include "services/network/public/mojom/url_response_head.mojom.h"
+ 
++#define traffic_annotation traffic_annotation_outlook_calendar_page_handler
++#define RecordResponseValueCount RecordResponseValueCount_OutlookCalendarPageHandler
++#define RecordThrottlingWaitTime RecordThrottlingWaitTime_OutlookCalendarPageHandler
++
+ namespace {
+ 
+ const char kBaseAttachmentResourceUrl[] =
+@@ -524,3 +528,7 @@ void OutlookCalendarPageHandler::OnHeaderReceived(
+   }
+   std::move(callback).Run(std::move(events));
+ }
++
++#undef traffic_annotation
++#undef RecordResponseValueCount
++#undef RecordThrottlingWaitTime
+--- a/chrome/browser/performance_manager/metrics/metrics_provider_desktop.cc
++++ b/chrome/browser/performance_manager/metrics/metrics_provider_desktop.cc
+@@ -368,7 +368,7 @@ void MetricsProviderDesktop::Initialize() {
+ }
+ 
+ void MetricsProviderDesktop::ProvideCurrentSessionData(
+-    metrics::ChromeUserMetricsExtension* uma_proto) {
++    ::metrics::ChromeUserMetricsExtension* uma_proto) {
+   // It's valid for this to be called when `initialized_` is false if the finch
+   // features controlling battery saver and memory saver are disabled.
+   // TODO(crbug.com/40233418): CHECK(initialized_) when the features are enabled
+--- a/chrome/browser/policy/webhid_device_policy_handler.cc
++++ b/chrome/browser/policy/webhid_device_policy_handler.cc
+@@ -21,6 +21,8 @@
+ #include "components/strings/grit/components_strings.h"
+ #include "url/gurl.h"
+ 
++#define kUrlsKey kUrlsKey_webhid_device_policy_handler
++
+ namespace policy {
+ 
+ namespace {
+@@ -93,3 +95,5 @@ void WebHidDevicePolicyHandler::ApplyPolicySettings(const PolicyMap& policies,
+ }
+ 
+ }  // namespace policy
++
++#undef kUrlsKey
+--- a/chrome/browser/profiles/delete_profile_helper.cc
++++ b/chrome/browser/profiles/delete_profile_helper.cc
+@@ -47,6 +47,8 @@
+ #include "content/public/browser/browser_task_traits.h"
+ #include "content/public/browser/browser_thread.h"
+ 
++#define IsRegisteredAsEphemeral IsRegisteredAsEphemeral_delete_profile_helper
++
+ namespace {
+ 
+ // Called after a deleted profile was checked and cleaned up.
+@@ -474,3 +476,5 @@ void DeleteProfileHelper::OnNewActiveProfileInitialized(
+                         std::move(profile_keep_alive));
+   std::move(callback).Run(loaded_profile);
+ }
++
++#undef IsRegisteredAsEphemeral
+--- a/chrome/browser/ssl/BUILD.gn
++++ b/chrome/browser/ssl/BUILD.gn
+@@ -112,6 +112,9 @@ jumbo_source_set("impl") {
+     "stateful_ssl_host_state_delegate_factory.cc",
+     "typed_navigation_upgrade_throttle.cc",
+   ]
++  jumbo_excluded_sources = [
++    "typed_navigation_upgrade_throttle.cc",
++  ]
+ 
+   public_deps = [ ":ssl" ]
+ 
+--- a/chrome/browser/task_manager/providers/web_contents/prerender_new_tab_task.cc
++++ b/chrome/browser/task_manager/providers/web_contents/prerender_new_tab_task.cc
+@@ -10,6 +10,8 @@
+ #include "ui/base/resource/resource_bundle.h"
+ #include "ui/gfx/image/image_skia.h"
+ 
++#define PrefixPrerenderTitle PrefixPrerenderTitle_prerender_new_tab_task
++
+ namespace task_manager {
+ 
+ namespace {
+@@ -54,3 +56,5 @@ void PrerenderNewTabTask::UpdateFavicon() {
+ }
+ 
+ }  // namespace task_manager
++
++#undef PrefixPrerenderTitle
+--- a/chrome/browser/ui/views/frame/multi_contents_view.cc
++++ b/chrome/browser/ui/views/frame/multi_contents_view.cc
+@@ -52,6 +52,8 @@
+ #include "ui/views/layout/proposed_layout.h"
+ #include "ui/views/view_class_properties.h"
+ 
++#define kSnapDistance kSnapDistance_multi_contents_view
++
+ namespace {
+ constexpr int kSnapDistance = 15;
+ }
+@@ -871,3 +873,5 @@ int MultiContentsView::GetResizeAxisComponent(const gfx::Size& size) const {
+ 
+ BEGIN_METADATA(MultiContentsView)
+ END_METADATA
++
++#undef kSnapDistance
+--- a/media/cast/encoding/media_video_encoder_wrapper.cc
++++ b/media/cast/encoding/media_video_encoder_wrapper.cc
+@@ -44,6 +44,8 @@
+ #include "media/video/av1_video_encoder.h"
+ #endif  // BUILDFLAG(ENABLE_LIBAOM)
+ 
++#define kMaxH264Quantizer kMaxH264Quantizer_media_video_encoder_wrapper
++
+ namespace media::cast {
+ namespace {
+ 
+@@ -736,3 +738,5 @@ void MediaVideoEncoderWrapper::OnOptionsUpdated(int encoder_version,
+ }
+ 
+ }  //  namespace media::cast
++
++#undef kMaxH264Quantizer
+--- a/chrome/browser/actor/tab_observation_controller.cc
++++ b/chrome/browser/actor/tab_observation_controller.cc
+@@ -36,6 +36,8 @@
+ #include "chrome/browser/ui/browser_window/public/global_browser_collection.h"
+ #endif
+ 
++#define ToTabObservationResult ToTabObservationResult_tab_observation_controller
++
+ namespace actor {
+ 
+ namespace {
+@@ -603,3 +605,5 @@ bool TabObservationController::ShouldExtractPageContent(
+ }
+ 
+ }  // namespace actor
++
++#undef ToTabObservationResult
+--- a/chrome/browser/policy/BUILD.gn
++++ b/chrome/browser/policy/BUILD.gn
+@@ -1267,6 +1267,7 @@ jumbo_source_set("impl") {
+     "webhid_device_policy_handler.cc",
+     "webusb_allow_devices_for_urls_policy_handler.cc",
+   ]
++  jumbo_excluded_sources = []
+ 
+   public_deps = [ ":policy" ]
+ 
+@@ -1597,5 +1598,10 @@ jumbo_source_set("impl") {
+       "value_provider/extension_install_policies_value_provider.cc",
+       "value_provider/extension_policies_value_provider.cc",
+     ]
++    jumbo_excluded_sources += [
++      # Conflict with //chrome/browser:browser
++      "value_provider/extension_install_policies_value_provider.cc",
++      "value_provider/extension_policies_value_provider.cc",
++    ]
+   }
+ }
+--- a/chrome/browser/password_manager/password_change/change_password_form_filler.cc
++++ b/chrome/browser/password_manager/password_change/change_password_form_filler.cc
+@@ -22,6 +22,8 @@
+ #include "components/password_manager/core/browser/password_string.h"
+ #include "content/public/browser/web_contents.h"
+ 
++#define kSubmitFormFlowStep kSubmitFormFlowStep_change_password_form_filler
++
+ namespace {
+ 
+ using Logger = password_manager::BrowserSavePasswordProgressLogger;
+@@ -202,3 +204,5 @@ void ChangePasswordFormFiller::OnChangePasswordFormFound(
+   form_manager_ = form_manager->Clone();
+   TriggerFilling(parsed_form, driver);
+ }
++
++#undef kSubmitFormFlowStep
+--- a/chrome/browser/password_manager/password_change/change_password_form_filling_submission_helper.cc
++++ b/chrome/browser/password_manager/password_change/change_password_form_filling_submission_helper.cc
+@@ -31,6 +31,8 @@
+ #include "content/public/browser/web_contents.h"
+ #include "third_party/abseil-cpp/absl/cleanup/cleanup.h"
+ 
++#define GetAIPageContentOptions GetAIPageContentOptions_change_password_form_filling_submission_helper
++
+ namespace {
+ 
+ using Logger = password_manager::BrowserSavePasswordProgressLogger;
+@@ -267,3 +269,5 @@ void ChangePasswordFormFillingSubmissionHelper::OnTimeout() {
+   }
+   std::move(callback_).Run(base::unexpected(SubmissionError::kTimeout));
+ }
++
++#undef GetAIPageContentOptions
+--- a/chrome/browser/apps/link_capturing/enable_link_capturing_infobar_delegate.cc
++++ b/chrome/browser/apps/link_capturing/enable_link_capturing_infobar_delegate.cc
+@@ -191,7 +191,7 @@ std::u16string EnableLinkCapturingInfoBarDelegate::GetButtonLabel(
+ 
+ const gfx::VectorIcon& EnableLinkCapturingInfoBarDelegate::GetVectorIcon()
+     const {
+-  return features::IsRoundedIconsEnabled() ? vector_icons::kSettingsFilledIcon
++  return ::features::IsRoundedIconsEnabled() ? vector_icons::kSettingsFilledIcon
+                                            : vector_icons::kSettingsOldIcon;
+ }
+ 
+--- a/chrome/browser/glic/common/panel_visibility_dependent_hotkey_manager.cc
++++ b/chrome/browser/glic/common/panel_visibility_dependent_hotkey_manager.cc
+@@ -9,6 +9,8 @@
+ #include "chrome/browser/glic/common/application_hotkey_delegate.h"
+ #include "chrome/browser/profiles/profile.h"
+ 
++#define kSupportedCommands kSupportedCommands_panel_visibility_dependent_hotkey_manager
++
+ namespace glic {
+ 
+ namespace {
+@@ -62,3 +64,5 @@ bool PanelVisibilityDependentHotkeyManager::IsRegisteredAccelerator(
+ }
+ 
+ }  // namespace glic
++
++#undef kSupportedCommands
+--- a/chrome/browser/metrics/tab_stats/tab_stats_tracker.cc
++++ b/chrome/browser/metrics/tab_stats/tab_stats_tracker.cc
+@@ -919,7 +919,7 @@ void TabStatsTracker::UmaStatsReportingDelegate::ReportDailyMetrics(
+       continue;
+     }
+     // Record the keyboard tab switch mode for each profile.
+-    bool mru_enabled = profile->GetPrefs()->GetBoolean(prefs::kCtrlTabMru);
++    bool mru_enabled = profile->GetPrefs()->GetBoolean(::prefs::kCtrlTabMru);
+     base::UmaHistogramEnumeration(kKeyboardTabSwitchModeHistogramName,
+                                   mru_enabled
+                                       ? KeyboardTabSwitchMode::kMRU
+@@ -927,7 +927,7 @@ void TabStatsTracker::UmaStatsReportingDelegate::ReportDailyMetrics(
+ 
+     // Record tab search pinned state for each profile.
+     bool is_tab_search_pinned =
+-        profile->GetPrefs()->GetBoolean(prefs::kTabSearchPinnedToTabstrip);
++        profile->GetPrefs()->GetBoolean(::prefs::kTabSearchPinnedToTabstrip);
+     base::UmaHistogramBoolean(kTabSearchIsPinnedHistogramName,
+                               is_tab_search_pinned);
+   }
+@@ -963,7 +963,7 @@ void TabStatsTracker::UmaStatsReportingDelegate::ReportHeartbeatMetrics(
+                                 tab_stats.window_count);
+ #endif
+ 
+-  if (base::FeatureList::IsEnabled(features::kTabDuplicateMetrics)) {
++  if (base::FeatureList::IsEnabled(::features::kTabDuplicateMetrics)) {
+     ReportTabDuplicateMetrics(true);
+     ReportTabDuplicateMetrics(false);
+   }
+--- a/chrome/browser/ui/views/payments/payment_request_sheet_controller.cc
++++ b/chrome/browser/ui/views/payments/payment_request_sheet_controller.cc
+@@ -247,7 +247,7 @@ class PaymentRequestBackArrowButton : public views::ImageButton {
+     ConfigureVectorImageButton(this);
+     views::SetImageFromVectorIconWithColor(
+         this,
+-        features::IsRoundedIconsEnabled() ? vector_icons::kArrowBackIcon
++       ::features::IsRoundedIconsEnabled() ? vector_icons::kArrowBackIcon
+                                           : vector_icons::kBackArrowOldIcon,
+         {kColorPaymentsRequestBackArrowButtonIcon,
+          kColorPaymentsRequestBackArrowButtonIconDisabled});
+--- a/chrome/browser/ui/views/payments/payment_request_views_util.cc
++++ b/chrome/browser/ui/views/payments/payment_request_views_util.cc
+@@ -412,7 +412,7 @@ std::unique_ptr<views::View> CreateWarningView(const std::u16string& message,
+     auto warning_icon = std::make_unique<views::ImageView>();
+     warning_icon->SetCanProcessEventsWithinSubtree(false);
+     warning_icon->SetImage(ui::ImageModel::FromVectorIcon(
+-        features::IsRoundedIconsEnabled() ? vector_icons::kWarningFilledIcon
++        ::features::IsRoundedIconsEnabled() ? vector_icons::kWarningFilledIcon
+                                           : vector_icons::kWarningOldIcon,
+         ui::kColorAlertHighSeverity, 16));
+     header_view->AddChildView(std::move(warning_icon));
+--- a/chrome/browser/ui/views/payments/payment_sheet_view_controller.cc
++++ b/chrome/browser/ui/views/payments/payment_sheet_view_controller.cc
+@@ -288,12 +288,12 @@ class PaymentSheetRowBuilder {
+       std::unique_ptr<views::View> extra_content_view) {
+     auto chevron =
+         std::make_unique<views::ImageView>(ui::ImageModel::FromVectorIcon(
+-            features::IsRoundedIconsEnabled()
++            ::features::IsRoundedIconsEnabled()
+                 ? vector_icons::kArrowRightFlippableIcon
+                 : vector_icons::kSubmenuArrowOldIcon,
+             ui::kColorIcon,
+             gfx::GetDefaultSizeOfVectorIcon(
+-                features::IsRoundedIconsEnabled()
++                ::features::IsRoundedIconsEnabled()
+                     ? vector_icons::kArrowRightFlippableIcon
+                     : vector_icons::kSubmenuArrowOldIcon)));
+     chevron->SetCanProcessEventsWithinSubtree(false);
+--- a/chrome/browser/ui/views/payments/secure_payment_confirmation_dialog_view.cc
++++ b/chrome/browser/ui/views/payments/secure_payment_confirmation_dialog_view.cc
+@@ -288,7 +288,7 @@ void SecurePaymentConfirmationDialogView::OnModelUpdated() {
+     }
+     if (model_->instrument_icon()->drawsNothing()) {
+       image_view->SetImage(ui::ImageModel::FromVectorIcon(
+-          features::IsRoundedIconsEnabled() ? kCreditCardIcon
++          ::features::IsRoundedIconsEnabled() ? kCreditCardIcon
+                                             : kCreditCardOldIcon,
+           ui::kColorSysOnSurfaceSubtle,
+           kSecurePaymentConfirmationIconDefaultWidthPx));
+@@ -415,7 +415,7 @@ void SecurePaymentConfirmationDialogView::InitViews() {
+       model_->merchant_origin().has_value()) {
+     AddChildView(CreateNewRowView(
+         ui::ImageModel::FromVectorIcon(
+-            features::IsRoundedIconsEnabled()
++            ::features::IsRoundedIconsEnabled()
+                 ? vector_icons::kStorefrontIcon
+                 : vector_icons::kStorefrontOldIcon,
+             ui::kColorSysOnSurfaceSubtle,
+@@ -426,7 +426,7 @@ void SecurePaymentConfirmationDialogView::InitViews() {
+   } else {
+     AddChildView(CreateNewRowView(
+         ui::ImageModel::FromVectorIcon(
+-            features::IsRoundedIconsEnabled()
++            ::features::IsRoundedIconsEnabled()
+                 ? vector_icons::kStorefrontIcon
+                 : vector_icons::kStorefrontOldIcon,
+             ui::kColorSysOnSurfaceSubtle,
+@@ -448,7 +448,7 @@ void SecurePaymentConfirmationDialogView::InitViews() {
+   ui::ImageModel instrument_icon;
+   if (model_->instrument_icon()->drawsNothing()) {
+     instrument_icon = ui::ImageModel::FromVectorIcon(
+-        features::IsRoundedIconsEnabled() ? kCreditCardIcon
++        ::features::IsRoundedIconsEnabled() ? kCreditCardIcon
+                                           : kCreditCardOldIcon,
+         ui::kColorSysOnSurfaceSubtle,
+         kSecurePaymentConfirmationIconDefaultWidthPx);
+@@ -467,7 +467,7 @@ void SecurePaymentConfirmationDialogView::InitViews() {
+   // Total Row
+   AddChildView(CreateNewRowView(
+       ui::ImageModel::FromVectorIcon(
+-          features::IsRoundedIconsEnabled() ? vector_icons::kPaymentsIcon
++          ::features::IsRoundedIconsEnabled() ? vector_icons::kPaymentsIcon
+                                             : vector_icons::kPaymentsOldIcon,
+           ui::kColorSysOnSurfaceSubtle,
+           kSecurePaymentConfirmationIconDefaultWidthPx),
+--- a/chrome/browser/ui/profiles/BUILD.gn
++++ b/chrome/browser/ui/profiles/BUILD.gn
+@@ -55,6 +55,7 @@ jumbo_source_set("profiles") {
+ 
+ jumbo_source_set("impl") {
+   sources = [ "profile_error_dialog.cc" ]
++  jumbo_excluded_sources = []
+   deps = [
+     ":profiles",
+     "//chrome/app:generated_resources",
+@@ -108,6 +109,10 @@ jumbo_source_set("impl") {
+         "signin_intercept_first_run_experience_dialog.cc",
+         "signin_intercept_first_run_experience_dialog.h",
+       ]
++      jumbo_excluded_sources += [
++        # Also defined in //chrome/browser/ui:ui
++        "batch_upload_ui_delegate.cc",
++      ]
+ 
+       deps += [
+         "//chrome/browser/enterprise",
+--- a/chrome/browser/ui/views/page_action/multi_icon_button.cc
++++ b/chrome/browser/ui/views/page_action/multi_icon_button.cc
+@@ -34,6 +34,8 @@
+ #include "ui/views/view_class_properties.h"
+ #include "ui/views/view_utils.h"
+ 
++#define kAnchoredMessageIconSize kAnchoredMessageIconSize_multi_icon_button
++
+ namespace page_actions {
+ 
+ namespace {
+@@ -231,3 +233,5 @@ BEGIN_METADATA(MultiIconButton)
+ END_METADATA
+ 
+ }  // namespace page_actions
++
++#undef kAnchoredMessageIconSize
+--- a/chrome/browser/ui/views/web_apps/web_app_install_dialog_delegate.cc
++++ b/chrome/browser/ui/views/web_apps/web_app_install_dialog_delegate.cc
+@@ -55,6 +55,9 @@
+ #include "components/metrics/structured/structured_metrics_client.h"  // nogncheck
+ #endif
+ 
++#define NewPageActionHighlight NewPageActionHighlight_web_app_install_dialog_delegate
++#define kMinBoundsForInstallDialog kMinBoundsForInstallDialog_web_app_install_dialog_delegate
++
+ namespace web_app {
+ 
+ namespace {
+@@ -396,3 +399,6 @@ void WebAppInstallDialogDelegate::MeasureCancelUserActionsForInstallDialog() {
+ }
+ 
+ }  // namespace web_app
++
++#undef NewPageActionHighlight
++#undef kMinBoundsForInstallDialog
+--- a/chrome/browser/autofill/actor/one_time_tokens/actor_one_time_token_filling_service_impl.cc
++++ b/chrome/browser/autofill/actor/one_time_tokens/actor_one_time_token_filling_service_impl.cc
+@@ -70,6 +70,8 @@
+ #include "url/url_canon.h"
+ #include "url/url_constants.h"
+ 
++#define GetAutofillManager GetAutofillManager_actor_one_time_token_filling_service_impl
++
+ namespace autofill {
+ 
+ using enum ActorOneTimeTokenFillingServiceRetrieveOtp;
+@@ -757,3 +759,5 @@ ActorOneTimeTokenFillingServiceImpl::GetWeakPtr() {
+ }
+ 
+ }  // namespace autofill
++
++#undef GetAutofillManager
+--- a/chrome/browser/glic/common/panel_focus_dependent_hotkey_manager.cc
++++ b/chrome/browser/glic/common/panel_focus_dependent_hotkey_manager.cc
+@@ -9,6 +9,8 @@
+ #include "chrome/browser/glic/common/view_scoped_registration_delegate.h"
+ #include "chrome/browser/glic/public/features.h"
+ 
++#define kSupportedCommands kSupportedCommands_panel_focus_dependent_hotkey_manager
++
+ namespace glic {
+ 
+ namespace {
+@@ -112,3 +114,5 @@ bool PanelFocusDependentHotkeyManager::IsRegisteredAccelerator(
+ }
+ 
+ }  // namespace glic
++
++#undef kSupportedCommands
+--- a/chrome/browser/ui/views/autofill/popup/popup_search_bar_view.cc
++++ b/chrome/browser/ui/views/autofill/popup/popup_search_bar_view.cc
+@@ -148,7 +148,7 @@ PopupSearchBarView::PopupSearchBarView(
+   if (show_search_icon_sparkle) {
+     icon = &omnibox::kSearchSparkIcon;
+   } else {
+-    icon = features::IsRoundedIconsEnabled()
++    icon = ::features::IsRoundedIconsEnabled()
+                ? &vector_icons::kSearchIcon
+                : &vector_icons::kSearchChromeRefreshOldIcon;
+   }
+--- a/chrome/browser/ui/views/payments/payment_request_item_list.cc
++++ b/chrome/browser/ui/views/payments/payment_request_item_list.cc
+@@ -99,7 +99,7 @@ void PaymentRequestItemList::Item::Init() {
+     edit_button->SetBorder(nullptr);
+     edit_button->SetImageModel(
+         views::Button::STATE_NORMAL,
+-        ui::ImageModel::FromVectorIcon(features::IsRoundedIconsEnabled()
++        ui::ImageModel::FromVectorIcon(::features::IsRoundedIconsEnabled()
+                                            ? vector_icons::kEditFilledIcon
+                                            : vector_icons::kEditOldIcon,
+                                        ui::kColorIcon, kEditIconSize));
+@@ -138,7 +138,7 @@ std::unique_ptr<views::ImageView> PaymentRequestItemList::Item::CreateCheckmark(
+   checkmark->SetID(static_cast<int>(DialogViewID::CHECKMARK_VIEW));
+   checkmark->SetCanProcessEventsWithinSubtree(false);
+   checkmark->SetImage(ui::ImageModel::FromVectorIcon(
+-      features::IsRoundedIconsEnabled() ? views::kCheckIcon
++      ::features::IsRoundedIconsEnabled() ? views::kCheckIcon
+                                         : views::kMenuCheckOldIcon,
+       kCheckmarkColor));
+   checkmark->SetVisible(selected);
+--- a/chrome/browser/ui/views/web_apps/web_app_launch_dialog.cc
++++ b/chrome/browser/ui/views/web_apps/web_app_launch_dialog.cc
+@@ -37,6 +37,8 @@
+ #include "ui/views/widget/widget_observer.h"
+ #include "web_app_modal_dialog_delegate.h"
+ 
++#define kMinBoundsForInstallDialog kMinBoundsForInstallDialog_web_app_launch_dialog
++
+ namespace web_app {
+ 
+ DEFINE_ELEMENT_IDENTIFIER_VALUE(kWebInstallLaunchDialogAppName);
+@@ -188,3 +190,5 @@ void ShowWebInstallAppLaunchDialog(
+ }
+ 
+ }  // namespace web_app
++
++#undef kMinBoundsForInstallDialog
+--- a/chrome/browser/web_applications/commands/web_install_from_manifest_command.cc
++++ b/chrome/browser/web_applications/commands/web_install_from_manifest_command.cc
+@@ -35,6 +35,8 @@
+ #include "content/public/browser/web_contents.h"
+ #include "third_party/blink/public/common/manifest/manifest.h"
+ 
++#define kInstallSource kInstallSource_web_install_from_manifest_command
++
+ namespace {
+ constexpr webapps::WebappInstallSource kInstallSource =
+     webapps::WebappInstallSource::WEB_INSTALL;
+@@ -316,3 +318,5 @@ void WebInstallFromManifestCommand::MeasureUserInstalledAppHistogram(
+ }
+ 
+ }  // namespace web_app
++
++#undef kInstallSource
+--- a/chrome/browser/web_applications/isolated_web_apps/policy/isolated_web_app_installer.cc
++++ b/chrome/browser/web_applications/isolated_web_apps/policy/isolated_web_app_installer.cc
+@@ -38,6 +38,9 @@
+ #include "components/webapps/isolated_web_apps/error/uma_logging.h"
+ #endif  // BUILDFLAG(IS_CHROMEOS)
+ 
++#define kUpdateManifestFetchTrafficAnnotation kUpdateManifestFetchTrafficAnnotation_isolated_web_app_installer
++#define kWebBundleDownloadTrafficAnnotation kWebBundleDownloadTrafficAnnotation_isolated_web_app_installer
++
+ namespace web_app {
+ 
+ namespace {
+@@ -468,3 +471,6 @@ std::ostream& operator<<(std::ostream& os,
+ }
+ 
+ }  // namespace web_app
++
++#undef kUpdateManifestFetchTrafficAnnotation
++#undef kWebBundleDownloadTrafficAnnotation
+--- a/chrome/browser/ui/views/profiles/cross_device_signin_qr_bubble_views.cc
++++ b/chrome/browser/ui/views/profiles/cross_device_signin_qr_bubble_views.cc
+@@ -44,6 +44,8 @@
+ 
+ DEFINE_ELEMENT_IDENTIFIER_VALUE(kCrossDeviceSigninQrBubbleWebViewElementId);
+ 
++#define kHorizontalPadding kHorizontalPadding_avatar_badge_view
++
+ namespace {
+ 
+ constexpr int kDialogWidth = 370;
+@@ -248,3 +250,5 @@ std::unique_ptr<views::BubbleDialogDelegate> CreateCrossDeviceSigninQrBubble(
+ 
+   return bubble;
+ }
++
++#undef kHorizontalPadding
+--- a/chrome/browser/component_updater/dictation_connector_component_installer.cc
++++ b/chrome/browser/component_updater/dictation_connector_component_installer.cc
+@@ -27,6 +27,10 @@
+ #include "components/crx_file/id_util.h"
+ #include "content/public/browser/browser_thread.h"
+ 
++#define kBackgroundCompiledFileName kBackgroundCompiledFileName_dictation_connector_component_installer
++#define kOffscreenCompiledFileName kOffscreenCompiledFileName_dictation_connector_component_installer
++#define kOffscreenHtmlFileName kOffscreenHtmlFileName_dictation_connector_component_installer
++
+ namespace {
+ 
+ // The SHA256 of the SubjectPublicKeyInfo used to sign the component.
+@@ -191,3 +195,7 @@ void RegisterDictationConnectorComponent(ComponentUpdateService* cus) {
+ }
+ 
+ }  // namespace component_updater
++
++#undef kBackgroundCompiledFileName
++#undef kOffscreenCompiledFileName
++#undef kOffscreenHtmlFileName
+--- a/chrome/browser/enterprise/BUILD.gn
++++ b/chrome/browser/enterprise/BUILD.gn
+@@ -381,6 +381,8 @@ jumbo_source_set("enterprise") {
+ }
+ 
+ jumbo_static_library("browser_launch_reporting") {
++  # Too many symbol conflicts
++  never_build_jumbo = true
+   sources = []
+   deps = []
+   if (is_linux || is_win || is_mac) {
+--- a/chrome/browser/glic/suggestions/glic_cue_tab_state.cc
++++ b/chrome/browser/glic/suggestions/glic_cue_tab_state.cc
+@@ -49,7 +49,7 @@ GlicCueTabState::GlicCueTabState(tabs::TabInterface& tab)
+   optimization_guide_keyed_service_ =
+       OptimizationGuideKeyedServiceFactory::GetForProfile(profile);
+   if (base::FeatureList::IsEnabled(
+-          contextual_cueing::kContextualCueingV2MultiSource)) {
++          ::contextual_cueing::kContextualCueingV2MultiSource)) {
+     annotation_service_ =
+         PageContentAnnotationsServiceFactory::GetForProfile(profile);
+     sync_service_ = SyncServiceFactory::GetForProfile(profile);
+@@ -157,8 +157,8 @@ bool GlicCueTabState::IsHistorySyncEnabled() const {
+ }
+ 
+ void GlicCueTabState::CheckEligibility(
+-    contextual_cueing::CueIntrusiveness intrusiveness,
+-    contextual_cueing::CueTarget::EligibilityCallback callback,
++    ::contextual_cueing::CueIntrusiveness intrusiveness,
++    ::contextual_cueing::CueTarget::EligibilityCallback callback,
+     GlicCueTarget* target) {
+   if (!annotation_service_ || !is_observing_category_classifier_) {
+     CUEING_LOG(
+@@ -167,7 +167,7 @@ void GlicCueTabState::CheckEligibility(
+     base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+         FROM_HERE,
+         base::BindOnce(std::move(callback), false,
+-                       contextual_cueing::CueTarget::ContentGenerator()));
++                       ::contextual_cueing::CueTarget::ContentGenerator()));
+     return;
+   }
+ 
+@@ -179,7 +179,7 @@ void GlicCueTabState::CheckEligibility(
+     base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+         FROM_HERE,
+         base::BindOnce(std::move(callback), eligible,
+-                       contextual_cueing::CueTarget::ContentGenerator()));
++                       ::contextual_cueing::CueTarget::ContentGenerator()));
+     return;
+   }
+ 
+@@ -192,7 +192,7 @@ void GlicCueTabState::CheckEligibility(
+       .target = target->GetWeakPtr(),
+   };
+   annotation_timeout_timer_.Start(FROM_HERE,
+-                                  contextual_cueing::kAnnotationTimeout.Get(),
++                                  ::contextual_cueing::kAnnotationTimeout.Get(),
+                                   this, &GlicCueTabState::OnAnnotationTimeout);
+ }
+ 
+@@ -204,7 +204,7 @@ void GlicCueTabState::CancelPendingCheck() {
+     base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+         FROM_HERE,
+         base::BindOnce(std::move(pending_check_->callback), false,
+-                       contextual_cueing::CueTarget::ContentGenerator()));
++                       ::contextual_cueing::CueTarget::ContentGenerator()));
+     pending_check_.reset();
+   }
+ }
+@@ -218,7 +218,7 @@ void GlicCueTabState::ResolvePendingCheck() {
+   }
+ 
+   annotation_timeout_timer_.Stop();
+-  contextual_cueing::CueTarget::EligibilityCallback callback =
++  ::contextual_cueing::CueTarget::EligibilityCallback callback =
+       std::move(pending_check_->callback);
+   base::WeakPtr<GlicCueTarget> target = pending_check_->target;
+   pending_check_.reset();
+@@ -233,7 +233,7 @@ void GlicCueTabState::ResolvePendingCheck() {
+   base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+       FROM_HERE,
+       base::BindOnce(std::move(callback), eligible,
+-                     contextual_cueing::CueTarget::ContentGenerator()));
++                     ::contextual_cueing::CueTarget::ContentGenerator()));
+ }
+ 
+ void GlicCueTabState::OnAnnotationTimeout() {
+--- a/chrome/browser/glic/suggestions/glic_cue_tab_state.h
++++ b/chrome/browser/glic/suggestions/glic_cue_tab_state.h
+@@ -61,8 +61,8 @@ class GlicCueTabState
+   // cached for the current navigation, resolves immediately. Otherwise, stores
+   // the callback and starts the timeout timer.
+   void CheckEligibility(
+-      contextual_cueing::CueIntrusiveness intrusiveness,
+-      contextual_cueing::CueTarget::EligibilityCallback callback,
++      ::contextual_cueing::CueIntrusiveness intrusiveness,
++      ::contextual_cueing::CueTarget::EligibilityCallback callback,
+       GlicCueTarget* target);
+ 
+   // content::WebContentsObserver:
+@@ -105,8 +105,8 @@ class GlicCueTabState
+       cached_result_;
+ 
+   struct PendingCheck {
+-    contextual_cueing::CueIntrusiveness intrusiveness;
+-    contextual_cueing::CueTarget::EligibilityCallback callback;
++    ::contextual_cueing::CueIntrusiveness intrusiveness;
++    ::contextual_cueing::CueTarget::EligibilityCallback callback;
+     base::WeakPtr<GlicCueTarget> target;
+   };
+   std::optional<PendingCheck> pending_check_;
+--- a/chrome/browser/renderer_context_menu/spelling_menu_observer.cc
++++ b/chrome/browser/renderer_context_menu/spelling_menu_observer.cc
+@@ -43,6 +43,9 @@
+ 
+ using content::BrowserThread;
+ 
++#define kMaxSpellingSuggestionsLimit kMaxSpellingSuggestionsLimit_spelling_menu_observer
++#define IDC_SPELLCHECK_SUGGESTION_LAST IDC_SPELLCHECK_SUGGESTION_LAST_spelling_menu_observer
++
+ const int kMaxSpellingSuggestions = 3;
+ constexpr int kMaxSpellingSuggestionsLimit = 5;
+ constexpr int IDC_SPELLCHECK_SUGGESTION_LAST =
+@@ -613,3 +616,6 @@ void SpellingMenuObserver::OnAnimationTimerExpired(int command_id) {
+   proxy_->UpdateMenuItem(command_id,
+                          /*enabled=*/false, /*hidden=*/false, loading_message);
+ }
++
++#undef kMaxSpellingSuggestionsLimit
++#undef IDC_SPELLCHECK_SUGGESTION_LAST
+--- a/chrome/browser/renderer_context_menu/spelling_options_submenu_observer.cc
++++ b/chrome/browser/renderer_context_menu/spelling_options_submenu_observer.cc
+@@ -24,6 +24,9 @@
+ 
+ using content::BrowserThread;
+ 
++#define kMaxLanguages kMaxLanguages_spelling_options_submenu_observer
++#define IDC_SPELLCHECK_LANGUAGES_LAST IDC_SPELLCHECK_LANGUAGES_LAST_spelling_options_submenu_observer
++
+ constexpr int kMaxLanguages = 100;
+ constexpr int IDC_SPELLCHECK_LANGUAGES_LAST =
+     IDC_SPELLCHECK_LANGUAGES_FIRST + kMaxLanguages - 1;
+@@ -230,3 +233,6 @@ void SpellingOptionsSubMenuObserver::ExecuteCommand(int command_id) {
+     }
+   }
+ }
++
++#undef kMaxLanguages
++#undef IDC_SPELLCHECK_LANGUAGES_LAST
+--- a/chrome/browser/ui/passwords/settings/password_import_controller.cc
++++ b/chrome/browser/ui/passwords/settings/password_import_controller.cc
+@@ -27,6 +27,8 @@ using password_manager::PasswordForm;
+ using password_manager::PasswordImporter;
+ using password_manager::SavedPasswordsPresenter;
+ 
++#define GetDefaultFilepathForPasswordFile GetDefaultFilepathForPasswordFile_password_import_controller
++
+ namespace {
+ 
+ // The default directory and filename when importing passwords.
+@@ -212,3 +214,5 @@ void PasswordImportController::ImportPasswordsFromPath(
+   }
+   importer_->Import(path, to_store_, std::move(import_results_callback_));
+ }
++
++#undef GetDefaultFilepathForPasswordFile
+--- a/chrome/browser/ui/views/tabs/common/tab_group_header_view.cc
++++ b/chrome/browser/ui/views/tabs/common/tab_group_header_view.cc
+@@ -60,6 +60,8 @@
+ #include "third_party/icu/source/common/unicode/uchar.h"
+ #endif
+ 
++#define kFocusRingInset kFocusRingInset_tab_group_header_view
++
+ namespace {
+ constexpr int kIconSize = 16;
+ constexpr int kFocusRingInset = 2;
+@@ -968,3 +970,5 @@ bool TabGroupHeaderView::IsEphemeralGroup() const {
+ 
+ BEGIN_METADATA(TabGroupHeaderView)
+ END_METADATA
++
++#undef kFocusRingInset
+--- a/chrome/browser/ui/views/tabs/common/tab_link_drop_handler.cc
++++ b/chrome/browser/ui/views/tabs/common/tab_link_drop_handler.cc
+@@ -12,6 +12,8 @@
+ #include "components/tabs/public/tab_group_tab_collection.h"
+ #include "components/tabs/public/tab_interface.h"
+ 
++#define TabGroupDataFromNode TabGroupDataFromNode_tab_link_drop_handler
++
+ namespace {
+ 
+ const TabGroup& TabGroupDataFromNode(const TabCollectionNode& node) {
+@@ -167,3 +169,5 @@ TabLinkDropHandler::GetDropIndexForUnpinned() const {
+       .relative_to_index =
+           BrowserRootView::DropIndex::RelativeToIndex::kInsertBeforeIndex};
+ }
++
++#undef TabGroupDataFromNode
+--- a/chrome/browser/ui/webui/settings/hats_handler.cc
++++ b/chrome/browser/ui/webui/settings/hats_handler.cc
+@@ -26,7 +26,9 @@
+ #include "content/public/browser/visibility.h"
+ #include "content/public/browser/web_contents.h"
+ 
+-using safe_browsing::SafeBrowsingState;
++using SafeBrowsingState_hats_handler = safe_browsing::SafeBrowsingState;
++
++#define SafeBrowsingState SafeBrowsingState_hats_handler
+ 
+ namespace {
+ 
+@@ -307,3 +309,5 @@ void HatsHandler::InformSentimentService(TrustSafetyInteraction interaction) {
+ }
+ 
+ }  // namespace settings
++
++#undef SafeBrowsingState
+--- a/chrome/browser/safe_browsing/download_protection/deep_scanning_request.cc
++++ b/chrome/browser/safe_browsing/download_protection/deep_scanning_request.cc
+@@ -111,7 +111,7 @@ TriggeredRule::CustomRuleMessage GetForceSaveToCloudCustomRuleMessage(
+ 
+ bool CanBypassForceSaveDialogForAutomation() {
+   return base::CommandLine::ForCurrentProcess()->HasSwitch(
+-      switches::kEnableAutomation);
++      ::switches::kEnableAutomation);
+ }
+ #endif  // BUILDFLAG(ENTERPRISE_CLOUD_CONTENT_ANALYSIS)
+ 
+--- a/chrome/browser/password_manager/password_change/glic_password_change_actuator.cc
++++ b/chrome/browser/password_manager/password_change/glic_password_change_actuator.cc
+@@ -50,6 +50,8 @@
+ #include "ui/base/resource/resource_bundle.h"
+ #include "url/gurl.h"
+ 
++#define GetLoggerIfAvailable GetLoggerIfAvailable_glic_password_change_actuator
++
+ namespace {
+ 
+ using Logger = password_manager::BrowserSavePasswordProgressLogger;
+@@ -575,3 +577,5 @@ GlicPasswordChangeActuator::GetAffiliationService() {
+   }
+   return nullptr;
+ }
++
++#undef GetLoggerIfAvailable
+--- a/chrome/browser/password_manager/password_change/script_password_change_actuator.cc
++++ b/chrome/browser/password_manager/password_change/script_password_change_actuator.cc
+@@ -31,6 +31,8 @@
+ #include "ui/base/page_transition_types.h"
+ #include "url/gurl.h"
+ 
++#define GetLoggerIfAvailable GetLoggerIfAvailable_script_password_change_actuator
++
+ namespace {
+ 
+ using ::password_manager::BrowserSavePasswordProgressLogger;
+@@ -389,3 +391,5 @@ void ScriptPasswordChangeActuator::ResetInternalState() {
+   submission_verifier_.reset();
+   form_manager_.reset();
+ }
++
++#undef GetLoggerIfAvailable
+--- a/chrome/browser/ui/tabs/recent_tabs_builder.cc
++++ b/chrome/browser/ui/tabs/recent_tabs_builder.cc
+@@ -57,6 +57,10 @@
+ #include "ui/base/ui_base_features.h"
+ #include "ui/gfx/favicon_size.h"
+ 
++#define kMaxLocalEntries kMaxLocalEntries_recent_tabs_builder
++#define SortSessionsByRecency SortSessionsByRecency_recent_tabs_builder
++#define CreateFavicon CreateFavicon_recent_tabs_builder
++
+ namespace {
+ 
+ constexpr int kMaxLocalEntries = 8;
+@@ -633,3 +637,7 @@ std::vector<RecentTabItem> RecentTabsBuilder::BuildOtherDeviceTabs(
+   }
+   return items;
+ }
++
++#undef kMaxLocalEntries
++#undef SortSessionsByRecency
++#undef CreateFavicon
+--- a/chrome/browser/ui/views/page_info/suspicious_site_bubble_view.cc
++++ b/chrome/browser/ui/views/page_info/suspicious_site_bubble_view.cc
+@@ -47,6 +47,8 @@
+ #include "ui/views/widget/widget.h"
+ #include "url/gurl.h"
+ 
++#define CreateLearnMoreLabel CreateLearnMoreLabel_suspicious_site_bubble_view
++
+ namespace {
+ 
+ // Parses description string containing <link>...</link> and attaches link
+@@ -370,3 +372,5 @@ PageInfoBubbleViewBase* CreateSuspiciousSiteBubbleForTesting(
+ 
+ BEGIN_METADATA(SuspiciousSiteBubbleView)
+ END_METADATA
++
++#undef CreateLearnMoreLabel
+--- a/chrome/renderer/actor/BUILD.gn
++++ b/chrome/renderer/actor/BUILD.gn
+@@ -44,6 +44,10 @@ jumbo_source_set("actor") {
+     "type_tool.cc",
+     "type_tool.h",
+   ]
++  jumbo_excluded_sources = [
++    # Too many symbol conflictions on std::ostream<Type>
++    "journal.cc",
++  ]
+ 
+   public_deps = [
+     "//base",
+--- a/chrome/browser/ui/views/web_apps/isolated_web_apps/BUILD.gn
++++ b/chrome/browser/ui/views/web_apps/isolated_web_apps/BUILD.gn
+@@ -25,6 +25,10 @@ jumbo_source_set("installer_base") {
+     "isolated_web_app_installer_view.cc",
+     "uninstall_sub_app_identity_view.cc",
+   ]
++  jumbo_excluded_sources = [
++    # Also defined in //chrome/browser/ui:ui
++    "uninstall_sub_app_identity_view.cc",
++  ]
+ 
+   public_deps = [
+     "//base",
+--- a/chrome/browser/metrics/cpu_performance_metrics_provider.cc
++++ b/chrome/browser/metrics/cpu_performance_metrics_provider.cc
+@@ -49,7 +49,7 @@ void CpuPerformanceMetricsProvider::ProvideCurrentSessionData(
+   }
+ 
+   const int override_val =
+-      prefs->GetInteger(prefs::kCpuPerformanceTierOverride);
++      prefs->GetInteger(::prefs::kCpuPerformanceTierOverride);
+   if (override_val <
+           static_cast<int>(content::cpu_performance::Tier::kMinValue) ||
+       override_val >
+@@ -65,7 +65,7 @@ void CpuPerformanceMetricsProvider::ProvideCurrentSessionData(
+   const auto nominal_tier = content::cpu_performance::GetTier();
+   const auto sample = EncodePair(nominal_tier, override_tier);
+ 
+-  if (prefs->IsManagedPreference(prefs::kCpuPerformanceTierOverride)) {
++  if (prefs->IsManagedPreference(::prefs::kCpuPerformanceTierOverride)) {
+     base::UmaHistogramEnumeration(
+         "PerformanceControls.CpuPerformanceTier.PolicyOverride", sample);
+   } else {
+--- a/chrome/browser/ui/read_anything/read_anything_contents_wrapper.h
++++ b/chrome/browser/ui/read_anything/read_anything_contents_wrapper.h
+@@ -8,11 +8,8 @@
+ #include <memory>
+ 
+ #include "base/check.h"
+-
+-class ReadAnythingUntrustedUI;
+-
+-template <typename T>
+-class WebUIContentsWrapperT;
++#include "chrome/browser/ui/webui/side_panel/read_anything/read_anything_untrusted_ui.h"
++#include "chrome/browser/ui/webui/top_chrome/webui_contents_wrapper.h"
+ 
+ // Allows for the passing of a `WebUIContentsWrapperT<ReadAnythingUntrustedUI>`
+ // without having to (directly or indirectly) include either class. This avoids
+--- a/chrome/browser/actor/tools/translate_page_tool.cc
++++ b/chrome/browser/actor/tools/translate_page_tool.cc
+@@ -20,6 +20,8 @@
+ #include "content/public/browser/web_contents.h"
+ #include "third_party/abseil-cpp/absl/strings/str_format.h"
+ 
++#define GetPrimaryMainFrameOfTab GetPrimaryMainFrameOfTab_translate_page_tool
++
+ namespace actor {
+ 
+ TranslatePageTool::TranslatePageTool(TaskId task_id,
+@@ -159,3 +161,5 @@ ActorSurfaceHandle TranslatePageTool::GetTargetActorSurface() const {
+ }
+ 
+ }  // namespace actor
++
++#undef GetPrimaryMainFrameOfTab
+--- a/chrome/browser/glic/suggestions/glic_cue_target.cc
++++ b/chrome/browser/glic/suggestions/glic_cue_target.cc
+@@ -75,10 +75,10 @@ void GlicCueTarget::Register(tabs::TabInterface& tab) {
+   }
+ 
+   auto* contextual_cueing_controller =
+-      contextual_cueing::ContextualCueingController::From(&tab);
++      ::contextual_cueing::ContextualCueingController::From(&tab);
+   CHECK(contextual_cueing_controller);
+   contextual_cueing_controller->RegisterCueTarget(
+-      contextual_cueing::CueTargetType::kGlic,
++      ::contextual_cueing::CueTargetType::kGlic,
+       std::make_unique<GlicCueTarget>(
+           *glic_keyed_service,
+           OptimizationGuideKeyedServiceFactory::GetForProfile(tab.GetProfile()),
+@@ -96,8 +96,8 @@ GlicCueTarget::GlicCueTarget(
+ 
+ GlicCueTarget::~GlicCueTarget() = default;
+ 
+-contextual_cueing::CueTargetType GlicCueTarget::GetType() const {
+-  return contextual_cueing::CueTargetType::kGlic;
++::contextual_cueing::CueTargetType GlicCueTarget::GetType() const {
++  return ::contextual_cueing::CueTargetType::kGlic;
+ }
+ 
+ bool GlicCueTarget::RequiresModelExecution() const {
+@@ -106,7 +106,7 @@ bool GlicCueTarget::RequiresModelExecution() const {
+ 
+ void GlicCueTarget::CheckEligibility(
+     base::WeakPtr<content::WebContents> web_contents,
+-    contextual_cueing::CueIntrusiveness intrusiveness,
++    ::contextual_cueing::CueIntrusiveness intrusiveness,
+     EligibilityCallback callback) {
+   if (!web_contents) {
+     CUEING_LOG("GlicCueTarget::CheckEligibility failed: WebContents gone.");
+@@ -150,7 +150,7 @@ bool GlicCueTarget::IsPageEligible(
+     if (base::FeatureList::IsEnabled(features::kGlicContextualCuesHandleEdu) &&
+         category.category_type ==
+             page_content_annotations::CategoryType::kEducation &&
+-        category.score > contextual_cueing::kEduClassifierThreshold.Get()) {
++        category.score > ::contextual_cueing::kEduClassifierThreshold.Get()) {
+       passes_edu = true;
+     }
+     if (base::FeatureList::IsEnabled(
+@@ -158,7 +158,7 @@ bool GlicCueTarget::IsPageEligible(
+         category.category_type ==
+             page_content_annotations::CategoryType::kShopping &&
+         category.score >
+-            contextual_cueing::kShoppingClassifierThreshold.Get()) {
++            ::contextual_cueing::kShoppingClassifierThreshold.Get()) {
+       passes_shopping = true;
+     }
+   }
+@@ -167,7 +167,7 @@ bool GlicCueTarget::IsPageEligible(
+       "GlicCueTarget::IsPageEligible passes_edu=%d passes_shopping=%d",
+       passes_edu, passes_shopping));
+ 
+-  if (contextual_cueing::kDiscardShoppingPdfs.Get() &&
++  if (::contextual_cueing::kDiscardShoppingPdfs.Get() &&
+       active_web_contents->GetContentsMimeType() == pdf::kPDFMimeType) {
+     CUEING_LOG("GlicCueTarget::IsPageEligible discard shopping pdf");
+     return passes_edu && !passes_shopping;
+@@ -217,7 +217,7 @@ bool GlicCueTarget::IsEligible() const {
+ }
+ 
+ void GlicCueTarget::OnAnchoredMessageClicked(
+-    contextual_cueing::CueActionData data) {
++    ::contextual_cueing::CueActionData data) {
+   InvokeGlic(std::move(data), base::FeatureList::IsEnabled(
+                                   features::kGlicContextualCueingV2AutoSubmit));
+ }
+@@ -226,19 +226,19 @@ bool GlicCueTarget::SupportsEditPrompt() const {
+   return true;
+ }
+ 
+-void GlicCueTarget::OnEditPrompt(contextual_cueing::CueActionData data) {
++void GlicCueTarget::OnEditPrompt(::contextual_cueing::CueActionData data) {
+   InvokeGlic(std::move(data), /*should_autosubmit=*/false);
+ }
+ 
+-void GlicCueTarget::InvokeGlic(contextual_cueing::CueActionData data,
++void GlicCueTarget::InvokeGlic(::contextual_cueing::CueActionData data,
+                                bool should_autosubmit) {
+ #if BUILDFLAG(IS_ANDROID)
+   NOTIMPLEMENTED() << "Glic contextual cue not yet implemented for Android.";
+ #else
+-  if (!std::holds_alternative<contextual_cueing::GlicCueActionData>(data)) {
++  if (!std::holds_alternative<::contextual_cueing::GlicCueActionData>(data)) {
+     return;
+   }
+-  auto& glic_data = std::get<contextual_cueing::GlicCueActionData>(data);
++  auto& glic_data = std::get<::contextual_cueing::GlicCueActionData>(data);
+   Target target(*tab_, NewConversation());
+   GlicInvokeOptions options(
+       std::move(target),
+@@ -284,10 +284,10 @@ ui::ImageModel GlicCueTarget::GetOmniboxChipIcon() const {
+ #endif
+ }
+ 
+-contextual_cueing::CueActionData GlicCueTarget::CueActionDataFromResponse(
++::contextual_cueing::CueActionData GlicCueTarget::CueActionDataFromResponse(
+     const optimization_guide::proto::ContextualCue& cue,
+     std::vector<tabs::TabHandle> tabs_to_show) const {
+-  contextual_cueing::GlicCueActionData data;
++  ::contextual_cueing::GlicCueActionData data;
+   if (!cue.has_gemini_in_chrome_surface()) {
+     CUEING_LOG("Missing Gemini surface data.");
+     return data;
+--- a/chrome/browser/glic/suggestions/glic_cue_target.h
++++ b/chrome/browser/glic/suggestions/glic_cue_target.h
+@@ -24,7 +24,7 @@ namespace glic {
+ 
+ class GlicKeyedService;
+ 
+-class GlicCueTarget : public contextual_cueing::CueTarget {
++class GlicCueTarget : public ::contextual_cueing::CueTarget {
+  public:
+   static void Register(tabs::TabInterface& tab);
+ 
+@@ -34,22 +34,22 @@ class GlicCueTarget : public contextual_cueing::CueTarget {
+       tabs::TabInterface& tab);
+   ~GlicCueTarget() override;
+ 
+-  // contextual_cueing::CueTarget:
+-  contextual_cueing::CueTargetType GetType() const override;
++  // ::contextual_cueing::CueTarget:
++  ::contextual_cueing::CueTargetType GetType() const override;
+   bool RequiresModelExecution() const override;
+   bool IsEligible() const override;
+   void CheckEligibility(base::WeakPtr<content::WebContents> web_contents,
+-                        contextual_cueing::CueIntrusiveness intrusiveness,
++                        ::contextual_cueing::CueIntrusiveness intrusiveness,
+                         EligibilityCallback callback) override;
+   bool IsPageEligible(
+       const page_content_annotations::PageContentAnnotationsResult& result,
+       content::WebContents* active_web_contents) const override;
+-  void OnAnchoredMessageClicked(contextual_cueing::CueActionData data) override;
++  void OnAnchoredMessageClicked(::contextual_cueing::CueActionData data) override;
+   bool SupportsEditPrompt() const override;
+-  void OnEditPrompt(contextual_cueing::CueActionData data) override;
++  void OnEditPrompt(::contextual_cueing::CueActionData data) override;
+   ui::ImageModel GetAnchoredMessageIcon() const override;
+   ui::ImageModel GetOmniboxChipIcon() const override;
+-  contextual_cueing::CueActionData CueActionDataFromResponse(
++  ::contextual_cueing::CueActionData CueActionDataFromResponse(
+       const optimization_guide::proto::ContextualCue& cue,
+       std::vector<tabs::TabHandle> tabs_to_show) const override;
+   optimization_guide::proto::ContextualCueingSurface GetSurface()
+@@ -62,7 +62,7 @@ class GlicCueTarget : public contextual_cueing::CueTarget {
+  private:
+   friend class GlicCueTargetAsyncTest;
+ 
+-  void InvokeGlic(contextual_cueing::CueActionData data,
++  void InvokeGlic(::contextual_cueing::CueActionData data,
+                   bool should_autosubmit);
+ 
+   // Unowned and guaranteed to outlive this.
+--- a/chrome/browser/ui/webui/ai_overlay_dialog/ai_overlay_dialog_page_handler.cc
++++ b/chrome/browser/ui/webui/ai_overlay_dialog/ai_overlay_dialog_page_handler.cc
+@@ -76,6 +76,8 @@
+ #include "ui/menus/simple_menu_model.h"
+ #endif
+ 
++#define GetActiveWebContentsFromBrowser GetActiveWebContentsFromBrowser_ai_overlay_dialog_page_handler
++
+ namespace {
+ 
+ content::WebContents* GetActiveWebContentsFromBrowser(
+@@ -1131,3 +1133,5 @@ void AiOverlayDialogPageHandler::OnJournalEvent(
+     const ServerJournalEvent& journal_event) {}
+ 
+ }  // namespace ttc
++
++#undef GetActiveWebContentsFromBrowser
+--- a/chrome/browser/extensions/extension_context_menu_model.cc
++++ b/chrome/browser/extensions/extension_context_menu_model.cc
+@@ -298,7 +298,7 @@ void LogToggleVisibility(bool visible) {
+ }
+ 
+ content::WebContents* GetActiveTabWebContents(BrowserWindowInterface* browser) {
+-  tabs::TabInterface* active_tab =
++  ::tabs::TabInterface* active_tab =
+       TabListInterface::From(browser)->GetActiveTab();
+   return active_tab ? active_tab->GetContents() : nullptr;
+ }
+--- a/chrome/browser/context_hub/tab_context_fetcher.cc
++++ b/chrome/browser/context_hub/tab_context_fetcher.cc
+@@ -24,7 +24,7 @@ namespace context_hub {
+ 
+ namespace {
+ 
+-base::TimeDelta GetDurationOfCurrentOrLastVisit(
++base::TimeDelta GetDurationOfCurrentOrLastVisit_tab_context_fetcher(
+     content::WebContents* web_contents) {
+   if (tabs::TabInterface* tab =
+           tabs::TabInterface::MaybeGetFromContents(web_contents)) {
+@@ -38,6 +38,8 @@ base::TimeDelta GetDurationOfCurrentOrLastVisit(
+ 
+ }  // namespace
+ 
++#define GetDurationOfCurrentOrLastVisit GetDurationOfCurrentOrLastVisit_tab_context_fetcher
++
+ TabContextFetcher::TabContextFetcher(
+     page_content_annotations::PageContentExtractionService& extraction_service,
+     content::WebContents* web_contents,
+@@ -184,3 +186,5 @@ void TabContextFetcher::Finish(
+ }
+ 
+ }  // namespace context_hub
++
++#undef GetDurationOfCurrentOrLastVisit
+--- a/chrome/browser/ui/views/frame/browser_frame_view_layout_linux.cc
++++ b/chrome/browser/ui/views/frame/browser_frame_view_layout_linux.cc
+@@ -10,6 +10,8 @@
+ #include "ui/gfx/geometry/insets.h"
+ #include "ui/views/window/frame_view_utils_linux.h"
+ 
++#define kResizeBorder kResizeBorder_browser_frame_view_layout_linux
++
+ namespace {
+ 
+ // This is the same thickness as the resize border on ChromeOS.
+@@ -74,3 +76,5 @@ gfx::Insets BrowserFrameViewLayoutLinux::RestoredFrameEdgeInsets() const {
+ int BrowserFrameViewLayoutLinux::NonClientExtraTopThickness() const {
+   return delegate_->IsTabStripVisible() ? 0 : kExtraTopBorder;
+ }
++
++#undef kResizeBorder
+--- a/chrome/browser/enterprise/connectors/device_trust/device_trust_service_factory.cc
++++ b/chrome/browser/enterprise/connectors/device_trust/device_trust_service_factory.cc
+@@ -50,6 +50,8 @@
+ #include "components/enterprise/device_trust/core/attestation/browser_attestation_service.h"
+ #endif  // BUILDFLAG(IS_CHROMEOS)
+ 
++#define IsProfileManaged IsProfileManaged_device_trust_service_factory
++
+ namespace {
+ bool IsProfileManaged(Profile* profile) {
+   auto* management_service =
+@@ -221,3 +223,5 @@ DeviceTrustServiceFactory::BuildServiceInstanceForBrowserContext(
+ }
+ 
+ }  // namespace enterprise_connectors
++
++#undef IsProfileManaged
+--- a/chrome/browser/actor/tools/switch_tab_tool_request.cc
++++ b/chrome/browser/actor/tools/switch_tab_tool_request.cc
+@@ -21,6 +21,8 @@
+ #include "chrome/common/actor/action_result.h"
+ #include "components/sessions/core/session_id.h"
+ 
++#define GetActiveWindowId GetActiveWindowId_switch_tab_tool_request
++
+ namespace actor {
+ 
+ namespace {
+@@ -91,3 +93,5 @@ std::string_view SwitchTabToolRequest::Name() const {
+ }
+ 
+ }  // namespace actor
++
++#undef GetActiveWindowId
+--- a/chrome/browser/extensions/app_tab_helper.cc
++++ b/chrome/browser/extensions/app_tab_helper.cc
+@@ -60,7 +60,7 @@ DEFINE_USER_DATA(AppTabHelper);
+ 
+ AppTabHelper::~AppTabHelper() = default;
+ 
+-AppTabHelper::AppTabHelper(tabs::TabInterface& tab,
++AppTabHelper::AppTabHelper(::tabs::TabInterface& tab,
+                            content::WebContents* web_contents)
+     : content::WebContentsObserver(web_contents),
+       profile_(Profile::FromBrowserContext(web_contents->GetBrowserContext())),
+@@ -72,7 +72,7 @@ AppTabHelper::AppTabHelper(tabs::TabInterface& tab,
+ }
+ 
+ // static
+-AppTabHelper* AppTabHelper::From(tabs::TabInterface* tab) {
++AppTabHelper* AppTabHelper::From(::tabs::TabInterface* tab) {
+   return tab ? Get(tab->GetUnownedUserDataHost()) : nullptr;
+ }
+ 
+@@ -82,7 +82,7 @@ AppTabHelper* AppTabHelper::FromWebContents(
+   if (!web_contents) {
+     return nullptr;
+   }
+-  return From(tabs::TabInterface::MaybeGetFromContents(web_contents));
++  return From(::tabs::TabInterface::MaybeGetFromContents(web_contents));
+ }
+ 
+ void AppTabHelper::SetExtensionApp(const Extension* extension) {
+--- a/chrome/browser/extensions/app_tab_helper.h
++++ b/chrome/browser/extensions/app_tab_helper.h
+@@ -32,13 +32,13 @@ class AppTabHelper : public content::WebContentsObserver,
+  public:
+   DECLARE_USER_DATA(AppTabHelper);
+ 
+-  AppTabHelper(tabs::TabInterface& tab, content::WebContents* web_contents);
++  AppTabHelper(::tabs::TabInterface& tab, content::WebContents* web_contents);
+   AppTabHelper(const AppTabHelper&) = delete;
+   AppTabHelper& operator=(const AppTabHelper&) = delete;
+ 
+   ~AppTabHelper() override;
+ 
+-  static AppTabHelper* From(tabs::TabInterface* tab);
++  static AppTabHelper* From(::tabs::TabInterface* tab);
+   static AppTabHelper* FromWebContents(content::WebContents* web_contents);
+ 
+   // Sets the extension denoting this as an app. If `extension` is non-null this
+--- a/chrome/browser/actor/tools/file_upload_tool_request.cc
++++ b/chrome/browser/actor/tools/file_upload_tool_request.cc
+@@ -19,6 +19,8 @@
+ #include "components/actor/public/mojom/actor_types.mojom.h"
+ #include "net/base/url_util.h"
+ 
++#define kDomNodeIdParamDescription kDomNodeIdParamDescription_file_upload_tool_request
++
+ namespace actor {
+ 
+ namespace {
+@@ -143,3 +145,5 @@ std::ostream& operator<<(std::ostream& out,
+ }
+ 
+ }  // namespace actor
++
++#undef kDomNodeIdParamDescription
+--- a/chrome/browser/actor/tools/find_and_highlight_tool_request.cc
++++ b/chrome/browser/actor/tools/find_and_highlight_tool_request.cc
+@@ -18,6 +18,8 @@
+ #include "chrome/common/actor/action_result.h"
+ #include "components/actor/public/mojom/actor_types.mojom.h"
+ 
++#define kQueryParamDescription kQueryParamDescription_find_and_highlight_tool_request
++
+ namespace actor {
+ 
+ namespace {
+@@ -85,3 +87,5 @@ std::string_view FindAndHighlightToolRequest::Name() const {
+ }
+ 
+ }  // namespace actor
++
++#undef kQueryParamDescription
+--- a/chrome/browser/actor/tools/load_and_extract_content_tool_request.cc
++++ b/chrome/browser/actor/tools/load_and_extract_content_tool_request.cc
+@@ -24,6 +24,8 @@
+ #include "components/sessions/core/session_id.h"
+ #include "url/gurl.h"
+ 
++#define GetActiveWindowId GetActiveWindowId_load_and_extract_content_tool_request
++
+ namespace actor {
+ 
+ namespace {
+@@ -98,3 +100,5 @@ std::string_view LoadAndExtractContentToolRequest::Name() const {
+ }
+ 
+ }  // namespace actor
++
++#undef GetActiveWindowId
+--- a/chrome/browser/actor/tools/perform_search_tool_request.cc
++++ b/chrome/browser/actor/tools/perform_search_tool_request.cc
+@@ -32,6 +32,8 @@
+ #include "url/gurl.h"
+ #include "url/origin.h"
+ 
++#define kQueryParamDescription kQueryParamDescription_perform_search_tool_request
++
+ namespace actor {
+ 
+ namespace {
+@@ -163,3 +165,5 @@ std::string_view PerformSearchToolRequest::Name() const {
+ }
+ 
+ }  // namespace actor
++
++#undef kQueryParamDescription
+--- a/chrome/browser/actor/tools/click_tool_request.cc
++++ b/chrome/browser/actor/tools/click_tool_request.cc
+@@ -15,6 +15,8 @@
+ #include "content/public/browser/render_widget_host.h"
+ #include "third_party/blink/public/common/input/web_mouse_event.h"
+ 
++#define kDomNodeIdParamDescription kDomNodeIdParamDescription_click_tool_request
++
+ namespace actor {
+ 
+ namespace {
+@@ -112,3 +114,5 @@ void ClickToolRequest::WillSendToRenderer(
+ }
+ 
+ }  // namespace actor
++
++#undef kDomNodeIdParamDescription
+--- a/chrome/browser/actor/tools/select_tool_request.cc
++++ b/chrome/browser/actor/tools/select_tool_request.cc
+@@ -13,6 +13,8 @@
+ #include "chrome/browser/actor/tools/tool_request_visitor_functor.h"
+ #include "chrome/common/actor.mojom.h"
+ 
++#define kDomNodeIdParamDescription kDomNodeIdParamDescription_select_tool_request
++
+ namespace actor {
+ 
+ namespace {
+@@ -77,3 +79,5 @@ std::unique_ptr<PageToolRequest> SelectToolRequest::Clone() const {
+ }
+ 
+ }  // namespace actor
++
++#undef kDomNodeIdParamDescription
+--- a/chrome/browser/actor/tools/open_known_page_tool_request.cc
++++ b/chrome/browser/actor/tools/open_known_page_tool_request.cc
+@@ -22,6 +22,8 @@
+ #include "chrome/common/actor/action_result.h"
+ #include "components/sessions/core/session_id.h"
+ 
++#define kQueryParamDescription kQueryParamDescription_open_known_page_tool_request
++
+ namespace actor {
+ 
+ namespace {
+@@ -92,3 +94,5 @@ void OpenKnownPageToolRequest::Apply(ToolRequestVisitorFunctor& f) const {
+ std::string_view OpenKnownPageToolRequest::Name() const { return kName; }
+ 
+ }  // namespace actor
++
++#undef kQueryParamDescription
+--- a/chrome/browser/actor/tools/type_tool_request.cc
++++ b/chrome/browser/actor/tools/type_tool_request.cc
+@@ -17,6 +17,8 @@
+ #include "chrome/common/actor.mojom.h"
+ #include "components/actor/core/actor_features.h"
+ 
++#define kDomNodeIdParamDescription kDomNodeIdParamDescription_type_tool_request
++
+ namespace actor {
+ 
+ namespace {
+@@ -124,3 +126,5 @@ TypeToolRequest::GetObservationPageStabilityConfig() const {
+ }
+ 
+ }  // namespace actor
++
++#undef kDomNodeIdParamDescription
+--- a/chrome/browser/ai/decision_model_prompt_builder.cc
++++ b/chrome/browser/ai/decision_model_prompt_builder.cc
+@@ -11,6 +11,8 @@
+ #include "base/strings/string_util.h"
+ #include "third_party/blink/public/mojom/ai/ai_decision_model.mojom.h"
+ 
++#define IsBlank IsBlank_decision_model_prompt_builder
++
+ namespace {
+ 
+ // Formats boolean options as "true: yes" / "false: no" instead of the
+@@ -83,3 +85,5 @@ std::string DecisionModelPromptBuilder::BuildQuestionPrompt(
+   prompt += "\nReply with just the letter of the best option.";
+   return prompt;
+ }
++
++#undef IsBlank
+--- a/chrome/browser/context_hub/topics/topic_feedback_conversions.cc
++++ b/chrome/browser/context_hub/topics/topic_feedback_conversions.cc
+@@ -14,6 +14,8 @@
+ #include "base/values.h"
+ #include "chrome/browser/ui/webui/context_hub/context_hub.mojom.h"
+ 
++#define TimesToList TimesToList_topic_feedback_conversions
++
+ namespace context_hub {
+ 
+ namespace {
+@@ -293,3 +295,5 @@ mojom::TopicFeedbackPtr TopicFeedbackFromDict(const std::string& topic_id,
+ }
+ 
+ }  // namespace context_hub
++
++#undef TimesToList
+--- a/chrome/browser/enterprise/signals/profile_signals_collector.cc
++++ b/chrome/browser/enterprise/signals/profile_signals_collector.cc
+@@ -39,7 +39,7 @@ namespace {
+ 
+ bool GetBuiltInDnsClientEnabled(PrefService* local_state) {
+   CHECK(local_state, base::NotFatalUntil::M161);
+-  return local_state->GetBoolean(prefs::kBuiltInDnsClientEnabled);
++  return local_state->GetBoolean(::prefs::kBuiltInDnsClientEnabled);
+ }
+ 
+ }  // namespace
+--- a/chrome/browser/ui/autofill/payments/offer_notification_bubble_controller_impl.cc
++++ b/chrome/browser/ui/autofill/payments/offer_notification_bubble_controller_impl.cc
+@@ -36,6 +36,8 @@
+ #include "chrome/browser/ui/page_action/page_action_controller.h"
+ #endif  // BUILDFLAG(IS_ANDROID)
+ 
++#define g_ignore_window_activation_for_testing g_ignore_window_activation_for_testing_offer_notification_bubble_controller_impl
++
+ namespace autofill {
+ 
+ namespace {
+@@ -264,3 +266,5 @@ void OfferNotificationBubbleControllerImpl::UpdatePageActionIcon() {
+ WEB_CONTENTS_USER_DATA_KEY_IMPL(OfferNotificationBubbleControllerImpl);
+ 
+ }  // namespace autofill
++
++#undef g_ignore_window_activation_for_testing
+--- a/chrome/browser/extensions/api/image_writer_private/zstd_extractor.cc
++++ b/chrome/browser/extensions/api/image_writer_private/zstd_extractor.cc
+@@ -18,6 +18,8 @@
+ #include "chrome/browser/extensions/api/image_writer_private/error_constants.h"
+ #include "chrome/browser/file_util_service.h"
+ 
++#define kExtractedBinFileName kExtractedBinFileName_zstd_extractor
++
+ namespace extensions::image_writer {
+ 
+ namespace {
+@@ -172,3 +174,5 @@ void ZstdExtractor::ResetAndRunFailureCallback(const std::string& error_id) {
+ }
+ 
+ }  // namespace extensions::image_writer
++
++#undef kExtractedBinFileName
+--- a/chrome/browser/actor/tools/scroll_tool_request.cc
++++ b/chrome/browser/actor/tools/scroll_tool_request.cc
+@@ -15,6 +15,8 @@
+ #include "third_party/blink/public/mojom/input/scroll_direction.mojom-shared.h"
+ #include "ui/events/types/scroll_types.h"
+ 
++#define kDomNodeIdParamDescription kDomNodeIdParamDescription_scroll_tool_request
++
+ namespace actor {
+ 
+ namespace {
+@@ -175,3 +177,5 @@ std::unique_ptr<PageToolRequest> ScrollPageToolRequest::Clone() const {
+ }
+ 
+ }  // namespace actor
++
++#undef kDomNodeIdParamDescription
+--- a/chrome/browser/actor/tools/scroll_to_tool_request.cc
++++ b/chrome/browser/actor/tools/scroll_to_tool_request.cc
+@@ -13,6 +13,8 @@
+ #include "chrome/browser/actor/tools/tool_request_visitor_functor.h"
+ #include "chrome/common/actor.mojom.h"
+ 
++#define kDomNodeIdParamDescription kDomNodeIdParamDescription_scroll_to_tool_request
++
+ namespace actor {
+ 
+ namespace {
+@@ -63,3 +65,5 @@ std::unique_ptr<PageToolRequest> ScrollToToolRequest::Clone() const {
+ }
+ 
+ }  // namespace actor
++
++#undef kDomNodeIdParamDescription
+--- a/chrome/browser/actor/tools/move_mouse_tool_request.cc
++++ b/chrome/browser/actor/tools/move_mouse_tool_request.cc
+@@ -14,6 +14,8 @@
+ #include "chrome/browser/actor/tools/tool_request_visitor_functor.h"
+ #include "chrome/common/actor.mojom.h"
+ 
++#define kDomNodeIdParamDescription kDomNodeIdParamDescription_move_mouse_tool_request
++
+ namespace actor {
+ 
+ namespace {
+@@ -64,3 +66,5 @@ std::unique_ptr<PageToolRequest> MoveMouseToolRequest::Clone() const {
+ }
+ 
+ }  // namespace actor
++
++#undef kDomNodeIdParamDescription
+--- a/chrome/browser/actor/tools/open_url_tool_request.cc
++++ b/chrome/browser/actor/tools/open_url_tool_request.cc
+@@ -20,6 +20,8 @@
+ #include "components/actor/public/mojom/actor_types.mojom.h"
+ #include "url/origin.h"
+ 
++#define kUrlParamDescription kUrlParamDescription_open_url_tool_request
++
+ namespace actor {
+ 
+ namespace {
+@@ -108,3 +110,5 @@ std::optional<url::Origin> OpenUrlToolRequest::AssociatedOriginGrant() const {
+ }
+ 
+ }  // namespace actor
++
++#undef kUrlParamDescription
+--- a/chrome/browser/actor/tools/password_manager/change_password/change_password_tool.cc
++++ b/chrome/browser/actor/tools/password_manager/change_password/change_password_tool.cc
+@@ -38,6 +38,8 @@
+ #include "mojo/public/cpp/bindings/callback_helpers.h"
+ #include "third_party/abseil-cpp/absl/strings/str_format.h"
+ 
++#define MaybeTargetDebugString MaybeTargetDebugString_change_password_tool
++
+ namespace actor {
+ 
+ namespace {
+@@ -324,3 +326,5 @@ ActorSurfaceHandle ChangePasswordTool::GetTargetActorSurface() const {
+ }
+ 
+ }  // namespace actor
++
++#undef MaybeTargetDebugString
+--- a/chrome/browser/ai/ai_embedding_gemma_v1_decision_model.cc
++++ b/chrome/browser/ai/ai_embedding_gemma_v1_decision_model.cc
+@@ -21,6 +21,8 @@
+ #include "third_party/blink/public/mojom/ai/ai_common.mojom.h"
+ #include "third_party/blink/public/mojom/ai/model_streaming_responder.mojom.h"
+ 
++#define DecideError DecideError_ai_embedding_gemma_v1_decision_model
++
+ namespace {
+ 
+ base::unexpected<blink::mojom::AIDecisionModelDecideErrorPtr> DecideError(
+@@ -211,3 +213,5 @@ void AIEmbeddingGemmaV1DecisionModel::OnInputEmbeddingsComputed(
+   }
+   std::move(callback).Run(std::move(result));
+ }
++
++#undef DecideError
+--- a/chrome/browser/enterprise/client_certificates/browser_context_delegate.cc
++++ b/chrome/browser/enterprise/client_certificates/browser_context_delegate.cc
+@@ -20,6 +20,8 @@
+ #include "net/cert/x509_certificate.h"
+ #include "services/network/public/mojom/network_context.mojom.h"
+ 
++#define kLoggingContext kLoggingContext_browser_context_delegate
++
+ namespace client_certificates {
+ 
+ namespace {
+@@ -80,3 +82,5 @@ std::string BrowserContextDelegate::GetLoggingContext() {
+ }
+ 
+ }  // namespace client_certificates
++
++#undef kLoggingContext
+--- a/chrome/browser/ui/views/tabs/common/tab_group_unfocus_button.cc
++++ b/chrome/browser/ui/views/tabs/common/tab_group_unfocus_button.cc
+@@ -33,6 +33,8 @@
+ #include "ui/views/view_class_properties.h"
+ #include "ui/views/widget/widget.h"
+ 
++#define kIconSize kIconSize_tab_group_unfocus_button
++
+ namespace {
+ constexpr int kIconSize = 16;
+ }  // namespace
+@@ -260,3 +262,5 @@ void TabGroupUnfocusButton::RemovedFromWidget() {
+ 
+ BEGIN_METADATA(TabGroupUnfocusButton)
+ END_METADATA
++
++#undef kIconSize
+--- a/chrome/browser/ui/views/tabs/common/tab_group_view_vertical_layout.cc
++++ b/chrome/browser/ui/views/tabs/common/tab_group_view_vertical_layout.cc
+@@ -18,6 +18,9 @@
+ #include "ui/views/layout/proposed_layout.h"
+ #include "ui/views/view.h"
+ 
++#define kTabVerticalPadding kTabVerticalPadding_tab_group_view_vertical_layout
++#define kFocusedHeadersGap kFocusedHeadersGap_tab_group_view_vertical_layout
++
+ namespace {
+ constexpr int kTabVerticalPadding = 2;
+ constexpr int kGroupLineWidth = 2;
+@@ -183,3 +186,6 @@ views::ProposedLayout TabGroupViewVerticalLayout::CalculateProposedLayout(
+                  : std::max(height, dragged_view_bottom));
+   return layouts;
+ }
++
++#undef kTabVerticalPadding
++#undef kFocusedHeadersGap
+--- a/chrome/browser/ui/webui/organizer_panel/foreign_tabs_page_handler.cc
++++ b/chrome/browser/ui/webui/organizer_panel/foreign_tabs_page_handler.cc
+@@ -33,6 +33,8 @@
+ #include "ui/base/mojom/window_open_disposition.mojom-shared.h"
+ #include "url/gurl.h"
+ 
++#define GetLastActiveElapsedText GetLastActiveElapsedText_foreign_tabs_page_handler
++
+ namespace {
+ 
+ std::string GetLastActiveElapsedText(const base::Time& last_active_time) {
+@@ -194,3 +196,5 @@ void ForeignTabsPageHandler::ShowCrossDeviceSignInPromo() {
+                                 base::DoNothing());
+ #endif
+ }
++
++#undef GetLastActiveElapsedText
+--- a/chrome/browser/ui/passwords/remote_actor_selection_dialog_controller.cc
++++ b/chrome/browser/ui/passwords/remote_actor_selection_dialog_controller.cc
+@@ -157,7 +157,7 @@ void RemoteActorSelectionDialogController::OnSubtitleLinkClicked() {
+   content::OpenURLParams params(
+       GetLearnMoreUrl(), content::Referrer(),
+       ui::mojom::WindowOpenDisposition::kNewForegroundTab,
+-      ui::PAGE_TRANSITION_LINK,
++      ::ui::PAGE_TRANSITION_LINK,
+       /*is_renderer_initiated=*/false);
+   web_contents_->OpenURL(params, /*navigation_handle_callback=*/{});
+ }
