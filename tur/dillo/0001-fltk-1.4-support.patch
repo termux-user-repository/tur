@@ -1,0 +1,29 @@
+--- a/configure.ac
++++ b/configure.ac
+@@ -223,8 +223,10 @@
+          LIBFLTK_CXXFLAGS=`$FLTK_CONFIG --cxxflags`
+          LIBFLTK_CFLAGS=`$FLTK_CONFIG --cflags`
+          LIBFLTK_LIBS=`$FLTK_CONFIG --ldflags`;;
+-  1.4.*) AC_MSG_RESULT(no)
+-         AC_MSG_ERROR([FLTK $fltk_version not supported yet; use FLTK 1.3]);;
++  1.4.*) AC_MSG_RESULT(yes)
++         LIBFLTK_CXXFLAGS=`$FLTK_CONFIG --cxxflags`
++         LIBFLTK_CFLAGS=`$FLTK_CONFIG --cflags`
++         LIBFLTK_LIBS=`$FLTK_CONFIG --ldflags`;;
+   ?*)    AC_MSG_RESULT(no)
+          AC_MSG_ERROR(FLTK 1.3 required; version found: $fltk_version);;
+   *)     AC_MSG_RESULT(no)
+--- a/src/menu.cc
++++ b/src/menu.cc
+@@ -867,7 +867,11 @@
+       pm[3].set();
+    if (prefs.http_force_https)
+       pm[4].set();
++#if FL_API_VERSION < 10400
+    pm[6+cur_panelsize].setonly();
++#else
++   pm[6+cur_panelsize].setonly(&pm[6]);
++#endif
+    cur_smallicons ? pm[9].set() : pm[9].clear();
+ 
+    item = pm->popup(x, y);
