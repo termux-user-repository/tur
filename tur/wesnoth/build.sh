@@ -3,6 +3,7 @@ TERMUX_PKG_DESCRIPTION="Turn-based tactical strategy game with a high fantasy th
 TERMUX_PKG_LICENSE="GPL-2.0-or-later"
 TERMUX_PKG_MAINTAINER="@IntinteDAO"
 TERMUX_PKG_VERSION="1.18.8"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="https://downloads.sourceforge.net/project/wesnoth/wesnoth-${TERMUX_PKG_VERSION%.*}/wesnoth-${TERMUX_PKG_VERSION}/wesnoth-${TERMUX_PKG_VERSION}.tar.bz2"
 TERMUX_PKG_SHA256=fce3bd71d4ed32c9d11c0f707d19743cec6adf5c34761fab94ab72754aaedd89
 TERMUX_PKG_AUTO_UPDATE=true
