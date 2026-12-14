@@ -3,6 +3,7 @@ TERMUX_PKG_DESCRIPTION="An aesthetically pleasing YouTube TUI written in Rust"
 TERMUX_PKG_LICENSE="GPL-3.0"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="0.9.4"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="https://github.com/Siriusmart/youtube-tui/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
 TERMUX_PKG_SHA256=ac31c7c0600c47509384df27f1af2c4ec6644de988a703ca13856b147c675934
 TERMUX_PKG_AUTO_UPDATE=true
