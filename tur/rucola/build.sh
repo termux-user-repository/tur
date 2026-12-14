@@ -3,6 +3,7 @@ TERMUX_PKG_DESCRIPTION="Terminal-based markdown note manager"
 TERMUX_PKG_LICENSE="GPL-3.0-only"
 TERMUX_PKG_MAINTAINER="@termux-user-repository"
 TERMUX_PKG_VERSION="0.10.0"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="https://github.com/Linus-Mussmaecher/rucola/releases/download/v$TERMUX_PKG_VERSION/source.tar.gz"
 TERMUX_PKG_SHA256=9412cbf441a6797dd41ef4575956af05710e32075abd9723808a1da5b8354c13
 TERMUX_PKG_DEPENDS="openssl"
