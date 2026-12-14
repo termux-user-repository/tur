@@ -1,0 +1,20 @@
+getloadavg needs Android API 29, so read the load averages through sysinfo(2).
+
+--- a/native/crates/app/src/diagnostics.rs
++++ b/native/crates/app/src/diagnostics.rs
+@@ -421,7 +421,14 @@
+     [0.; 3]
+ }
+ 
+-#[cfg(unix)]
++#[cfg(target_os = "android")]
++fn load_average() -> [f64; 3] {
++    let mut info: libc::sysinfo = unsafe { std::mem::zeroed() };
++    unsafe { libc::sysinfo(&mut info) };
++    info.loads.map(|load| load as f64 / 65536.)
++}
++
++#[cfg(all(unix, not(target_os = "android")))]
+ fn load_average() -> [f64; 3] {
+     let mut load_average = [0f64; 3];
+     // SAFETY: getloadavg writes at most the 3 elements it is given.

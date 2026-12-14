@@ -1,0 +1,28 @@
+Old Android seccomp filters kill the app on membarrier, so do not call it.
+
+--- a/vendor-termux/wasmtime-internal-jit-icache-coherence/src/libc.rs
++++ b/vendor-termux/wasmtime-internal-jit-icache-coherence/src/libc.rs
+@@ -6,10 +6,7 @@
+ #[cfg(not(any(target_os = "linux", target_os = "android")))]
+ pub use wasmtime_core::error::Result;
+ 
+-#[cfg(all(
+-    target_arch = "aarch64",
+-    any(target_os = "linux", target_os = "android")
+-))]
++#[cfg(all(target_arch = "aarch64", target_os = "linux"))]
+ mod details {
+ 
+     use super::*;
+@@ -88,10 +85,7 @@
+     }
+ }
+ 
+-#[cfg(not(all(
+-    target_arch = "aarch64",
+-    any(target_os = "linux", target_os = "android")
+-)))]
++#[cfg(not(all(target_arch = "aarch64", target_os = "linux")))]
+ mod details {
+     // NB: this uses `wasmtime_environ::error::Result` instead of `std::io::Result` to compile on
+     // `no_std`.

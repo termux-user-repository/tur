@@ -1,0 +1,15 @@
+Build Ghostty against Termux's minimum API level, not Zig's default.
+
+--- a/vendor-termux/libghostty-vt-sys/build.rs
++++ b/vendor-termux/libghostty-vt-sys/build.rs
+@@ -629,8 +629,8 @@
+         "aarch64-pc-windows-gnullvm" => "aarch64-windows-gnu",
+         "x86_64-pc-windows-msvc" => "x86_64-windows-msvc",
+         "aarch64-pc-windows-msvc" => "aarch64-windows-msvc",
+-        "aarch64-linux-android" => "aarch64-linux-android",
+-        "x86_64-linux-android" => "x86_64-linux-android",
++        "aarch64-linux-android" => "aarch64-linux-android.@TERMUX_PKG_API_LEVEL@",
++        "x86_64-linux-android" => "x86_64-linux-android.@TERMUX_PKG_API_LEVEL@",
+         "wasm32-unknown-unknown" => "wasm32-freestanding",
+         "wasm64-unknown-unknown" => "wasm64-freestanding",
+         other => panic!("unsupported Rust target for vendored build: {other}"),
