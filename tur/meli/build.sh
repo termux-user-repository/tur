@@ -3,6 +3,7 @@ TERMUX_PKG_DESCRIPTION="Terminal e-mail client and e-mail client library"
 TERMUX_PKG_LICENSE="GPL-3.0"
 TERMUX_PKG_MAINTAINER="@termux-user-repository"
 TERMUX_PKG_VERSION="0.8.13"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL=git+https://github.com/meli/meli
 TERMUX_PKG_BUILD_IN_SRC=true
 # gpgme and notmuch are dlopened.
