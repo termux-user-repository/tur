@@ -1,0 +1,88 @@
+Android has no /bin or /etc shells: point shell, ps and policy paths at the Termux prefix.
+
+--- a/native/crates/app/src/terminal/profiles.rs
++++ b/native/crates/app/src/terminal/profiles.rs
+@@ -382,10 +382,15 @@
+         return powershell_paths(env).into_iter().next().unwrap_or_else(|| "powershell.exe".into());
+     }
+     let shell = env.get("SHELL").cloned().filter(|shell| !shell.is_empty()).or_else(login_shell).unwrap_or_else(|| "sh".into());
+-    if shell == "/bin/false" { "/bin/bash".into() } else { shell }
++    if shell == "/bin/false" { "@TERMUX_PREFIX@/bin/bash".into() } else { shell }
+ }
+ 
+-#[cfg(unix)]
++#[cfg(target_os = "android")]
++pub(crate) fn login_shell() -> Option<String> {
++    Some("@TERMUX_PREFIX@/bin/bash".into())
++}
++
++#[cfg(all(unix, not(target_os = "android")))]
+ pub(crate) fn login_shell() -> Option<String> {
+     // SAFETY: passwd is integers and pointers, valid when zeroed.
+     let mut entry: libc::passwd = unsafe { std::mem::zeroed() };
+--- a/native/crates/app/src/shell_env.rs
++++ b/native/crates/app/src/shell_env.rs
+@@ -134,7 +134,7 @@
+         .cloned()
+         .or_else(passwd_shell)
+         .unwrap_or_else(|| "sh".into());
+-    if shell == "/bin/false" { "/bin/bash".into() } else { shell }
++    if shell == "/bin/false" { "@TERMUX_PREFIX@/bin/bash".into() } else { shell }
+ }
+ 
+ /// `os.userInfo().shell`.
+--- a/native/crates/app/src/workbench/terminal_view.rs
++++ b/native/crates/app/src/workbench/terminal_view.rs
+@@ -779,7 +779,7 @@
+             let wsl = if self.setting("terminal.integrated.useWslProfiles") == false { Vec::new() } else { profiles::wsl_distros() };
+             return profiles::detect_windows(&configured, &std::env::vars().collect(), &wsl);
+         }
+-        let shells = std::fs::read_to_string("/etc/shells").unwrap_or_default();
++        let shells = std::fs::read_to_string("@TERMUX_PREFIX@/etc/shells").unwrap_or_default();
+         profiles::detect(&configured, &shells, std::env::var("PATH").ok().as_deref())
+     }
+ 
+--- a/native/crates/app/src/workbench/localization.rs
++++ b/native/crates/app/src/workbench/localization.rs
+@@ -267,7 +267,7 @@
+     let script = r#"while kill -0 "$0" 2>/dev/null; do sleep 0.1; done; cd "$1"; shift; exec "$@""#;
+     let exe = std::env::current_exe().expect("the running binary");
+     let cwd = std::env::current_dir().expect("the working folder");
+-    let spawned = std::process::Command::new("/bin/sh")
++    let spawned = std::process::Command::new("@TERMUX_PREFIX@/bin/sh")
+         .arg("-c")
+         .arg(script)
+         .arg(std::process::id().to_string())
+--- a/native/crates/app/src/workbench/shell_command.rs
++++ b/native/crates/app/src/workbench/shell_command.rs
+@@ -89,7 +89,7 @@
+         return Ok(true);
+     }
+     if cfg!(target_os = "linux") {
+-        let installed = Command::new("/bin/sh").arg("-c").arg(install_script(link)).status().is_ok_and(|status| status.success());
++        let installed = Command::new("@TERMUX_PREFIX@/bin/sh").arg("-c").arg(install_script(link)).status().is_ok_and(|status| status.success());
+         return installed.then_some(true).ok_or_else(|| format!("Unable to install the shell command '{}'.", link.source.display()));
+     }
+     let message = format!("{} will now prompt with 'osascript' for Administrator privileges to install the shell command.", product::name_short());
+--- a/native/crates/app/src/ps.rs
++++ b/native/crates/app/src/ps.rs
+@@ -20,7 +20,7 @@
+ /// Runs `ps` (with the `LC_NUMERIC` ps.ts sets, so `.` separates decimals) and returns the tree under `root_pid`.
+ #[cfg(unix)]
+ pub fn list_processes(root_pid: u32, total_memory: f64) -> Result<ProcessItem, String> {
+-    let output = Command::new("/bin/ps").args(["-ax", "-o", "pid=,ppid=,pcpu=,pmem=,command="]).env("LC_NUMERIC", "en_US.UTF-8").output().map_err(|error| error.to_string())?;
++    let output = Command::new("@TERMUX_PREFIX@/bin/ps").args(["-ax", "-o", "pid=,ppid=,pcpu=,pmem=,command="]).env("LC_NUMERIC", "en_US.UTF-8").output().map_err(|error| error.to_string())?;
+     let stderr = String::from_utf8_lossy(&output.stderr);
+     // ps.ts ignores this one (microsoft/vscode#98590).
+     if !output.status.success() || !stderr.is_empty() && !stderr.contains("screen size is bogus") {
+--- a/native/crates/app/src/policy/linux.rs
++++ b/native/crates/app/src/policy/linux.rs
+@@ -5,7 +5,7 @@
+ use serde_json::{Map, Value};
+ 
+ /// base/common/policy.ts `LINUX_SYSTEM_POLICY_FILE_PATH`.
+-pub const WATCHED_PATH: &str = "/etc/vscode/policy.json";
++pub const WATCHED_PATH: &str = "@TERMUX_PREFIX@/etc/vscode/policy.json";
+ 
+ /// FilePolicyService `read()`: the file's object, empty when the file is missing; any other failure is logged.
+ pub(super) fn read_policy_file(path: &Path) -> Map<String, Value> {

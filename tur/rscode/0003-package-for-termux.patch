@@ -1,0 +1,88 @@
+Let package-linux cross-build the app folder from a source tarball.
+
+--- a/port/tools/app-files.ts
++++ b/port/tools/app-files.ts
+@@ -23,7 +23,7 @@
+ 		...JSON.parse(readFileSync(join(root, 'port/product.json'), 'utf8')),
+ 		version,
+ 		quality: prerelease ? 'insider' : 'stable',
+-		commit: (await Bun.$`git rev-parse HEAD`.cwd(root).text()).trim(),
++		commit: process.env.BUILD_SOURCEVERSION ?? (await Bun.$`git rev-parse HEAD`.cwd(root).text()).trim(),
+ 		date: new Date().toISOString(),
+ 		...JSON.parse(process.env.PRODUCT ?? '{}'),
+ 	};
+@@ -183,7 +183,7 @@
+ async function crateNotices(crate: string) {
+ 	type Package = { id: string; name: string; version: string; license: string; repository: string | null; source: string | null; manifest_path: string };
+ 	type Node = { id: string; deps: { pkg: string; dep_kinds: { kind: string | null }[] }[] };
+-	const metadata: { packages: Package[]; resolve: { nodes: Node[] } } = JSON.parse(await Bun.$`cargo metadata --format-version 1 --locked`.cwd(join(root, 'native')).text());
++	const metadata: { packages: Package[]; resolve: { nodes: Node[] } } = JSON.parse(await Bun.$`cargo metadata --format-version 1`.cwd(join(root, 'native')).text());
+ 	const packages = new Map(metadata.packages.map(pkg => [pkg.id, pkg]));
+ 	const deps = new Map(metadata.resolve.nodes.map(node => [node.id, node.deps]));
+ 	const linked = new Set<string>();
+--- a/port/tools/package-linux
++++ b/port/tools/package-linux
+@@ -18,7 +18,8 @@
+ 	throw new Error('package-linux runs on Linux (port/tools/linux-build); macOS builds are port/tools/package-app');
+ }
+ const platform = 'linux';
+-const arch = process.arch === 'arm64' ? 'arm64' : 'x64';
++const cross = process.env.TARGET_ARCH;
++const arch = cross ?? (process.arch === 'arm64' ? 'arm64' : 'x64');
+ // `file -b` of an ELF for this arch, e.g. "ELF 64-bit LSB shared object, ARM aarch64, ...".
+ const elfMachine = arch === 'arm64' ? 'ARM aarch64' : 'x86-64';
+ const targetDir = process.env.CARGO_TARGET_DIR ?? join(process.cwd(), 'native/target');
+@@ -33,8 +34,10 @@
+ cpSync(join(targetDir, 'release/rscode'), join(out, name));
+ // profile.release `debug = "limited"` stays in the ELF on Linux (macOS splits it out): 571 MB with it, the symbols
+ // for backtraces stay.
+-await Bun.$`strip --strip-debug ${join(out, name)}`;
+-cpSync(realpathSync(Bun.which('bun')!), join(out, 'bun'));
++if (!cross) {
++	await Bun.$`strip --strip-debug ${join(out, name)}`;
++	cpSync(realpathSync(Bun.which('bun')!), join(out, 'bun'));
++}
+ // gulpfile.vscode-linux.ts: the CLI script, run by the binary as Electron (cli.rs takes the CLI part).
+ const shellCommand = readFileSync(join(vscodeSrc, 'resources/linux/bin/code.sh'), 'utf8').replaceAll('@@APPNAME@@', name).replaceAll('@@PRODNAME@@', product.nameLong);
+ mkdirSync(join(out, 'bin'));
+@@ -53,6 +56,20 @@
+ writeFileSync(join(app, 'product.json'), JSON.stringify(product, null, '\t'));
+ const copiedEntries = await copyAppFiles(app, extensionsDir, platform, arch);
+ 
++if (cross) {
++	for (const [entryId] of copiedEntries) {
++		const module = entryId.startsWith('@vscode+spdlog@') ? '@vscode/spdlog/build/Release/spdlog.node'
++			: entryId.startsWith('kerberos@') ? 'kerberos/build/Release/kerberos.node' : undefined;
++		if (module) {
++			const file = join(app, 'node_modules/.pnpm', entryId, 'node_modules', module);
++			await rebuildNativeModule(file, app, copiedEntries, [`--arch=${arch}`, `--nodedir=${process.env.TARGET_NODEDIR}`]);
++			if (!existsSync(file)) {
++				throw new Error(`not built: ${module}`);
++			}
++		}
++	}
++}
++
+ // Every native binary must be an ELF of this arch: a .node of another system or arch is rebuilt from its source, any
+ // other binary fails the package.
+ const wrong = [];
+@@ -63,7 +80,7 @@
+ 		continue;
+ 	}
+ 	if (file.endsWith('.node')) {
+-		await rebuildNativeModule(file, app, copiedEntries, []);
++		await rebuildNativeModule(file, app, copiedEntries, cross ? [`--arch=${arch}`, `--nodedir=${process.env.TARGET_NODEDIR}`] : []);
+ 		if (!existsSync(file) || (await Bun.$`file -b ${file}`.text()).includes(elfMachine)) {
+ 			continue;
+ 		}
+@@ -74,6 +91,10 @@
+ 	throw new Error(`not a ${platform}-${arch} binary: ${wrong.join(', ')}`);
+ }
+ 
++if (cross) {
++	process.exit(0);
++}
++
+ const archive = join(dirname(out), `RSCode-${displayVersion(product)}-${platform}-${arch}.tar.gz`);
+ rmSync(archive, { force: true });
+ await Bun.$`tar -czf ${archive} -C ${dirname(out)} ${basename(out)}`;
