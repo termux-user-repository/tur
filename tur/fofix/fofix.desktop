@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=FoFiX
+GenericName=Frets on Fire X
+Comment=Rhythm game supporting guitar, bass, drums, and vocals
+Exec=fofix
+Icon=fofix
+Terminal=false
+Type=Application
+Categories=Game;ArcadeGame;
+Keywords=guitar;music;rhythm;
