@@ -1,0 +1,3 @@
+#!/bin/sh
+PREFIX="$(cd "$(dirname "$(command -v "$0")")/.." && pwd)"
+exec "$PREFIX/libexec/cube2_client" -q"$HOME/.cube2" -r -k"$PREFIX/share/cube2" "$@"
