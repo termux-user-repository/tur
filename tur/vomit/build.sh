@@ -3,6 +3,7 @@ TERMUX_PKG_DESCRIPTION="Utility to manage your local emails in Maildir++ format 
 TERMUX_PKG_LICENSE="GPL-3.0"
 TERMUX_PKG_MAINTAINER="@flosnvjx"
 TERMUX_PKG_VERSION="0.4.0"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_DEPENDS="openssl"
 TERMUX_PKG_SRCURL="https://git.sr.ht/~bitfehler/vomit/archive/v$TERMUX_PKG_VERSION.tar.gz"
 TERMUX_PKG_SHA256=8f89f99e868e18d667fbe8be04b4badb3878dec362105151f48125c82732cff1
