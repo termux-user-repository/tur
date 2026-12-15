@@ -3,9 +3,9 @@ TERMUX_PKG_DESCRIPTION="Offline QR code and barcode scanner for the command line
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_LICENSE_FILE="LICENSE, LICENSING.md, crates/qrcode-ai-scanner/LICENSE-APACHE-2.0, crates/qrcode-ai-scanner/THIRD-PARTY.md"
 TERMUX_PKG_MAINTAINER="@ThibautMelen"
-TERMUX_PKG_VERSION="0.13.0"
+TERMUX_PKG_VERSION="0.14.0"
 TERMUX_PKG_SRCURL="https://github.com/qrcode-ai-com/qrcode-barcode-scanner-rust/releases/download/v${TERMUX_PKG_VERSION}/qrcode-barcode-scanner-cli-${TERMUX_PKG_VERSION}-source.tar.gz"
-TERMUX_PKG_SHA256=3835c7b882acc18406bbbfb273a9688b4f89676ecc75bb1f477752e33d40a311
+TERMUX_PKG_SHA256=d804dac0ba7597a628984f27f150f60c7ea212a65ba6a2ff49d5e6e3232e753f
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_AUTO_UPDATE=true
 
