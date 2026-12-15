@@ -14,8 +14,8 @@
          add_project_arguments('-DTASK_AFFINITY_NOT_AVAILABLE', language: 'c')
      endif
  endif
---- a/Quake/sys_sdl_unix.c
-+++ b/Quake/sys_sdl_unix.c
+--- a/Quake/platform/sys_sdl_unix.c
++++ b/Quake/platform/sys_sdl_unix.c
 @@ -616,6 +616,19 @@
  
  	memset (cwd, 0, sizeof (cwd));
