@@ -2,9 +2,15 @@ TERMUX_PKG_HOMEPAGE=https://getartcraft.com/apps/lightcraft
 TERMUX_PKG_DESCRIPTION="Photo library and raw developer; an open-source clean-room reimplementation of Adobe Lightroom in pure Rust"
 TERMUX_PKG_LICENSE="MIT, Apache-2.0"
 TERMUX_PKG_MAINTAINER="@termux-user-repository"
-TERMUX_PKG_VERSION="0.22.0"
-TERMUX_PKG_SRCURL="https://github.com/storytold/lightcraft/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=4ae4a80baf282625d076e82cc72b279f1ea78073e030ee9f497dd95f89144c06
+TERMUX_PKG_VERSION="0.23.0"
+TERMUX_PKG_SRCURL=(
+	"https://github.com/storytold/lightcraft/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
+	"https://github.com/storytold/craft-libs/archive/b2d2a1e948c43d95aa769d4f0a06fe6b869edc39.tar.gz"
+)
+TERMUX_PKG_SHA256=(
+	529fdfbfef1fdcce15e17ab30b82c6706dabca91b674a79a7aece9de0b5bf176
+	9b9907af376eebf3fd1d4a55bfc55e41ad55e26628aeef04cd97122d14ad10cd
+)
 TERMUX_PKG_DEPENDS="libx11, libxcb, libxcursor, libxi, libxrandr, libxkbcommon, vulkan-loader-android, hicolor-icon-theme"
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_AUTO_UPDATE=true
@@ -27,6 +33,7 @@ termux_step_pre_configure() {
 		! -wholename ./vendor/wayland-cursor \
 		! -path './vendor/smithay-client-toolkit*' \
 		! -path './vendor/craft*' \
+		! -path './vendor/vectorcraft*' \
 		! -path './vendor/winprint*' \
 		! -path './vendor/egui*' \
 		! -path './vendor/epaint*' \
