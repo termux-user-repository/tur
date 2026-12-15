@@ -1,5 +1,6 @@
 TERMUX_PKG_HOMEPAGE="https://gdevelop.io"
 TERMUX_PKG_DESCRIPTION="Open-source, cross-platform game engine designed for everyone"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Development"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="5.6.289"

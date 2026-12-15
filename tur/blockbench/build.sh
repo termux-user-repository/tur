@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://blockbench.net
+TERMUX_PKG_HOMEPAGE="https://blockbench.net"
 TERMUX_PKG_DESCRIPTION="Low-poly modeling and animation software"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Multimedia"
 TERMUX_PKG_LICENSE="GPL-3.0"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="5.2.4"

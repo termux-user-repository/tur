@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://brave.com/
+TERMUX_PKG_HOMEPAGE="https://brave.com/"
 TERMUX_PKG_DESCRIPTION="Privacy-focused web browser based on Chromium"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Networking"
 TERMUX_PKG_LICENSE="MPL-2.0, BSD 3-Clause"
 TERMUX_PKG_LICENSE_FILE="brave/LICENSE, LICENSE"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
