@@ -1,17 +1,17 @@
 diff --git a/newIDE/electron-app/app/main.js b/newIDE/electron-app/app/main.js
-index e8f1f3c..eed31c8 100644
+index 441dc17..72b7e9f 100644
 --- a/newIDE/electron-app/app/main.js
 +++ b/newIDE/electron-app/app/main.js
-@@ -76,7 +76,7 @@ let mainWindows = new Set();
- let mainWindow = null; // Primary window reference for backwards compatibility
- let windowCounter = 0; // Counter for creating unique session partitions
+@@ -74,7 +74,7 @@ app.on('remote-require', (event, _webContents, moduleName) => {
+   event.returnValue = require(moduleName);
+ });
  
 -const args = parseGDevelopArgs(process.argv.slice(isDev ? 2 : 1));
 +const args = parseGDevelopArgs(process.argv.slice(process.defaultApp ? 2 : 1));
- 
- const devTools = !!args['dev-tools'];
- 
-@@ -107,7 +107,7 @@ if (!gotTheLock) {
+ // `--mcp`: serve the editor functions of the project on stdin/stdout, in its
+ // own (headless) process, until the MCP client closes stdin.
+ if (args['mcp']) args['run-command'] = 'SERVE_MCP';
+@@ -152,7 +152,7 @@ if (!gotTheLock) {
      const secondInstanceArgs = parseSecondInstanceArgs({
        commandLine,
        additionalData,
