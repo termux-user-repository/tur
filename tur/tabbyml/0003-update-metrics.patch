@@ -1,0 +1,14 @@
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -3097,9 +3097,9 @@
+ 
+ [[package]]
+ name = "metrics"
+-version = "0.22.3"
++version = "0.22.4"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "2be3cbd384d4e955b231c895ce10685e3d8260c5ccffae898c96c723b0772835"
++checksum = "56d05972e8cbac2671e85aa9d04d9160d193f8bebd1a5c1a2f4542c62e65d1d0"
+ dependencies = [
+  "ahash",
+  "portable-atomic",
