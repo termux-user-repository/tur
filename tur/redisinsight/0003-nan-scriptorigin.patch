@@ -1,0 +1,17 @@
+diff --git a/redisinsight/patches/nan+2.22.0.patch b/redisinsight/patches/nan+2.22.0.patch
+new file mode 100644
+--- /dev/null
++++ b/redisinsight/patches/nan+2.22.0.patch
+@@ -0,0 +1,12 @@
++diff --git a/node_modules/nan/nan.h b/node_modules/nan/nan.h
++index 1ac7f74..d1c6525 100644
++--- a/node_modules/nan/nan.h
+++++ b/node_modules/nan/nan.h
++@@ -3042,7 +3042,6 @@ MakeMaybe(MaybeMaybe<T> v) {
++ 
++ //=== ScriptOrigin =============================================================
++ 
++-#include "nan_scriptorigin.h"  // NOLINT(build/include)
++ 
++ }  // end of namespace Nan
++ 

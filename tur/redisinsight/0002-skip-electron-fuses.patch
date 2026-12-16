@@ -1,0 +1,14 @@
+diff --git a/electron-builder.json b/electron-builder.json
+index 02559e8..4c269cb 100644
+--- a/electron-builder.json
++++ b/electron-builder.json
+@@ -13,9 +13,6 @@
+       "schemes": ["redisinsight"]
+     }
+   ],
+-  "electronFuses": {
+-    "runAsNode": false
+-  },
+   "mac": {
+     "target": [
+       {
