@@ -1,9 +1,9 @@
-TERMUX_PKG_HOMEPAGE=https://tabby.tabbyml.com/
+TERMUX_PKG_HOMEPAGE="https://tabby.tabbyml.com/"
 TERMUX_PKG_DESCRIPTION="Self-hosted AI coding assistant"
 TERMUX_PKG_LICENSE="Apache-2.0"
 TERMUX_PKG_MAINTAINER="@termux-user-repository"
 TERMUX_PKG_VERSION="0.32.0"
-TERMUX_PKG_SRCURL=git+https://github.com/TabbyML/tabby
+TERMUX_PKG_SRCURL="git+https://github.com/TabbyML/tabby"
 TERMUX_PKG_DEPENDS="graphviz, libc++, libopenblas, libsqlite"
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_AUTO_UPDATE=true
@@ -51,16 +51,16 @@ termux_step_make() {
 }
 
 termux_step_make_install() {
-	mkdir -p $TERMUX_PREFIX/opt/tabby/bin/
-	install -Dm700 target/${CARGO_TARGET_NAME}/release/tabby $TERMUX_PREFIX/opt/tabby/bin/
-	install -Dm700 target/${CARGO_TARGET_NAME}/release/llama-server $TERMUX_PREFIX/opt/tabby/bin/
+	mkdir -p $TERMUX_PREFIX/opt/tabbyml/bin/
+	install -Dm700 target/${CARGO_TARGET_NAME}/release/tabby $TERMUX_PREFIX/opt/tabbyml/bin/
+	install -Dm700 target/${CARGO_TARGET_NAME}/release/llama-server $TERMUX_PREFIX/opt/tabbyml/bin/
 
-	# Create start script
-	cat << EOF > $TERMUX_PREFIX/bin/tabby
+	# Named tabbyml to avoid clashing with the tabby terminal package
+	cat << EOF > $TERMUX_PREFIX/bin/tabbyml
 #!$TERMUX_PREFIX/bin/env sh
 
-exec $TERMUX_PREFIX/opt/tabby/bin/tabby "\$@"
+exec $TERMUX_PREFIX/opt/tabbyml/bin/tabby "\$@"
 
 EOF
-	chmod +x $TERMUX_PREFIX/bin/tabby
+	chmod +x $TERMUX_PREFIX/bin/tabbyml
 }
