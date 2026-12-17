@@ -2,7 +2,7 @@ Use the freedesktop.org trash on Android and read its mounts from /proc.
 
 --- a/vendor-termux/trash/Cargo.toml
 +++ b/vendor-termux/trash/Cargo.toml
-@@ -105,7 +105,7 @@
+@@ -139,7 +139,7 @@
  [dev-dependencies.tempfile]
  version = "3.8.0"
  
@@ -11,7 +11,7 @@ Use the freedesktop.org trash on Android and read its mounts from /proc.
  version = "1.0.0"
  features = [
      "std",
-@@ -115,14 +115,14 @@
+@@ -149,15 +149,15 @@
  optional = true
  default-features = false
  
@@ -23,20 +23,16 @@ Use the freedesktop.org trash on Android and read its mounts from /proc.
 -[target.'cfg(all(unix, not(target_os = "macos"), not(target_os = "ios"), not(target_os = "android")))'.dependencies.once_cell]
 +[target.'cfg(all(unix, not(target_os = "macos"), not(target_os = "ios"), not(target_os = "disabled_on_termux")))'.dependencies.once_cell]
  version = "1.18.0"
+ optional = true
  
 -[target.'cfg(all(unix, not(target_os = "macos"), not(target_os = "ios"), not(target_os = "android")))'.dependencies.rustix]
 +[target.'cfg(all(unix, not(target_os = "macos"), not(target_os = "ios"), not(target_os = "disabled_on_termux")))'.dependencies.rustix]
  version = "1.1.5"
  features = [
      "std",
-@@ -131,15 +131,15 @@
+@@ -166,11 +166,11 @@
  optional = true
  default-features = false
- 
--[target.'cfg(all(unix, not(target_os = "macos"), not(target_os = "ios"), not(target_os = "android")))'.dependencies.scopeguard]
-+[target.'cfg(all(unix, not(target_os = "macos"), not(target_os = "ios"), not(target_os = "disabled_on_termux")))'.dependencies.scopeguard]
- version = "1.2.0"
- optional = true
  
 -[target.'cfg(all(unix, not(target_os = "macos"), not(target_os = "ios"), not(target_os = "android")))'.dependencies.urlencoding]
 +[target.'cfg(all(unix, not(target_os = "macos"), not(target_os = "ios"), not(target_os = "disabled_on_termux")))'.dependencies.urlencoding]
@@ -48,9 +44,37 @@ Use the freedesktop.org trash on Android and read its mounts from /proc.
  version = "5.19.0"
  features = [
      "blocking-api",
+--- a/vendor-termux/trash/src/freedesktop.rs
++++ b/vendor-termux/trash/src/freedesktop.rs
+@@ -751,7 +751,7 @@
+     Ok(mount_points)
+ }
+ 
+-#[cfg(target_os = "linux")]
++#[cfg(any(target_os = "linux", target_os = "android"))]
+ fn get_mount_points() -> Result<Vec<PathBuf>, Error> {
+     let (path, file) = File::open("/proc/mounts")
+         .map(|file| ("/proc/mounts", file))
+@@ -766,7 +766,7 @@
+     Ok(mount_points)
+ }
+ 
+-#[cfg(target_os = "linux")]
++#[cfg(any(target_os = "linux", target_os = "android"))]
+ fn read_mount_points(reader: impl BufRead) -> std::io::Result<Vec<PathBuf>> {
+     let mut mount_points = Vec::new();
+     for line in reader.split(b'\n') {
+@@ -853,6 +853,7 @@
+ 
+ #[cfg(not(any(
+     target_os = "linux",
++    target_os = "android",
+     target_os = "dragonfly",
+     target_os = "freebsd",
+     target_os = "openbsd",
 --- a/vendor-termux/trash/src/lib.rs
 +++ b/vendor-termux/trash/src/lib.rs
-@@ -71,7 +71,7 @@
+@@ -58,7 +58,7 @@
      unix,
      not(target_os = "macos"),
      not(target_os = "ios"),
@@ -59,7 +83,7 @@ Use the freedesktop.org trash on Android and read its mounts from /proc.
      feature = "freedesktop"
  ))]
  #[path = "freedesktop.rs"]
-@@ -81,7 +81,7 @@
+@@ -68,7 +68,7 @@
      unix,
      not(target_os = "macos"),
      not(target_os = "ios"),
@@ -68,7 +92,7 @@ Use the freedesktop.org trash on Android and read its mounts from /proc.
      feature = "portal",
      not(feature = "freedesktop")
  ))]
-@@ -193,7 +193,7 @@
+@@ -180,7 +180,7 @@
          unix,
          not(target_os = "macos"),
          not(target_os = "ios"),
@@ -77,7 +101,7 @@ Use the freedesktop.org trash on Android and read its mounts from /proc.
          feature = "freedesktop"
      ))]
      FileSystem {
-@@ -208,7 +208,7 @@
+@@ -195,7 +195,7 @@
          unix,
          not(target_os = "macos"),
          not(target_os = "ios"),
@@ -86,7 +110,7 @@ Use the freedesktop.org trash on Android and read its mounts from /proc.
          feature = "portal",
          not(feature = "freedesktop")
      ))]
-@@ -284,7 +284,7 @@
+@@ -271,7 +271,7 @@
                  unix,
                  not(target_os = "macos"),
                  not(target_os = "ios"),
@@ -95,7 +119,7 @@ Use the freedesktop.org trash on Android and read its mounts from /proc.
                  feature = "freedesktop"
              ))]
              Self::FileSystem { path: _, source: e } => e.source(),
-@@ -292,7 +292,7 @@
+@@ -279,7 +279,7 @@
                  unix,
                  not(target_os = "macos"),
                  not(target_os = "ios"),
@@ -104,7 +128,7 @@ Use the freedesktop.org trash on Android and read its mounts from /proc.
                  feature = "portal",
                  not(feature = "freedesktop")
              ))]
-@@ -425,7 +425,7 @@
+@@ -412,7 +412,7 @@
  
  #[cfg(any(
      target_os = "windows",
@@ -113,7 +137,7 @@ Use the freedesktop.org trash on Android and read its mounts from /proc.
  ))]
  pub mod os_limited {
      //! This module provides functionality which is only supported on Windows and
-@@ -491,7 +491,7 @@
+@@ -478,7 +478,7 @@
          unix,
          not(target_os = "macos"),
          not(target_os = "ios"),
@@ -122,34 +146,3 @@ Use the freedesktop.org trash on Android and read its mounts from /proc.
          feature = "freedesktop"
      ))]
      pub fn trash_folders() -> Result<HashSet<std::path::PathBuf>, Error> {
---- a/vendor-termux/trash/src/freedesktop.rs
-+++ b/vendor-termux/trash/src/freedesktop.rs
-@@ -829,6 +829,18 @@
-     Ok(result)
- }
- 
-+#[cfg(target_os = "android")]
-+fn get_mount_points() -> Result<Vec<MountPoint>, Error> {
-+    let mounts = std::fs::read_to_string("/proc/self/mounts")
-+        .map_err(|e| Error::Unknown { description: format!("Could not read /proc/self/mounts: {e}") })?;
-+    let points = mounts.lines().filter_map(|line| {
-+        let mut fields = line.split_whitespace();
-+        let (fsname, dir, fstype) = (fields.next()?, fields.next()?, fields.next()?);
-+        Some(MountPoint { mnt_dir: dir.into(), _mnt_fsname: fsname.into(), _mnt_type: fstype.into() })
-+    });
-+    Ok(points.collect())
-+}
-+
- #[cfg(any(target_os = "dragonfly", target_os = "freebsd", target_os = "openbsd"))]
- fn get_mount_points() -> Result<Vec<MountPoint>, Error> {
-     use once_cell::sync::Lazy;
-@@ -943,7 +955,8 @@
-     target_os = "dragonfly",
-     target_os = "freebsd",
-     target_os = "openbsd",
--    target_os = "netbsd"
-+    target_os = "netbsd",
-+    target_os = "android"
- )))]
- fn get_mount_points() -> Result<Vec<MountPoint>, Error> {
-     // On platforms that don't have support yet, return an error

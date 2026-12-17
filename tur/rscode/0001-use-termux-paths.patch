@@ -55,15 +55,15 @@ Android has no /bin or /etc shells: point shell, ps and policy paths at the Term
          .arg(std::process::id().to_string())
 --- a/native/crates/app/src/workbench/shell_command.rs
 +++ b/native/crates/app/src/workbench/shell_command.rs
-@@ -89,7 +89,7 @@
+@@ -90,7 +90,7 @@
          return Ok(true);
      }
      if cfg!(target_os = "linux") {
 -        let installed = Command::new("/bin/sh").arg("-c").arg(install_script(link)).status().is_ok_and(|status| status.success());
 +        let installed = Command::new("@TERMUX_PREFIX@/bin/sh").arg("-c").arg(install_script(link)).status().is_ok_and(|status| status.success());
-         return installed.then_some(true).ok_or_else(|| format!("Unable to install the shell command '{}'.", link.source.display()));
+         return installed.then_some(true).ok_or_else(|| localize_args("vs/platform/native/electron-main/nativeHostMainService#cantCreateBinFolder", "Unable to install the shell command '{0}'.", &[&link.source.to_string_lossy()]));
      }
-     let message = format!("{} will now prompt with 'osascript' for Administrator privileges to install the shell command.", product::name_short());
+     let message = localize_args("vs/platform/native/electron-main/nativeHostMainService#warnEscalation", "{0} will now prompt with 'osascript' for Administrator privileges to install the shell command.", &[product::name_short()]);
 --- a/native/crates/app/src/ps.rs
 +++ b/native/crates/app/src/ps.rs
 @@ -20,7 +20,7 @@

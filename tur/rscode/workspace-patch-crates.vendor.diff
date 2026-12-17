@@ -2,18 +2,15 @@ Point the workspace at the patched crates vendored into vendor-termux/.
 
 --- a/Cargo.toml
 +++ b/Cargo.toml
-@@ -46,10 +46,24 @@
- gpui_apple = { path = "vendor/gpui-fast/crates/gpui_apple" }
- gpui_linux = { path = "vendor/gpui-fast/crates/gpui_linux" }
- gpui_windows = { path = "vendor/gpui-fast/crates/gpui_windows" }
+@@ -46,10 +46,22 @@
+ gpui_platform_apple = { path = "vendor/gpui-fast/crates/gpui_platform_apple" }
+ gpui_platform_linux = { path = "vendor/gpui-fast/crates/gpui_platform_linux" }
+ gpui_platform_windows = { path = "vendor/gpui-fast/crates/gpui_platform_windows" }
 +gpui_platform = { path = "vendor-termux/gpui_platform" }
-+gpui_wgpu = { path = "vendor-termux/gpui_wgpu" }
++gpui_renderer_wgpu = { path = "vendor-termux/gpui_renderer_wgpu" }
 +
 +[patch."https://github.com/rokartur/libghostty-rs"]
 +libghostty-vt-sys = { path = "vendor-termux/libghostty-vt-sys" }
-+
-+[patch."https://github.com/gfx-rs/wgpu"]
-+wgpu-hal = { path = "vendor-termux/wgpu-hal" }
  
  # onig 6.5.3 with a search or match error read as no match, where the crate panics (vendor/README.md).
  [patch.crates-io]
@@ -23,6 +20,7 @@ Point the workspace at the patched crates vendored into vendor-termux/.
 +trash = { path = "vendor-termux/trash" }
 +wayland-cursor = { path = "vendor-termux/wayland-cursor" }
 +wasmtime-internal-jit-icache-coherence = { path = "vendor-termux/wasmtime-internal-jit-icache-coherence" }
++wgpu-hal = { path = "vendor-termux/wgpu-hal" }
 +x11rb-protocol = { path = "vendor-termux/x11rb-protocol" }
  
  # Dependencies (GPUI included) at opt-level 1, the port's crates at 0: settings_editor tests 21.5 s -> 4.3 s (port/notes.md "Build speed").

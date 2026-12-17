@@ -4,15 +4,15 @@ TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Development"
 TERMUX_PKG_LICENSE="Apache-2.0, MIT"
 TERMUX_PKG_LICENSE_FILE="LICENSE.txt, NOTICE.txt"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
-TERMUX_PKG_VERSION="1.150.0.1"
+TERMUX_PKG_VERSION="1.151.0.1"
 # The second source is the VS Code release that RSCode is built from.
 TERMUX_PKG_SRCURL=(
 	"https://github.com/rokartur/rscode/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
 	"https://github.com/microsoft/vscode/archive/refs/tags/${TERMUX_PKG_VERSION%.*}.tar.gz"
 )
 TERMUX_PKG_SHA256=(
-	c19809f7f381a0c3fbb93398d6dbfa427f13a09817dead5ade23b4fd30da4906
-	37db3a563d4bf30d756377cdd7cc0ca89afa459bacddbd97093344e157ee9159
+	f7c1a34d0e02d03ef98a74bedee062ed7650c301663f3e1eb8a490d385365ac0
+	18e6f578b9aa6f225dd84fdba87ce6b021ce439226c3d7c7fb4de4a5a2f866ba
 )
 TERMUX_PKG_DEPENDS="bun, curl, fontconfig, gdk-pixbuf, glib, gtk3, krb5, libc++, libcairo, libsoup3, libsqlite, libwayland, libx11, libxcb, libxkbcommon, openssl, pango, procps, ripgrep, vulkan-loader-generic, webkit2gtk-4.1, zlib"
 TERMUX_PKG_BUILD_DEPENDS="libwayland-protocols, nodejs-lts"
@@ -62,7 +62,7 @@ termux_step_pre_configure() {
 
 	cargo vendor vendor-termux > /dev/null
 
-	local crate keep="fontdb fontdb-0.23.0 gpui_platform gpui_wgpu libghostty-vt-sys trash"
+	local crate keep="fontdb fontdb-0.23.0 gpui_platform gpui_renderer_wgpu libghostty-vt-sys trash"
 	keep+=" wasmtime-internal-jit-icache-coherence wayland-cursor wgpu-hal x11rb-protocol"
 	for crate in $keep; do
 		[[ -d vendor-termux/$crate ]] || termux_error_exit "$crate was not vendored"
@@ -71,17 +71,14 @@ termux_step_pre_configure() {
 		[[ " $keep " == *" ${crate##*/} "* ]] || rm -rf "$crate"
 	done
 
-	_rscode_linux_cfg vendor-termux/gpui_platform vendor-termux/gpui_wgpu
+	_rscode_linux_cfg vendor-termux/gpui_platform vendor-termux/gpui_renderer_wgpu
 
 	# Vendoring leaves "../name" paths behind, point them back at their git repository.
-	local gpui_rev wgpu_rev
+	local gpui_rev
 	gpui_rev=$(sed -n 's|^gpui = { git = .*rev = "\([0-9a-f]*\)".*|\1|p' Cargo.toml)
-	wgpu_rev=$(grep -A1 'gfx-rs/wgpu' vendor-termux/gpui_wgpu/Cargo.toml | sed -n 's|^rev = "\([0-9a-f]*\)"|\1|p' | sed -n 1p)
-	[[ -n $gpui_rev && -n $wgpu_rev ]] || termux_error_exit "gpui or wgpu revision not found"
+	[[ -n $gpui_rev ]] || termux_error_exit "gpui revision not found"
 	sed -i "s|^path = \"\.\./.*\"|git = \"https://github.com/longbridge/gpui-fast\"\nrev = \"$gpui_rev\"|" \
-		vendor-termux/gpui_platform/Cargo.toml vendor-termux/gpui_wgpu/Cargo.toml
-	sed -i "s|^path = \"\.\./.*\"|git = \"https://github.com/gfx-rs/wgpu\"\nrev = \"$wgpu_rev\"|" \
-		vendor-termux/wgpu-hal/Cargo.toml
+		vendor-termux/gpui_platform/Cargo.toml vendor-termux/gpui_renderer_wgpu/Cargo.toml
 
 	local diff
 	for diff in "$TERMUX_PKG_BUILDER_DIR"/*.vendor.diff; do
