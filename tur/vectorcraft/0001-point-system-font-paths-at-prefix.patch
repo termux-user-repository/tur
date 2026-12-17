@@ -1,13 +1,14 @@
 diff --git a/crates/text/src/fontdb/dirs.rs b/crates/text/src/fontdb/dirs.rs
-index 658c598..ce23303 100644
+index a9934f7..03ffc4f 100644
 --- a/crates/text/src/fontdb/dirs.rs
 +++ b/crates/text/src/fontdb/dirs.rs
-@@ -95,11 +95,30 @@ pub(crate) fn uses_font_service() -> bool {
- /// the change check compares them, also when the font service is off ([`Catalog::with_registry`]).
+@@ -104,12 +104,31 @@ pub(crate) fn uses_font_service() -> bool {
  pub(super) fn system_catalog() -> Catalog {
-     let catalog =
--        Catalog::new(FontEnv::from_process()).with_font_service(uses_font_service()).with_registry(true).with_lister(Arc::new(platform_font_files));
-+        Catalog::new(font_env()).with_font_service(uses_font_service()).with_registry(true).with_lister(Arc::new(platform_font_files));
+     // Read once, so the font service and the lister's kind agree.
+     let service = uses_font_service();
+-    let catalog = Catalog::new(FontEnv::from_process()).with_font_service(service).with_registry(true);
++    let catalog = Catalog::new(font_env()).with_font_service(service).with_registry(true);
+     let catalog = with_platform_lister(catalog, Arc::new(platform_font_files), lister_hides_unlisted(service));
      catalog.set_app_dirs(app_dirs());
      catalog
  }
@@ -31,15 +32,15 @@ index 658c598..ce23303 100644
 +    env
 +}
 +
- /// The folders VectorCraft adds to the platform's: its own Fonts folder ([`set_app_font_dir`]),
- /// then the user's ([`set_user_font_dirs`]).
- fn app_dirs() -> Vec<PathBuf> {
-@@ -199,7 +218,7 @@ pub fn system_font_dirs() -> Vec<PathBuf> {
+ /// `catalog` reading the files `lister` names. With `complete`, the lister names every font the
+ /// platform lists as available: the system fonts in the font folders that it leaves out are left
+ /// out of font lists ([`Catalog::listed_families`]), while documents that name them still find
+@@ -240,7 +259,7 @@ pub fn system_font_dirs() -> Vec<PathBuf> {
      if cfg!(target_arch = "wasm32") {
          return Vec::new();
      }
 -    let mut dirs = font_dirs(&FontEnv::from_process());
 +    let mut dirs = font_dirs(&font_env());
      dirs.extend(app_font_dir().map(Path::to_path_buf));
-     dirs.extend(platform_font_files());
+     dirs.extend(bounded_platform_files(platform_font_files()));
      dirs.extend(user_font_dirs());

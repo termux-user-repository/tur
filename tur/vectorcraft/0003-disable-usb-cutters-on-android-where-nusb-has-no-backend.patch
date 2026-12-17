@@ -1,0 +1,197 @@
+diff --git a/crates/cut/Cargo.toml b/crates/cut/Cargo.toml
+index 9dd6ea8..3612b28 100644
+--- a/crates/cut/Cargo.toml
++++ b/crates/cut/Cargo.toml
+@@ -22,7 +22,7 @@ thiserror = { workspace = true }
+ serialport = { version = "4", default-features = false, optional = true }
+ 
+ # USB bulk transfers; MIT OR Apache-2.0, pure Rust. nusb has a backend for these systems only.
+-[target.'cfg(any(target_os = "linux", target_os = "android", target_os = "macos", target_os = "windows"))'.dependencies]
++[target.'cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))'.dependencies]
+ nusb = { version = "0.2.9", optional = true }
+ 
+ # USB bulk transfers on FreeBSD, where nusb has no backend; MIT. rusb links the libusb in FreeBSD's
+@@ -36,7 +36,7 @@ rusb = { version = "0.9.4", optional = true }
+ winapi-util = { version = "0.1.11", optional = true }
+ 
+ [features]
+-# Sends cut jobs to USB, serial, network and file ports (desktop only). USB works on Linux, Android,
++# Sends cut jobs to USB, serial, network and file ports (desktop only). USB works on Linux,
+ # macOS, Windows and FreeBSD; on other systems a USB connection fails with an error.
+ device = ["dep:serialport", "dep:nusb", "dep:rusb", "dep:winapi-util"]
+ 
+diff --git a/crates/cut/src/device.rs b/crates/cut/src/device.rs
+index 84ed535..0dc632f 100644
+--- a/crates/cut/src/device.rs
++++ b/crates/cut/src/device.rs
+@@ -1,8 +1,8 @@
+ //! The ports a cut job is sent through (the `device` feature, desktop only): a USB cutter of
+ //! Graphtec's vendor id, or whose vendor and product ids the machine table or the GCC module lists
+ //! ([`is_usb_cutter`]), a serial port, a raw network socket (port 9100 by default), or a file such
+-//! as a printer device. USB goes through nusb on Linux, Android,
+-//! macOS and Windows, and through the system's libusb on FreeBSD (`device/libusb.rs`); on other
++//! as a printer device. USB goes through nusb on Linux, macOS and
++//! Windows, and through the system's libusb on FreeBSD (`device/libusb.rs`); on other
+ //! systems a USB connection fails with an error.
+ //!
+ //! A stopgap, as [`crate::send`] is: the craft-libs pin bump that brings the shared machine layer
+@@ -20,7 +20,7 @@ use std::time::{Duration, Instant};
+ 
+ // nusb builds for these systems only (crates/cut/Cargo.toml); FreeBSD goes through `libusb`. Every
+ // `cfg` on USB code here repeats one of these lists.
+-#[cfg(any(target_os = "linux", target_os = "android", target_os = "macos", target_os = "windows"))]
++#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+ use nusb::{
+     MaybeFuture as _,
+     descriptors::TransferType,
+@@ -37,10 +37,10 @@ use libusb::UsbPort;
+ #[cfg(target_os = "freebsd")]
+ pub use libusb::usb_cutters;
+ 
+-/// Whether this build sends to USB cutters: on Linux, Android, macOS and Windows through nusb, and
++/// Whether this build sends to USB cutters: on Linux, macOS and Windows through nusb, and
+ /// on FreeBSD through the system's libusb. Elsewhere [`usb_cutters`] and a [`Connection::Usb`] send
+ /// fail with [`io::ErrorKind::Unsupported`].
+-pub const USB: bool = cfg!(any(target_os = "linux", target_os = "android", target_os = "macos", target_os = "windows", target_os = "freebsd"));
++pub const USB: bool = cfg!(any(target_os = "linux", target_os = "macos", target_os = "windows", target_os = "freebsd"));
+ /// The USB vendor id of Graphtec, whose cutters Silhouette's are built on.
+ pub const USB_VENDOR: u16 = 0x0B4D;
+ /// The network port when an address gives none: the raw printing port.
+@@ -54,7 +54,7 @@ pub const WRITE_TIMEOUT: Duration = Duration::from_secs(30);
+ /// How long resolving and connecting to a network address may take in total.
+ pub const CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
+ /// The USB transfer size.
+-#[cfg(any(target_os = "linux", target_os = "android", target_os = "macos", target_os = "windows", target_os = "freebsd"))]
++#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows", target_os = "freebsd"))]
+ const USB_BUFFER: usize = 4096;
+ /// The most bits a serial port sends per byte: a start bit, 8 data bits, a parity bit and 2 stop
+ /// bits.
+@@ -88,9 +88,9 @@ impl Connection {
+     /// Opens the port.
+     pub fn open(&self) -> io::Result<Box<dyn Port + Send>> {
+         match self {
+-            #[cfg(any(target_os = "linux", target_os = "android", target_os = "macos", target_os = "windows", target_os = "freebsd"))]
++            #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows", target_os = "freebsd"))]
+             Self::Usb { location, machine } => Ok(Box::new(UsbPort::open(location.as_deref(), machine.as_deref())?)),
+-            #[cfg(not(any(target_os = "linux", target_os = "android", target_os = "macos", target_os = "windows", target_os = "freebsd")))]
++            #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows", target_os = "freebsd")))]
+             Self::Usb { .. } => Err(no_usb()),
+             Self::Serial { path, baud } => {
+                 check_baud(*baud)?;
+@@ -405,20 +405,20 @@ pub fn default_usb_cutter<T>(machine: Option<&str>, cutters: impl IntoIterator<I
+ }
+ 
+ /// The error for a USB connection on a system this build has no USB support for.
+-#[cfg(not(any(target_os = "linux", target_os = "android", target_os = "macos", target_os = "windows", target_os = "freebsd")))]
++#[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows", target_os = "freebsd")))]
+ fn no_usb() -> io::Error {
+     io::Error::new(io::ErrorKind::Unsupported, "USB cutters are not available on this system: connect the cutter by serial port or network")
+ }
+ 
+ /// The USB cutters connected, of the ids [`is_usb_cutter`] takes; an error on a system this
+ /// build has no USB support for.
+-#[cfg(not(any(target_os = "linux", target_os = "android", target_os = "macos", target_os = "windows", target_os = "freebsd")))]
++#[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows", target_os = "freebsd")))]
+ pub fn usb_cutters() -> io::Result<Vec<Found>> {
+     Err(no_usb())
+ }
+ 
+ /// An endpoint of a USB interface, as a backend reads it from the interface's descriptor.
+-#[cfg(any(target_os = "linux", target_os = "android", target_os = "macos", target_os = "windows", target_os = "freebsd"))]
++#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows", target_os = "freebsd"))]
+ #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+ struct UsbEndpoint {
+     address: u8,
+@@ -428,7 +428,7 @@ struct UsbEndpoint {
+ 
+ /// The addresses of the first bulk OUT and the first bulk IN endpoint of `endpoints`, or an error
+ /// when the interface lacks either.
+-#[cfg(any(target_os = "linux", target_os = "android", target_os = "macos", target_os = "windows", target_os = "freebsd"))]
++#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows", target_os = "freebsd"))]
+ fn bulk_pair(endpoints: impl IntoIterator<Item = UsbEndpoint>) -> io::Result<(u8, u8)> {
+     let (mut out, mut inward) = (None, None);
+     for ep in endpoints.into_iter().filter(|ep| ep.bulk) {
+@@ -445,13 +445,13 @@ fn bulk_pair(endpoints: impl IntoIterator<Item = UsbEndpoint>) -> io::Result<(u8
+ }
+ 
+ /// The location of a USB device, as [`Connection::Usb`] holds it: `bus-address`.
+-#[cfg(any(target_os = "linux", target_os = "android", target_os = "macos", target_os = "windows", target_os = "freebsd"))]
++#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows", target_os = "freebsd"))]
+ fn usb_location(bus: impl std::fmt::Display, address: u8) -> String {
+     format!("{bus}-{address}")
+ }
+ 
+ /// The USB cutters connected, of the ids [`is_usb_cutter`] takes.
+-#[cfg(any(target_os = "linux", target_os = "android", target_os = "macos", target_os = "windows"))]
++#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+ pub fn usb_cutters() -> io::Result<Vec<Found>> {
+     let devices = nusb::list_devices().wait().map_err(io::Error::from)?;
+     Ok(devices
+@@ -482,18 +482,18 @@ pub fn serial_ports(baud: u32) -> io::Result<Vec<Found>> {
+     Ok(ports.into_iter().map(|p| Found { name: p.port_name.clone(), connection: Connection::Serial { path: p.port_name, baud } }).collect())
+ }
+ 
+-#[cfg(any(target_os = "linux", target_os = "android", target_os = "macos", target_os = "windows"))]
++#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+ fn location(d: &nusb::DeviceInfo) -> String {
+     usb_location(d.bus_id(), d.device_address())
+ }
+ 
+ /// Bulk out and in on interface 0 of a USB cutter.
+-#[cfg(any(target_os = "linux", target_os = "android", target_os = "macos", target_os = "windows"))]
++#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+ struct UsbPort {
+     pipes: Option<(EndpointWrite<Bulk>, EndpointRead<Bulk>)>,
+ }
+ 
+-#[cfg(any(target_os = "linux", target_os = "android", target_os = "macos", target_os = "windows"))]
++#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+ impl UsbPort {
+     fn open(at: Option<&str>, machine: Option<&str>) -> io::Result<Self> {
+         let mut cutters = nusb::list_devices().wait().map_err(io::Error::from)?.filter(|d| is_usb_cutter(d.vendor_id(), d.product_id()));
+@@ -551,7 +551,7 @@ fn timed_out_is_empty(read: io::Result<usize>) -> io::Result<usize> {
+     }
+ }
+ 
+-#[cfg(any(target_os = "linux", target_os = "android", target_os = "macos", target_os = "windows"))]
++#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+ impl Port for UsbPort {
+     fn write_all(&mut self, bytes: &[u8]) -> io::Result<()> {
+         let (writer, _) = self.pipes()?;
+diff --git a/crates/cut/src/device/tests.rs b/crates/cut/src/device/tests.rs
+index fccdc2f..452da6d 100644
+--- a/crates/cut/src/device/tests.rs
++++ b/crates/cut/src/device/tests.rs
+@@ -47,12 +47,12 @@ fn a_usb_device_with_gccs_ids_is_taken_as_a_cutter() {
+     assert!(!is_usb_cutter(crate::gcc::USB_VENDOR, 0x0001));
+ }
+ 
+-#[cfg(any(target_os = "linux", target_os = "android", target_os = "macos", target_os = "windows", target_os = "freebsd"))]
++#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows", target_os = "freebsd"))]
+ fn endpoint(address: u8, bulk: bool, out: bool) -> UsbEndpoint {
+     UsbEndpoint { address, bulk, out }
+ }
+ 
+-#[cfg(any(target_os = "linux", target_os = "android", target_os = "macos", target_os = "windows", target_os = "freebsd"))]
++#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows", target_os = "freebsd"))]
+ #[test]
+ fn a_usb_cutter_is_sent_to_through_its_first_bulk_endpoints() {
+     // An interrupt endpoint comes first, and a second bulk pair after the first.
+@@ -66,7 +66,7 @@ fn a_usb_cutter_is_sent_to_through_its_first_bulk_endpoints() {
+     assert_eq!(bulk_pair(endpoints).unwrap(), (0x01, 0x82));
+ }
+ 
+-#[cfg(any(target_os = "linux", target_os = "android", target_os = "macos", target_os = "windows", target_os = "freebsd"))]
++#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows", target_os = "freebsd"))]
+ #[test]
+ fn a_usb_device_without_a_bulk_endpoint_each_way_is_refused() {
+     let no_in = [endpoint(0x01, true, true), endpoint(0x81, false, false)];
+@@ -76,7 +76,7 @@ fn a_usb_device_without_a_bulk_endpoint_each_way_is_refused() {
+     assert!(bulk_pair([]).is_err());
+ }
+ 
+-#[cfg(any(target_os = "linux", target_os = "android", target_os = "macos", target_os = "windows", target_os = "freebsd"))]
++#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows", target_os = "freebsd"))]
+ #[test]
+ fn a_usb_location_is_the_bus_and_the_address() {
+     assert_eq!(usb_location(3, 12), "3-12");
