@@ -6,7 +6,7 @@ TERMUX_PKG_VERSION="3.11.1"
 TERMUX_PKG_SRCURL="https://github.com/projectdiscovery/nuclei/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
 TERMUX_PKG_SHA256="64c6e21eb8cd141d39cbb0241228fb40fd4370dbe39dc9f13e1069c718b711f9"
 TERMUX_PKG_BUILD_IN_SRC=true
-TERMUX_PKG_AUTO_UPDATE=true
+TERMUX_PKG_AUTO_UPDATE=false
 
 termux_step_make() {
 	termux_setup_golang
