@@ -3,14 +3,14 @@ TERMUX_PKG_DESCRIPTION="Privacy-first platform for knowledge management and coll
 TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Utilities"
 TERMUX_PKG_LICENSE="AGPL-3.0"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
-TERMUX_PKG_VERSION="2.0.2"
+TERMUX_PKG_VERSION="2.0.4"
 _CLOJURE_VERSION="1.12.6.1673"
 TERMUX_PKG_SRCURL=(
 	"https://github.com/logseq/logseq/archive/refs/tags/${TERMUX_PKG_VERSION}.tar.gz"
 	"https://github.com/clojure/brew-install/releases/download/${_CLOJURE_VERSION}/clojure-tools-${_CLOJURE_VERSION}.tar.gz"
 )
 TERMUX_PKG_SHA256=(
-	2c3b46a9277400dd4353e30ccbf10b301624c14b37e764e14713b2f89d8f2241
+	3a37b88148d7f0ab1c6bc9f8fb29f1a7fe1146c8af00b8031d681786a11baa99
 	fe9194858e75d5af13c2e2aff92d710674d5bc5105f2b42f90a7d94d82ec023c
 )
 TERMUX_PKG_DEPENDS="electron43, libx11"
