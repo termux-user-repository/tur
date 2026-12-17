@@ -1,0 +1,19 @@
+diff --git a/patches/open+8.4.2.patch b/patches/open+8.4.2.patch
+new file mode 100644
+index 0000000..a31851e
+--- /dev/null
++++ b/patches/open+8.4.2.patch
+@@ -0,0 +1,13 @@
++diff --git a/node_modules/open/index.js b/node_modules/open/index.js
++index f66dc4c..026c6e0 100644
++--- a/node_modules/open/index.js
+++++ b/node_modules/open/index.js
++@@ -198,7 +198,7 @@ const baseOpen = async options => {
++ 
++ 			const useSystemXdgOpen = process.versions.electron ||
++ 				platform === 'android' || isBundled || !exeLocalXdgOpen;
++-			command = useSystemXdgOpen ? 'xdg-open' : localXdgOpenPath;
+++			command = useSystemXdgOpen ? 'xdg-utils-xdg-open' : localXdgOpenPath;
++ 		}
++ 
++ 		if (appArguments.length > 0) {

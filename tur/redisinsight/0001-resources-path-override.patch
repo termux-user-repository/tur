@@ -1,0 +1,71 @@
+diff --git a/redisinsight/api/config/default.ts b/redisinsight/api/config/default.ts
+index f571df8..48c7a88 100644
+--- a/redisinsight/api/config/default.ts
++++ b/redisinsight/api/config/default.ts
+@@ -44,15 +44,18 @@ const parseEnvInt = (value: string | undefined, min: number) => {
+ const buildInfoFileName = 'build.json';
+ const dataZipFileName = 'data.zip';
+ 
++const resourcesPath =
++  process.env.RI_RESOURCES_PATH || process['resourcesPath'];
++
+ const staticDir =
+-  process.env.RI_BUILD_TYPE === 'ELECTRON' && process['resourcesPath']
+-    ? join(process['resourcesPath'], 'static')
++  process.env.RI_BUILD_TYPE === 'ELECTRON' && resourcesPath
++    ? join(resourcesPath, 'static')
+     : join(__dirname, '..', 'static');
+ 
+ const defaultsDir =
+   process.env.RI_DEFAULTS_DIR ||
+-  (process.env.RI_BUILD_TYPE === 'ELECTRON' && process['resourcesPath']
+-    ? join(process['resourcesPath'], 'defaults')
++  (process.env.RI_BUILD_TYPE === 'ELECTRON' && resourcesPath
++    ? join(resourcesPath, 'defaults')
+     : join(__dirname, '..', 'defaults'));
+ 
+ const proxyPath = trim(process.env.RI_PROXY_PATH, '/');
+@@ -81,8 +84,8 @@ const socketProxyPath = trim(
+ const socketPath = posix.join('/', socketProxyPath, 'socket.io');
+ 
+ const dataDir =
+-  process.env.RI_BUILD_TYPE === 'ELECTRON' && process['resourcesPath']
+-    ? join(process['resourcesPath'], 'data')
++  process.env.RI_BUILD_TYPE === 'ELECTRON' && resourcesPath
++    ? join(resourcesPath, 'data')
+     : join(__dirname, '..', 'data');
+ 
+ export default {
+diff --git a/redisinsight/desktop/src/lib/aboutPanel/aboutPanel.ts b/redisinsight/desktop/src/lib/aboutPanel/aboutPanel.ts
+index 99931df..560e0a1 100644
+--- a/redisinsight/desktop/src/lib/aboutPanel/aboutPanel.ts
++++ b/redisinsight/desktop/src/lib/aboutPanel/aboutPanel.ts
+@@ -3,7 +3,11 @@ import path from 'path'
+ import { configMain as config } from 'desktopSrc/config'
+ 
+ const ICON_PATH = app.isPackaged
+-  ? path.join(process.resourcesPath, 'resources', 'icon.png')
++  ? path.join(
++      process.env.RI_RESOURCES_PATH || process.resourcesPath,
++      'resources',
++      'icon.png',
++    )
+   : path.join(__dirname, '../resources', 'icon.png')
+ 
+ const appVersionPrefix = config.isEnterprise ? 'Enterprise - ' : ''
+diff --git a/redisinsight/desktop/src/utils/getAssetPath.ts b/redisinsight/desktop/src/utils/getAssetPath.ts
+index 2364141..db2c8a3 100644
+--- a/redisinsight/desktop/src/utils/getAssetPath.ts
++++ b/redisinsight/desktop/src/utils/getAssetPath.ts
+@@ -3,7 +3,10 @@ import path from 'path'
+ 
+ export const getAssetPath = (...paths: string[]): string => {
+   const RESOURCES_PATH = app.isPackaged
+-    ? path.join(process.resourcesPath, 'resources')
++    ? path.join(
++        process.env.RI_RESOURCES_PATH || process.resourcesPath,
++        'resources',
++      )
+     : path.join(__dirname, '../../resources')
+ 
+   return path.join(RESOURCES_PATH, ...paths)
