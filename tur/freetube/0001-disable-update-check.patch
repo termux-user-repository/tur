@@ -1,0 +1,16 @@
+Turn off the in-app update check by default.
+Updates come from the package manager instead.
+
+diff --git a/src/renderer/store/modules/settings.js b/src/renderer/store/modules/settings.js
+index 70827dd..2d36338 100644
+--- a/src/renderer/store/modules/settings.js
++++ b/src/renderer/store/modules/settings.js
+@@ -163,7 +163,7 @@ const state = {
+   backendFallback: false,
+   backendPreference: !process.env.SUPPORTS_LOCAL_API ? 'invidious' : 'local',
+   barColor: false,
+-  checkForUpdates: true,
++  checkForUpdates: false,
+   baseTheme: 'system',
+   mainColor: 'Red',
+   secColor: 'Blue',
