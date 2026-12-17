@@ -1,0 +1,15 @@
+Remove the "register" storage class specifier.
+
+ISO C++17 (the default for the Termux NDK toolchain) rejects the
+deprecated "register" keyword, which breaks compilation of hiscore.cc.
+--- a/hiscore.cc
++++ b/hiscore.cc
+@@ -35,7 +35,7 @@
+ 
+ 
+ size_t WriteMemoryCallback(void *ptr, size_t size, size_t nmemb, void *data) {
+-  register int realsize = size * nmemb;
++  int realsize = size * nmemb;
+   MemoryStruct *mem = (MemoryStruct *)data;
+   
+   mem->memory = (char *)realloc(mem->memory, mem->size + realsize + 1);

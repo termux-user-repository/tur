@@ -1,0 +1,35 @@
+Add the Termux prefix to the data file search path.
+
+Upstream only looks for data/ (relative), /usr/local/share and
+/usr/share.  Add $TERMUX_PREFIX/share/enemylines3/ (substituted at
+build time via @TERMUX_PREFIX@) so the installed game data (the ogg
+sounds and font.ttf, which font.cc loads from the data directory)
+is found when the game is launched from any directory.
+--- a/main.cc
++++ b/main.cc
+@@ -59,6 +59,12 @@
+ 		std::cout << "  Looking in " << path << std::endl;
+ 		if (Audio::load(path)) return;
+ 
++		path="@TERMUX_PREFIX@/share/";
++		path+=PATHNAME;
++		path+="/";
++		std::cout << "  Looking in " << path << std::endl;
++		if (Audio::load(path)) return;
++
+ 		path="/usr/share/";
+ 		path+=PATHNAME;
+ 		path+="/";
+@@ -81,6 +87,12 @@
+ 		path+=PATHNAME;
+ 		path+="/";
+ 		std::cout << "  Looking in " << path << std::endl;
++		if (Font::load(path)) return;
++
++		path="@TERMUX_PREFIX@/share/";
++		path+=PATHNAME;
++		path+="/";
++		std::cout << "  Looking in " << path << std::endl;
+ 		if (Font::load(path)) return;
+ 
+ 		path="/usr/share/";
