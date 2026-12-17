@@ -1,0 +1,26 @@
+Electron runs from its own directory here, so point
+process.resourcesPath at the installed Pulsar resources.
+
+diff --git a/src/main-process/main.js b/src/main-process/main.js
+index 95d8832..7398158 100644
+--- a/src/main-process/main.js
++++ b/src/main-process/main.js
+@@ -1,4 +1,5 @@
+ const startTime = Date.now();
++process.resourcesPath = '@TERMUX_PREFIX@/lib/pulsar/resources';
+ const StartupTime = require('../startup-time');
+ StartupTime.setStartTime();
+ 
+diff --git a/static/index.js b/static/index.js
+index 9ed3dd5..cd567cf 100644
+--- a/static/index.js
++++ b/static/index.js
+@@ -35,7 +35,7 @@
+       });
+ 
+       // Normalize to make sure drive letter case is consistent on Windows
+-      process.resourcesPath = path.normalize(process.resourcesPath);
++      process.resourcesPath = '@TERMUX_PREFIX@/lib/pulsar/resources';
+ 
+       setupAtomHome();
+       const devMode =

@@ -1,0 +1,75 @@
+Android has no pthread_cancel. Poll the inotify fd together with an
+eventfd, and signal the eventfd to stop the event loop thread.
+Retry poll() and read() on EINTR so a signal does not end the loop.
+
+--- a/node_modules/nsfw/includes/linux/InotifyEventLoop.h
++++ b/node_modules/nsfw/includes/linux/InotifyEventLoop.h
+@@ -7,7 +7,10 @@
+ #include <sys/inotify.h>
+ #include <stdlib.h>
+ #include <string.h>
++#include <errno.h>
++#include <poll.h>
+ #include <pthread.h>
++#include <sys/eventfd.h>
+ #include <unistd.h>
+ #include <sys/select.h>
+ #include <string>
+@@ -45,6 +48,7 @@ private:
+   std::mutex mMutex;
+   SingleshotSemaphore mLoopingSemaphore;
+   bool mStarted;
++  int mStopFd;
+ };
+ 
+ #endif
+--- a/node_modules/nsfw/src/linux/InotifyEventLoop.cpp
++++ b/node_modules/nsfw/src/linux/InotifyEventLoop.cpp
+@@ -7,7 +7,8 @@ InotifyEventLoop::InotifyEventLoop(
+   mInotifyInstance(inotifyInstance),
+   mInotifyService(inotifyService)
+ {
+-  mStarted = !pthread_create(
++  mStopFd = eventfd(0, EFD_CLOEXEC);
++  mStarted = mStopFd >= 0 && !pthread_create(
+     &mEventLoop,
+     NULL,
+     [](void *eventLoop)->void * {
+@@ -96,7 +97,16 @@ void InotifyEventLoop::work() {
+   };
+ 
+   mLoopingSemaphore.signal();
+-  while((bytesRead = read(mInotifyInstance, &buffer, BUFFER_SIZE)) > 0) {
++  struct pollfd fds[2] = {{mInotifyInstance, POLLIN, 0}, {mStopFd, POLLIN, 0}};
++  while(true) {
++    int pollResult = poll(fds, 2, -1);
++    if (pollResult < 0 && errno == EINTR) continue;
++    if (pollResult <= 0 || fds[1].revents) break;
++
++    bytesRead = read(mInotifyInstance, &buffer, BUFFER_SIZE);
++    if (bytesRead < 0 && errno == EINTR) continue;
++    if (bytesRead <= 0) break;
++
+     std::lock_guard<std::mutex> syncWithDestructor(mMutex);
+     do {
+       event = (struct inotify_event *)(buffer + position);
+@@ -142,14 +152,12 @@ void InotifyEventLoop::work() {
+ }
+ 
+ InotifyEventLoop::~InotifyEventLoop() {
+-  if (!mStarted) {
+-    return;
++  if (mStarted) {
++    eventfd_write(mStopFd, 1);
++    pthread_join(mEventLoop, NULL);
+   }
+ 
+-  {
+-    std::lock_guard<std::mutex> syncWithWork(mMutex);
+-    pthread_cancel(mEventLoop);
++  if (mStopFd >= 0) {
++    close(mStopFd);
+   }
+-
+-  pthread_join(mEventLoop, NULL);
+ }

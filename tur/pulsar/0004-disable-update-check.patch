@@ -1,0 +1,15 @@
+Updates come from the package manager.
+
+diff --git a/packages/pulsar-updater/package.json b/packages/pulsar-updater/package.json
+index ee5a9a5..cd9cebd 100644
+--- a/packages/pulsar-updater/package.json
++++ b/packages/pulsar-updater/package.json
+@@ -21,7 +21,7 @@
+   "configSchema": {
+     "checkForUpdatesOnLaunch": {
+       "type": "boolean",
+-      "default": true,
++      "default": false,
+       "description": "If Pulsar Updater should check for an update to Pulsar as soon as Pulsar launches."
+     }
+   }

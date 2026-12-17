@@ -1,0 +1,26 @@
+Package with the system Electron for the target arch,
+and keep ripgrep outside app.asar.
+
+diff --git a/script/electron-builder.js b/script/electron-builder.js
+index 180d7ac..df37402 100644
+--- a/script/electron-builder.js
++++ b/script/electron-builder.js
+@@ -466,6 +466,9 @@ async function main() {
+   let parsedPackageJson = JSON.parse(pack);
+   let rewrotePackageJson = false;
+   options.extraMetadata = generateMetadata(parsedPackageJson);
++  options.electronDist = process.env.TERMUX_ELECTRON_DIST;
++  options.electronVersion = process.env.TERMUX_ELECTRON_VERSION;
++  options.asarUnpack.push('node_modules/vscode-ripgrep/bin/*');
+   if (ARGS.next) {
+     options.extraMetadata.productName = displayName;
+     if (!process.env.CI && !parsedPackageJson.version.endsWith('-next')) {
+@@ -491,7 +494,7 @@ async function main() {
+   }
+ 
+   try {
+-    let result = await builder.build({ config: options });
++    let result = await builder.build({ config: options, [process.env.TERMUX_ELECTRON_ARCH]: true });
+     if (!existsSync('binaries')) {
+       await FS.mkdir('binaries');
+     }
