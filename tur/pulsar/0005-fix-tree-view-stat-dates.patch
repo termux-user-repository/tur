@@ -1,0 +1,37 @@
+Node no longer exposes Stats dates as own properties, so read
+them from the original object when copying.
+
+diff --git a/packages/tree-view/lib/directory.js b/packages/tree-view/lib/directory.js
+index 17b8fd3..c184505 100644
+--- a/packages/tree-view/lib/directory.js
++++ b/packages/tree-view/lib/directory.js
+@@ -318,7 +318,7 @@ class Directory {
+ 
+       const statFlat = _.pick(stat, _.keys(stat))
+       for (let key of ['atime', 'birthtime', 'ctime', 'mtime']) {
+-        statFlat[key] = statFlat[key] && statFlat[key].getTime()
++        statFlat[key] = stat[key] && stat[key].getTime()
+       }
+ 
+       if (typeof stat.isDirectory === 'function' && stat.isDirectory()) {
+diff --git a/packages/tree-view/lib/tree-view.js b/packages/tree-view/lib/tree-view.js
+index f843987..a27a7fc 100644
+--- a/packages/tree-view/lib/tree-view.js
++++ b/packages/tree-view/lib/tree-view.js
+@@ -503,12 +503,12 @@ class TreeView {
+       }
+ 
+       for (let projectPath of projectPaths) {
+-        let stats = fs.lstatSyncNoException(projectPath);
+-        if (!stats) continue;
++        let rawStats = fs.lstatSyncNoException(projectPath);
++        if (!rawStats) continue;
+ 
+-        stats = _.pick(stats, ..._.keys(stats));
++        let stats = _.pick(rawStats, ..._.keys(rawStats));
+         for (let key of ['atime', 'birthtime', 'ctime', 'mtime']) {
+-          stats[key] = stats[key].getTime();
++          stats[key] = rawStats[key].getTime();
+         }
+ 
+         let directory = new Directory({

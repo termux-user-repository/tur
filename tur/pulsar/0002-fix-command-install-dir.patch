@@ -1,0 +1,15 @@
+Install shell commands under the prefix.
+
+diff --git a/src/command-installer.js b/src/command-installer.js
+index 0c11ab2..e312cd3 100644
+--- a/src/command-installer.js
++++ b/src/command-installer.js
+@@ -12,7 +12,7 @@ module.exports = class CommandInstaller {
+   }
+ 
+   getInstallDirectory() {
+-    return '/usr/local/bin';
++    return '@TERMUX_PREFIX@/bin';
+   }
+ 
+   getResourcesDirectory() {
