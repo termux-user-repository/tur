@@ -2,7 +2,7 @@ Point the workspace at the patched crates vendored into vendor-termux/.
 
 --- a/Cargo.toml
 +++ b/Cargo.toml
-@@ -46,10 +46,22 @@
+@@ -46,11 +46,23 @@
  gpui_platform_apple = { path = "vendor/gpui-fast/crates/gpui_platform_apple" }
  gpui_platform_linux = { path = "vendor/gpui-fast/crates/gpui_platform_linux" }
  gpui_platform_windows = { path = "vendor/gpui-fast/crates/gpui_platform_windows" }
@@ -14,6 +14,7 @@ Point the workspace at the patched crates vendored into vendor-termux/.
  
  # onig 6.5.3 with a search or match error read as no match, where the crate panics (vendor/README.md).
  [patch.crates-io]
+ notify = { path = "vendor/notify" }
  onig = { path = "vendor/onig" }
 +fontdb = { path = "vendor-termux/fontdb" }
 +fontdb_023 = { package = "fontdb", path = "vendor-termux/fontdb-0.23.0" }
