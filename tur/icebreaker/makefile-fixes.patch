@@ -1,0 +1,81 @@
+--- a/Makefile	2026-12-11 19:57:43.924153128 +0100
++++ b/Makefile	2026-12-11 19:57:43.935586999 +0100
+@@ -1,6 +1,6 @@
+-CC=gcc
++CC?=gcc
+ 
+-SDLCONFIG=sdl-config
++SDLCONFIG?=sdl-config
+ 
+ ifndef prefix
+   prefix=/usr/local
+@@ -20,7 +20,8 @@
+ endif
+ 
+ 
+-CFLAGS=-Wall -Werror $(OPTIMIZE) $(SDL_CFLAGS) -DDATAPREFIX=\"$(datadir)/icebreaker\"
++# Pick up flags from the environment (e.g. Termux build system); drop -Werror.
++CFLAGS+=-Wall $(OPTIMIZE) $(SDL_CFLAGS) $(CPPFLAGS) -DDATAPREFIX=\"$(datadir)/icebreaker\"
+ 
+ SRC=icebreaker.c cursor.c grid.c laundry.c line.c penguin.c sound.c \
+     level.c intro.c text.c status.c transition.c hiscore.c dialog.c \
+@@ -173,7 +174,7 @@
+ 	[ -d win32.build ] && rm -rf win32.build || true
+ 
+ icebreaker:	$(SRC:.c=.o)
+-	$(CC) $(CFLAGS) $^ -o icebreaker $(SDL_LIB)
++	$(CC) $(CFLAGS) $(LDFLAGS) $^ -o icebreaker $(SDL_LIB)
+ 
+ man: icebreaker.6
+ 
+--- a/icebreaker.desktop	2026-12-11 19:57:43.924270338 +0100
++++ b/icebreaker.desktop	2026-12-11 20:41:46.396428416 +0100
+@@ -3,5 +3,6 @@
+ Type=Application
+ Comment=addictive action-puzzle game involving bouncing penguins
+ Exec=icebreaker
+-Icon=/usr/share/icebreaker/icebreaker_128.png
++Icon=@TERMUX_PREFIX@/share/icebreaker/icebreaker_128.png
++Categories=Game;
+ Terminal=false
+--- a/text.c	2026-12-11 19:59:25.652159170 +0100
++++ b/text.c	2026-12-11 19:59:25.658644642 +0100
+@@ -69,7 +69,7 @@
+ 	char * indexpointer;
+ 	int width=0;
+ 		
+-	indexpointer=index(letterindex,letter);
++	indexpointer=strchr(letterindex,letter);
+ 	if (indexpointer!=NULL)
+ 		for (i=indexpointer-letterindex; *(letterindex+i)==letter; i++)
+ 		{
+@@ -108,7 +108,7 @@
+ 	for (l=0; l<strlen(text); l++)
+ 	{
+ 		c=*(text+l);
+-		indexpointer=index(letterindex,c);
++		indexpointer=strchr(letterindex,c);
+ 		if (indexpointer!=NULL)
+ 		{
+ 			w=0;
+--- a/level.c	2026-12-11 20:03:48.672856239 +0100
++++ b/level.c	2026-12-11 20:03:48.679812273 +0100
+@@ -49,7 +49,7 @@
+ Line line2;
+ 
+ // fix -- good candidate for dynamic memory allocation
+-Penguin flock[MAXPENGUINS];
++static Penguin flock[MAXPENGUINS];
+ int penguincount=0;
+ 
+ static int lives=0;
+--- a/level.h	2026-12-11 20:03:48.672964742 +0100
++++ b/level.h	2026-12-11 20:03:48.682840982 +0100
+@@ -44,7 +44,6 @@
+ // FIX -- these shouldn't need to be globals
+ extern Line line1;
+ extern Line line2;
+-extern Penguin flock[MAXPENGUINS];
+ extern int penguincount;
+ 
+ 
