@@ -1,0 +1,5 @@
+[gobuster]
+source = "github"
+github = "OJ/gobuster"
+prefix = "v"
+use_max_tag = true
