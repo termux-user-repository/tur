@@ -1,29 +1,9 @@
 Let package-linux cross-build the app folder from a source tarball.
 
---- a/port/tools/app-files.ts
-+++ b/port/tools/app-files.ts
-@@ -23,7 +23,7 @@
- 		...JSON.parse(readFileSync(join(root, 'port/product.json'), 'utf8')),
- 		version,
- 		quality: prerelease ? 'insider' : 'stable',
--		commit: (await Bun.$`git rev-parse HEAD`.cwd(root).text()).trim(),
-+		commit: process.env.BUILD_SOURCEVERSION ?? (await Bun.$`git rev-parse HEAD`.cwd(root).text()).trim(),
- 		date: new Date().toISOString(),
- 		...JSON.parse(process.env.PRODUCT ?? '{}'),
- 	};
-@@ -183,7 +183,7 @@
- async function crateNotices(crate: string) {
- 	type Package = { id: string; name: string; version: string; license: string; repository: string | null; source: string | null; manifest_path: string };
- 	type Node = { id: string; deps: { pkg: string; dep_kinds: { kind: string | null }[] }[] };
--	const metadata: { packages: Package[]; resolve: { nodes: Node[] } } = JSON.parse(await Bun.$`cargo metadata --format-version 1 --locked`.cwd(join(root, 'native')).text());
-+	const metadata: { packages: Package[]; resolve: { nodes: Node[] } } = JSON.parse(await Bun.$`cargo metadata --format-version 1`.cwd(join(root, 'native')).text());
- 	const packages = new Map(metadata.packages.map(pkg => [pkg.id, pkg]));
- 	const deps = new Map(metadata.resolve.nodes.map(node => [node.id, node.deps]));
- 	const linked = new Set<string>();
---- a/port/tools/package-linux
-+++ b/port/tools/package-linux
-@@ -18,7 +18,8 @@
- 	throw new Error('package-linux runs on Linux (port/tools/linux-build); macOS builds are port/tools/package-app');
+--- a/port/tools/linux/package-linux
++++ b/port/tools/linux/package-linux
+@@ -19,7 +19,8 @@ if (process.platform !== 'linux') {
+ 	throw new Error('package-linux runs on Linux (port/tools/build/linux-build); macOS builds are port/tools/macos/package-app');
  }
  const platform = 'linux';
 -const arch = process.arch === 'arm64' ? 'arm64' : 'x64';
@@ -32,7 +12,7 @@ Let package-linux cross-build the app folder from a source tarball.
  // `file -b` of an ELF for this arch, e.g. "ELF 64-bit LSB shared object, ARM aarch64, ...".
  const elfMachine = arch === 'arm64' ? 'ARM aarch64' : 'x86-64';
  const targetDir = process.env.CARGO_TARGET_DIR ?? join(process.cwd(), 'native/target');
-@@ -33,8 +34,10 @@
+@@ -34,8 +35,10 @@ mkdirSync(app, { recursive: true });
  cpSync(join(targetDir, 'release/rscode'), join(out, name));
  // profile.release `debug = "limited"` stays in the ELF on Linux (macOS splits it out): 571 MB with it, the symbols
  // for backtraces stay.
@@ -45,7 +25,7 @@ Let package-linux cross-build the app folder from a source tarball.
  // gulpfile.vscode-linux.ts: the CLI script, run by the binary as Electron (cli.rs takes the CLI part).
  const shellCommand = readFileSync(join(vscodeSrc, 'resources/linux/bin/code.sh'), 'utf8').replaceAll('@@APPNAME@@', name).replaceAll('@@PRODNAME@@', product.nameLong);
  mkdirSync(join(out, 'bin'));
-@@ -53,6 +56,20 @@
+@@ -54,6 +57,20 @@ cpSync('port/AppIcon.png', join(out, `${product.linuxIconName}.png`));
  writeFileSync(join(app, 'product.json'), JSON.stringify(product, null, '\t'));
  const copiedEntries = await copyAppFiles(app, extensionsDir, platform, arch);
  
@@ -66,7 +46,7 @@ Let package-linux cross-build the app folder from a source tarball.
  // Every native binary must be an ELF of this arch: a .node of another system or arch is rebuilt from its source, any
  // other binary fails the package.
  const wrong = [];
-@@ -63,7 +80,7 @@
+@@ -64,7 +81,7 @@ for (const file of (await Bun.$`find ${out} -type f ${['(', '-name', '*.node', '
  		continue;
  	}
  	if (file.endsWith('.node')) {
@@ -75,7 +55,7 @@ Let package-linux cross-build the app folder from a source tarball.
  		if (!existsSync(file) || (await Bun.$`file -b ${file}`.text()).includes(elfMachine)) {
  			continue;
  		}
-@@ -74,6 +91,10 @@
+@@ -75,6 +92,10 @@ if (wrong.length) {
  	throw new Error(`not a ${platform}-${arch} binary: ${wrong.join(', ')}`);
  }
  
@@ -83,6 +63,26 @@ Let package-linux cross-build the app folder from a source tarball.
 +	process.exit(0);
 +}
 +
- const archive = join(dirname(out), `RSCode-${displayVersion(product)}-${platform}-${arch}.tar.gz`);
- rmSync(archive, { force: true });
- await Bun.$`tar -czf ${archive} -C ${dirname(out)} ${basename(out)}`;
+ // CI uses a separate Ubuntu 22.04 build for AppImage. Local package-linux still builds every format.
+ const format = process.env.LINUX_FORMAT;
+ const appImage = join(dirname(out), `RSCode-${displayVersion(product)}-${platform}-${arch}.AppImage`);
+--- a/port/tools/package/app-files.ts
++++ b/port/tools/package/app-files.ts
+@@ -24,7 +24,7 @@ export async function buildProduct() {
+ 		...JSON.parse(readFileSync(join(root, 'port/product.json'), 'utf8')),
+ 		version,
+ 		quality: prerelease ? 'insider' : 'stable',
+-		commit: (await Bun.$`git rev-parse HEAD`.cwd(root).text()).trim(),
++		commit: process.env.BUILD_SOURCEVERSION ?? (await Bun.$`git rev-parse HEAD`.cwd(root).text()).trim(),
+ 		date: new Date().toISOString(),
+ 		...JSON.parse(process.env.PRODUCT ?? '{}'),
+ 	};
+@@ -197,7 +197,7 @@ function packageNotice(name: string, path: string) {
+ async function crateNotices(crate: string) {
+ 	type Package = { id: string; name: string; version: string; license: string; repository: string | null; source: string | null; manifest_path: string };
+ 	type Node = { id: string; deps: { pkg: string; dep_kinds: { kind: string | null }[] }[] };
+-	const metadata: { packages: Package[]; resolve: { nodes: Node[] } } = JSON.parse(await Bun.$`cargo metadata --format-version 1 --locked`.cwd(join(root, 'native')).text());
++	const metadata: { packages: Package[]; resolve: { nodes: Node[] } } = JSON.parse(await Bun.$`cargo metadata --format-version 1`.cwd(join(root, 'native')).text());
+ 	const packages = new Map(metadata.packages.map(pkg => [pkg.id, pkg]));
+ 	const deps = new Map(metadata.resolve.nodes.map(node => [node.id, node.deps]));
+ 	const linked = new Set<string>();
