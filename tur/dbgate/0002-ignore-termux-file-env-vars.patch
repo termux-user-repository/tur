@@ -1,0 +1,16 @@
+Termux sets TERMUX_APP__APK_FILE (path to the Termux APK, > 64 KiB), which
+is wrongly treated as a docker-secrets style reference and aborts startup.
+
+diff --git a/packages/api/src/utility/envFileSecrets.js b/packages/api/src/utility/envFileSecrets.js
+index c85867b..e1f7f8e 100644
+--- a/packages/api/src/utility/envFileSecrets.js
++++ b/packages/api/src/utility/envFileSecrets.js
+@@ -59,6 +59,8 @@ function resolveEnvFileSecrets(env, readFile = readFileBounded) {
+   for (const fileVarName of Object.keys(env)) {
+     if (!fileVarName.endsWith(FILE_SUFFIX) || fileVarName.length <= FILE_SUFFIX.length) continue;
+     if (FILE_PATH_VARIABLES.has(fileVarName)) continue;
++    // Termux exports variables like TERMUX_APP__APK_FILE holding paths to large files
++    if (fileVarName.startsWith('TERMUX_')) continue;
+ 
+     const filePath = env[fileVarName];
+     // The reference variable must not stay in env: code matching env names by prefix would treat it as a value,
