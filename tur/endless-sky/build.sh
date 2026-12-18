@@ -1,0 +1,11 @@
+TERMUX_PKG_HOMEPAGE="https://endless-sky.github.io/"
+TERMUX_PKG_DESCRIPTION="Space exploration, trading, and combat game"
+TERMUX_PKG_LICENSE="GPL-3.0-or-later, CC-BY-SA-4.0, CC-BY-4.0, CC0-1.0, custom"
+TERMUX_PKG_LICENSE_FILE="copyright"
+TERMUX_PKG_MAINTAINER="@IntinteDAO"
+TERMUX_PKG_VERSION="0.11.4"
+TERMUX_PKG_SRCURL="https://github.com/endless-sky/endless-sky/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
+TERMUX_PKG_SHA256=971399cc91956171261f5a36429572201a35662db2b1d3615fd6043ee4a38a61
+TERMUX_PKG_DEPENDS="endless-sky-data, glew, libavif, libc++, libflac, libjpeg-turbo, libmad, libminizip, libpng, libuuid, openal-soft, opengl, sdl2, zlib"
+TERMUX_PKG_GROUPS="games"
+TERMUX_PKG_AUTO_UPDATE=true
