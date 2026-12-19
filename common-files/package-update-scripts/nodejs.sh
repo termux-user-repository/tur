@@ -14,7 +14,9 @@ tur_pkg_update_nodejs() {
 	local major="$1"
 	local listing latest
 	listing="$(
-		curl --fail --silent --location --retry 3 \
+		curl --fail --silent --location \
+			--connect-timeout 15 --max-time 300 \
+			--retry 5 --retry-delay 5 --retry-all-errors \
 			"https://nodejs.org/dist/latest-v${major}.x/"
 	)" || termux_error_exit "failed to query Node.js releases"
 	latest="$(

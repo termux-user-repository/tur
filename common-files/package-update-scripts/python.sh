@@ -14,7 +14,9 @@ tur_pkg_update_python() {
 	local series="$1"
 	local latest
 	latest="$(
-		curl --fail --silent --location --retry 3 \
+		curl --fail --silent --location \
+			--connect-timeout 15 --max-time 300 \
+			--retry 5 --retry-delay 5 --retry-all-errors \
 			"https://www.python.org/ftp/python/" |
 			grep -oE "${series}\.[0-9]+/" |
 			sed 's|/$||' |
