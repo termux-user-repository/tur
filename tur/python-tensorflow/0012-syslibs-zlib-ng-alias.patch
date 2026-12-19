@@ -1,0 +1,12 @@
+--- a/third_party/systemlibs/zlib.BUILD
++++ b/third_party/systemlibs/zlib.BUILD
+@@ -24,3 +24,9 @@ cc_library(
+     linkopts = ["-lz"],
+     visibility = ["//visibility:public"],
+ )
++
++alias(
++    name = "zlib-ng",
++    actual = ":zlib",
++    visibility = ["//visibility:public"],
++)

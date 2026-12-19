@@ -1,0 +1,50 @@
+diff --git a/third_party/xla/third_party/cpuinfo/workspace.bzl b/third_party/xla/third_party/cpuinfo/workspace.bzl
+--- a/third_party/xla/third_party/cpuinfo/workspace.bzl
++++ b/third_party/xla/third_party/cpuinfo/workspace.bzl
+@@ -22,5 +22,8 @@ def repo():
+         name = "cpuinfo",
+         sha256 = "fe2aa43254838a2eb5658d1742696473a1d834a57f2a0b38d533346bcd212482",
+         strip_prefix = "cpuinfo-8ce83db858065145192c97af90cb668ad72a12e9",
++        patch_file = [
++            "//third_party/cpuinfo:cpuinfo_termux.patch",
++        ],
+         urls = tf_mirror_urls("https://github.com/pytorch/cpuinfo/archive/8ce83db858065145192c97af90cb668ad72a12e9.zip"),
+     )
+diff --git a/third_party/xla/third_party/cpuinfo/cpuinfo_termux.patch b/third_party/xla/third_party/cpuinfo/cpuinfo_termux.patch
+new file mode 100644
+--- /dev/null
++++ b/third_party/xla/third_party/cpuinfo/cpuinfo_termux.patch
+@@ -0,0 +1,33 @@
++diff --git a/BUILD.bazel b/BUILD.bazel
++--- a/BUILD.bazel
+++++ b/BUILD.bazel
++@@ -149,7 +149,7 @@
++         ":linux_armhf": COMMON_SRCS + ARM_SRCS + LINUX_SRCS + LINUX_ARM32_SRCS,
++         ":linux_armv7a": COMMON_SRCS + ARM_SRCS + LINUX_SRCS + LINUX_ARM32_SRCS,
++         ":linux_armeabi": COMMON_SRCS + ARM_SRCS + LINUX_SRCS + LINUX_ARM32_SRCS,
++-        ":linux_aarch64": COMMON_SRCS + ARM_SRCS + LINUX_SRCS + LINUX_ARM64_SRCS,
+++        ":linux_aarch64": COMMON_SRCS + ARM_SRCS + LINUX_SRCS + LINUX_ARM64_SRCS + ANDROID_ARM_SRCS,
++         ":linux_mips64": COMMON_SRCS + LINUX_SRCS,
++         ":linux_ppc64le": COMMON_SRCS + LINUX_SRCS,
++         ":linux_riscv32": COMMON_SRCS + RISCV_SRCS + LINUX_SRCS + LINUX_RISCV_SRCS,
++diff --git a/src/log.c b/src/log.c
++--- a/src/log.c
+++++ b/src/log.c
++@@ -8,15 +8,15 @@
++ #else
++ #include <unistd.h>
++ #endif
++-#if defined(__ANDROID__)
+++#if defined(__ANDROID__) && !defined(__TERMUX__)
++ #include <android/log.h>
++ #endif
++ #if defined(__hexagon__)
++ #include <qurt_printf.h>
++ #endif
++ 
++ #ifndef CPUINFO_LOG_TO_STDIO
++-#if defined(__ANDROID__)
+++#if defined(__ANDROID__) && !defined(__TERMUX__)
++ #define CPUINFO_LOG_TO_STDIO 0
++ #else
++ #define CPUINFO_LOG_TO_STDIO 1

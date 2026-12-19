@@ -12,6 +12,7 @@ libcef-for-brow6el
 libcef-host-tools-for-brow6el
 rustc-nightly
 python-polars
+python-tensorflow
 wine-devel
 wine-stable
 wine-staging
