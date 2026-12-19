@@ -6,7 +6,7 @@ TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="1.17.1"
 TERMUX_PKG_SRCURL="https://github.com/TurboWarp/desktop/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
 TERMUX_PKG_SHA256=885cdba0fa085e7564749bf2fa0abefcad89cb6d25f8f89de5ccc80518aacfc2
-TERMUX_PKG_DEPENDS="electron43, libx11, xdg-utils"
+TERMUX_PKG_DEPENDS="electron43, libx11"
 TERMUX_PKG_BUILD_DEPENDS="electron43-headers"
 TERMUX_PKG_BUILD_IN_SRC=true
 # Chromium/Electron don't support i686 on Linux.
@@ -43,11 +43,8 @@ termux_step_make_install() {
 
 	local dest="$TERMUX_PREFIX/opt/turbowarp"
 	rm -rf "$dest"
-	mkdir -p "$dest/bin"
+	mkdir -p "$dest"
 	cp -r "$_dist_dir/resources" "$dest/resources"
-
-	# Electron's shell.openExternal spawns "xdg-open" from PATH
-	ln -sf "$TERMUX_PREFIX/bin/xdg-utils-xdg-open" "$dest/bin/xdg-open"
 
 	# Install the launcher shim. See: x11-packages/turbowarp/turbowarp-shim.sh
 	sed -e "s|@TERMUX_PREFIX@|${TERMUX_PREFIX}|g" \

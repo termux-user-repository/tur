@@ -7,7 +7,7 @@ TERMUX_PKG_VERSION="4.0.2.0"
 TERMUX_PKG_SRCURL="git+https://github.com/desktop-plus/desktop-plus"
 TERMUX_PKG_GIT_BRANCH="v${TERMUX_PKG_VERSION}"
 TERMUX_PKG_AUTO_UPDATE=true
-TERMUX_PKG_DEPENDS="electron43, git, libsecret, libx11, openssh, xdg-utils"
+TERMUX_PKG_DEPENDS="electron43, git, libsecret, libx11, openssh"
 TERMUX_PKG_RECOMMENDS="gnome-keyring, git-lfs"
 TERMUX_PKG_BUILD_DEPENDS="electron43-headers, pkg-config"
 TERMUX_PKG_BUILD_IN_SRC=true
@@ -81,12 +81,6 @@ termux_step_make_install() {
 		"${TERMUX_PKG_BUILDER_DIR}/github-desktop-shim.sh" \
 		>"${TERMUX_PREFIX}/bin/github-desktop"
 	chmod 0755 "${TERMUX_PREFIX}/bin/github-desktop"
-
-	# termux-tools' xdg-open can't open URLs, use xdg-utils-xdg-open
-	install -Dm755 /dev/stdin "${dest}/bin/xdg-open" <<-EOF
-		#!${TERMUX_PREFIX}/bin/sh
-		exec "${TERMUX_PREFIX}/bin/xdg-utils-xdg-open" "\$@"
-	EOF
 
 	local size
 	for size in 32 64 128 256 512 1024; do

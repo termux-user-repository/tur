@@ -6,7 +6,7 @@ TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="1.7.6"
 TERMUX_PKG_SRCURL="https://github.com/qishibo/AnotherRedisDesktopManager/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
 TERMUX_PKG_SHA256=fed084438e9819060be67b91aa0136b5bdab90944b45da1d9782140174680ae1
-TERMUX_PKG_DEPENDS="electron43, fontconfig, libx11, xdg-utils"
+TERMUX_PKG_DEPENDS="electron43, fontconfig, libx11"
 TERMUX_PKG_BUILD_IN_SRC=true
 # Chromium/Electron don't support i686 on Linux.
 TERMUX_PKG_EXCLUDED_ARCHES="i686"
@@ -38,11 +38,8 @@ termux_step_make() {
 termux_step_make_install() {
 	local dest="$TERMUX_PREFIX/opt/another-redis-desktop-manager"
 	rm -rf "$dest"
-	mkdir -p "$dest/bin" "$dest/resources"
+	mkdir -p "$dest/resources"
 	install -Dm644 app.asar "$dest/resources/app.asar"
-
-	# Electron spawns plain "xdg-open"; Termux ships "xdg-utils-xdg-open"
-	ln -sf "$TERMUX_PREFIX/bin/xdg-utils-xdg-open" "$dest/bin/xdg-open"
 
 	# Install the launcher shim. See: tur/another-redis-desktop-manager/another-redis-desktop-manager-shim.sh
 	sed -e "s|@TERMUX_PREFIX@|${TERMUX_PREFIX}|g" \
