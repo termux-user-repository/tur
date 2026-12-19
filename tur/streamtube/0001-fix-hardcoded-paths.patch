@@ -1,0 +1,28 @@
+Look for the JavaScript runtime and libmpv in the prefix instead of /usr.
+Without this the app only searches /usr/bin, /usr/local/bin and bare soname lookups.
+
+diff --git a/src/api/jsc.rs b/src/api/jsc.rs
+index 35aa9a2..a8d4f41 100644
+--- a/src/api/jsc.rs
++++ b/src/api/jsc.rs
+@@ -147,7 +147,7 @@ fn extra_dirs() -> Vec<PathBuf> {
+             dirs.push(h.join("scoop").join("shims"));
+         }
+     } else {
+-        dirs.extend(["/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", "/snap/bin"].map(PathBuf::from));
++        dirs.push(PathBuf::from("@TERMUX_PREFIX@/bin"));
+         if let Some(h) = &home {
+             dirs.push(h.join(".deno").join("bin"));
+             dirs.push(h.join(".volta").join("bin"));
+diff --git a/src/player/mpv.rs b/src/player/mpv.rs
+index 33ae2b2..d72d0a3 100644
+--- a/src/player/mpv.rs
++++ b/src/player/mpv.rs
+@@ -199,6 +199,7 @@ fn linux_candidates(exe_dir: Option<&std::path::Path>) -> Vec<PathBuf> {
+     }
+     c.push(PathBuf::from(so1));
+     c.push(PathBuf::from(bare));
++    c.push(PathBuf::from("@TERMUX_PREFIX@/lib/libmpv.so"));
+     c
+ }
+ 
