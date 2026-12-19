@@ -1,8 +1,8 @@
 --- a/third_party/BUILD
 +++ b/third_party/BUILD
-@@ -35,6 +35,7 @@
+@@ -29,6 +29,7 @@
+         "//third_party/py/frozendict:srcs",
          "//third_party/py/mock:srcs",
-         "//third_party/py/six:srcs",
          "//third_party/remoteapis:srcs",
 +        "//third_party/termux-patches:srcs",
      ],
@@ -10,8 +10,34 @@
  
 --- a/MODULE.bazel
 +++ b/MODULE.bazel
-@@ -468,3 +468,64 @@
- register_toolchains("//tools/res:empty_rc_toolchain")
+@@ -101,6 +101,10 @@
+     patches = [
+         # TODO: Remove once grpc is updated to 1.78.0 or later.
+         "//third_party:grpc-cf-event-engine-layering.patch",
++        "//third_party/termux-patches:z-grpc.patch",
++    ],
++    patch_cmds = [
++        "patch -p1 -i termux-patches/grpc.patch",
+     ],
+     version = "1.76.0.bcr.1",
+ )
+@@ -131,7 +135,13 @@
+ single_version_override(
+     module_name = "protobuf",
+     patch_strip = 1,
+-    patches = ["//third_party:protobuf.patch"],
++    patches = [
++        "//third_party:protobuf.patch",
++        "//third_party/termux-patches:z-protobuf.patch",
++    ],
++    patch_cmds = [
++        "patch -p1 -i termux-patches/protobuf.patch",
++    ],
+     version = "33.4",
+ )
+ 
+@@ -483,3 +493,42 @@
+ register_toolchains("//tools/res:all")
  
  register_toolchains("@graalvm_ce_toolchains//:gvm")
 +
@@ -23,7 +49,7 @@
 +    module_name = "abseil-cpp",
 +    patch_strip = 1,
 +    patches = [
-+       "//third_party/termux-patches:z-absl.patch",
++        "//third_party/termux-patches:z-absl.patch",
 +    ],
 +    patch_cmds = [
 +        "patch -p1 -i termux-patches/absl.patch",
@@ -34,8 +60,8 @@
 +    module_name = "c-ares",
 +    patch_strip = 1,
 +    patches = [
-+       "//third_party/termux-patches:z-cares.patch",
-+       "//third_party/termux-patches:z-cares-config.patch",
++        "//third_party/termux-patches:z-cares.patch",
++        "//third_party/termux-patches:z-cares-config.patch",
 +    ],
 +    patch_cmds = [
 +        "patch -p1 -i termux-patches/cares.patch",
@@ -44,32 +70,10 @@
 +)
 +
 +single_version_override(
-+    module_name = "grpc",
-+    patch_strip = 1,
-+    patches = [
-+        "//third_party/termux-patches:z-grpc.patch",
-+    ],
-+    patch_cmds = [
-+        "patch -p1 -i termux-patches/grpc.patch",
-+    ]
-+)
-+
-+single_version_override(
-+    module_name = "protobuf",
-+    patch_strip = 1,
-+    patches = [
-+       "//third_party/termux-patches:z-protobuf.patch",
-+    ],
-+    patch_cmds = [
-+        "patch -p1 -i termux-patches/protobuf.patch",
-+    ]
-+)
-+
-+single_version_override(
 +    module_name = "rules_cc",
 +    patch_strip = 1,
 +    patches = [
-+        "//third_party/termux-patches:z-rules_cc.patch"
++        "//third_party/termux-patches:z-rules_cc.patch",
 +    ],
 +    patch_cmds = [
 +        "patch -p1 -i termux-patches/rules_cc.patch",
