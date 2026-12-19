@@ -1,0 +1,3 @@
+#!/bin/sh
+PREFIX="$(cd "$(dirname "$(command -v "$0")")/.." && pwd)"
+exec python3 "$PREFIX/share/fretsonfire/src/FretsOnFire.py" "$@"
