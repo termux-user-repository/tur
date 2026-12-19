@@ -1,0 +1,13 @@
+Android bionic provides memrchr in <string.h>.
+
+--- a/ced/util/string_util.h
++++ b/ced/util/string_util.h
+@@ -42,7 +42,7 @@
+ }
+ 
+ #ifndef HAVE_MEMRCHR
+-#if defined(__GLIBC__) && ((__GLIBC__ > 2) || ((__GLIBC__ == 2) && (__GLIBC_MINOR__ >= 2)))
++#if (defined(__GLIBC__) && ((__GLIBC__ > 2) || ((__GLIBC__ == 2) && (__GLIBC_MINOR__ >= 2)))) || defined(__ANDROID__)
+ #define HAVE_MEMRCHR
+ #endif
+ #endif

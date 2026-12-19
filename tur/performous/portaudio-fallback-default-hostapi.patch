@@ -1,0 +1,18 @@
+Fall back to Pa_GetDefaultHostApi() when Platform::defaultBackEnd() (ALSA on
+Linux) is not available in PortAudio, and guard against a null PaHostApiInfo*.
+Termux's PortAudio only provides the OpenSLES backend.
+
+--- a/game/libda/portaudio.hpp
++++ b/game/libda/portaudio.hpp
+@@ -77,7 +77,10 @@
+ 		AudioDevices(PaHostApiTypeId backend = AutoBackendType) {
+ 			PaHostApiIndex backendIndex = Pa_HostApiTypeIdToHostApiIndex((backend == AutoBackendType ? defaultBackEnd() : backend));
+ 			if (backendIndex == paHostApiNotFound) backendIndex = Pa_HostApiTypeIdToHostApiIndex(defaultBackEnd());
+-			for (int i = 0, end = Pa_GetHostApiInfo(backendIndex)->deviceCount; i != end; ++i) {
++			if (backendIndex < 0) backendIndex = Pa_GetDefaultHostApi();
++			PaHostApiInfo const* hostInfo = (backendIndex >= 0) ? Pa_GetHostApiInfo(backendIndex) : nullptr;
++			if (!hostInfo) return;
++			for (int i = 0, end = hostInfo->deviceCount; i != end; ++i) {
+ 				PaDeviceInfo const* info = Pa_GetDeviceInfo(Pa_HostApiDeviceIndexToDeviceIndex(backendIndex, i));
+ 				if (!info) continue;
+ 				std::string name = UnicodeUtil::convertToUTF8(info->name);
