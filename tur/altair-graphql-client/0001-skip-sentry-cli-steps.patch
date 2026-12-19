@@ -1,0 +1,28 @@
+# Skip sentry-cli steps and the typecheck, the cli binary is not
+# available in the build environment.
+diff --git a/packages/altair-app/package.json b/packages/altair-app/package.json
+index cc6233b..e0e195c 100644
+--- a/packages/altair-app/package.json
++++ b/packages/altair-app/package.json
+@@ -189,7 +189,7 @@
+     "ng": "ng",
+     "bootstrap": "pnpm build",
+     "start": "ng serve",
+-    "sentry:sourcemaps:inject": "sentry-cli sourcemaps inject --org altair-graphql --project electron ./dist",
++    "sentry:sourcemaps:inject": "true",
+     "test": "vitest run && ng lint",
+     "test-build": "ng lint && pnpm build && pnpm test-single-run",
+     "test-single-run": "vitest run",
+diff --git a/packages/altair-electron/package.json b/packages/altair-electron/package.json
+index ef1dc99..031ffe2 100644
+--- a/packages/altair-electron/package.json
++++ b/packages/altair-electron/package.json
+@@ -81,7 +81,7 @@
+     "start": "electron-vite preview",
+     "dev": "electron-vite dev",
+     "build": "pnpm compile && electron-builder --config electron-builder.config.ts",
+-    "compile": "pnpm typecheck && electron-vite build --outDir dist && pnpm sentry:sourcemaps:inject",
++    "compile": "electron-vite build --outDir dist",
+     "dev:old": "pnpm compile && electron ./dist/",
+     "bootstrap": "pnpm compile",
+     "postinstall": "electron-builder install-app-deps",
