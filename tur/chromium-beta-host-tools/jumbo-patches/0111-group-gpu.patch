@@ -8,7 +8,6 @@ Enable jumbo build for the following component(s)/source_set(s):
 - //gpu/command_buffer/client:client_sources
 - //gpu/command_buffer/client:gles2_c_lib
 - //gpu/command_buffer/client:gles2_implementation
-- //gpu/command_buffer/client:gles2_implementation_no_check
 - //gpu/command_buffer/common:common_base_sources
 - //gpu/command_buffer/common:common_sources
 - //gpu/command_buffer/service:service_sources
@@ -36,7 +35,7 @@ Enable jumbo build for the following component(s)/source_set(s):
 - //services/network/public/cpp:ip_address_mojom_support
 - //services/network/public/cpp:web_platform
 - //services/network:network_service
-- //services/webnn:webnn_service
+- //services/webnn:webnn_service_base
 - //storage:browser
 
 ---
@@ -144,15 +143,6 @@ index c23ae139b6..e9127464e4 100644
  # Library emulates GLES2 using command_buffers.
 -component("gles2_implementation") {
 +jumbo_component("gles2_implementation") {
-   sources = gles2_implementation_source_files
- 
-   defines = [ "GLES2_IMPL_IMPLEMENTATION" ]
-@@ -326,7 +327,7 @@ source_set("webgpu_sources") {
- }
- 
- # Library emulates GLES2 using command_buffers.
--component("gles2_implementation_no_check") {
-+jumbo_component("gles2_implementation_no_check") {
    sources = gles2_implementation_source_files
  
    defines = [ "GLES2_IMPL_IMPLEMENTATION" ]
@@ -319,20 +309,22 @@ diff --git a/gpu/command_buffer/service/shared_image/gl_texture_image_backing_fa
 index 546b9c0e11..740d89d506 100644
 --- a/gpu/command_buffer/service/shared_image/gl_texture_image_backing_factory.cc
 +++ b/gpu/command_buffer/service/shared_image/gl_texture_image_backing_factory.cc
-@@ -17,6 +17,8 @@
+@@ -21,6 +21,9 @@
  #include "ui/gl/gl_implementation.h"
  #include "ui/gl/progress_reporter.h"
  
++#define kWebGPUUsages kWebGPUUsages_GLTextureImageBackingFactory
 +#define kSupportedUsage kSupportedUsage_GLTextureImageBackingFactory
 +
  namespace gpu {
  namespace {
  
-@@ -229,3 +231,5 @@ SharedImageBackingType GLTextureImageBackingFactory::GetBackingType() {
+@@ -234,3 +237,6 @@
  }
  
  }  // namespace gpu
 +
++#undef kWebGPUUsages
 +#undef kSupportedUsage
 diff --git a/gpu/command_buffer/service/shared_image/ozone_image_backing_factory.cc b/gpu/command_buffer/service/shared_image/ozone_image_backing_factory.cc
 index 887f26bf30..5734be912b 100644
@@ -1215,18 +1207,18 @@ index e31ae38392..bf98171d22 100644
  
  import("//build/buildflag_header.gni")
 +import("//build/config/jumbo.gni")
+ import("//mojo/public/tools/bindings/mojom.gni")
  import("//mojo/public/tools/fuzzers/mojolpm.gni")
  import("//services/on_device_model/on_device_model.gni")
- import("//services/webnn/features.gni")
-@@ -112,7 +113,7 @@
-   }
+@@ -36,7 +37,7 @@
+   ]
  }
  
--component("webnn_service") {
-+jumbo_component("webnn_service") {
-   _configs = configs
-   configs = []
-   configs = [ "//third_party/tflite:tflite_shim_config" ] + _configs
+-source_set("webnn_service_base") {
++jumbo_source_set("webnn_service_base") {
+   visibility = [ ":*" ]
+ 
+   sources = [
 diff --git a/storage/browser/BUILD.gn b/storage/browser/BUILD.gn
 index 880d4b22f5..489e8783ce 100644
 --- a/storage/browser/BUILD.gn
