@@ -4,14 +4,14 @@ TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Development"
 TERMUX_PKG_LICENSE="Apache-2.0, MIT"
 TERMUX_PKG_LICENSE_FILE="LICENSE.txt, NOTICE.txt"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
-TERMUX_PKG_VERSION="1.151.0.3"
+TERMUX_PKG_VERSION="1.151.0.4"
 # The second source is the VS Code release that RSCode is built from.
 TERMUX_PKG_SRCURL=(
 	"https://github.com/rokartur/rscode/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
 	"https://github.com/microsoft/vscode/archive/refs/tags/${TERMUX_PKG_VERSION%.*}.tar.gz"
 )
 TERMUX_PKG_SHA256=(
-	98da4c3b575aeeb7f6906aa40d9f12aa5501b2e854e6d987de02ba7d0e956fd9
+	4f573da408a94d65547fe249ee10cb2fc1fa8936a77eae67634d81528b196adb
 	18e6f578b9aa6f225dd84fdba87ce6b021ce439226c3d7c7fb4de4a5a2f866ba
 )
 TERMUX_PKG_DEPENDS="bun, curl, fontconfig, gdk-pixbuf, glib, gtk3, krb5, libc++, libcairo, libsoup3, libsqlite, libwayland, libx11, libxcb, libxkbcommon, openssl, pango, procps, ripgrep, vulkan-loader-generic, webkit2gtk-4.1, zlib"
@@ -111,7 +111,7 @@ termux_step_make() {
 		pnpm run gulp compile-extensions compile-extension-media
 	)
 
-	bun port/tools/build-exthost
+	bun port/tools/build/build-exthost
 }
 
 termux_step_make_install() {
@@ -130,7 +130,7 @@ termux_step_make_install() {
 		BUILD_SOURCEVERSION=$(gzip -dc "$TERMUX_PKG_CACHEDIR/v$TERMUX_PKG_VERSION.tar.gz" 2> /dev/null | git get-tar-commit-id) || true
 		[[ -n $BUILD_SOURCEVERSION ]] || termux_error_exit "commit id not found in the source tarball"
 		export BUILD_SOURCEVERSION
-		bun port/tools/package-linux
+		bun port/tools/linux/package-linux
 	)
 
 	find "$out/resources/app/node_modules" -path '*/ripgrep-universal/bin/*/rg' \
