@@ -4,17 +4,17 @@ TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Networking"
 TERMUX_PKG_LICENSE="MPL-2.0, BSD 3-Clause"
 TERMUX_PKG_LICENSE_FILE="brave/LICENSE, LICENSE"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
-TERMUX_PKG_VERSION="1.101.66"
+TERMUX_PKG_VERSION="1.101.67"
 # Must equal the version of chromium-host-tools.
-_CHROMIUM_VERSION="159.0.8154.107"
+_CHROMIUM_VERSION="159.0.8154.112"
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_SRCURL=(
 	"https://github.com/chromium-linux-tarballs/chromium-tarballs/releases/download/${_CHROMIUM_VERSION}/chromium-${_CHROMIUM_VERSION}-linux.tar.xz"
 	"https://github.com/brave/brave-core/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
 )
 TERMUX_PKG_SHA256=(
-	393c87b5e5d2d7c4a4ee6c2f69bdb744ae4b08c5edce2b66c206028010f1eff7
-	3184c124943c0e62df458debfe8d2cf689ca38e37feadc4fcca07a79ff6d3031
+	3a8baafad4d3c8d02d4be08255a64494e5f00487aaeb678a1a15f33b91d8b9ba
+	4907c54a21130ab87e315b7fa6c7fe689710a57d5ff3a723992e931b2588a11e
 )
 TERMUX_PKG_DEPENDS="atk, cups, dbus, fontconfig, gtk3, krb5, libc++, libevdev, libxkbcommon, libminizip, libnss, libx11, mesa, openssl, pango, pipewire, pulseaudio, zlib"
 TERMUX_PKG_BUILD_DEPENDS="chromium-host-tools, libffi-static"
@@ -378,10 +378,8 @@ print(deps['src/third_party/node/node_modules']['objects'][0]['sha256sum'])
 		echo "arm_float_abi = \"softfp\"" >> $_common_args_file
 	fi
 
-	if [ "$TERMUX_ARCH" = "aarch64" ] || [ "$TERMUX_ARCH" = "x86_64" ]; then
-		# Use -O1 to fit into the 6 hours limit of the CI.
-		echo "optimize_for_fuzzing = true" >> $_common_args_file
-	fi
+	# Use -O1 to fit into the 6 hours limit of the CI.
+	echo "optimize_for_fuzzing = true" >> $_common_args_file
 
 	# Use custom toolchain
 	rm -rf $TERMUX_PKG_CACHEDIR/custom-toolchain
