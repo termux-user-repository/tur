@@ -143,10 +143,10 @@ diff --git a/third_party/ffmpeg/chromium/config/Chrome/android/arm64/libavcodec/
 index fe5adb0..c9666ae 100644
 --- a/third_party/ffmpeg/chromium/config/Chrome/android/arm64/libavcodec/codec_list.c
 +++ b/third_party/ffmpeg/chromium/config/Chrome/android/arm64/libavcodec/codec_list.c
-@@ -14,4 +14,5 @@ static const FFCodec * const codec_list[] = {
-     &ff_pcm_s32le_decoder,
-     &ff_pcm_u8_decoder,
-     &ff_libopus_decoder,
+@@ -1,4 +1,5 @@
+ static const FFCodec * const codec_list[] = {
+     &ff_h264_decoder,
+     &ff_aac_decoder,
 +    &ff_hevc_decoder,
      NULL };
 diff --git a/third_party/ffmpeg/chromium/config/Chrome/android/arm64/libavcodec/parser_list.c b/third_party/ffmpeg/chromium/config/Chrome/android/arm64/libavcodec/parser_list.c
@@ -200,10 +200,10 @@ diff --git a/third_party/ffmpeg/chromium/config/Chrome/android/ia32/libavcodec/c
 index fe5adb0..c9666ae 100644
 --- a/third_party/ffmpeg/chromium/config/Chrome/android/ia32/libavcodec/codec_list.c
 +++ b/third_party/ffmpeg/chromium/config/Chrome/android/ia32/libavcodec/codec_list.c
-@@ -14,4 +14,5 @@ static const FFCodec * const codec_list[] = {
-     &ff_pcm_s32le_decoder,
-     &ff_pcm_u8_decoder,
-     &ff_libopus_decoder,
+@@ -1,4 +1,5 @@
+ static const FFCodec * const codec_list[] = {
+     &ff_h264_decoder,
+     &ff_aac_decoder,
 +    &ff_hevc_decoder,
      NULL };
 diff --git a/third_party/ffmpeg/chromium/config/Chrome/android/ia32/libavcodec/parser_list.c b/third_party/ffmpeg/chromium/config/Chrome/android/ia32/libavcodec/parser_list.c
@@ -257,10 +257,10 @@ diff --git a/third_party/ffmpeg/chromium/config/Chrome/android/x64/libavcodec/co
 index fe5adb0..c9666ae 100644
 --- a/third_party/ffmpeg/chromium/config/Chrome/android/x64/libavcodec/codec_list.c
 +++ b/third_party/ffmpeg/chromium/config/Chrome/android/x64/libavcodec/codec_list.c
-@@ -14,4 +14,5 @@ static const FFCodec * const codec_list[] = {
-     &ff_pcm_s32le_decoder,
-     &ff_pcm_u8_decoder,
-     &ff_libopus_decoder,
+@@ -1,4 +1,5 @@
+ static const FFCodec * const codec_list[] = {
+     &ff_h264_decoder,
+     &ff_aac_decoder,
 +    &ff_hevc_decoder,
      NULL };
 diff --git a/third_party/ffmpeg/chromium/config/Chrome/android/x64/libavcodec/parser_list.c b/third_party/ffmpeg/chromium/config/Chrome/android/x64/libavcodec/parser_list.c
@@ -314,10 +314,10 @@ diff --git a/third_party/ffmpeg/chromium/config/Chrome/ios/arm64/libavcodec/code
 index fe5adb0..c9666ae 100644
 --- a/third_party/ffmpeg/chromium/config/Chrome/ios/arm64/libavcodec/codec_list.c
 +++ b/third_party/ffmpeg/chromium/config/Chrome/ios/arm64/libavcodec/codec_list.c
-@@ -14,4 +14,5 @@ static const FFCodec * const codec_list[] = {
-     &ff_pcm_s32le_decoder,
-     &ff_pcm_u8_decoder,
-     &ff_libopus_decoder,
+@@ -1,4 +1,5 @@
+ static const FFCodec * const codec_list[] = {
+     &ff_h264_decoder,
+     &ff_aac_decoder,
 +    &ff_hevc_decoder,
      NULL };
 diff --git a/third_party/ffmpeg/chromium/config/Chrome/ios/arm64/libavcodec/parser_list.c b/third_party/ffmpeg/chromium/config/Chrome/ios/arm64/libavcodec/parser_list.c
@@ -371,10 +371,10 @@ diff --git a/third_party/ffmpeg/chromium/config/Chrome/ios/x64/libavcodec/codec_
 index fe5adb0..c9666ae 100644
 --- a/third_party/ffmpeg/chromium/config/Chrome/ios/x64/libavcodec/codec_list.c
 +++ b/third_party/ffmpeg/chromium/config/Chrome/ios/x64/libavcodec/codec_list.c
-@@ -14,4 +14,5 @@ static const FFCodec * const codec_list[] = {
-     &ff_pcm_s32le_decoder,
-     &ff_pcm_u8_decoder,
-     &ff_libopus_decoder,
+@@ -1,4 +1,5 @@
+ static const FFCodec * const codec_list[] = {
+     &ff_h264_decoder,
+     &ff_aac_decoder,
 +    &ff_hevc_decoder,
      NULL };
 diff --git a/third_party/ffmpeg/chromium/config/Chrome/ios/x64/libavcodec/parser_list.c b/third_party/ffmpeg/chromium/config/Chrome/ios/x64/libavcodec/parser_list.c
@@ -428,10 +428,10 @@ diff --git a/third_party/ffmpeg/chromium/config/Chrome/linux-noasm/x64/libavcode
 index fe5adb0..c9666ae 100644
 --- a/third_party/ffmpeg/chromium/config/Chrome/linux-noasm/x64/libavcodec/codec_list.c
 +++ b/third_party/ffmpeg/chromium/config/Chrome/linux-noasm/x64/libavcodec/codec_list.c
-@@ -14,4 +14,5 @@ static const FFCodec * const codec_list[] = {
-     &ff_pcm_s32le_decoder,
-     &ff_pcm_u8_decoder,
-     &ff_libopus_decoder,
+@@ -1,4 +1,5 @@
+ static const FFCodec * const codec_list[] = {
+     &ff_h264_decoder,
+     &ff_aac_decoder,
 +    &ff_hevc_decoder,
      NULL };
 diff --git a/third_party/ffmpeg/chromium/config/Chrome/linux-noasm/x64/libavcodec/parser_list.c b/third_party/ffmpeg/chromium/config/Chrome/linux-noasm/x64/libavcodec/parser_list.c
@@ -485,10 +485,10 @@ diff --git a/third_party/ffmpeg/chromium/config/Chrome/linux/arm-neon/libavcodec
 index fe5adb0..c9666ae 100644
 --- a/third_party/ffmpeg/chromium/config/Chrome/linux/arm-neon/libavcodec/codec_list.c
 +++ b/third_party/ffmpeg/chromium/config/Chrome/linux/arm-neon/libavcodec/codec_list.c
-@@ -14,4 +14,5 @@ static const FFCodec * const codec_list[] = {
-     &ff_pcm_s32le_decoder,
-     &ff_pcm_u8_decoder,
-     &ff_libopus_decoder,
+@@ -1,4 +1,5 @@
+ static const FFCodec * const codec_list[] = {
+     &ff_h264_decoder,
+     &ff_aac_decoder,
 +    &ff_hevc_decoder,
      NULL };
 diff --git a/third_party/ffmpeg/chromium/config/Chrome/linux/arm-neon/libavcodec/parser_list.c b/third_party/ffmpeg/chromium/config/Chrome/linux/arm-neon/libavcodec/parser_list.c
@@ -564,7 +564,7 @@ index fe5adb0..c9666ae 100644
      &ff_pcm_s32le_decoder,
      &ff_pcm_u8_decoder,
      &ff_libopus_decoder,
-+    &ff_hevc_decoder,
++    &ff_hevc_parser,
      NULL };
 diff --git a/third_party/ffmpeg/chromium/config/Chrome/linux/arm/libavcodec/parser_list.c b/third_party/ffmpeg/chromium/config/Chrome/linux/arm/libavcodec/parser_list.c
 index e3684b3..241c90b 100644
@@ -617,10 +617,10 @@ diff --git a/third_party/ffmpeg/chromium/config/Chrome/linux/arm64/libavcodec/co
 index fe5adb0..c9666ae 100644
 --- a/third_party/ffmpeg/chromium/config/Chrome/linux/arm64/libavcodec/codec_list.c
 +++ b/third_party/ffmpeg/chromium/config/Chrome/linux/arm64/libavcodec/codec_list.c
-@@ -14,4 +14,5 @@ static const FFCodec * const codec_list[] = {
-     &ff_pcm_s32le_decoder,
-     &ff_pcm_u8_decoder,
-     &ff_libopus_decoder,
+@@ -1,4 +1,5 @@
+ static const FFCodec * const codec_list[] = {
+     &ff_h264_decoder,
+     &ff_aac_decoder,
 +    &ff_hevc_decoder,
      NULL };
 diff --git a/third_party/ffmpeg/chromium/config/Chrome/linux/arm64/libavcodec/parser_list.c b/third_party/ffmpeg/chromium/config/Chrome/linux/arm64/libavcodec/parser_list.c
@@ -674,10 +674,10 @@ diff --git a/third_party/ffmpeg/chromium/config/Chrome/linux/ia32/libavcodec/cod
 index fe5adb0..c9666ae 100644
 --- a/third_party/ffmpeg/chromium/config/Chrome/linux/ia32/libavcodec/codec_list.c
 +++ b/third_party/ffmpeg/chromium/config/Chrome/linux/ia32/libavcodec/codec_list.c
-@@ -14,4 +14,5 @@ static const FFCodec * const codec_list[] = {
-     &ff_pcm_s32le_decoder,
-     &ff_pcm_u8_decoder,
-     &ff_libopus_decoder,
+@@ -1,4 +1,5 @@
+ static const FFCodec * const codec_list[] = {
+     &ff_h264_decoder,
+     &ff_aac_decoder,
 +    &ff_hevc_decoder,
      NULL };
 diff --git a/third_party/ffmpeg/chromium/config/Chrome/linux/ia32/libavcodec/parser_list.c b/third_party/ffmpeg/chromium/config/Chrome/linux/ia32/libavcodec/parser_list.c
@@ -731,10 +731,10 @@ diff --git a/third_party/ffmpeg/chromium/config/Chrome/linux/riscv64/libavcodec/
 index fe5adb0..c9666ae 100644
 --- a/third_party/ffmpeg/chromium/config/Chrome/linux/riscv64/libavcodec/codec_list.c
 +++ b/third_party/ffmpeg/chromium/config/Chrome/linux/riscv64/libavcodec/codec_list.c
-@@ -14,4 +14,5 @@ static const FFCodec * const codec_list[] = {
-     &ff_pcm_s32le_decoder,
-     &ff_pcm_u8_decoder,
-     &ff_libopus_decoder,
+@@ -1,4 +1,5 @@
+ static const FFCodec * const codec_list[] = {
+     &ff_h264_decoder,
+     &ff_aac_decoder,
 +    &ff_hevc_decoder,
      NULL };
 diff --git a/third_party/ffmpeg/chromium/config/Chrome/linux/riscv64/libavcodec/parser_list.c b/third_party/ffmpeg/chromium/config/Chrome/linux/riscv64/libavcodec/parser_list.c
@@ -788,10 +788,10 @@ diff --git a/third_party/ffmpeg/chromium/config/Chrome/linux/x64/libavcodec/code
 index fe5adb0..c9666ae 100644
 --- a/third_party/ffmpeg/chromium/config/Chrome/linux/x64/libavcodec/codec_list.c
 +++ b/third_party/ffmpeg/chromium/config/Chrome/linux/x64/libavcodec/codec_list.c
-@@ -14,4 +14,5 @@ static const FFCodec * const codec_list[] = {
-     &ff_pcm_s32le_decoder,
-     &ff_pcm_u8_decoder,
-     &ff_libopus_decoder,
+@@ -1,4 +1,5 @@
+ static const FFCodec * const codec_list[] = {
+     &ff_h264_decoder,
+     &ff_aac_decoder,
 +    &ff_hevc_decoder,
      NULL };
 diff --git a/third_party/ffmpeg/chromium/config/Chrome/linux/x64/libavcodec/parser_list.c b/third_party/ffmpeg/chromium/config/Chrome/linux/x64/libavcodec/parser_list.c
@@ -845,10 +845,10 @@ diff --git a/third_party/ffmpeg/chromium/config/Chrome/mac/arm64/libavcodec/code
 index fe5adb0..c9666ae 100644
 --- a/third_party/ffmpeg/chromium/config/Chrome/mac/arm64/libavcodec/codec_list.c
 +++ b/third_party/ffmpeg/chromium/config/Chrome/mac/arm64/libavcodec/codec_list.c
-@@ -14,4 +14,5 @@ static const FFCodec * const codec_list[] = {
-     &ff_pcm_s32le_decoder,
-     &ff_pcm_u8_decoder,
-     &ff_libopus_decoder,
+@@ -1,4 +1,5 @@
+ static const FFCodec * const codec_list[] = {
+     &ff_h264_decoder,
+     &ff_aac_decoder,
 +    &ff_hevc_decoder,
      NULL };
 diff --git a/third_party/ffmpeg/chromium/config/Chrome/mac/arm64/libavcodec/parser_list.c b/third_party/ffmpeg/chromium/config/Chrome/mac/arm64/libavcodec/parser_list.c
@@ -917,10 +917,10 @@ diff --git a/third_party/ffmpeg/chromium/config/Chrome/mac/x64/libavcodec/codec_
 index fe5adb0..c9666ae 100644
 --- a/third_party/ffmpeg/chromium/config/Chrome/mac/x64/libavcodec/codec_list.c
 +++ b/third_party/ffmpeg/chromium/config/Chrome/mac/x64/libavcodec/codec_list.c
-@@ -14,4 +14,5 @@ static const FFCodec * const codec_list[] = {
-     &ff_pcm_s32le_decoder,
-     &ff_pcm_u8_decoder,
-     &ff_libopus_decoder,
+@@ -1,4 +1,5 @@
+ static const FFCodec * const codec_list[] = {
+     &ff_h264_decoder,
+     &ff_aac_decoder,
 +    &ff_hevc_decoder,
      NULL };
 diff --git a/third_party/ffmpeg/chromium/config/Chrome/mac/x64/libavcodec/parser_list.c b/third_party/ffmpeg/chromium/config/Chrome/mac/x64/libavcodec/parser_list.c
@@ -1174,10 +1174,10 @@ diff --git a/third_party/ffmpeg/chromium/config/Chrome/win/arm64/libavcodec/code
 index fe5adb0..c9666ae 100644
 --- a/third_party/ffmpeg/chromium/config/Chrome/win/arm64/libavcodec/codec_list.c
 +++ b/third_party/ffmpeg/chromium/config/Chrome/win/arm64/libavcodec/codec_list.c
-@@ -14,4 +14,5 @@ static const FFCodec * const codec_list[] = {
-     &ff_pcm_s32le_decoder,
-     &ff_pcm_u8_decoder,
-     &ff_libopus_decoder,
+@@ -1,4 +1,5 @@
+ static const FFCodec * const codec_list[] = {
+     &ff_h264_decoder,
+     &ff_aac_decoder,
 +    &ff_hevc_decoder,
      NULL };
 diff --git a/third_party/ffmpeg/chromium/config/Chrome/win/arm64/libavcodec/parser_list.c b/third_party/ffmpeg/chromium/config/Chrome/win/arm64/libavcodec/parser_list.c
@@ -1246,10 +1246,10 @@ diff --git a/third_party/ffmpeg/chromium/config/Chrome/win/ia32/libavcodec/codec
 index fe5adb0..c9666ae 100644
 --- a/third_party/ffmpeg/chromium/config/Chrome/win/ia32/libavcodec/codec_list.c
 +++ b/third_party/ffmpeg/chromium/config/Chrome/win/ia32/libavcodec/codec_list.c
-@@ -14,4 +14,5 @@ static const FFCodec * const codec_list[] = {
-     &ff_pcm_s32le_decoder,
-     &ff_pcm_u8_decoder,
-     &ff_libopus_decoder,
+@@ -1,4 +1,5 @@
+ static const FFCodec * const codec_list[] = {
+     &ff_h264_decoder,
+     &ff_aac_decoder,
 +    &ff_hevc_decoder,
      NULL };
 diff --git a/third_party/ffmpeg/chromium/config/Chrome/win/ia32/libavcodec/parser_list.c b/third_party/ffmpeg/chromium/config/Chrome/win/ia32/libavcodec/parser_list.c
@@ -1318,10 +1318,10 @@ diff --git a/third_party/ffmpeg/chromium/config/Chrome/win/x64/libavcodec/codec_
 index fe5adb0..c9666ae 100644
 --- a/third_party/ffmpeg/chromium/config/Chrome/win/x64/libavcodec/codec_list.c
 +++ b/third_party/ffmpeg/chromium/config/Chrome/win/x64/libavcodec/codec_list.c
-@@ -14,4 +14,5 @@ static const FFCodec * const codec_list[] = {
-     &ff_pcm_s32le_decoder,
-     &ff_pcm_u8_decoder,
-     &ff_libopus_decoder,
+@@ -1,4 +1,5 @@
+ static const FFCodec * const codec_list[] = {
+     &ff_h264_decoder,
+     &ff_aac_decoder,
 +    &ff_hevc_decoder,
      NULL };
 diff --git a/third_party/ffmpeg/chromium/config/Chrome/win/x64/libavcodec/parser_list.c b/third_party/ffmpeg/chromium/config/Chrome/win/x64/libavcodec/parser_list.c

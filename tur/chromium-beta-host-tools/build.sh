@@ -2,9 +2,9 @@ TERMUX_PKG_HOMEPAGE=https://www.chromium.org/Home
 TERMUX_PKG_DESCRIPTION="Chromium web browser (Host tools)"
 TERMUX_PKG_LICENSE="BSD 3-Clause"
 TERMUX_PKG_MAINTAINER="@licy183"
-TERMUX_PKG_VERSION="160.0.8195.19"
+TERMUX_PKG_VERSION="161.0.8219.4"
 TERMUX_PKG_SRCURL="https://github.com/chromium-linux-tarballs/chromium-tarballs/releases/download/$TERMUX_PKG_VERSION/chromium-$TERMUX_PKG_VERSION-linux.tar.xz"
-TERMUX_PKG_SHA256=22c5fdc2b8b84d8dde1b745e717993caa79b9758371841d48f18b6ffc60db8fa
+TERMUX_PKG_SHA256=260dcc84bbf41ff949a2e674e0d464fc4c4beef633828e7ef28838132376c5c2
 TERMUX_PKG_DEPENDS="atk, cups, dbus, fontconfig, gtk3, krb5, libc++, libevdev, libxkbcommon, libminizip, libnss, libx11, mesa, openssl, pango, pipewire, pulseaudio, zlib"
 TERMUX_PKG_BUILD_DEPENDS="libffi-static"
 # Chromium doesn't support i686 on Linux.
@@ -115,6 +115,13 @@ termux_step_configure() {
 
 #endif  // GPU_WEBGPU_DAWN_COMMIT_HASH_H_
 EOF
+	fi
+
+	# Fetch test_data_without_webui.json if necessary
+	if [ ! -f "$TERMUX_PKG_SRCDIR/chrome/test/data/test_data_without_webui.json" ]; then
+		termux_download \
+			"https://raw.githubusercontent.com/chromium/chromium/refs/tags/$TERMUX_PKG_VERSION/chrome/test/data/test_data_without_webui.json" \
+			"$TERMUX_PKG_SRCDIR/chrome/test/data/test_data_without_webui.json"
 	fi
 
 	# Remove termux's dummy pkg-config

@@ -286,11 +286,11 @@ index 2746a2e39b..c7e31d2959 100644
    }
  }
  
--component("bindings") {
-+jumbo_component("bindings") {
+-component("bindings_impl") {
++jumbo_component("bindings_impl") {
+   output_name = "bindings"
    sources = [
      "associated_interface_ptr_info.h",
-     "associated_receiver.h",
 diff --git a/mojo/public/cpp/system/BUILD.gn b/mojo/public/cpp/system/BUILD.gn
 index 0be93ef19a..ce97520cd3 100644
 --- a/mojo/public/cpp/system/BUILD.gn
@@ -4803,28 +4803,24 @@ diff --git a/third_party/blink/renderer/core/html/canvas/html_canvas_accessibili
 index a28243d65a..c6845ca742 100644
 --- a/third_party/blink/renderer/core/html/canvas/html_canvas_accessibility_manager.cc
 +++ b/third_party/blink/renderer/core/html/canvas/html_canvas_accessibility_manager.cc
-@@ -148,8 +148,8 @@
-   // caused the canvas to exit kNeedsA11ySupport after an earlier OCR, or if a
-   // posted NotifyCanvasIgnoredStateChanged(false) task has not yet updated
+@@ -210,7 +210,7 @@
+   // caused the canvas to exit kNeedsA11ySupport after an earlier annotation, or
+   // if a posted NotifyCanvasIgnoredStateChanged(false) task has not yet updated
    // `is_ignored_`.
--  if (features::GetCanvasAccessibilityMode() ==
--      features::CanvasAccessibilityMode::kAdvanced) {
-+  if (::features::GetCanvasAccessibilityMode() ==
-+      ::features::CanvasAccessibilityMode::kAdvanced) {
+-  if (features::IsAccessibilityCanvasEnabled()) {
++  if (::features::IsAccessibilityCanvasEnabled()) {
      if (AXObjectCache* cache =
              canvas_element_->GetDocument().ExistingAXObjectCache()) {
        cache->MarkElementDirty(canvas_element_);
-@@ -322,8 +322,8 @@
+@@ -390,7 +390,7 @@
  }
  
- bool HTMLCanvasAccessibilityManager::ShouldRunOCR() const {
--  if (features::GetCanvasAccessibilityMode() !=
--      features::CanvasAccessibilityMode::kAdvanced) {
-+  if (::features::GetCanvasAccessibilityMode() !=
-+      ::features::CanvasAccessibilityMode::kAdvanced) {
+ bool HTMLCanvasAccessibilityManager::ShouldRequestAnnotation() const {
+-  if (!features::IsAccessibilityCanvasEnabled()) {
++  if (!::features::IsAccessibilityCanvasEnabled()) {
      return false;
    }
-   // Never run OCR on canvases that are tainted by cross-origin data or blocked
+   // Never request annotation on canvases that are tainted by cross-origin data
 diff --git a/third_party/blink/renderer/core/layout/grid_lanes/layout_grid_lanes.cc b/third_party/blink/renderer/core/layout/grid_lanes/layout_grid_lanes.cc
 index 1c6e8d1ef2..1400c34bb6 100644
 --- a/third_party/blink/renderer/core/layout/grid_lanes/layout_grid_lanes.cc
@@ -4874,3 +4870,32 @@ index ed1acb2f99..99f5a7052a 100644
  }
  
  void BeginFrameProvider::OnBeginFrame(
+--- a/services/viz/public/mojom/BUILD.gn
++++ b/services/viz/public/mojom/BUILD.gn
+@@ -6,6 +6,9 @@
+ 
+ mojom("mojom") {
+   generate_blink = true
++  # Fail to compile with error
++  # error: static assertion failed due to requirement 'internal::has_traced_value_support<const base::TimeTicks &>::value': The provided type (passed to TRACE_EVENT argument / TracedArray::Append / TracedDictionary::Add) does not support being written in a trace format. Please see the comment above WriteIntoTracedValue in traced_value.h for the list of supported conversions and common failure patterns.
++  disable_jumbo = true
+   sources = [
+     "compositing/animation.mojom",
+     "compositing/begin_frame_args.mojom",
+--- a/third_party/blink/renderer/platform/audio/up_sampler.cc
++++ b/third_party/blink/renderer/platform/audio/up_sampler.cc
+@@ -38,6 +38,8 @@
+ #include "third_party/blink/renderer/platform/wtf/math_extras.h"
+ #include "third_party/fdlibm/ieee754.h"
+ 
++#define kKernelSize kKernelSize_up_sampler
++
+ namespace blink {
+ 
+ namespace {
+@@ -168,3 +170,5 @@
+ }
+ 
+ }  // namespace blink
++
++#undef kKernelSize

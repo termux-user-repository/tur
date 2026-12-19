@@ -1,0 +1,83 @@
+--- a/net/BUILD.gn
++++ b/net/BUILD.gn
+@@ -31,7 +31,7 @@
+   import("//build/config/ios/bundle_data_from_filelist.gni")
+ }
+ 
+-if (enable_websockets) {
++if (enable_websockets && enable_rust_api_from_cpp) {
+   # Guarded because Cronet does not support `rust_api_from_cpp`
+   # (https://crbug.com/576651451).
+   import("//build/rust/rust_api_from_cpp.gni")
+@@ -271,7 +271,14 @@
+   }
+ }
+ 
+-if (enable_websockets) {
++config("net_websocket_enable_rust_api_from_cpp") {
++  defines = []
++  if (enable_rust_api_from_cpp) {
++    defines += [ "IS_NET_ENABLE_RUST_API_FROM_CPP" ]
++  }
++}
++
++if (enable_websockets && enable_rust_api_from_cpp) {
+   source_set("websocket_extension_parser_ffi") {
+     visibility = [ ":*" ]
+     public = [ "websockets/websocket_extension_parser_ffi.h" ]
+@@ -303,7 +310,18 @@
+       configs += [ "//build/config/compiler:optimize_max" ]
+     }
+   }
++} else {
++  source_set("websocket_extension_parser_ffi") {
++    visibility = [ ":*" ]
++    public = []
++    public_deps = [ "//base" ]
++  }
++  source_set("websocket_extension_parser_rust_bindings") {
++    visibility = [ ":*" ]
++  }
++}
+ 
++if (enable_websockets) {
+   # The sources of `:net` that `#include` the Crubit bindings of
+   # `:websocket_extension_parser_rust`. With `public = []`, the rest of `:net`
+   # and the targets that depend on it don't wait for the Rust compilation (see
+@@ -324,6 +342,7 @@
+       configs -= [ "//build/config/compiler:default_optimization" ]
+       configs += [ "//build/config/compiler:optimize_max" ]
+     }
++    configs += [ ":net_websocket_enable_rust_api_from_cpp" ]
+   }
+ }
+ 
+--- a/net/websockets/websocket_extension_parser.cc
++++ b/net/websockets/websocket_extension_parser.cc
+@@ -18,7 +18,9 @@
+ #include "net/http/http_util.h"
+ #include "net/websockets/websocket_extension.h"
+ #include "net/websockets/websocket_extension_parser_ffi.h"
++#ifdef IS_NET_ENABLE_RUST_API_FROM_CPP
+ #include "net/websockets/websocket_extension_parser_rust.h"
++#endif
+ 
+ namespace net {
+ namespace {
+@@ -182,12 +184,16 @@
+ 
+ std::vector<WebSocketExtension> ParseWebSocketExtensionsRust(
+     std::string_view data) {
++#ifdef IS_NET_ENABLE_RUST_API_FROM_CPP
+   std::vector<WebSocketExtension> extensions;
+   if (!websocket_extension_parser_rust::parse_websocket_extensions(
+           data, websocket_extension_parser_rust::Extensions(extensions))) {
+     return {};
+   }
+   return extensions;
++#else
++  return ParseWebSocketExtensionsCpp(data);
++#endif
+ }
+ 
+ }  // namespace internal

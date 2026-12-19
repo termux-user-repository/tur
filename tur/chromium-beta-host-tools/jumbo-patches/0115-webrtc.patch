@@ -910,3 +910,22 @@ index 44eab8fa33..240e3a9ae1 100644
  }  // namespace webrtc
 +
 +#undef kBytesPerPixel
+--- a/third_party/webrtc/modules/rtp_rtcp/source/rtp_sender_egress.cc
++++ b/third_party/webrtc/modules/rtp_rtcp/source/rtp_sender_egress.cc
+@@ -43,6 +43,9 @@
+ #include "rtc_base/logging.h"
+ #include "rtc_base/task_utils/repeating_task.h"
+ 
++#define kTimestampTicksPerMs kTimestampTicksPerMs_RtpSenderEgress
++#define IsMediaPacket IsMediaPacket_RtpSenderEgress
++
+ namespace webrtc {
+ namespace {
+ constexpr uint32_t kTimestampTicksPerMs = 90;
+@@ -522,3 +525,6 @@
+       send_rates[RtpPacketMediaType::kRetransmission].bps(), ssrc_);
+ }
+ }  // namespace webrtc
++
++#undef kTimestampTicksPerMs
++#undef IsMediaPacket

@@ -2107,3 +2107,22 @@ index d6274d19a8..8c8df95282 100644
        !gained_active || IsActive() || !platform_window()) {
      return;
    }
+--- a/ui/gfx/font_fallback_linux.cc
++++ b/ui/gfx/font_fallback_linux.cc
+@@ -40,6 +40,9 @@
+ #include "ui/gfx/linux/fontconfig_util.h"
+ #include "ui/gfx/platform_font.h"
+ 
++#define kVariationSelector15 kVariationSelector15_font_fallback_linux
++#define TypefaceMayRenderColorEmoji TypefaceMayRenderColorEmoji_font_fallback_linux
++
+ namespace gfx {
+ 
+ namespace {
+@@ -691,3 +694,6 @@
+ }
+ 
+ }  // namespace gfx
++
++#undef kVariationSelector15
++#undef TypefaceMayRenderColorEmoji
