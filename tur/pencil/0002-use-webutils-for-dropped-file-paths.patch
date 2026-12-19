@@ -1,0 +1,36 @@
+# File.path was removed in Electron 32, so dropped files lose their path.
+# Resolve it with webUtils.getPathForFile() in the canvas and stencil-generator drop handlers.
+diff --git a/app/pencil-core/xferHelper/dragObservers.js b/app/pencil-core/xferHelper/dragObservers.js
+index 329fd61..e2f3deb 100644
+--- a/app/pencil-core/xferHelper/dragObservers.js
++++ b/app/pencil-core/xferHelper/dragObservers.js
+@@ -401,14 +401,15 @@ FileDragObserver.prototype = {
+ 
+         for (var i = 0; i < dataTransfer.files.length; i ++) {
+             var file = dataTransfer.files[i];
+-            var fileType = path.extname(file.path);
++            var filePath = require("electron").webUtils.getPathForFile(file);
++            var fileType = path.extname(filePath);
+             if (!fileType) return;
+             fileType = fileType.substring(1).toLowerCase();
+ 
+             var loc = this.canvas.getEventLocation(evt, "withoutZoom");
+ 
+             if (FileDragObserver.fileTypeHandler[fileType]) {
+-                FileDragObserver.fileTypeHandler[fileType](this.canvas, file.path, loc);
++                FileDragObserver.fileTypeHandler[fileType](this.canvas, filePath, loc);
+             }
+         }
+     }
+diff --git a/app/views/tools/StencilGeneratorDialog.js b/app/views/tools/StencilGeneratorDialog.js
+index e155331..bed2eae 100644
+--- a/app/views/tools/StencilGeneratorDialog.js
++++ b/app/views/tools/StencilGeneratorDialog.js
+@@ -41,6 +41,7 @@ function StencilGeneratorDialog() {
+         var rejectedFiles = [];
+         if (files.length > 0) {
+             for (var i = 0; i < files.length; i++) {
++                files[i].path = require("electron").webUtils.getPathForFile(files[i]);
+                 var dblFiles = false;
+                 var index = event.dataTransfer.files[i].type.indexOf("image");
+                 for (var j = 0; j < thiz.imagePaths.length; j++) {
