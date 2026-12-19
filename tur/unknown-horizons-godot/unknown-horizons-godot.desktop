@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Unknown Horizons (Godot)
+Comment=2D RTS city-building game (experimental Godot 4 port)
+Exec=unknown-horizons-godot
+Icon=unknown-horizons-godot
+Terminal=false
+Categories=Game;StrategyGame;
+StartupNotify=true
