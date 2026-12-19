@@ -1682,24 +1682,23 @@ diff --git a/chrome/browser/support_tool/system_log_source_data_collector_adapto
 index 096f941945..051e5c7404 100644
 --- a/chrome/browser/support_tool/system_log_source_data_collector_adaptor.cc
 +++ b/chrome/browser/support_tool/system_log_source_data_collector_adaptor.cc
-@@ -33,7 +33,7 @@ namespace {
- // the pair of `system_logs_response` and the detected PII map.
- // Takes the ownership of `system_logs_response` and returns it back in the
- // returned pair.
--std::pair<std::unique_ptr<system_logs::SystemLogsResponse>, PIIMap> DetectPII(
-+std::pair<std::unique_ptr<system_logs::SystemLogsResponse>, PIIMap> DetectPII_OnceHandler(
-     std::unique_ptr<system_logs::SystemLogsResponse> system_logs_response,
-     scoped_refptr<redaction::RedactionToolContainer> redaction_tool_container) {
-   DCHECK(system_logs_response);
-@@ -126,7 +126,7 @@ void SystemLogSourceDataCollectorAdaptor::OnDataFetched(
-   system_logs_response_ = std::move(system_logs_response);
-   task_runner_for_redaction_tool->PostTaskAndReplyWithResult(
-       FROM_HERE,
--      base::BindOnce(&DetectPII, std::move(system_logs_response_),
-+      base::BindOnce(&DetectPII_OnceHandler, std::move(system_logs_response_),
-                      redaction_tool_container),
-       base::BindOnce(&SystemLogSourceDataCollectorAdaptor::OnPIIDetected,
-                      weak_ptr_factory_.GetWeakPtr(),
+@@ -29,6 +29,9 @@
+ #include "components/feedback/redaction_tool/redaction_tool.h"
+ #include "components/feedback/system_logs/system_logs_source.h"
+ 
++#define DetectPII DetectPII_system_log_source_data_collector_adaptor
++#define WriteOutputFiles WriteOutputFiles_system_log_source_data_collector_adaptor
++
+ namespace {
+ 
+ // Detects PII sensitive data that `system_logs_response` contains and returns
+@@ -219,3 +222,6 @@
+     std::unique_ptr<system_logs::SystemLogsSource> log_source) {
+   log_source_ = std::move(log_source);
+ }
++
++#undef DetectPII
++#undef WriteOutputFiles
 diff --git a/chrome/browser/ui/BUILD.gn b/chrome/browser/ui/BUILD.gn
 index 4cef995ac6..2da13d8f94 100644
 --- a/chrome/browser/ui/BUILD.gn
@@ -3148,7 +3147,7 @@ index c37dd28a45..0f6ee5c96a 100644
  # found in the LICENSE file.
  
 +import("//build/config/jumbo.gni")
- import("//third_party/ply/ply.gni")
+ import("//build/config/python.gni")
  
  # This file contains templates for generating static libraries based on the
 @@ -185,7 +186,13 @@
@@ -3556,19 +3555,6 @@ index 4f9a391683..16529c7e92 100644
  }  // namespace enterprise_data_protection
 +
 +#undef IsEnterpriseLookupEnabled
-diff --git a/chrome/browser/metrics/first_web_contents_profiler.cc b/chrome/browser/metrics/first_web_contents_profiler.cc
-index eb64841649..5043793e07 100644
---- a/chrome/browser/metrics/first_web_contents_profiler.cc
-+++ b/chrome/browser/metrics/first_web_contents_profiler.cc
-@@ -119,7 +119,7 @@ void BeginFirstWebContentsProfiling() {
-   content::WebContents* visible_contents = nullptr;
-   ForEachCurrentBrowserWindowInterfaceOrderedByActivation(
-       [&](BrowserWindowInterface* browser) {
--        if (features::kWebUIReloadButtonDeferBrowserViewShow.Get()) {
-+        if (::features::kWebUIReloadButtonDeferBrowserViewShow.Get()) {
-           visible_contents = GetWebContentsToProfile(browser);
-         } else {
-           visible_contents =
 diff --git a/chrome/browser/new_tab_page/modules/v2/calendar/outlook_calendar_page_handler.cc b/chrome/browser/new_tab_page/modules/v2/calendar/outlook_calendar_page_handler.cc
 index 9e4bcd5e60..ae73a87089 100644
 --- a/chrome/browser/new_tab_page/modules/v2/calendar/outlook_calendar_page_handler.cc
@@ -4012,27 +3998,6 @@ index 4ebb2eaff2..e7327777be 100644
  }  // namespace page_actions
 +
 +#undef kAnchoredMessageIconSize
-diff --git a/chrome/browser/ui/views/web_apps/web_app_install_dialog_delegate.cc b/chrome/browser/ui/views/web_apps/web_app_install_dialog_delegate.cc
-index e25a3be63e..2ee6d27cf4 100644
---- a/chrome/browser/ui/views/web_apps/web_app_install_dialog_delegate.cc
-+++ b/chrome/browser/ui/views/web_apps/web_app_install_dialog_delegate.cc
-@@ -51,6 +51,9 @@
- #include "components/metrics/structured/structured_metrics_client.h"  // nogncheck
- #endif
- 
-+#define NewPageActionHighlight NewPageActionHighlight_web_app_install_dialog_delegate
-+#define kMinBoundsForInstallDialog kMinBoundsForInstallDialog_web_app_install_dialog_delegate
-+
- namespace web_app {
- 
- namespace {
-@@ -377,3 +380,6 @@ void WebAppInstallDialogDelegate::MeasureCancelUserActionsForInstallDialog() {
- }
- 
- }  // namespace web_app
-+
-+#undef NewPageActionHighlight
-+#undef kMinBoundsForInstallDialog
 diff --git a/chrome/browser/autofill/actor/one_time_tokens/actor_one_time_token_filling_service_impl.cc b/chrome/browser/autofill/actor/one_time_tokens/actor_one_time_token_filling_service_impl.cc
 index 30e46b8a07..ea977c1c7f 100644
 --- a/chrome/browser/autofill/actor/one_time_tokens/actor_one_time_token_filling_service_impl.cc
@@ -4233,75 +4198,6 @@ index f7121ed8c9..eb3f664af5 100644
    sources = []
    deps = []
    if (is_linux || is_win || is_mac) {
-diff --git a/chrome/browser/glic/suggestions/glic_cue_tab_state.cc b/chrome/browser/glic/suggestions/glic_cue_tab_state.cc
-index d000528f1d..ba34f883ef 100644
---- a/chrome/browser/glic/suggestions/glic_cue_tab_state.cc
-+++ b/chrome/browser/glic/suggestions/glic_cue_tab_state.cc
-@@ -157,8 +157,8 @@
- }
- 
- void GlicCueTabState::CheckEligibility(
--    contextual_cueing::CueIntrusiveness intrusiveness,
--    contextual_cueing::CueTarget::EligibilityCallback callback,
-+    ::contextual_cueing::CueIntrusiveness intrusiveness,
-+    ::contextual_cueing::CueTarget::EligibilityCallback callback,
-     GlicCueTarget* target) {
-   if (!annotation_service_ || !is_observing_category_classifier_) {
-     CUEING_LOG(
-@@ -167,7 +167,7 @@
-     base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
-         FROM_HERE,
-         base::BindOnce(std::move(callback), false,
--                       contextual_cueing::CueTarget::ContentGenerator()));
-+                       ::contextual_cueing::CueTarget::ContentGenerator()));
-     return;
-   }
- 
-@@ -179,7 +179,7 @@
-     base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
-         FROM_HERE,
-         base::BindOnce(std::move(callback), eligible,
--                       contextual_cueing::CueTarget::ContentGenerator()));
-+                       ::contextual_cueing::CueTarget::ContentGenerator()));
-     return;
-   }
- 
-@@ -192,7 +192,7 @@
-       .target = target->GetWeakPtr(),
-   };
-   annotation_timeout_timer_.Start(FROM_HERE,
--                                  contextual_cueing::kAnnotationTimeout.Get(),
-+                                  ::contextual_cueing::kAnnotationTimeout.Get(),
-                                   this, &GlicCueTabState::OnAnnotationTimeout);
- }
- 
-@@ -204,7 +204,7 @@
-     base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
-         FROM_HERE,
-         base::BindOnce(std::move(pending_check_->callback), false,
--                       contextual_cueing::CueTarget::ContentGenerator()));
-+                       ::contextual_cueing::CueTarget::ContentGenerator()));
-     pending_check_.reset();
-   }
- }
-@@ -218,7 +218,7 @@
-   }
- 
-   annotation_timeout_timer_.Stop();
--  contextual_cueing::CueTarget::EligibilityCallback callback =
-+  ::contextual_cueing::CueTarget::EligibilityCallback callback =
-       std::move(pending_check_->callback);
-   base::WeakPtr<GlicCueTarget> target = pending_check_->target;
-   pending_check_.reset();
-@@ -233,7 +233,7 @@
-   base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
-       FROM_HERE,
-       base::BindOnce(std::move(callback), eligible,
--                     contextual_cueing::CueTarget::ContentGenerator()));
-+                     ::contextual_cueing::CueTarget::ContentGenerator()));
- }
- 
- void GlicCueTabState::OnAnnotationTimeout() {
 diff --git a/chrome/browser/glic/suggestions/glic_cue_tab_state.h b/chrome/browser/glic/suggestions/glic_cue_tab_state.h
 index dfff13a3b1..acacd911a5 100644
 --- a/chrome/browser/glic/suggestions/glic_cue_tab_state.h
@@ -4643,121 +4539,11 @@ index 64a5257d1e..8093685c9b 100644
  }  // namespace actor
 +
 +#undef GetPrimaryMainFrameOfTab
-diff --git a/chrome/browser/glic/suggestions/glic_cue_target.cc b/chrome/browser/glic/suggestions/glic_cue_target.cc
-index 6317969cd3..48249cd2ff 100644
---- a/chrome/browser/glic/suggestions/glic_cue_target.cc
-+++ b/chrome/browser/glic/suggestions/glic_cue_target.cc
-@@ -73,10 +73,10 @@ void GlicCueTarget::Register(tabs::TabInterface& tab) {
-   }
- 
-   auto* contextual_cueing_controller =
--      contextual_cueing::ContextualCueingController::From(&tab);
-+      ::contextual_cueing::ContextualCueingController::From(&tab);
-   CHECK(contextual_cueing_controller);
-   contextual_cueing_controller->RegisterCueTarget(
--      contextual_cueing::CueTargetType::kGlic,
-+      ::contextual_cueing::CueTargetType::kGlic,
-       std::make_unique<GlicCueTarget>(
-           *glic_keyed_service,
-           OptimizationGuideKeyedServiceFactory::GetForProfile(tab.GetProfile()),
-@@ -95,8 +95,8 @@ GlicCueTarget::GlicCueTarget(
- 
- GlicCueTarget::~GlicCueTarget() = default;
- 
--contextual_cueing::CueTargetType GlicCueTarget::GetType() const {
--  return contextual_cueing::CueTargetType::kGlic;
-+::contextual_cueing::CueTargetType GlicCueTarget::GetType() const {
-+  return ::contextual_cueing::CueTargetType::kGlic;
- }
- 
- bool GlicCueTarget::RequiresModelExecution() const {
-@@ -105,7 +105,7 @@ bool GlicCueTarget::RequiresModelExecution() const {
- 
- void GlicCueTarget::CheckEligibility(
-     base::WeakPtr<content::WebContents> web_contents,
--    contextual_cueing::CueIntrusiveness intrusiveness,
-+    ::contextual_cueing::CueIntrusiveness intrusiveness,
-     EligibilityCallback callback) {
-   if (!web_contents) {
-     CUEING_LOG("GlicCueTarget::CheckEligibility failed: WebContents gone.");
-@@ -149,7 +149,7 @@
-     if (base::FeatureList::IsEnabled(features::kGlicContextualCuesHandleEdu) &&
-         category.category_type ==
-             page_content_annotations::CategoryType::kEducation &&
--        category.score > contextual_cueing::kEduClassifierThreshold.Get()) {
-+        category.score > ::contextual_cueing::kEduClassifierThreshold.Get()) {
-       passes_edu = true;
-     }
-     if (base::FeatureList::IsEnabled(
-@@ -157,7 +157,7 @@
-         category.category_type ==
-             page_content_annotations::CategoryType::kShopping &&
-         category.score >
--            contextual_cueing::kShoppingClassifierThreshold.Get()) {
-+            ::contextual_cueing::kShoppingClassifierThreshold.Get()) {
-       passes_shopping = true;
-     }
-   }
-@@ -163,7 +163,7 @@ bool GlicCueTarget::IsPageEligible(
-       "GlicCueTarget::IsPageEligible passes_edu=%d passes_shopping=%d",
-       passes_edu, passes_shopping));
- 
--  if (contextual_cueing::kDiscardShoppingPdfs.Get() &&
-+  if (::contextual_cueing::kDiscardShoppingPdfs.Get() &&
-       active_web_contents->GetContentsMimeType() == pdf::kPDFMimeType) {
-     CUEING_LOG("GlicCueTarget::IsPageEligible discard shopping pdf");
-     return passes_edu && !passes_shopping;
-@@ -203,7 +203,7 @@ bool GlicCueTarget::IsEligible() const {
- }
- 
- void GlicCueTarget::OnAnchoredMessageClicked(
--    contextual_cueing::CueActionData data) {
-+    ::contextual_cueing::CueActionData data) {
-   InvokeGlic(std::move(data), base::FeatureList::IsEnabled(
-                                   features::kGlicContextualCueingV2AutoSubmit));
- }
-@@ -212,19 +212,19 @@ bool GlicCueTarget::SupportsEditPrompt() const {
-   return true;
- }
- 
--void GlicCueTarget::OnEditPrompt(contextual_cueing::CueActionData data) {
-+void GlicCueTarget::OnEditPrompt(::contextual_cueing::CueActionData data) {
-   InvokeGlic(std::move(data), /*should_autosubmit=*/false);
- }
- 
--void GlicCueTarget::InvokeGlic(contextual_cueing::CueActionData data,
-+void GlicCueTarget::InvokeGlic(::contextual_cueing::CueActionData data,
-                                bool should_autosubmit) {
- #if BUILDFLAG(IS_ANDROID)
-   NOTIMPLEMENTED() << "Glic contextual cue not yet implemented for Android.";
- #else
--  if (!std::holds_alternative<contextual_cueing::GlicCueActionData>(data)) {
-+  if (!std::holds_alternative<::contextual_cueing::GlicCueActionData>(data)) {
-     return;
-   }
--  auto& glic_data = std::get<contextual_cueing::GlicCueActionData>(data);
-+  auto& glic_data = std::get<::contextual_cueing::GlicCueActionData>(data);
-   Target target(*tab_, NewConversation());
-   GlicInvokeOptions options(
-       std::move(target),
-@@ -270,10 +270,10 @@ ui::ImageModel GlicCueTarget::GetOmniboxChipIcon() const {
- #endif
- }
- 
--contextual_cueing::CueActionData GlicCueTarget::CueActionDataFromResponse(
-+::contextual_cueing::CueActionData GlicCueTarget::CueActionDataFromResponse(
-     const optimization_guide::proto::ContextualCue& cue,
-     std::vector<tabs::TabHandle> tabs_to_show) const {
--  contextual_cueing::GlicCueActionData data;
-+  ::contextual_cueing::GlicCueActionData data;
-   if (!cue.has_gemini_in_chrome_surface()) {
-     CUEING_LOG("Missing Gemini surface data.");
-     return data;
 diff --git a/chrome/browser/glic/suggestions/glic_cue_target.h b/chrome/browser/glic/suggestions/glic_cue_target.h
 index 255ee1a8f0..77f01bd498 100644
 --- a/chrome/browser/glic/suggestions/glic_cue_target.h
 +++ b/chrome/browser/glic/suggestions/glic_cue_target.h
-@@ -24,7 +24,7 @@ namespace glic {
+@@ -23,7 +23,7 @@
  
  class GlicKeyedService;
  
@@ -4766,7 +4552,7 @@ index 255ee1a8f0..77f01bd498 100644
   public:
    static void Register(tabs::TabInterface& tab);
  
-@@ -34,19 +34,19 @@ class GlicCueTarget : public contextual_cueing::CueTarget {
+@@ -37,19 +37,19 @@
        tabs::TabInterface& tab);
    ~GlicCueTarget() override;
  
@@ -4792,7 +4578,16 @@ index 255ee1a8f0..77f01bd498 100644
        const optimization_guide::proto::ContextualCue& cue,
        std::vector<tabs::TabHandle> tabs_to_show) const override;
    optimization_guide::proto::ContextualCueingSurface GetSurface()
-@@ -62,7 +62,7 @@ class GlicCueTarget : public contextual_cueing::CueTarget {
+@@ -58,7 +58,7 @@
+   // Returns all eligible Glic vertical UCB target keys matched by `result`,
+   // ordered by descending classifier score (preserving vertical precedence on
+   // ties). Returns an empty vector if the page is ineligible.
+-  std::vector<contextual_cueing::UcbTargetKey> GetMatchedUcbTargetKeys(
++  std::vector<::contextual_cueing::UcbTargetKey> GetMatchedUcbTargetKeys(
+       const page_content_annotations::PageContentAnnotationsResult& result,
+       content::WebContents* active_web_contents) const;
+ 
+@@ -69,7 +69,7 @@
   private:
    friend class GlicCueTargetAsyncTest;
  
@@ -5525,32 +5320,6 @@ index 9fc77e09a7..b41fa76422 100644
  #include "ui/base/l10n/l10n_util.h"
  #include "ui/base/mojom/menu_source_type.mojom.h"
  #include "ui/base/ui_base_features.h"
---- a/chrome/common/extensions/api/sidebar/sidebar_info.cc
-+++ b/chrome/common/extensions/api/sidebar/sidebar_info.cc
-@@ -24,7 +24,7 @@
- 
- namespace {
- 
--std::unique_ptr<SidebarInfo> ParseFromDictionary(const Extension& extension,
-+std::unique_ptr<SidebarInfo> ParseFromDictionary_sidebar_info(const Extension& extension,
-                                                  std::u16string* error) {
-   SidebarManifestKeys manifest_keys;
-   if (!SidebarManifestKeys::ParseFromDictionary(
-@@ -58,6 +58,8 @@
- 
- }  // namespace
- 
-+#define ParseFromDictionary ParseFromDictionary_sidebar_info
-+
- SidebarInfo::SidebarInfo() = default;
- 
- SidebarInfo::~SidebarInfo() = default;
-@@ -93,3 +95,5 @@
- }
- 
- }  // namespace extensions
-+
-+#undef ParseFromDictionary
 --- a/chrome/browser/actor/tools/get_screenshot_tool.cc
 +++ b/chrome/browser/actor/tools/get_screenshot_tool.cc
 @@ -23,6 +23,8 @@
@@ -5655,3 +5424,84 @@ index 9fc77e09a7..b41fa76422 100644
  }
 +
 +#undef ResetDeclinedBootstrappingCount
+--- a/chrome/renderer/extensions/api/driver_hooks_delegate.cc
++++ b/chrome/renderer/extensions/api/driver_hooks_delegate.cc
+@@ -19,6 +19,8 @@
+ #include "v8/include/v8-context.h"
+ #include "v8/include/v8-local-handle.h"
+ 
++#define kConnect kConnect_driver_hooks_delegate
++
+ namespace extensions {
+ 
+ namespace {
+@@ -68,3 +70,5 @@
+ }
+ 
+ }  // namespace extensions
++
++#undef kConnect
+--- a/chrome/browser/actor/tools/undo_close_tab_tool.cc
++++ b/chrome/browser/actor/tools/undo_close_tab_tool.cc
+@@ -163,7 +163,7 @@
+   // after this call.
+   using RestoreResult = sessions::TabRestoreService::RestoreResult;
+   RestoreResult result = service->RestoreEntryById(
+-      context, *tab_id, ui::mojom::WindowOpenDisposition::kUnknown);
++      context, *tab_id, ::ui::mojom::WindowOpenDisposition::kUnknown);
+ 
+   // TODO(crbug.com/583989975): Decide whether the reload is attributed to the
+   // actor task.
+--- a/chrome/browser/glic/host/context/glic_pin_candidate_comparator.cc
++++ b/chrome/browser/glic/host/context/glic_pin_candidate_comparator.cc
+@@ -13,6 +13,8 @@
+ #include "base/strings/utf_string_conversions.h"
+ #include "components/tabs/public/tab_interface.h"
+ 
++#define ContainsWhitespace ContainsWhitespace_glic_pin_candidate_comparator
++
+ namespace glic {
+ 
+ namespace {
+@@ -104,3 +106,5 @@
+ }
+ 
+ }  // namespace glic
++
++#undef ContainsWhitespace
+--- a/chrome/browser/ui/views/profiles/account_switching_bubble_views.cc
++++ b/chrome/browser/ui/views/profiles/account_switching_bubble_views.cc
+@@ -65,6 +65,9 @@
+ DEFINE_ELEMENT_IDENTIFIER_VALUE(kAccountSwitchingBubbleAcceptButtonElementId);
+ DEFINE_ELEMENT_IDENTIFIER_VALUE(kAccountSwitchingBubbleDeclineButtonElementId);
+ 
++#define kBubbleWidth kBubbleWidth_account_switching_bubble_views
++#define kAvatarSize kAvatarSize_account_switching_bubble_views
++
+ namespace {
+ 
+ constexpr int kBubbleWidth = 392;
+@@ -405,3 +408,6 @@
+       base::BindOnce(&AccountSwitchingBubbleDelegate::OnWidgetClosed,
+                      model_delegate_ptr->GetWeakPtr(), std::move(on_close)));
+ }
++
++#undef kBubbleWidth
++#undef kAvatarSize
+--- a/chrome/browser/ui/webui/settings/search/privacy_section.cc
++++ b/chrome/browser/ui/webui/settings/search/privacy_section.cc
+@@ -14,6 +14,8 @@
+ #include "chrome/common/webui_url_constants.h"
+ #include "chrome/grit/generated_resources.h"
+ 
++#define kPrivacyBreadcrumbs kPrivacyBreadcrumbs_privacy_section
++
+ namespace settings_search {
+ 
+ namespace {
+@@ -88,3 +90,5 @@
+ }
+ 
+ }  // namespace settings_search
++
++#undef kPrivacyBreadcrumbs

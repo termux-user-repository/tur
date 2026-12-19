@@ -1,0 +1,719 @@
+--- a/content/browser/renderer_host/render_frame_host_impl.cc
++++ b/content/browser/renderer_host/render_frame_host_impl.cc
+@@ -948,8 +948,8 @@
+     return kZeroDelay;
+   }
+ 
+-  if (base::FeatureList::IsEnabled(features::kSubframeProcessShutdownDelay)) {
+-    return base::Seconds(features::kSubframeProcessShutdownDelaySeconds.Get());
++  if (base::FeatureList::IsEnabled(::features::kSubframeProcessShutdownDelay)) {
++    return base::Seconds(::features::kSubframeProcessShutdownDelaySeconds.Get());
+   }
+ 
+   return kSubframeProcessShutdownDelay;
+@@ -1000,7 +1000,7 @@
+ // Return true when `mode` is enabled for kAvoidUnnecessaryBeforeUnloadCheckSync
+ // feature (see: https://crbug.com/396998476, b/512745436).
+ bool IsAvoidUnnecessaryBeforeUnloadCheckSyncEnabledFor(
+-    features::AvoidUnnecessaryBeforeUnloadCheckSyncMode mode) {
++    ::features::AvoidUnnecessaryBeforeUnloadCheckSyncMode mode) {
+   // Embedders like Android WebView disable synchronous continuation via
+   // SupportsAvoidUnnecessaryBeforeUnloadCheckSync() returning false, because
+   // synchronous continuation may trigger navigation re-entrancy CHECKs.
+@@ -1008,7 +1008,7 @@
+   // navigation synchronously, so allow kDumpWithoutCrashing even when
+   // SupportsAvoidUnnecessaryBeforeUnloadCheckSync() returns false so we can
+   // investigate re-entrancy on such embedders (b/512745436).
+-  if (mode != features::AvoidUnnecessaryBeforeUnloadCheckSyncMode::
++  if (mode != ::features::AvoidUnnecessaryBeforeUnloadCheckSyncMode::
+                   kDumpWithoutCrashing &&
+       !GetContentClient()
+            ->browser()
+@@ -1017,11 +1017,11 @@
+   }
+ 
+   if (!base::FeatureList::IsEnabled(
+-          features::kAvoidUnnecessaryBeforeUnloadCheckSync)) {
++          ::features::kAvoidUnnecessaryBeforeUnloadCheckSync)) {
+     return false;
+   }
+ 
+-  return features::kAvoidUnnecessaryBeforeUnloadCheckSyncMode.Get() == mode;
++  return ::features::kAvoidUnnecessaryBeforeUnloadCheckSyncMode.Get() == mode;
+ }
+ 
+ bool IsOpenGraphMetadataValid(const blink::mojom::OpenGraphMetadata* metadata) {
+@@ -2741,7 +2741,7 @@
+             base::Unretained(this)));
+   }
+ 
+-  if (!base::FeatureList::IsEnabled(features::kLazyBrowserInterfaceBroker)) {
++  if (!base::FeatureList::IsEnabled(::features::kLazyBrowserInterfaceBroker)) {
+     CreateBrokerHolder();
+   }
+ 
+@@ -2884,7 +2884,7 @@
+   MaybeResetBoostRenderProcessForLoading();
+ 
+   if (is_main_frame() &&
+-      base::FeatureList::IsEnabled(features::kWebContentsDiscard)) {
++      base::FeatureList::IsEnabled(::features::kWebContentsDiscard)) {
+     // The main frame RenderWidgetHost sets is_discarding of RenderWidgetHost to
+     // true at DiscardFrame(). However, the is_discarding state is not reset if
+     // the renderer process terminates before sending a response to
+@@ -4195,7 +4195,7 @@
+   }
+ 
+   if (!base::FeatureList::IsEnabled(
+-          features::kRFHHiddenWhenHiddenButPainting)) {
++          ::features::kRFHHiddenWhenHiddenButPainting)) {
+     return GetRenderWidgetHost()->IsHidden() ? PageVisibilityState::kHidden
+                                              : PageVisibilityState::kVisible;
+   }
+@@ -5144,7 +5144,7 @@
+        (navigation_request->commit_params()
+             .is_cross_site_cross_browsing_context_group &&
+         base::FeatureList::IsEnabled(
+-            features::kClearCrossSiteCrossBrowsingContextGroupWindowName) &&
++            ::features::kClearCrossSiteCrossBrowsingContextGroupWindowName) &&
+         GetContentClient()
+             ->browser()
+             ->IsClearWindowNameForNewBrowsingContextGroupAllowed(context)));
+@@ -5824,7 +5824,7 @@
+   SetLastCommittedUrl(params.url);
+   // The origin is only updated for cross-document navigations.
+   if (!was_within_same_document ||
+-      !features::IsEnforceSameDocumentOriginInvariantsEnabled()) {
++      !::features::IsEnforceSameDocumentOriginInvariantsEnabled()) {
+     bool is_potentially_trustworthy_unique_origin = false;
+     if (!base::FeatureList::IsEnabled(
+             blink::features::kUnifiedOpaqueOriginTrustworthiness)) {
+@@ -6808,7 +6808,7 @@
+   // TODO(crbug.com/40274134): We will later badmessage the renderer, but, for
+   // now, we will dump without crashing to monitor if any legitimate cases are
+   // reaching this point.
+-  if (base::FeatureList::IsEnabled(features::kFencedFramesEnforceFocus)) {
++  if (base::FeatureList::IsEnabled(::features::kFencedFramesEnforceFocus)) {
+     bad_message::ReceivedBadMessage(
+         GetProcess(), bad_message::RFH_FOCUS_ACROSS_FENCED_BOUNDARY);
+   } else {
+@@ -7450,7 +7450,7 @@
+   // `devtools_frame_token`) to indicate to DevTools clients that the guest has
+   // been attached to this placeholder iframe.
+   const bool should_swap_devtools_frame_token =
+-      base::FeatureList::IsEnabled(features::kGuestViewMPArch);
++      base::FeatureList::IsEnabled(::features::kGuestViewMPArch);
+   GetMojomFrameInRenderer()->Unload(
+       /*is_loading=*/false,
+       browsing_context_state_->current_replication_state().Clone(),
+@@ -7985,7 +7985,7 @@
+ 
+   // Check if this frame could legally display a dialog.
+   if (base::FeatureList::IsEnabled(
+-          features::kEnforceUserActivationForBeforeUnload) &&
++          ::features::kEnforceUserActivationForBeforeUnload) &&
+       !CouldDisplayBeforeUnloadDialog()) {
+     SendInterventionReport(
+         "BeforeUnloadNoGesture",
+@@ -9896,7 +9896,7 @@
+       // continue to process accessibility location changes unless
+       // kDoNotEvictOnAXLocationChange is off.
+       if (base::FeatureList::IsEnabled(
+-              features::kDoNotEvictOnAXLocationChange)) {
++              ::features::kDoNotEvictOnAXLocationChange)) {
+         CHECK_NE(reason, kAXLocationChange);
+       }
+       BackForwardCacheCanStoreDocumentResult can_store_flat;
+@@ -10454,7 +10454,7 @@
+     // the isolation eligibility checks, such as having the corresponding
+     // feature enabled or satisfying memory requirements.
+     CHECK(base::FeatureList::IsEnabled(
+-        features::kSiteIsolationForCrossOriginOpenerPolicy));
++        ::features::kSiteIsolationForCrossOriginOpenerPolicy));
+ 
+     bool is_same_origin_activation =
+         GetParent() ? GetMainFrame()->GetLastCommittedOrigin().IsSameOriginWith(
+@@ -10886,7 +10886,7 @@
+ void RenderFrameHostImpl::BindBrowserInterfaceBrokerReceiver(
+     mojo::PendingReceiver<blink::mojom::BrowserInterfaceBroker> receiver) {
+   // TODO(crbug.com/458719426): Move this call to SetUpMojoConnection.
+-  if (base::FeatureList::IsEnabled(features::kLazyBrowserInterfaceBroker) &&
++  if (base::FeatureList::IsEnabled(::features::kLazyBrowserInterfaceBroker) &&
+       !broker_holder_) {
+     CreateBrokerHolder();
+   }
+@@ -12536,7 +12536,7 @@
+     return;
+   }
+ 
+-  if (!base::FeatureList::IsEnabled(features::kDoNotEvictOnAXLocationChange)) {
++  if (!base::FeatureList::IsEnabled(::features::kDoNotEvictOnAXLocationChange)) {
+     // If the flag is off, we should evict the back/forward cache entry.
+     if (IsInactiveAndDisallowActivation(
+             DisallowActivationReasonId::kAXLocationChange)) {
+@@ -12616,7 +12616,7 @@
+   }
+ 
+   // Same-document navigations cannot change origins.
+-  if (features::IsEnforceSameDocumentOriginInvariantsEnabled() &&
++  if (::features::IsEnforceSameDocumentOriginInvariantsEnabled() &&
+       is_same_document_navigation && origin != GetLastCommittedOrigin()) {
+     LogCanCommitOriginAndUrlFailureReason("cross_origin_same_document");
+     return CanCommitStatus::CANNOT_COMMIT_ORIGIN;
+@@ -12677,7 +12677,7 @@
+   // TODO(crbug.com/40580002): Remove this block in favor of the enforcement
+   // above once kEnforceSameDocumentOriginInvariants and
+   // kTreatMhtmlInitialDocumentLoadsAsCrossDocument finish launching.
+-  if (!features::IsEnforceSameDocumentOriginInvariantsEnabled()) {
++  if (!::features::IsEnforceSameDocumentOriginInvariantsEnabled()) {
+     if (is_same_document_navigation && origin != GetLastCommittedOrigin()) {
+       LogCanCommitOriginAndUrlFailureReason("cross_origin_same_document");
+       return CanCommitStatus::CANNOT_COMMIT_ORIGIN;
+@@ -13033,7 +13033,7 @@
+   const bool run_beforeunload_for_legacy_frame =
+       rfh == this && !rfh->has_before_unload_handler_ &&
+       !IsAvoidUnnecessaryBeforeUnloadCheckSyncEnabledFor(
+-          features::AvoidUnnecessaryBeforeUnloadCheckSyncMode::
++          ::features::AvoidUnnecessaryBeforeUnloadCheckSyncMode::
+               kWithoutSendBeforeUnload);
+ 
+   const bool should_run_beforeunload =
+@@ -13111,7 +13111,7 @@
+ bool RenderFrameHostImpl::ShouldRunBeforeUnloadAsynchronously(
+     bool subframes_only,
+     bool send_ipc) {
+-  if (!base::FeatureList::IsEnabled(features::kAsyncBeforeUnload) ||
++  if (!base::FeatureList::IsEnabled(::features::kAsyncBeforeUnload) ||
+       !send_ipc || !unload_ack_is_for_navigation_ ||
+       !frame_tree_node_->navigation_request()) {
+     return false;
+@@ -13770,7 +13770,7 @@
+     // for MHTML subframes, so don't hand them out to MHTML documents at all.
+     if (navigation_request->IsMhtmlOrSubframe() &&
+         base::FeatureList::IsEnabled(
+-            features::kMhtmlDataOnlySchemeSpecificFactories)) {
++            ::features::kMhtmlDataOnlySchemeSpecificFactories)) {
+       std::erase_if(
+           subresource_loader_factories->pending_scheme_specific_factories(),
+           [](const auto& entry) { return entry.first != url::kDataScheme; });
+@@ -13821,8 +13821,8 @@
+       base::ElapsedTimer subresource_proxying_timer;
+       const bool reuse_bundle_for_subresource_proxying =
+           base::FeatureList::IsEnabled(
+-              features::kReduceMojoURLLoaderFactoryCloning) &&
+-          features::kUseLazyURLLoaderFactoryForSubresourceProxying.Get();
++              ::features::kReduceMojoURLLoaderFactoryCloning) &&
++          ::features::kUseLazyURLLoaderFactoryForSubresourceProxying.Get();
+       // `PendingURLLoaderFactoryBundle::CreateFactory()` drops
+       // `local_resource_loader_config`, so
+       // `subresource_proxying_factory_bundle` never uses it. Move it out before
+@@ -13832,7 +13832,7 @@
+       const bool move_local_resource_config_out =
+           reuse_bundle_for_subresource_proxying ||
+           base::FeatureList::IsEnabled(
+-              features::kWebUIOptimizeLocalResourceLoaderConfig);
++              ::features::kWebUIOptimizeLocalResourceLoaderConfig);
+       blink::mojom::LocalResourceLoaderConfigPtr local_resource_loader_config;
+       if (move_local_resource_config_out) {
+         local_resource_loader_config = std::move(
+@@ -14451,7 +14451,7 @@
+   if (!focused_frame) {
+     if (focus_emulated ||
+         base::FeatureList::IsEnabled(
+-            features::kDefaultToMainFrameFocusWhenNoSubframeFocused)) {
++            ::features::kDefaultToMainFrameFocusWhenNoSubframeFocused)) {
+       return this == GetMainFrame();
+     }
+     return false;
+@@ -15205,10 +15205,10 @@
+   scoped_refptr<base::SequencedTaskRunner> proxy_task_runner;
+   if (IsOutermostMainFrame() &&
+       base::FeatureList::IsEnabled(
+-          features::kSubresourceLoaderProxyTaskQueue) &&
++          ::features::kSubresourceLoaderProxyTaskQueue) &&
+       (!frame_tree_->is_prerendering() ||
+-       features::kSubresourceLoaderProxyTaskQueueIncludePrerendering.Get()) &&
+-      (!features::kSubresourceLoaderProxyTaskQueueVisibleOnly.Get() ||
++       ::features::kSubresourceLoaderProxyTaskQueueIncludePrerendering.Get()) &&
++      (!::features::kSubresourceLoaderProxyTaskQueueVisibleOnly.Get() ||
+        delegate()->GetVisibility() == Visibility::VISIBLE)) {
+     if (committing_navigation_request) {
+       proxy_task_runner = committing_navigation_request
+@@ -15471,7 +15471,7 @@
+ 
+ void RenderFrameHostImpl::CreateWebUsbService(
+     mojo::PendingReceiver<blink::mojom::WebUsbService> receiver) {
+-  if (!base::FeatureList::IsEnabled(features::kWebUsb)) {
++  if (!base::FeatureList::IsEnabled(::features::kWebUsb)) {
+     return;
+   }
+   if (!IsFeatureEnabled(network::mojom::PermissionsPolicyFeature::kUsb)) {
+@@ -15634,7 +15634,7 @@
+ 
+ bool RenderFrameHostImpl::CancelPrerenderingForLoadingError(
+     int32_t loading_error_code) {
+-  if (!base::FeatureList::IsEnabled(features::kPrerender2ReuseHost)) {
++  if (!base::FeatureList::IsEnabled(::features::kPrerender2ReuseHost)) {
+     return CancelPrerendering(
+         PrerenderCancellationReason::BuildForLoadingError(loading_error_code));
+   }
+@@ -17127,7 +17127,7 @@
+   // policy must be identical to the values that were already present in the
+   // FrameTreeNode / RenderFrameHost before this commit.
+   if (is_same_document_navigation &&
+-      features::IsEnforceSameDocumentOriginInvariantsEnabled()) {
++      ::features::IsEnforceSameDocumentOriginInvariantsEnabled()) {
+     if (params->insecure_request_policy !=
+         frame_tree_node_->current_replication_state().insecure_request_policy) {
+       // Log crash keys to diagnose the mismatch direction.
+@@ -17337,7 +17337,7 @@
+         last_committed_origin_.scheme() == url::kFileScheme;
+     if (is_synchronous_about_blank_commit && !is_file_origin_commit &&
+         (!frame_tree_->is_guest() ||
+-         !base::FeatureList::IsEnabled(features::kGuestViewMPArch))) {
++         !base::FeatureList::IsEnabled(::features::kGuestViewMPArch))) {
+       // The renderer-reported origin should match the browser-derived one
+       // exactly, including the nonce: it's either inherited from the creator,
+       // or derived from a sandbox origin token that the browser also sends to
+@@ -18728,7 +18728,7 @@
+           ->SupportsAvoidUnnecessaryBeforeUnloadCheckSync();
+   if (is_eligible_for_avoid_unnecessary_beforeunload &&
+       IsAvoidUnnecessaryBeforeUnloadCheckSyncEnabledFor(
+-          features::AvoidUnnecessaryBeforeUnloadCheckSyncMode::
++          ::features::AvoidUnnecessaryBeforeUnloadCheckSyncMode::
+               kWithSendBeforeUnload)) {
+     std::move(continue_navigation_closure).Run();
+     return;
+@@ -18741,7 +18741,7 @@
+   const bool can_be_in_navigate_to_pending_entry =
+       is_for_navigation &&
+       IsAvoidUnnecessaryBeforeUnloadCheckSyncEnabledFor(
+-          features::AvoidUnnecessaryBeforeUnloadCheckSyncMode::
++          ::features::AvoidUnnecessaryBeforeUnloadCheckSyncMode::
+               kDumpWithoutCrashing) &&
+       frame_tree()->controller().in_navigate_to_pending_entry();
+   if (can_be_in_navigate_to_pending_entry) {
+@@ -19329,7 +19329,7 @@
+   // For other params, default to disable checking the param. However, it's
+   // possible to force-enable checking the param via the VerifyDidCommitParams
+   // flag's param.
+-  return GetFieldTrialParamByFeatureAsBool(features::kVerifyDidCommitParams,
++  return GetFieldTrialParamByFeatureAsBool(::features::kVerifyDidCommitParams,
+                                            param, false);
+ #endif
+ }
+@@ -19389,7 +19389,7 @@
+ #if !DCHECK_IS_ON()
+   // Only check for the flag if DCHECK is not enabled, so that we will always
+   // verify the params for tests.
+-  if (!base::FeatureList::IsEnabled(features::kVerifyDidCommitParams)) {
++  if (!base::FeatureList::IsEnabled(::features::kVerifyDidCommitParams)) {
+     return;
+   }
+ #endif
+@@ -20850,14 +20850,14 @@
+   // the new functionality for swapping BrowsingContext on cross
+   // BrowsingInstance navigations, the BrowsingContextState is the only field
+   // that will need to be swapped.
+-  switch (features::GetBrowsingContextMode()) {
+-    case (features::BrowsingContextStateImplementationType::
++  switch (::features::GetBrowsingContextMode()) {
++    case (::features::BrowsingContextStateImplementationType::
+               kLegacyOneToOneWithFrameTreeNode):
+       browsing_context_state_ = frame_tree_node_->render_manager()
+                                     ->current_frame_host()
+                                     ->browsing_context_state();
+       break;
+-    case (features::BrowsingContextStateImplementationType::
++    case (::features::BrowsingContextStateImplementationType::
+               kSwapForCrossBrowsingInstanceNavigations):
+       // TODO(crbug.com/40205442): implement functionality for swapping on cross
+       // browsing instance navigations as needed. This will likely be removed
+@@ -21078,7 +21078,7 @@
+   // - INSERTED_NO_CHANGE_OVERWRITE and INSERTED_NO_VALUE_CHANGE_OVERWRITE:
+   // because there is no cookie value change.
+   if (base::FeatureList::IsEnabled(
+-          features::kBackForwardCacheCCNSIgnoreUnchangedCookies) &&
++          ::features::kBackForwardCacheCCNSIgnoreUnchangedCookies) &&
+       (change.cause == net::CookieChangeCause::OVERWRITE ||
+        change.cause == net::CookieChangeCause::INSERTED_NO_CHANGE_OVERWRITE ||
+        change.cause ==
+--- a/content/browser/renderer_host/render_frame_host_manager.cc
++++ b/content/browser/renderer_host/render_frame_host_manager.cc
+@@ -418,13 +418,13 @@
+         MainFrameProcessReuseBlockReason::kDoesNotRequireDedicatedProcess);
+   }
+ 
+-  if (base::FeatureList::IsEnabled(features::kDisableProcessReuse)) {
++  if (base::FeatureList::IsEnabled(::features::kDisableProcessReuse)) {
+     return base::unexpected(
+         MainFrameProcessReuseBlockReason::kDisableProcessReuse);
+   }
+ 
+   if (!base::FeatureList::IsEnabled(
+-          features::kMainFrameProcessReuseAllowDevToolsAttached) &&
++          ::features::kMainFrameProcessReuseAllowDevToolsAttached) &&
+       RenderFrameDevToolsAgentHost::WasEverAttachedToAnyFrame()) {
+     return base::unexpected(
+         MainFrameProcessReuseBlockReason::kDevToolsWasEverAttached);
+@@ -438,7 +438,7 @@
+   // explicitly allows it.
+   const GURL& site_url = site_info.site_url();
+   if (!base::FeatureList::IsEnabled(
+-          features::kMainFrameProcessReuseAllowIPAndLocalhost) &&
++          ::features::kMainFrameProcessReuseAllowIPAndLocalhost) &&
+       (site_url.HostIsIPAddress() ||
+        net::IsLocalHostname(site_url.GetHost()))) {
+     return base::unexpected(
+@@ -452,9 +452,9 @@
+   }
+ 
+   bool process_per_site_reuse_enabled = base::FeatureList::IsEnabled(
+-      features::kProcessPerSiteUpToMainFrameThreshold);
++      ::features::kProcessPerSiteUpToMainFrameThreshold);
+   bool prerender_reuse_enabled = base::FeatureList::IsEnabled(
+-      features::kReusePrerenderingProcessForMainFrames);
++      ::features::kReusePrerenderingProcessForMainFrames);
+   bool client_allow_process_per_site = false;
+   bool client_allow_process_per_site_for_url = false;
+ 
+@@ -806,8 +806,8 @@
+     const std::string& name,
+     const base::UnguessableToken& devtools_frame_token) {
+   bool is_legacy_browsing_context_state_mode =
+-      features::GetBrowsingContextMode() ==
+-      features::BrowsingContextStateImplementationType::
++      ::features::GetBrowsingContextMode() ==
++      ::features::BrowsingContextStateImplementationType::
+           kLegacyOneToOneWithFrameTreeNode;
+   scoped_refptr<BrowsingContextState> browsing_context_state =
+       base::MakeRefCounted<BrowsingContextState>(
+@@ -865,8 +865,8 @@
+     std::string frame_name,
+     std::string frame_unique_name) {
+   bool is_legacy_browsing_context_state_mode =
+-      features::GetBrowsingContextMode() ==
+-      features::BrowsingContextStateImplementationType::
++      ::features::GetBrowsingContextMode() ==
++      ::features::BrowsingContextStateImplementationType::
+           kLegacyOneToOneWithFrameTreeNode;
+   scoped_refptr<BrowsingContextState> browsing_context_state =
+       base::MakeRefCounted<BrowsingContextState>(
+@@ -1286,14 +1286,14 @@
+   // in FrameTree (which, for example, is shared between the new page and
+   // the page entering BFCache), so they have to be collected explicitly above.
+   // Since proxies are not collected, we can return early here.
+-  if (features::GetBrowsingContextMode() ==
+-      features::BrowsingContextStateImplementationType::
++  if (::features::GetBrowsingContextMode() ==
++      ::features::BrowsingContextStateImplementationType::
+           kSwapForCrossBrowsingInstanceNavigations) {
+     return;
+   }
+ 
+-  CHECK_EQ(features::GetBrowsingContextMode(),
+-           features::BrowsingContextStateImplementationType::
++  CHECK_EQ(::features::GetBrowsingContextMode(),
++           ::features::BrowsingContextStateImplementationType::
+                kLegacyOneToOneWithFrameTreeNode);
+ 
+   // Prepare the proxies.
+@@ -2665,13 +2665,13 @@
+   // only swap to a warm site-locked process when `kPreferWarmRendererProcess`
+   // is enabled.
+   return !current_site_instance->HasSite() &&
+-         base::FeatureList::IsEnabled(features::kPreferWarmRendererProcess);
++         base::FeatureList::IsEnabled(::features::kPreferWarmRendererProcess);
+ }
+ 
+ bool RenderFrameHostManager::CreateRenderFrameHostForPrewarmedProcess(
+     PrerenderHost& prerender_host) {
+   if (!base::FeatureList::IsEnabled(
+-          features::kPrewarmNonPrerenderSpeculativeRFH) ||
++          ::features::kPrewarmNonPrerenderSpeculativeRFH) ||
+       prewarm_creation_state_ != PrewarmCreationState::kIdle) {
+     return false;
+   }
+@@ -3311,8 +3311,8 @@
+   // https://crbug.com/1439246
+   if (destination_url_info.is_prefetch_with_cross_site_contamination) {
+     if (base::FeatureList::IsEnabled(
+-            features::kPrefetchStateContaminationMitigation) &&
+-        features::kPrefetchStateContaminationSwapsBrowsingContextGroup.Get()) {
++            ::features::kPrefetchStateContaminationMitigation) &&
++        ::features::kPrefetchStateContaminationSwapsBrowsingContextGroup.Get()) {
+       return BrowsingContextGroupSwap::CreateSecuritySwap();
+     }
+   }
+@@ -3671,7 +3671,7 @@
+     // this decision. Certain frames have different enough workloads so that
+     // it's better to avoid placing a subframe into an existing process for
+     // better performance isolation.  See https://crbug.com/899418.
+-    if (!base::FeatureList::IsEnabled(features::kDisableProcessReuse) &&
++    if (!base::FeatureList::IsEnabled(::features::kDisableProcessReuse) &&
+         GetContentClient()
+             ->browser()
+             ->ShouldEmbeddedFramesTryToReuseExistingProcess(
+@@ -3778,7 +3778,7 @@
+           ProcessReuseOnCOOPType::kSameSiteNavigationInSingleWebContents;
+       process_to_reuse = current_instance->GetProcess();
+     } else if (base::FeatureList::IsEnabled(
+-                   features::kProcessReuseOnPrerenderCOOPSwap) &&
++                   ::features::kProcessReuseOnPrerenderCOOPSwap) &&
+                frame_tree_node_->frame_tree().is_prerendering()) {
+       coop_process_reuse_type = ProcessReuseOnCOOPType::kPrerender;
+       process_to_reuse = current_instance->GetProcess();
+@@ -4107,7 +4107,7 @@
+     // SiteInstance if there's a "warm" locked process available for the
+     // destination. This is specifically useful on Android where NTP reuses its
+     // unlocked process for navigations.
+-    if (base::FeatureList::IsEnabled(features::kPreferWarmRendererProcess) &&
++    if (base::FeatureList::IsEnabled(::features::kPreferWarmRendererProcess) &&
+         frame_tree_node_->IsOutermostMainFrame() &&
+         dest_site_info.RequiresDedicatedProcess(
+             current_instance->GetIsolationContext())) {
+@@ -4779,8 +4779,8 @@
+   if (!render_view_host) {
+     render_view_host = frame_tree.CreateRenderViewHost(
+         site_instance->group(), frame_routing_id, renderer_initiated_creation,
+-        features::GetBrowsingContextMode() ==
+-                features::BrowsingContextStateImplementationType::
++        ::features::GetBrowsingContextMode() ==
++                ::features::BrowsingContextStateImplementationType::
+                     kSwapForCrossBrowsingInstanceNavigations
+             ? browsing_context_state
+             : nullptr,
+@@ -4850,8 +4850,8 @@
+   }
+ 
+   scoped_refptr<BrowsingContextState> browsing_context_state;
+-  if (features::GetBrowsingContextMode() ==
+-      features::BrowsingContextStateImplementationType::
++  if (::features::GetBrowsingContextMode() ==
++      ::features::BrowsingContextStateImplementationType::
+           kLegacyOneToOneWithFrameTreeNode) {
+     browsing_context_state = render_frame_host_->browsing_context_state();
+   } else {
+@@ -5132,8 +5132,8 @@
+       render_view_host = frame_tree_node_->frame_tree().CreateRenderViewHost(
+           group, /*main_frame_routing_id=*/IPC::mojom::kRoutingIdNone,
+           /*renderer_initiated_creation=*/false,
+-          features::GetBrowsingContextMode() ==
+-                  features::BrowsingContextStateImplementationType::
++          ::features::GetBrowsingContextMode() ==
++                  ::features::BrowsingContextStateImplementationType::
+                       kSwapForCrossBrowsingInstanceNavigations
+               ? render_frame_host_->browsing_context_state()
+               : nullptr,
+@@ -5578,7 +5578,7 @@
+   CHECK(render_frame_host->IsRenderFrameLive());
+ 
+   if (!base::FeatureList::IsEnabled(
+-          features::kRemoveEnsureRFHVisibilityConsistent)) {
++          ::features::kRemoveEnsureRFHVisibilityConsistent)) {
+     // The RenderWidgetHostView goes away with the render process. Initializing
+     // a RenderFrame means we'll be creating (or reusing,
+     // https://crbug.com/419087) a RenderWidgetHostView. The new
+@@ -5622,8 +5622,8 @@
+   // instance after a browsing instance swap, and we want to ensure that this
+   // doesn't break anything, so we tie it to the GetBrowsingContextMode which
+   // needs it and is disabled-by-default)
+-  if (features::GetBrowsingContextMode() ==
+-          features::BrowsingContextStateImplementationType::
++  if (::features::GetBrowsingContextMode() ==
++          ::features::BrowsingContextStateImplementationType::
+               kSwapForCrossBrowsingInstanceNavigations &&
+       !render_frame_host_->GetSiteInstance()
+            ->group()
+@@ -5807,8 +5807,8 @@
+     // because in the new implementation, proxies will be swapped/restored
+     // whenever the RenderFrameHost (and internal BrowsingContextState) is
+     // restored.
+-    if (features::GetBrowsingContextMode() ==
+-        features::BrowsingContextStateImplementationType::
++    if (::features::GetBrowsingContextMode() ==
++        ::features::BrowsingContextStateImplementationType::
+             kLegacyOneToOneWithFrameTreeNode) {
+       BrowsingContextState::RenderFrameProxyHostMap proxy_hosts_to_restore =
+           pending_stored_page->TakeProxyHosts();
+--- a/content/browser/renderer_host/render_process_host_impl.cc
++++ b/content/browser/renderer_host/render_process_host_impl.cc
+@@ -553,10 +553,10 @@
+       private_memory_footprint /
+       std::max(main_frame_count, static_cast<size_t>(1));
+   uint64_t process_memory_limit = base::saturated_cast<uint64_t>(
+-      features::kProcessPerSiteMainFrameTotalMemoryLimit.Get());
++      ::features::kProcessPerSiteMainFrameTotalMemoryLimit.Get());
+ 
+   double frame_size_factor =
+-      features::kProcessPerSiteMainFrameSiteScalingFactor.Get();
++      ::features::kProcessPerSiteMainFrameSiteScalingFactor.Get();
+   // Check that we have a factor of at least 1.
+   if (frame_size_factor < 1.0f) {
+     frame_size_factor = 1.0f;
+@@ -618,7 +618,7 @@
+     // If a threshold is specified, don't reuse `host` if it already hosts more
+     // main frames (including BFCached and prerendered) than the threshold.
+     size_t main_frame_threshold = base::checked_cast<size_t>(
+-        features::kProcessPerSiteMainFrameThreshold.Get());
++        ::features::kProcessPerSiteMainFrameThreshold.Get());
+     if (main_frame_count >= main_frame_threshold) {
+       return false;
+     }
+@@ -723,7 +723,7 @@
+     return false;
+   }
+   return base::FeatureList::IsEnabled(
+-      features::kTrackEmptyRendererProcessesForReuse);
++      ::features::kTrackEmptyRendererProcessesForReuse);
+ }
+ 
+ class SiteProcessCountTracker : public base::SupportsUserData::Data,
+@@ -966,7 +966,7 @@
+         return false;
+       }
+       if (base::FeatureList::IsEnabled(
+-              features::kPreferWarmRendererProcessAvoidPrewarmContention)) {
++              ::features::kPreferWarmRendererProcessAvoidPrewarmContention)) {
+         // Once a navigation commits (`DidCommitNavigation`), the process moves
+         // from `kPendingSiteProcessCountTrackerKey` into
+         // `kCommittedSiteProcessCountTrackerKey`, while the page continues
+@@ -1051,7 +1051,7 @@
+   return process_reuse_policy !=
+              ProcessReusePolicy::kReusePrerenderingProcessForMainFrame ||
+          !base::FeatureList::IsEnabled(
+-             features::kPreferWarmRendererProcessAvoidPrewarmContention);
++             ::features::kPreferWarmRendererProcessAvoidPrewarmContention);
+ }
+ 
+ // Returns the trackers holding existing ("warm") processes that can be queried
+@@ -1598,17 +1598,17 @@
+   // processes remains reasonable, and on Android the OS takes care of that.
+   // This has shown to have adversarial effects, so we fall back to desktop
+   // behavior for desktop-like form factors.
+-  if (base::FeatureList::IsEnabled(features::kRendererProcessLimitOnAndroid)) {
++  if (base::FeatureList::IsEnabled(::features::kRendererProcessLimitOnAndroid)) {
+     if (base::SysInfo::HasLargeProcessCountSupport() &&
+         base::FeatureList::IsEnabled(
+-            features::kHigherRendererProcessLimitOnAndroid)) {
++            ::features::kHigherRendererProcessLimitOnAndroid)) {
+       size_t memory_mib = base::SysInfo::AmountOfTotalPhysicalMemory().InMiB();
+       // Arbitrary, 200 for a 16GiB machine is not implausible for actual
+       // workloads.
+       return std::max(memory_mib / 80,
+-                      features::kRendererProcessLimitOnAndroidCount.Get());
++                      ::features::kRendererProcessLimitOnAndroidCount.Get());
+     }
+-    return features::kRendererProcessLimitOnAndroidCount.Get();
++    return ::features::kRendererProcessLimitOnAndroidCount.Get();
+   } else {
+     return std::numeric_limits<size_t>::max();
+   }
+@@ -1945,7 +1945,7 @@
+   UnregisterHost(GetID());
+ 
+   // Remove the cache handles for the client at teardown if relevant.
+-  if (features::IsShaderDiskCacheEnabled(
++  if (::features::IsShaderDiskCacheEnabled(
+           base::CommandLine::ForCurrentProcess())) {
+     if (GetGpuDiskCacheFactorySingleton()) {
+         gpu_client_->RemoveDiskCacheHandles();
+@@ -2079,7 +2079,7 @@
+   // initialized because in tests the factory may never have been initialized.
+   if (std::optional<base::FilePath> cache_path =
+           storage_partition_impl_->GetGpuShaderDiskCachePath();
+-      cache_path && features::IsShaderDiskCacheEnabled(
++      cache_path && ::features::IsShaderDiskCacheEnabled(
+                         base::CommandLine::ForCurrentProcess())) {
+     if (auto* cache_factory = GetGpuDiskCacheFactorySingleton()) {
+       for (const gpu::GpuDiskCacheType type : gpu::kGpuDiskCacheTypes) {
+@@ -3748,19 +3748,19 @@
+   // inaccuracies or off-by-one errors.
+   if (base::SysInfo::AmountOfTotalPhysicalMemory() <=
+       base::MiB(base::saturated_cast<uint64_t>(
+-          features::kAndroidSpareRendererMemoryThreshold.Get()))) {
++          ::features::kAndroidSpareRendererMemoryThreshold.Get()))) {
+     return false;
+   }
+ 
+   bool android_spare_process_override = base::FeatureList::IsEnabled(
+-      features::kAndroidWarmUpSpareRendererWithTimeout);
++      ::features::kAndroidWarmUpSpareRendererWithTimeout);
+   if (!SiteIsolationPolicy::UseDedicatedProcessesForAllSites() &&
+       !android_spare_process_override) {
+     return false;
+   }
+ 
+   if (!base::FeatureList::IsEnabled(
+-          features::kSpareRendererForSitePerProcess) &&
++          ::features::kSpareRendererForSitePerProcess) &&
+       !android_spare_process_override) {
+     return false;
+   }
+@@ -3851,8 +3851,8 @@
+ }
+ 
+ bool RenderProcessHostImpl::ShouldSendGpuChannelEarly() const {
+-  return base::FeatureList::IsEnabled(features::kSendGPUChannelEarly) &&
+-         (!features::kSendGPUChannelEarlyTopChromeOnly.Get() ||
++  return base::FeatureList::IsEnabled(::features::kSendGPUChannelEarly) &&
++         (!::features::kSendGPUChannelEarlyTopChromeOnly.Get() ||
+           IsForTopChromeWebUI());
+ }
+ 
+@@ -3885,8 +3885,8 @@
+   }
+ 
+   if (base::FeatureList::IsEnabled(
+-          features::kSkipIPCChannelPausingForNonGuests)) {
+-    if (features::kSkipIPCChannelPausingForNonGuestsInternalWebUiOnly.Get()) {
++          ::features::kSkipIPCChannelPausingForNonGuests)) {
++    if (::features::kSkipIPCChannelPausingForNonGuestsInternalWebUiOnly.Get()) {
+       // Skip pausing if we're on initial WebUI, so return false in that case.
+       return !IsForTopChromeWebUI();
+     }
+@@ -3918,7 +3918,7 @@
+   if (!IsPartialRasterEnabled())
+     command_line->AppendSwitch(blink::switches::kDisablePartialRaster);
+ 
+-  if (features::ShouldEnableGpuMemoryBufferCompositorResources(
++  if (::features::ShouldEnableGpuMemoryBufferCompositorResources(
+           /*is_for_ui=*/false)) {
+     command_line->AppendSwitch(
+         switches::kEnableGpuMemoryBufferCompositorResources);
+@@ -3987,7 +3987,7 @@
+     command_line->AppendSwitch(switches::kDisallowV8FeatureFlagOverrides);
+   }
+ 
+-  if (features::IsTouchTextEditingRedesignEnabled()) {
++  if (::features::IsTouchTextEditingRedesignEnabled()) {
+     command_line->AppendSwitchASCII(
+         blink::switches::kTouchTextSelectionStrategy,
+         blink::switches::kTouchTextSelectionStrategy_Direction);
+@@ -5495,7 +5495,7 @@
+     // users, as the experiment is configured with "starts_active" set to false
+     // (meaning it only collects data from users who reach this code).
+ #if !BUILDFLAG(IS_ANDROID)
+-    if (base::FeatureList::IsEnabled(features::kRemoveRendererProcessLimit)) {
++    if (base::FeatureList::IsEnabled(::features::kRemoveRendererProcessLimit)) {
+       // This is used for tests. To avoid changing test behaviors, don't
+       // change the behavior when it is set.
+       if (g_max_renderer_count_override) {
+@@ -5671,7 +5671,7 @@
+     case ProcessReusePolicy::
+         kReusePendingOrCommittedSiteWithMainFrameThreshold: {
+       CHECK(base::FeatureList::IsEnabled(
+-          features::kProcessPerSiteUpToMainFrameThreshold));
++          ::features::kProcessPerSiteUpToMainFrameThreshold));
+       [[fallthrough]];
+     }
+     case ProcessReusePolicy::kReusePrerenderingProcessForMainFrame: {
+@@ -5765,7 +5765,7 @@
+     base::UmaHistogramBoolean(
+         "BrowserRenderProcessHost.ExistingRendererIsInitializedAndNotDead",
+         render_process_host->IsInitializedAndNotDead());
+-    if (base::FeatureList::IsEnabled(features::kEnsureExistingRendererAlive)) {
++    if (base::FeatureList::IsEnabled(::features::kEnsureExistingRendererAlive)) {
+       render_process_host->Init();
+     }
+   }

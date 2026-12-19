@@ -493,28 +493,6 @@ index 246dd07b86..8b6170db92 100644
  
  }  // namespace internal
  }  // namespace v8
-diff --git a/v8/src/heap/minor-mark-sweep.cc b/v8/src/heap/minor-mark-sweep.cc
-index 7dfcaa336c..278397237f 100644
---- a/v8/src/heap/minor-mark-sweep.cc
-+++ b/v8/src/heap/minor-mark-sweep.cc
-@@ -860,6 +860,8 @@
- 
- namespace {
- 
-+#define NewSpacePageEvacuationThreshold NewSpacePageEvacuationThreshold_MinorMarkSweep
-+
- // NewSpacePages with more live bytes than this threshold qualify for fast
- // evacuation.
- intptr_t NewSpacePageEvacuationThreshold() {
-@@ -896,6 +898,8 @@
-   return should_move_page;
- }
- 
-+#undef NewSpacePageEvacuationThreshold
-+
- }  // namespace
- 
- void MinorMarkSweepCollector::EvacuateExternalPointerReferencesDuringSweeping(
 diff --git a/v8/src/inspector/BUILD.gn b/v8/src/inspector/BUILD.gn
 index 9a86323237..422ea6032d 100644
 --- a/v8/src/inspector/BUILD.gn
@@ -1016,3 +994,20 @@ index a02a5ef742..fa5e8f8795 100644
 +
 +#undef IsStoreToNonEscapedObject
 +#undef MaybeUnparkForPrint
+--- a/v8/src/maglev/maglev-node-cloning.cc
++++ b/v8/src/maglev/maglev-node-cloning.cc
+@@ -9,6 +9,8 @@
+ #include "src/maglev/maglev-graph.h"
+ #include "src/maglev/maglev-ir-inl.h"
+ 
++#define ForceEscapeIfAllocation ForceEscapeIfAllocation_NodeCloner
++
+ namespace v8::internal::maglev {
+ 
+ namespace {
+@@ -231,3 +233,5 @@
+ }
+ 
+ }  // namespace v8::internal::maglev
++
++#undef ForceEscapeIfAllocation

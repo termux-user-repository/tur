@@ -44,15 +44,6 @@ index f73ed42f84..f9e71f34c7 100644
  import("//build/config/logging.gni")
  import("//build/config/profiling/profiling.gni")
  import("//build/config/rust.gni")
-@@ -173,7 +174,7 @@ use_epoll = is_linux || is_chromeos || is_android
- # base compilation units to be linked in where they wouldn't have otherwise.
- # This does not include test code (test support and anything in the test
- # directory) which should use source_set as is recommended for GN targets).
--component("base") {
-+jumbo_component("base") {
-   sources = [
-     "allocator/allocator_check.cc",
-     "allocator/allocator_check.h",
 @@ -985,6 +986,10 @@ component("base") {
      ]
    }
@@ -84,6 +75,15 @@ index f73ed42f84..f9e71f34c7 100644
      deps += [ "//base/win:base_win_buildflags" ]
  
      if (com_init_check_hook_disabled) {
+@@ -2673,7 +2684,7 @@
+   "*.inc",
+ ]
+ 
+-component("base") {
++jumbo_component("base") {
+   # Headers (and the variables that the headers need, e.g. `public_deps`,
+   # `public_configs`, or `allow_circular_includes_from`) come from
+   # `:base_headers` (see below).
 @@ -2838,7 +2849,7 @@ if (enable_rust_translit) {
    }
  }
