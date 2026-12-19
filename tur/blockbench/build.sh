@@ -6,7 +6,7 @@ TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="5.2.4"
 TERMUX_PKG_SRCURL="https://github.com/JannisX11/blockbench/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
 TERMUX_PKG_SHA256=141c120e6a8a11e955e6f974541d64b8b68c63bdd15ddf9233a61d8f065e37c6
-TERMUX_PKG_DEPENDS="electron43, libx11, xdg-utils"
+TERMUX_PKG_DEPENDS="electron43, libx11"
 TERMUX_PKG_BUILD_DEPENDS="electron43-headers"
 TERMUX_PKG_BUILD_IN_SRC=true
 # Chromium/Electron don't support i686 on Linux.
@@ -38,11 +38,8 @@ termux_step_make_install() {
 
 	local dest="$TERMUX_PREFIX/opt/blockbench"
 	rm -rf "$dest"
-	mkdir -p "$dest/bin"
+	mkdir -p "$dest"
 	cp -r "$_dist_dir/resources" "$dest/resources"
-
-	# Electron's shell.openExternal/openPath/showItemInFolder spawn "xdg-open" from PATH
-	ln -sf "$TERMUX_PREFIX/bin/xdg-utils-xdg-open" "$dest/bin/xdg-open"
 
 	# Install the launcher shim. See: x11-packages/blockbench/blockbench-shim.sh
 	sed -e "s|@TERMUX_PREFIX@|${TERMUX_PREFIX}|g" \

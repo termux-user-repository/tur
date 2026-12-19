@@ -6,7 +6,7 @@ TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="2.0.0"
 TERMUX_PKG_SRCURL="https://github.com/responsively-org/responsively-app/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
 TERMUX_PKG_SHA256=9957aad956385ad5c21e0a983e2db8c3758344681aaf722552d5b597634b52a1
-TERMUX_PKG_DEPENDS="electron43, libx11, xdg-utils"
+TERMUX_PKG_DEPENDS="electron43, libx11"
 TERMUX_PKG_BUILD_DEPENDS="electron43-headers"
 TERMUX_PKG_BUILD_IN_SRC=true
 # Chromium/Electron don't support i686 on Linux.
@@ -51,11 +51,8 @@ termux_step_make_install() {
 
 	local dest="$TERMUX_PREFIX/opt/responsively"
 	rm -rf "$dest"
-	mkdir -p "$dest/bin"
+	mkdir -p "$dest"
 	cp -r "$_res_dir" "$dest/resources"
-
-	# Electron's shell.openExternal/showItemInFolder spawn "xdg-open" from PATH
-	ln -sf "$TERMUX_PREFIX/bin/xdg-utils-xdg-open" "$dest/bin/xdg-open"
 
 	# Install the launcher shim. See: x11-packages/responsively/responsively-shim.sh
 	sed -e "s|@TERMUX_PREFIX@|${TERMUX_PREFIX}|g" \
