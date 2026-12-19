@@ -1,0 +1,15 @@
+# Skip the electron-updater check on Linux.
+# Updates are delivered through the package manager.
+diff --git a/source/app.js b/source/app.js
+index 79e181b..ca586ef 100644
+--- a/source/app.js
++++ b/source/app.js
+@@ -299,7 +299,7 @@ app.Application = class {
+     }
+ 
+     async _checkForUpdates() {
+-        if (!electron.app.isPackaged) {
++        if (!electron.app.isPackaged || process.platform === 'linux') {
+             return;
+         }
+         const autoUpdater = updater.default.autoUpdater;
