@@ -1,0 +1,17 @@
+# Updates are handled by the package manager, drop electron-updater.
+diff --git a/pack/electron/electron-main.js b/pack/electron/electron-main.js
+index 793f106..640aa92 100644
+--- a/pack/electron/electron-main.js
++++ b/pack/electron/electron-main.js
+@@ -49,11 +49,6 @@ process.on('uncaughtException', (err, origin) => {
+   process.exit();
+ });
+ 
+-// auto update
+-if (APP_ENV === 'production') {
+-  require('./update')();
+-}
+-
+ function createWindow() {
+   // get last win stage
+   const lastWinStage = winState.getLastState();

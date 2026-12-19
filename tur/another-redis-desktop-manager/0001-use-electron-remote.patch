@@ -1,0 +1,86 @@
+# Electron 14 removed the built-in remote module, use @electron/remote.
+# It is loaded at runtime from app.asar and added to the app dependencies
+# in build.sh.
+diff --git a/pack/electron/electron-main.js b/pack/electron/electron-main.js
+index 9b16981..793f106 100644
+--- a/pack/electron/electron-main.js
++++ b/pack/electron/electron-main.js
+@@ -2,6 +2,9 @@
+ const {
+   app, BrowserWindow, Menu, ipcMain, dialog, nativeTheme,
+ } = require('electron');
++const remoteMain = require('@electron/remote/main');
++
++remoteMain.initialize();
+ 
+ // single instance mode, otherwise the second instance
+ // would fail to read the localStorage.
+@@ -65,8 +68,6 @@ function createWindow() {
+     autoHideMenuBar: true,
+     webPreferences: {
+       nodeIntegration: true,
+-      // add this to keep 'remote' module avaiable. Tips: it will be removed in electron 14
+-      enableRemoteModule: true,
+       contextIsolation: false,
+     },
+   });
+@@ -76,6 +77,7 @@ function createWindow() {
+   }
+ 
+   winState.watchClose(mainWindow);
++  remoteMain.enable(mainWindow.webContents);
+ 
+   // and load the index.html of the app.
+   if (APP_ENV === 'production') {
+diff --git a/src/components/ConnectionMenu.vue b/src/components/ConnectionMenu.vue
+index fcf7504..7ac166b 100644
+--- a/src/components/ConnectionMenu.vue
++++ b/src/components/ConnectionMenu.vue
+@@ -74,7 +74,7 @@
+ 
+ <script type="text/javascript">
+ import storage from '@/storage.js';
+-import { remote } from 'electron';
++const remote = __non_webpack_require__('@electron/remote');
+ import NewConnectionDialog from '@/components/NewConnectionDialog';
+ import splitargs from '@qii404/redis-splitargs';
+ 
+diff --git a/src/components/FileInput.vue b/src/components/FileInput.vue
+index e628aa5..9680bdc 100644
+--- a/src/components/FileInput.vue
++++ b/src/components/FileInput.vue
+@@ -19,7 +19,7 @@
+ </template>
+ 
+ <script type="text/javascript">
+-import { remote } from 'electron';
++const remote = __non_webpack_require__('@electron/remote');
+ 
+ export default {
+   props: {
+diff --git a/src/components/viewers/ViewerProtobuf.vue b/src/components/viewers/ViewerProtobuf.vue
+index 93305a0..75f717f 100644
+--- a/src/components/viewers/ViewerProtobuf.vue
++++ b/src/components/viewers/ViewerProtobuf.vue
+@@ -40,7 +40,7 @@ import { getData } from '@/protobufRaw';
+ const protobuf = require('protobufjs');
+ const fs = require('fs');
+ const path = require('path');
+-const { dialog, app } = require('electron').remote;
++const { dialog, app } = __non_webpack_require__('@electron/remote');
+ 
+ const DECODE_FAILED = 'Protobuf Decode Failed!';
+ 
+diff --git a/src/redisClient.js b/src/redisClient.js
+index 8cfcac6..954b813 100644
+--- a/src/redisClient.js
++++ b/src/redisClient.js
+@@ -1,7 +1,7 @@
+ import Redis from 'ioredis';
+ import { createTunnel } from 'tunnel-ssh';
+ import vue from '@/main.js';
+-import { remote } from 'electron';
++const remote = __non_webpack_require__('@electron/remote');
+ import { writeCMD } from '@/commands.js';
+ 
+ const fs = require('fs');

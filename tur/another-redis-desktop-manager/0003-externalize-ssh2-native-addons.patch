@@ -1,0 +1,22 @@
+# ssh2 and cpu-features load optional native addons inside try/catch.
+# Keep those requires external so webpack does not fail on the missing
+# .node files and ssh2 falls back to its JavaScript implementation.
+diff --git a/build/webpack.base.conf.js b/build/webpack.base.conf.js
+index 31ef834..3c511c9 100644
+--- a/build/webpack.base.conf.js
++++ b/build/webpack.base.conf.js
+@@ -24,6 +24,14 @@ module.exports = {
+       : config.dev.assetsPublicPath
+   },
+   target: 'electron-renderer',
++  externals: [
++    (context, request, callback) => {
++      if (/(sshcrypto|cpufeatures)\.node$/.test(request)) {
++        return callback(null, `commonjs ${request}`);
++      }
++      return callback();
++    },
++  ],
+   resolve: {
+     extensions: ['.js', '.vue', '.json'],
+     alias: {
