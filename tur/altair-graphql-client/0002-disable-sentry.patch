@@ -1,0 +1,50 @@
+# Drop Sentry telemetry and its source map plugin from the
+# Electron main process.
+diff --git a/packages/altair-electron/electron.vite.config.ts b/packages/altair-electron/electron.vite.config.ts
+index 0d30cb4..5703f1b 100644
+--- a/packages/altair-electron/electron.vite.config.ts
++++ b/packages/altair-electron/electron.vite.config.ts
+@@ -1,23 +1,10 @@
+ import { defineConfig } from 'electron-vite';
+-import { sentryVitePlugin } from '@sentry/vite-plugin';
+ 
+ export default defineConfig({
+   main: {
+     build: {
+-      sourcemap: true,
++      sourcemap: false,
+     },
+-    plugins: [
+-      // Put the Sentry vite plugin after all other plugins
+-      sentryVitePlugin({
+-        org: 'altair-graphql',
+-        project: 'electron',
+-        release: {
+-          inject: true,
+-          create: false,
+-          deploy: false,
+-        },
+-      }),
+-    ],
+   },
+   preload: {},
+   renderer: {},
+diff --git a/packages/altair-electron/src/main/index.ts b/packages/altair-electron/src/main/index.ts
+index a87a4fc..0324481 100644
+--- a/packages/altair-electron/src/main/index.ts
++++ b/packages/altair-electron/src/main/index.ts
+@@ -1,14 +1,8 @@
+ import unhandled from 'electron-unhandled';
+-import * as Sentry from '@sentry/electron/main';
+ import { ElectronApp } from './app';
+ import { app } from 'electron';
+ import { configureAppOnStartup } from './utils/startup';
+-import { SENTRY_DSN } from './constants';
+ 
+-Sentry.init({
+-  dsn: SENTRY_DSN,
+-  release: app.getVersion(),
+-});
+ configureAppOnStartup(app);
+ ElectronApp.start();
+ unhandled({ showDialog: false });
