@@ -1,0 +1,15 @@
+# The in-app notifier points users to the upstream download page.
+# Updates come from the package manager, so disable the automatic check by default.
+diff --git a/app/pencil-core/common/UpdateService.js b/app/pencil-core/common/UpdateService.js
+index cf9bc18..0c7ba02 100644
+--- a/app/pencil-core/common/UpdateService.js
++++ b/app/pencil-core/common/UpdateService.js
+@@ -53,7 +53,7 @@
+         options = options || {};
+         var isManual = !!options.manual;
+ 
+-        if (!isManual && !Config.get("updater.autoCheck", true)) {
++        if (!isManual && !Config.get("updater.autoCheck", false)) {
+             return;
+         }
+ 

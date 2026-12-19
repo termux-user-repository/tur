@@ -1,0 +1,132 @@
+# Default external tool paths pointed at /usr/bin.
+# Use @TERMUX_PREFIX@/bin for inkscape, gimp, gnome-screenshot, git, zip, etc.
+diff --git a/app/pencil-core/common/externalEditorSupports.js b/app/pencil-core/common/externalEditorSupports.js
+index 74f161b..3d10897 100644
+--- a/app/pencil-core/common/externalEditorSupports.js
++++ b/app/pencil-core/common/externalEditorSupports.js
+@@ -1,10 +1,10 @@
+ var ExternalEditorSupports = {};
+ 
+ ExternalEditorSupports.getEditorPath = function (extension) {
+-    if (extension == "svg") return Config.get("external.editor.vector.path", "/usr/bin/inkscape %f");
++    if (extension == "svg") return Config.get("external.editor.vector.path", "@TERMUX_PREFIX@/bin/inkscape %f");
+     if (extension == "jpg"
+         || extension == "gif"
+-        || extension == "png") return Config.get("external.editor.bitmap.path", "/usr/bin/gimp -n %f");
++        || extension == "png") return Config.get("external.editor.bitmap.path", "@TERMUX_PREFIX@/bin/gimp -n %f");
+ 
+     var configName = "external.editor." + extension + ".path";
+     var p = Config.get(configName, null);
+diff --git a/app/tools/capture-services.js b/app/tools/capture-services.js
+index 9389e13..6a9f876 100644
+--- a/app/tools/capture-services.js
++++ b/app/tools/capture-services.js
+@@ -41,7 +41,7 @@ function GnomeScreenshotService() {
+ 
+ GnomeScreenshotService.prototype = new BaseCmdCaptureService();
+ 
+-Config.CAPTURE_GNOME_EXEC_PATH = Config.define("capture.gnome_screenshot.exec_path", "/usr/bin/gnome-screenshot");
++Config.CAPTURE_GNOME_EXEC_PATH = Config.define("capture.gnome_screenshot.exec_path", "@TERMUX_PREFIX@/bin/gnome-screenshot");
+ 
+ GnomeScreenshotService.prototype.buildCommandLine = function (options) {
+     var cmd = {
+diff --git a/app/views/tools/SettingDialog.js b/app/views/tools/SettingDialog.js
+index c9fcccf..64864ee 100644
+--- a/app/views/tools/SettingDialog.js
++++ b/app/views/tools/SettingDialog.js
+@@ -84,10 +84,10 @@ function SettingDialog() {
+ 
+         if (node.type == "number" || node.type == "text") {
+             // if (configName == "external.editor.bitmap.path") {
+-            //     if (node.value == "" ) node.value = "/usr/bin/gimp";
++            //     if (node.value == "" ) node.value = "@TERMUX_PREFIX@/bin/gimp";
+             // }
+             // if (configName == "external.editor.vector.path") {
+-            //     if (node.value == "" ) node.value = "/usr/bin/inkscape";
++            //     if (node.value == "" ) node.value = "@TERMUX_PREFIX@/bin/inkscape";
+             // }
+             var configValue = Config.get(configName, node.value);
+ 
+@@ -278,8 +278,8 @@ SettingDialog.prototype.setup = function () {
+ 
+     this.useCompactLayout.checked = Config.get("view.useCompactLayout", false);
+ 
+-    var svgurl = Config.get("external.editor.vector.path", "/usr/bin/inkscape");
+-    var bitmapurl = Config.get("external.editor.bitmap.path", "/usr/bin/gimp");
++    var svgurl = Config.get("external.editor.vector.path", "@TERMUX_PREFIX@/bin/inkscape");
++    var bitmapurl = Config.get("external.editor.bitmap.path", "@TERMUX_PREFIX@/bin/gimp");
+ 
+     this.svgEditorUrl.value = svgurl;
+     this.bitmapEditorUrl.value = bitmapurl;
+@@ -410,13 +410,13 @@ SettingDialog.prototype.initializePreferenceTable = function () {
+                             if (data.name == "external.editor.bitmap.path")
+                             {
+                                 if (result == "" ){
+-                                    result = "/usr/bin/gimp";
++                                    result = "@TERMUX_PREFIX@/bin/gimp";
+                                 }
+                                 thiz.bitmapEditorUrl.value = result;
+                             }
+                             if (data.name == "external.editor.vector.path") {
+                                 if (result == "" ){
+-                                    result = "/usr/bin/inkscape";
++                                    result = "@TERMUX_PREFIX@/bin/inkscape";
+                                 }
+                                 thiz.svgEditorUrl.value = result;
+                             }
+diff --git a/app/views/tools/SettingDialog.xhtml b/app/views/tools/SettingDialog.xhtml
+index 631d620..d03768d 100644
+--- a/app/views/tools/SettingDialog.xhtml
++++ b/app/views/tools/SettingDialog.xhtml
+@@ -273,11 +273,11 @@
+                 <strong>External Editors</strong>
+                 <hbox align="center" id="svgBox" class="Entry">
+                     <label>SVG editor command:</label>
+-                    <input type="text" anon-id="svgEditorUrl" style="width: 20em;" value="/usr/bin/inkscape" preference="pencil-svgEditorUrl"  configName="external.editor.vector.path"/>
++                    <input type="text" anon-id="svgEditorUrl" style="width: 20em;" value="@TERMUX_PREFIX@/bin/inkscape" preference="pencil-svgEditorUrl"  configName="external.editor.vector.path"/>
+                 </hbox>
+                 <hbox align="center" id="bitmapBox" class="Entry">
+                     <label>Bitmap editor command:</label>
+-                    <input type="text"  anon-id="bitmapEditorUrl" style="width: 20em;" value="/usr/bin/gimp" preference="pencil-bitmapEditorUrl" configName="external.editor.bitmap.path" />
++                    <input type="text"  anon-id="bitmapEditorUrl" style="width: 20em;" value="@TERMUX_PREFIX@/bin/gimp" preference="pencil-bitmapEditorUrl" configName="external.editor.bitmap.path" />
+                 </hbox>
+                 <hbox class="Info">
+                     <i>info</i>
+diff --git a/app/views/tools/StencilCollectionBuilder.js b/app/views/tools/StencilCollectionBuilder.js
+index f4e51f0..8943519 100644
+--- a/app/views/tools/StencilCollectionBuilder.js
++++ b/app/views/tools/StencilCollectionBuilder.js
+@@ -1831,13 +1831,13 @@ StencilCollectionBuilder.prototype.deploy = function (callback) {
+     var repoXMLFilePath = repoDirPath + (repoDirPath.endsWith("/") ? "" : "/") + xmlFileName;
+     
+     var commands = [
+-        {cmd: "/usr/bin/git", args: ["clean", "-df"], cwd: repoDirPath, message: "Cleaning up local GIT repository..."},
+-        {cmd: "/usr/bin/git", args: ["reset", "--hard"], cwd: repoDirPath},
+-        {cmd: "/usr/bin/git", args: ["pull"], cwd: repoDirPath},
+-        {cmd: "/usr/bin/mkdir", args: ["-p", collectionSubDirPath], cwd: repoDirPath, message: "Generating collection archive..."},
+-        {cmd: "/usr/bin/zip", args: ["-r", collectionZipFilePath, "."], cwd: currentOptions.outputPath},
+-        {cmd: "/usr/bin/cp", args: ["-f", "layout_image.png", collectionSubDirPath + "/"], cwd: currentOptions.outputPath},
+-        {cmd: "/usr/bin/ls", args: ["-alh", collectionSubDirPath], cwd: currentOptions.outputPath},
++        {cmd: "@TERMUX_PREFIX@/bin/git", args: ["clean", "-df"], cwd: repoDirPath, message: "Cleaning up local GIT repository..."},
++        {cmd: "@TERMUX_PREFIX@/bin/git", args: ["reset", "--hard"], cwd: repoDirPath},
++        {cmd: "@TERMUX_PREFIX@/bin/git", args: ["pull"], cwd: repoDirPath},
++        {cmd: "@TERMUX_PREFIX@/bin/mkdir", args: ["-p", collectionSubDirPath], cwd: repoDirPath, message: "Generating collection archive..."},
++        {cmd: "@TERMUX_PREFIX@/bin/zip", args: ["-r", collectionZipFilePath, "."], cwd: currentOptions.outputPath},
++        {cmd: "@TERMUX_PREFIX@/bin/cp", args: ["-f", "layout_image.png", collectionSubDirPath + "/"], cwd: currentOptions.outputPath},
++        {cmd: "@TERMUX_PREFIX@/bin/ls", args: ["-alh", collectionSubDirPath], cwd: currentOptions.outputPath},
+     ];
+     
+     function updateCollectionNode(filePath, callback) {
+@@ -1907,9 +1907,9 @@ StencilCollectionBuilder.prototype.deploy = function (callback) {
+             }
+             
+             commands = [
+-                {cmd: "/usr/bin/git", args: ["add", "."], cwd: repoDirPath, message: "Uploading to GIT..."},
+-                {cmd: "/usr/bin/git", args: ["commit", "-m", "Pencil build on " + (new Date())], cwd: repoDirPath},
+-                {cmd: "/usr/bin/git", args: ["push"], cwd: repoDirPath}
++                {cmd: "@TERMUX_PREFIX@/bin/git", args: ["add", "."], cwd: repoDirPath, message: "Uploading to GIT..."},
++                {cmd: "@TERMUX_PREFIX@/bin/git", args: ["commit", "-m", "Pencil build on " + (new Date())], cwd: repoDirPath},
++                {cmd: "@TERMUX_PREFIX@/bin/git", args: ["push"], cwd: repoDirPath}
+             ];
+             
+             execCommandList(commands, function (successful, failedCommand) {

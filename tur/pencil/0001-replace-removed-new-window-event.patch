@@ -1,0 +1,18 @@
+# The webContents "new-window" event was removed in Electron 22.
+# Open window.open()/target=_blank links in the external browser instead.
+diff --git a/app/index.js b/app/index.js
+index 7547193..237c55f 100644
+--- a/app/index.js
++++ b/app/index.js
+@@ -107,7 +107,10 @@ function createWindow() {
+     }
+ 
+     mainWindow.webContents.on("will-navigate", handleRedirect);
+-    mainWindow.webContents.on("new-window", handleRedirect);
++    mainWindow.webContents.setWindowOpenHandler(function (details) {
++        shell.openExternal(details.url);
++        return { action: "deny" };
++    });
+ 
+     app.mainWindow = mainWindow;
+     global.mainWindow = mainWindow;
