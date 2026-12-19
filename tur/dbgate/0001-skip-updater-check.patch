@@ -1,0 +1,23 @@
+# Skip update checks: the app runs from a shared electron binary,
+# so electron-updater is inactive and cannot update a deb install.
+diff --git a/app/src/electron.js b/app/src/electron.js
+index 8821603..d28bea4 100644
+--- a/app/src/electron.js
++++ b/app/src/electron.js
+@@ -277,7 +277,7 @@ ipcMain.on('app-started', async (event, arg) => {
+   if (autoUpdater.isUpdaterActive()) {
+     mainWindow.webContents.send('setAppUpdaterActive');
+   }
+-  if (!process.env.DEVMODE) {
++  if (!process.env.DEVMODE && autoUpdater.isUpdaterActive()) {
+     if (settingsJson['app.autoUpdateMode'] != 'skip') {
+       autoUpdater.autoDownload = settingsJson['app.autoUpdateMode'] == 'download';
+       autoUpdater.checkForUpdates();
+@@ -389,6 +389,7 @@ ipcMain.on('applyUpdate', async (event, url) => {
+   autoUpdater.quitAndInstall(false, true);
+ });
+ ipcMain.on('check-for-updates', async (event, url) => {
++  if (!autoUpdater.isUpdaterActive()) return;
+   autoUpdater.autoDownload = false;
+   autoUpdater.checkForUpdates();
+ });
