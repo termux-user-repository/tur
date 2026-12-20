@@ -574,25 +574,6 @@ index fe9d3a7d95..445206bfc1 100644
  }  // namespace webrtc
 +
 +#undef kRtpVersion
-diff --git a/third_party/webrtc/modules/rtp_rtcp/source/rtp_sender_egress.cc b/third_party/webrtc/modules/rtp_rtcp/source/rtp_sender_egress.cc
-index 57758ad538..2b108603d9 100644
---- a/third_party/webrtc/modules/rtp_rtcp/source/rtp_sender_egress.cc
-+++ b/third_party/webrtc/modules/rtp_rtcp/source/rtp_sender_egress.cc
-@@ -44,6 +44,8 @@
- #include "rtc_base/logging.h"
- #include "rtc_base/task_utils/repeating_task.h"
- 
-+#define kTimestampTicksPerMs kTimestampTicksPerMs_RtpSenderEgress
-+
- namespace webrtc {
- namespace {
- constexpr uint32_t kTimestampTicksPerMs = 90;
-@@ -515,3 +517,5 @@ void RtpSenderEgress::PeriodicUpdate() {
-       send_rates[RtpPacketMediaType::kRetransmission].bps(), ssrc_);
- }
- }  // namespace webrtc
-+
-+#undef kTimestampTicksPerMs
 diff --git a/third_party/webrtc/modules/rtp_rtcp/source/rtp_sender_video.cc b/third_party/webrtc/modules/rtp_rtcp/source/rtp_sender_video.cc
 index 8503b0db75..8806b6779d 100644
 --- a/third_party/webrtc/modules/rtp_rtcp/source/rtp_sender_video.cc

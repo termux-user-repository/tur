@@ -12,7 +12,7 @@
 +  }
 +}
 +
- jumbo_source_set("cbor_headers") {
+ source_set("cbor_headers") {
    visibility = [ ":*" ]
    sources = [
 @@ -34,18 +42,23 @@
@@ -47,7 +47,7 @@
 +  }
  }
  
- jumbo_source_set("cbor_rust_impl") {
+ source_set("cbor_rust_impl") {
 @@ -62,8 +75,12 @@
      ":cbor_headers_impl",
      "//base",
@@ -61,7 +61,7 @@
 +  }
  }
  
- jumbo_component("cbor") {
+ component("cbor") {
 --- a/components/cbor/reader.cc
 +++ b/components/cbor/reader.cc
 @@ -28,13 +28,17 @@
