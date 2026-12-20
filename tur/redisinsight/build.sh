@@ -8,7 +8,7 @@ TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="3.12.0"
 TERMUX_PKG_SRCURL="https://github.com/redis/RedisInsight/archive/refs/tags/${TERMUX_PKG_VERSION}.tar.gz"
 TERMUX_PKG_SHA256=914c8cf61b9fefb402d1435286704802658d9961bce11e551099f29ffc44dcda
-TERMUX_PKG_DEPENDS="electron43, glib, libsecret, libx11, xdg-utils"
+TERMUX_PKG_DEPENDS="electron43, glib, libsecret, libx11"
 TERMUX_PKG_BUILD_DEPENDS="electron43-headers, pkg-config"
 TERMUX_PKG_BUILD_IN_SRC=true
 # Chromium/Electron don't support i686 on Linux.
@@ -82,11 +82,8 @@ termux_step_make_install() {
 
 	local dest="$TERMUX_PREFIX/opt/redisinsight"
 	rm -rf "$dest"
-	mkdir -p "$dest/bin"
+	mkdir -p "$dest"
 	cp -r "$_dist_dir/resources" "$dest/resources"
-
-	# Electron's shell.openExternal spawns "xdg-open" from PATH
-	ln -sf "$TERMUX_PREFIX/bin/xdg-utils-xdg-open" "$dest/bin/xdg-open"
 
 	# Install the launcher shim. See: tur/redisinsight/redisinsight-shim.sh
 	sed -e "s|@TERMUX_PREFIX@|${TERMUX_PREFIX}|g" \

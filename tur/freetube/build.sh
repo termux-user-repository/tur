@@ -6,7 +6,7 @@ TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="0.26.1"
 TERMUX_PKG_SRCURL="https://github.com/FreeTubeApp/FreeTube/archive/refs/tags/v${TERMUX_PKG_VERSION}-beta.tar.gz"
 TERMUX_PKG_SHA256=343c372b75bcd76abbf9b49b34621b711392e4b572ad3d522ca632f98a12a46b
-TERMUX_PKG_DEPENDS="electron43, libx11, xdg-utils"
+TERMUX_PKG_DEPENDS="electron43, libx11"
 TERMUX_PKG_BUILD_IN_SRC=true
 # Chromium/Electron don't support i686 on Linux.
 TERMUX_PKG_EXCLUDED_ARCHES="i686"
@@ -46,9 +46,8 @@ termux_step_make_install() {
 
 	local dest="$TERMUX_PREFIX/opt/freetube"
 	rm -rf "$dest"
-	mkdir -p "$dest/bin"
+	mkdir -p "$dest"
 	cp -r "$_dist_dir/resources" "$dest/resources"
-	ln -sf "$TERMUX_PREFIX/bin/xdg-utils-xdg-open" "$dest/bin/xdg-open"
 
 	sed -e "s|@TERMUX_PREFIX@|${TERMUX_PREFIX}|g" \
 		"$TERMUX_PKG_BUILDER_DIR/freetube-shim.sh" \
