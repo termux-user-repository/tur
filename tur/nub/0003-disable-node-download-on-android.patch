@@ -1,17 +1,18 @@
+Android cannot run the glibc/musl Node.js builds nub downloads,
+and rustls-platform-verifier aborts without a JVM, so make the
+download HTTP client fail with a hint to use the nodejs package.
+
 diff --git a/crates/nub-core/src/version_management/download.rs b/crates/nub-core/src/version_management/download.rs
-index b9cc9b6..9a1b5ed 100644
+index b09a7f8..cafacf6 100644
 --- a/crates/nub-core/src/version_management/download.rs
 +++ b/crates/nub-core/src/version_management/download.rs
-@@ -63,6 +63,7 @@ const RETRY_BACKOFF: Duration = Duration::from_millis(400);
- /// scheme guard. `attempt.stop()` hands the 3xx back as the response, which
- /// `error_for_status` passes, so every request through this client also goes
- /// through [`refuse_downgrade`].
+@@ -105,10 +105,18 @@ pub const WGET_STALL_ARGS: [&str; 4] = ["-T", "60", "-t", "3"];
+ /// The blocking client's `timeout` bounds the wait for the response head and then
+ /// each read of the body, so it is the stall limit. `text()` and `bytes()` are
+ /// one read under it, which would cap the whole body: read the body instead.
 +#[cfg(not(target_os = "android"))]
  fn client() -> Result<reqwest::blocking::Client> {
-     reqwest::blocking::Client::builder()
-         .user_agent(concat!("nub/", env!("CARGO_PKG_VERSION")))
-@@ -83,6 +84,13 @@ fn client() -> Result<reqwest::blocking::Client> {
-         .context("building HTTP client")
+     client_with_stall_timeout(STALL_TIMEOUT)
  }
  
 +/// The Node.js builds nub downloads are linked against glibc/musl and cannot run on
@@ -21,6 +22,6 @@ index b9cc9b6..9a1b5ed 100644
 +    bail!("downloading Node.js is not supported on Termux; run `pkg install nodejs` instead")
 +}
 +
- /// Attach the optional `Authorization` header to a request builder.
- fn with_auth(
-     req: reqwest::blocking::RequestBuilder,
+ fn client_with_stall_timeout(stall: Duration) -> Result<reqwest::blocking::Client> {
+     reqwest::blocking::Client::builder()
+         .user_agent(concat!("nub/", env!("CARGO_PKG_VERSION")))
