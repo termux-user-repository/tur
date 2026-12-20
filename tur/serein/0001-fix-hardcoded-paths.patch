@@ -1,0 +1,33 @@
+Point the ffmpeg lookup, its shell and the Hunspell search path at the prefix.
+@TERMUX_PREFIX@ is replaced when the patch is applied.
+
+--- a/apps/desktop/src/spelling.rs
++++ b/apps/desktop/src/spelling.rs
+@@ -336,7 +336,7 @@ fn system_directories() -> Vec<PathBuf> {
+ 	let data = std::env::var("XDG_DATA_DIRS")
+ 		.ok()
+ 		.filter(|dirs| !dirs.is_empty())
+-		.unwrap_or_else(|| "/usr/local/share:/usr/share".into());
++		.unwrap_or_else(|| "@TERMUX_PREFIX@/share".into());
+ 	for dir in data.split(':').filter(|dir| !dir.is_empty()) {
+ 		out.push(Path::new(dir).join("hunspell"));
+ 		out.push(Path::new(dir).join("myspell"));
+--- a/apps/desktop/src/video/fallback.rs
++++ b/apps/desktop/src/video/fallback.rs
+@@ -41,6 +41,7 @@ pub(super) fn open(
+ 		"/opt/homebrew/bin/ffmpeg",
+ 		"/usr/local/bin/ffmpeg",
+ 		"/usr/bin/ffmpeg",
++		"@TERMUX_PREFIX@/bin/ffmpeg",
+ 	]
+ 	.into_iter()
+ 	.find(|path| std::path::Path::new(path).is_file())
+@@ -98,7 +99,7 @@ fn convert(
+ 	drop(source);
+ 	// The fixed shell applies a hard 1 GiB file ceiling before replacing itself.
+ 	// FFmpeg's smaller soft ceiling leaves room for the final MP4 sample tables.
+-	let mut child = Command::new("/bin/sh")
++	let mut child = Command::new("@TERMUX_PREFIX@/bin/sh")
+ 		.args([
+ 			"-c",
+ 			"ulimit -f 1048576 || exit 1; exec \"$@\"",
