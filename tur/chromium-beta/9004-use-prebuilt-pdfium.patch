@@ -8,7 +8,7 @@
  import("//testing/test.gni")
  import("pdfium.gni")
  
-@@ -227,7 +228,36 @@
+@@ -235,7 +236,41 @@
    ]
  }
  
@@ -20,6 +20,11 @@
 +  if (pdf_enable_rust_png) {
 +    public_deps += [
 +      "//third_party/pdfium/core/fxcodec:pdfium_rust_png_ffi",
++    ]
++  }
++  if (pdf_enable_rust_bmp) {
++    public_deps += [
++      "//third_party/pdfium/core/fxcodec:rust_bmp_ffi",
 +    ]
 +  }
 +  if (pdf_enable_fontations) {
