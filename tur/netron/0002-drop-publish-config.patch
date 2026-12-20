@@ -1,0 +1,16 @@
+# Drop the GitHub publish provider so electron-builder
+# does not generate app-update.yml for the package.
+diff --git a/publish/electron-builder.json b/publish/electron-builder.json
+index 8f07aee..ac698c2 100644
+--- a/publish/electron-builder.json
++++ b/publish/electron-builder.json
+@@ -75,9 +75,6 @@
+         { "ext": "uff",          "name": "UFF Model"                },
+         { "ext": "xmodel",       "name": "Vitis AI Model"           }
+     ],
+-    "publish": [
+-        { "provider": "github", "releaseType": "release" }
+-    ],
+     "linux": {
+         "artifactName":"${productName}-${version}-${arch}.${ext}",
+         "executableName": "netron",
