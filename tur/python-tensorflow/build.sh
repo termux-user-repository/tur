@@ -68,6 +68,7 @@ termux_step_make() {
 		--repo_env=USE_HERMETIC_CC_TOOLCHAIN=0 \
 		--config=nogcp \
 		--config=nonccl \
+		--host_copt=-O1 \
 		--repo_env=ML_WHEEL_TYPE=release \
 		--repo_env=PYTHON_BIN_PATH="$_host_python" \
 		--repo_env=HERMETIC_PYTHON_VERSION="$TERMUX_PYTHON_VERSION" \

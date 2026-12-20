@@ -1,15 +1,17 @@
-diff --git a/third_party/xla/third_party/llvm/setup.bzl b/third_party/xla/third_party/llvm/setup.bzl
 --- a/third_party/xla/third_party/llvm/setup.bzl
 +++ b/third_party/xla/third_party/llvm/setup.bzl
-@@ -6,12 +6,8 @@
+@@ -19,14 +19,7 @@
+ # The subset of LLVM targets that TensorFlow cares about.
  _LLVM_TARGETS = [
      "AArch64",
-     "AMDGPU",
+-    "AMDGPU",
 -    "ARM",
-     "NVPTX",
+-    "NVPTX",
 -    "PowerPC",
 -    "RISCV",
 -    "SystemZ",
      "X86",
-     "SPIRV",
+-    "SPIRV",
  ]
+ 
+ def llvm_setup(name):
