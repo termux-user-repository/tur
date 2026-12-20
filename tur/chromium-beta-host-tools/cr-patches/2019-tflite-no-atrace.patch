@@ -18,3 +18,23 @@
    return MaybeCreateATraceProfiler();
  #elif defined(SIGNPOST_PLATFORM_PROFILER)
    return MaybeCreateSignpostProfiler();
+--- a/third_party/litert/src/tflite/profiling/platform_profiler.cc
++++ b/third_party/litert/src/tflite/profiling/platform_profiler.cc
+@@ -18,7 +18,7 @@
+ 
+ #include "tflite/core/api/profiler.h"
+ 
+-#if defined(__ANDROID__)
++#if defined(__ANDROID__) && !defined(__TERMUX__)
+ #include "tflite/profiling/atrace_profiler.h"
+ #elif defined(__APPLE__)
+ #include "TargetConditionals.h"
+@@ -34,7 +34,7 @@
+ namespace profiling {
+ 
+ std::unique_ptr<tflite::Profiler> MaybeCreatePlatformProfiler() {
+-#if defined(__ANDROID__)
++#if defined(__ANDROID__) && !defined(__TERMUX__)
+   return MaybeCreateATraceProfiler();
+ #elif defined(SIGNPOST_PLATFORM_PROFILER)
+   return MaybeCreateSignpostProfiler();

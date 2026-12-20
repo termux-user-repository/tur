@@ -48,9 +48,9 @@ index 3b66c31a70..1c22c437d5 100644
  import("//build/config/cronet/config.gni")
  import("//build/config/features.gni")
 +import("//build/config/jumbo.gni")
+ import("//build/rust/crubit/assert_no_deps_on_rust_api_from_cpp.gni")
  import("//build/rust/rust_static_library.gni")
  import("//crypto/features.gni")
- import("//net/features.gni")
 @@ -247,7 +248,7 @@
    }
  }
@@ -302,7 +302,7 @@ diff --git a/net/filter/gzip_source_stream.cc b/net/filter/gzip_source_stream.cc
 index b5841091be..d647fde115 100644
 --- a/net/filter/gzip_source_stream.cc
 +++ b/net/filter/gzip_source_stream.cc
-@@ -26,7 +26,7 @@
+@@ -35,7 +35,7 @@
  
  namespace net {
  
@@ -311,7 +311,7 @@ index b5841091be..d647fde115 100644
  
  const char kDeflate[] = "DEFLATE";
  const char kGzip[] = "GZIP";
-@@ -77,6 +77,7 @@ bool GzipSourceStream::Init() {
+@@ -139,6 +139,7 @@
  }
  
  std::string GzipSourceStream::GetTypeAsString() const {
@@ -319,14 +319,22 @@ index b5841091be..d647fde115 100644
    switch (type()) {
      case SourceStreamType::kGzip:
        return kGzip;
-@@ -94,6 +95,7 @@ base::expected<size_t, Error> GzipSourceStream::FilterData(
+@@ -156,6 +157,7 @@
      size_t input_buffer_size,
      size_t* consumed_bytes,
      bool upstream_end_reached) {
 +  using namespace gzip_source_stream;
    *consumed_bytes = 0;
-   char* input_data = input_buffer->data();
-   size_t input_data_size = input_buffer_size;
+ 
+   // Span that tracks the portion of `input_buffer` that has not yet been
+@@ -353,6 +355,7 @@
+ }
+ 
+ void GzipSourceStream::RecordHistograms() const {
++  using namespace gzip_source_stream;
+   // Streams that didn't get any input, for example because the request was
+   // canceled, would skew the histograms.
+   if (input_state_ == STATE_START) {
 diff --git a/net/http/http_server_properties_manager.cc b/net/http/http_server_properties_manager.cc
 index ebaa8e9a5e..1f295d4f83 100644
 --- a/net/http/http_server_properties_manager.cc

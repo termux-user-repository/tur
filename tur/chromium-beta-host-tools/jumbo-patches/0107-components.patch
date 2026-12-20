@@ -1326,25 +1326,6 @@ index 3ea5dc359f..0787d9876e 100644
  }  // namespace performance_manager
 +
 +#undef g_instance
-diff --git a/components/performance_manager/persistence/site_data/site_data_cache_factory.cc b/components/performance_manager/persistence/site_data/site_data_cache_factory.cc
-index 3813e46e04..3dd851f91c 100644
---- a/components/performance_manager/persistence/site_data/site_data_cache_factory.cc
-+++ b/components/performance_manager/persistence/site_data/site_data_cache_factory.cc
-@@ -16,6 +16,8 @@
- #include "content/public/browser/browser_context.h"
- #include "content/public/browser/browser_thread.h"
- 
-+#define g_instance g_instance_site_data_cache_factory
-+
- namespace performance_manager {
- 
- namespace {
-@@ -135,3 +137,5 @@ void SiteDataCacheFactory::OnBrowserContextDestroyed(
- }
- 
- }  // namespace performance_manager
-+
-+#undef g_instance
 diff --git a/components/performance_manager/resource_attribution/cpu_measurement_monitor.cc b/components/performance_manager/resource_attribution/cpu_measurement_monitor.cc
 index f841cc287b..be36da3904 100644
 --- a/components/performance_manager/resource_attribution/cpu_measurement_monitor.cc
@@ -2093,23 +2074,21 @@ diff --git a/components/omnibox/browser/remote_suggestions_service.cc b/componen
 index c6a07cdf91..c6bdfb59ae 100644
 --- a/components/omnibox/browser/remote_suggestions_service.cc
 +++ b/components/omnibox/browser/remote_suggestions_service.cc
-@@ -36,6 +36,9 @@
+@@ -39,6 +39,8 @@
  #include "services/network/public/mojom/url_response_head.mojom.h"
  #include "third_party/metrics_proto/omnibox_event.pb.h"
  
 +#define kMaxPageTitleLength kMaxPageTitleLength_remote_suggestions_service
-+#define TruncateUTF16       TruncateUTF16_remote_suggestions_service
 +
  namespace {
  
  // Maximum length of page title sent to Suggest via `pageTitle` CGI param,
-@@ -833,3 +836,6 @@ void RemoteSuggestionsService::OnIndexedRequestCompleted(
+@@ -911,3 +913,5 @@
          .Run(request_index, source, response_code, std::move(response_body));
    }
  }
 +
 +#undef kMaxPageTitleLength
-+#undef TruncateUTF16
 diff --git a/components/bookmarks/browser/bookmark_storage.cc b/components/bookmarks/browser/bookmark_storage.cc
 index 9b3cfc1dbc..8283c9bcf0 100644
 --- a/components/bookmarks/browser/bookmark_storage.cc
@@ -2749,3 +2728,56 @@ index 61ae85a6db..a968e6a632 100644
 +
 +#undef ENTERPRISE_PROXY
 +#pragma pop_macro("ENTERPRISE_PROXY")
+--- a/components/optimization_guide/core/model_execution/manifest_broker/manifest.cc
++++ b/components/optimization_guide/core/model_execution/manifest_broker/manifest.cc
+@@ -28,14 +28,14 @@
+ 
+ BASE_FEATURE(kOnDeviceModelQuarantine, base::FEATURE_DISABLED_BY_DEFAULT);
+ 
+-namespace {
+-
+ BASE_FEATURE_PARAM(std::string,
+                    kOnDeviceModelQuarantineSolutionRecipeIds,
+                    &kOnDeviceModelQuarantine,
+                    "solution_recipe_ids",
+                    "");
+ 
++namespace {
++
+ base::expected<Manifest, Manifest::ParseError> ReadManifestFile(
+     const base::FilePath& directory,
+     DeviceCategory device_category) {
+--- a/components/autofill/core/browser/form_parsing/parse_frontier.cc
++++ b/components/autofill/core/browser/form_parsing/parse_frontier.cc
+@@ -20,6 +20,8 @@
+ #include "components/autofill/core/browser/field_types.h"
+ #include "components/autofill/core/common/form_field_data.h"
+ 
++#define IsClassificationPlausible IsClassificationPlausible_parse_frontier
++
+ namespace autofill {
+ 
+ namespace {
+@@ -260,3 +262,5 @@
+ }
+ 
+ }  // namespace autofill
++
++#undef IsClassificationPlausible
+--- a/components/enterprise/net/core/proxy_provisioning_domains_policy_handler.cc
++++ b/components/enterprise/net/core/proxy_provisioning_domains_policy_handler.cc
+@@ -23,6 +23,8 @@
+ #include "components/strings/grit/components_strings.h"
+ #include "net/http/http_util.h"
+ 
++#define kPvdIdKey kPvdIdKey_proxy_provisioning_domains_policy_handler
++
+ namespace enterprise_net {
+ 
+ namespace {
+@@ -150,3 +152,5 @@
+ }
+ 
+ }  // namespace enterprise_net
++
++#undef kPvdIdKey
