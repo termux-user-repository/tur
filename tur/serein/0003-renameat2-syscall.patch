@@ -1,0 +1,30 @@
+Call the renameat2 syscall directly on Android, libc only exports it from API 30.
+
+--- a/crates/platform/src/save.rs
++++ b/crates/platform/src/save.rs
+@@ -212,8 +212,24 @@ pub fn publish_new(source: &std::path::Path, destination: &std::path::Path) -> s
+ 		// SAFETY: both pointers are valid NUL-terminated paths for the call.
+ 		#[cfg(target_os = "macos")]
+ 		let result = unsafe { renamex_np(source.as_ptr(), destination.as_ptr(), 4) }; // RENAME_EXCL
+-		#[cfg(any(target_os = "linux", target_os = "android"))]
++		#[cfg(target_os = "linux")]
+ 		let result = unsafe { renameat2(-100, source.as_ptr(), -100, destination.as_ptr(), 1) }; // AT_FDCWD, RENAME_NOREPLACE
++		// bionic only exports renameat2 from API 30, so call the syscall directly.
++		#[cfg(target_os = "android")]
++		let result = {
++			unsafe extern "C" {
++				fn syscall(number: std::ffi::c_long, ...) -> std::ffi::c_long;
++			}
++			#[cfg(target_arch = "aarch64")]
++			const SYS_RENAMEAT2: std::ffi::c_long = 276;
++			#[cfg(target_arch = "x86_64")]
++			const SYS_RENAMEAT2: std::ffi::c_long = 316;
++			#[cfg(target_arch = "arm")]
++			const SYS_RENAMEAT2: std::ffi::c_long = 382;
++			#[cfg(target_arch = "x86")]
++			const SYS_RENAMEAT2: std::ffi::c_long = 353;
++			unsafe { syscall(SYS_RENAMEAT2, -100, source.as_ptr(), -100, destination.as_ptr(), 1) as i32 }
++		};
+ 		if result == 0 {
+ 			Ok(())
+ 		} else {

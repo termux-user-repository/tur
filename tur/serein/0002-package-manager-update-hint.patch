@@ -1,0 +1,15 @@
+Tell Android users to update through pkg instead of offering the in-app updater.
+The updater only knows AppImage, Flatpak, Nix and the distro package managers.
+
+--- a/apps/desktop/src/updater_install.rs
++++ b/apps/desktop/src/updater_install.rs
+@@ -54,6 +54,9 @@ pub(super) fn nix_session() -> bool {
+ }
+ 
+ pub(super) fn linux_package_manager_update_command() -> Option<&'static str> {
++	if cfg!(target_os = "android") {
++		return Some("pkg upgrade serein");
++	}
+ 	if !cfg!(any(target_os = "linux", target_os = "android")) || flatpak_session() || appimage_session() || nix_session() {
+ 		return None;
+ 	}
