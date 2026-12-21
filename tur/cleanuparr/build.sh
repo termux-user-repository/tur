@@ -23,7 +23,6 @@ TERMUX_PKG_SERVICE_SCRIPT=(
 	"exec ${TERMUX_PREFIX}/bin/cleanuparr 2>&1"
 )
 TERMUX_PKG_AUTO_UPDATE=true
-TERMUX_PKG_UPDATE_TAG_TYPE="latest-release-tag"
 
 termux_step_pre_configure() {
 	termux_setup_dotnet

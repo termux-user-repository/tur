@@ -8,7 +8,6 @@ TERMUX_PKG_SRCURL=https://github.com/charmbracelet/crush/archive/refs/tags/v${TE
 TERMUX_PKG_SHA256=99a2e89e2aaa12e1161c87952a3139ba77311cfa4a11b13c2d3d9bfaf24a8ad4
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_AUTO_UPDATE=true
-TERMUX_PKG_UPDATE_TAG_TYPE="latest-release-tag"
 
 termux_step_pre_configure() {
 	termux_setup_golang

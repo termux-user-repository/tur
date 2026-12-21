@@ -10,7 +10,6 @@ TERMUX_PKG_SHA256=9025b7dd8996c09c53e026ac31babc6d6a349b18b69eff662c49feb7e44f7d
 TERMUX_PKG_DEPENDS="alsa-lib, alsa-plugins, libc++, sdl2, sdl2-image, xdg-utils"
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_AUTO_UPDATE=true
-TERMUX_PKG_UPDATE_TAG_TYPE="latest-release-tag"
 
 termux_step_configure() {
 	termux_setup_rust
