@@ -1,0 +1,17 @@
+diff --git a/Cargo.toml b/Cargo.toml
+index ce2719d..cf06be5 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -1,4 +1,5 @@
+ [workspace]
++exclude = ["craft-libs-a754ce614e68eaa6f767c8ede383085666f89264", "vendor/cpal"]
+ resolver = "3"
+ members = ["crates/*", "apps/*", "xtask"]
+ default-members = ["crates/*", "apps/*"]
+@@ -281,3 +282,6 @@ eframe = { git = "https://github.com/storytold/egui.git", rev = "dab3e05b3ee4636
+ # Patch a crate only together with the dependency that needs it: an unused patch makes the Nix
+ # build, which uses vendored sources, fail (`cargo xtask lock-patches`).
+ winit = { git = "https://github.com/storytold/winit.git", rev = "60d49bec0ab21a0f085dd0f89587771d42fdeda4" }
++
++[patch."https://github.com/storytold/craft-libs"]
++craft-xml = { path = "craft-libs-a754ce614e68eaa6f767c8ede383085666f89264/crates/xml" }

@@ -2,14 +2,14 @@ TERMUX_PKG_HOMEPAGE=https://github.com/storytold/effectcraft
 TERMUX_PKG_DESCRIPTION="Native open-source motion-graphics and effects editor in pure Rust (eframe/wgpu)"
 TERMUX_PKG_LICENSE="MIT, Apache-2.0"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="0.26.0"
+TERMUX_PKG_VERSION="0.27.0"
 TERMUX_PKG_SRCURL=(
 	"https://github.com/storytold/effectcraft/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-	"https://github.com/storytold/craft-libs/archive/8fa4db64a9bb943520259ea95331a303ba788f21.tar.gz"
+	"https://github.com/storytold/craft-libs/archive/a754ce614e68eaa6f767c8ede383085666f89264.tar.gz"
 )
 TERMUX_PKG_SHA256=(
-	c63bc708a0190b54ac14d059d80e24530eb6e60367274380738322a0d5954ec7
-	accc5b3f86a2e93b24e84d44b761fa5b0cb81afd165ee58ff61d181fe9f3840c
+	38375a46f79e5c4c4da3036c91a98c58640b4cabbbf87f9e026a3e87149e8284
+	b50096ba63ff9d6c90cf97250fe3f09c649201bbdfb342739d65cd4fa8fedd81
 )
 TERMUX_PKG_DEPENDS="libx11, libxcb, libxcursor, libxi, libxrandr, libxkbcommon, vulkan-loader-android, hicolor-icon-theme, alsa-lib, alsa-plugins"
 TERMUX_PKG_BUILD_IN_SRC=true
@@ -19,12 +19,13 @@ termux_step_pre_configure() {
 	termux_setup_rust
 
 	cargo vendor
+	sed -i '/^path = "asio-sys"$/d' vendor/cpal/Cargo.toml
 	find ./vendor \
 		-mindepth 1 -maxdepth 1 -type d \
 		! -wholename ./vendor/eframe \
 		! -wholename ./vendor/egui-winit \
 		! -wholename ./vendor/arboard \
-		! -wholename ./vendor/rfd \
+		! -wholename ./vendor/rfd-0.17.2 \
 		! -wholename ./vendor/cpal \
 		! -wholename ./vendor/winit \
 		! -wholename ./vendor/wgpu \
@@ -53,7 +54,7 @@ termux_step_pre_configure() {
 		esac
 	done
 
-	find vendor/eframe vendor/egui-winit vendor/arboard vendor/rfd vendor/cpal vendor/winit \
+	find vendor/eframe vendor/egui-winit vendor/arboard vendor/rfd-0.17.2 vendor/cpal vendor/winit \
 		vendor/wgpu vendor/wgpu-hal vendor/x11rb-protocol vendor/xkbcommon-dl \
 		vendor/wayland-cursor vendor/smithay-client-toolkit* -type f -print0 |
 		xargs -0 sed -i \
@@ -71,10 +72,12 @@ termux_step_pre_configure() {
 
 	sed -i '/git = "https:\/\/github\.com\/storytold\/egui\.git"/d' Cargo.toml
 	sed -i 's|^winit = { git = .* }|winit = { path = "./vendor/winit" }|' Cargo.toml
+	sed -i 's|^cpal = { git = .*}|cpal = { path = "./vendor/cpal" }|' Cargo.toml
 
-	for crate in arboard rfd cpal wgpu wgpu-hal x11rb-protocol xkbcommon-dl wayland-cursor; do
+	for crate in arboard wgpu wgpu-hal x11rb-protocol xkbcommon-dl wayland-cursor; do
 		sed -i "/^\[patch\.crates-io\]$/a $crate = { path = \"./vendor/$crate\" }" Cargo.toml
 	done
+	sed -i '/^\[patch\.crates-io\]$/a rfd = { path = "./vendor/rfd-0.17.2" }' Cargo.toml
 
 	i=0
 	for d in vendor/smithay-client-toolkit vendor/smithay-client-toolkit-*; do
