@@ -1,0 +1,35 @@
+Run the shell, password command and SSH watchdog from the Termux prefix.
+
+diff --git a/src/db/password_command.rs b/src/db/password_command.rs
+--- a/src/db/password_command.rs
++++ b/src/db/password_command.rs
+@@ -465,7 +465,7 @@ fn failure(status: ExitStatus, said: &str) -> DbError {
+ fn shell(line: &str) -> Command {
+     use std::os::unix::process::CommandExt;
+ 
+-    let mut command = Command::new("/bin/sh");
++    let mut command = Command::new("@TERMUX_PREFIX@/bin/sh");
+     command.args(["-c", line]);
+     // A group of its own, so a timeout stops whatever the line started and
+     // not only the shell.
+diff --git a/src/db/ssh.rs b/src/db/ssh.rs
+--- a/src/db/ssh.rs
++++ b/src/db/ssh.rs
+@@ -1082,7 +1082,7 @@ fn spawn(
+ 
+ #[cfg(unix)]
+ fn watched(program: &str, args: &[String], askpass: Option<&Askpass>) -> io::Result<Child> {
+-    let mut command = Command::new("/bin/sh");
++    let mut command = Command::new("@TERMUX_PREFIX@/bin/sh");
+     command
+         .args(["-c", WATCHDOG, "sh", program])
+         .args(args)
+@@ -1114,7 +1114,7 @@ fn watched_bridge(
+         fd => unsafe { OwnedFd::from_raw_fd(fd) },
+     };
+     let alive_fd = alive.as_raw_fd();
+-    let mut command = Command::new("/bin/sh");
++    let mut command = Command::new("@TERMUX_PREFIX@/bin/sh");
+     command
+         .args(["-c", BRIDGE_WATCHDOG, "sh", program])
+         .args(args)

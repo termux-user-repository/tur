@@ -1,0 +1,23 @@
+Package-managed install: leave the GitHub release check off unless it is switched on.
+
+diff --git a/src/workspace/mod.rs b/src/workspace/mod.rs
+--- a/src/workspace/mod.rs
++++ b/src/workspace/mod.rs
+@@ -173,7 +173,7 @@ impl Default for Settings {
+             dark_theme: theme::starting_theme(theme::Appearance::Dark)
+                 .name
+                 .to_string(),
+-            check_for_updates: true,
++            check_for_updates: false,
+             color_titlebar: true,
+             client_sort: false,
+             edit_mode: EditMode::Classic,
+@@ -832,7 +832,7 @@ impl Workspace {
+                 );
+                 workspace.settings.row_limit = stored_settings.row_limit();
+                 workspace.settings.check_for_updates =
+-                    stored_settings.check_for_updates.unwrap_or(true);
++                    stored_settings.check_for_updates.unwrap_or(false);
+                 workspace.settings.color_titlebar = stored_settings.color_titlebar.unwrap_or(true);
+                 workspace.settings.client_sort = stored_settings.client_sort.unwrap_or(false);
+                 workspace.settings.edit_mode =
