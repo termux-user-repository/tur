@@ -1,16 +1,16 @@
 diff --git a/packages/app/src/main/libs/main-window.ts b/packages/app/src/main/libs/main-window.ts
-index ebd8f4c..e6da6b2 100644
+index ad76b3d..db2da2b 100644
 --- a/packages/app/src/main/libs/main-window.ts
 +++ b/packages/app/src/main/libs/main-window.ts
-@@ -5,7 +5,6 @@ import { argv } from 'process';
- import { parseProtocolArgs } from 'src/main/libs/custom-protocol';
+@@ -7,7 +7,6 @@ import { logError } from 'src/main/libs/logs';
  import { createMenu } from 'src/main/libs/menu';
  import { getRuntimeArg } from 'src/main/libs/runtime-args';
+ import { parseAllowedExternalUrl } from 'src/main/libs/security';
 -import { checkForUpdate } from 'src/main/libs/update';
+ import { pathToFileURL } from 'url';
  
  declare const IS_DEV: boolean;
- 
-@@ -76,8 +75,6 @@ export const initMainWindow = () => {
+@@ -79,8 +78,6 @@ export const initMainWindow = () => {
    // when main page finished loading, show the main window
    mainWindow.webContents.on('dom-ready', () => {
      showMainWindow(mainWindowState);
@@ -18,4 +18,4 @@ index ebd8f4c..e6da6b2 100644
 -    checkForUpdate(mainWindow);
    });
  
-   mainWindow.loadFile(`${__dirname}/renderer/index.html`);
+   const rendererIndexPath = pathJoin(__dirname, '/renderer/index.html');
