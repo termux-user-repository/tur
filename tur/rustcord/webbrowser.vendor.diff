@@ -1,0 +1,118 @@
+Open links like on Linux, the Android path needs a JVM.
+
+--- a/vendor-termux/webbrowser/Cargo.toml
++++ b/vendor-termux/webbrowser/Cargo.toml
+@@ -120,13 +120,13 @@
+ version = "0.3"
+ features = ["Window"]
+ 
+-[target.'cfg(target_os = "android")'.dependencies.jni]
++[target.'cfg(target_os = "disabled_on_android")'.dependencies.jni]
+ version = "0.22.2"
+ 
+-[target.'cfg(target_os = "android")'.dependencies.ndk-context]
++[target.'cfg(target_os = "disabled_on_android")'.dependencies.ndk-context]
+ version = "0.1"
+ 
+-[target.'cfg(target_os = "android")'.dev-dependencies.android-activity]
++[target.'cfg(target_os = "disabled_on_android")'.dev-dependencies.android-activity]
+ version = "0.6"
+ features = ["native-activity"]
+ 
+--- a/vendor-termux/webbrowser/src/lib.rs
++++ b/vendor-termux/webbrowser/src/lib.rs
+@@ -44,7 +44,7 @@
+     path = "ios.rs"
+ )]
+ #[cfg_attr(target_os = "macos", path = "macos.rs")]
+-#[cfg_attr(target_os = "android", path = "android.rs")]
++#[cfg_attr(target_os = "disabled_on_android", path = "android.rs")]
+ #[cfg_attr(target_family = "wasm", path = "wasm.rs")]
+ #[cfg_attr(windows, path = "windows.rs")]
+ #[cfg_attr(
+@@ -55,7 +55,7 @@
+             target_os = "tvos",
+             target_os = "visionos",
+             target_os = "macos",
+-            target_os = "android",
++            target_os = "disabled_on_android",
+             target_family = "wasm",
+             windows,
+         )),
+@@ -73,7 +73,7 @@
+             target_os = "tvos",
+             target_os = "visionos",
+             target_os = "macos",
+-            target_os = "android",
++            target_os = "disabled_on_android",
+             target_family = "wasm",
+         )),
+     ),
+@@ -329,7 +329,7 @@
+         target_os = "tvos",
+         target_os = "visionos",
+         target_os = "macos",
+-        target_os = "android",
++        target_os = "disabled_on_android",
+         target_family = "wasm",
+         windows,
+         unix,
+@@ -348,7 +348,7 @@
+     /// Returns true if this target represents an HTTP url, false otherwise
+     #[cfg(any(
+         feature = "hardened",
+-        target_os = "android",
++        target_os = "disabled_on_android",
+         target_os = "ios",
+         target_os = "tvos",
+         target_os = "visionos",
+@@ -361,7 +361,7 @@
+     /// If `target` represents a valid http/https url, return the str corresponding to it
+     /// else return `std::io::Error` of kind `std::io::ErrorKind::InvalidInput`
+     #[cfg(any(
+-        target_os = "android",
++        target_os = "disabled_on_android",
+         target_os = "ios",
+         target_os = "tvos",
+         target_os = "visionos",
+--- a/vendor-termux/webbrowser/src/unix.rs
++++ b/vendor-termux/webbrowser/src/unix.rs
+@@ -179,7 +179,7 @@
+ fn is_wsl() -> bool {
+     // we should check in procfs only on linux, as for non-linux it will likely be
+     // a disk hit, which we should avoid.
+-    if cfg!(target_os = "linux") {
++    if cfg!(any(target_os = "linux", target_os = "android")) {
+         // we check if interop with windows tools is allowed, as if it isn't, we won't
+         // be able to invoke windows commands anyways.
+         // See: https://learn.microsoft.com/en-us/windows/wsl/filesystems#disable-interoperability
+@@ -273,7 +273,7 @@
+                 .or_else(|_| try_browser!(options, "wsl-open", url))
+         }
+         #[cfg(all(
+-            target_os = "linux",
++            any(target_os = "linux", target_os = "android"),
+             not(feature = "hardened"),
+             not(feature = "disable-wsl")
+         ))]
+@@ -677,7 +677,7 @@
+ /// We treat it as a separate submod, to allow for easy logical grouping
+ /// and to enable/disable based on some feature easily in future.
+ #[cfg(all(
+-    target_os = "linux",
++    any(target_os = "linux", target_os = "android"),
+     not(feature = "hardened"),
+     not(feature = "disable-wsl")
+ ))]
+--- a/vendor-termux/webbrowser/tests/test_wasm.rs
++++ b/vendor-termux/webbrowser/tests/test_wasm.rs
+@@ -1,7 +1,7 @@
+-#[cfg(any(target_os = "macos", target_os = "linux"))]
++#[cfg(any(target_os = "macos", any(target_os = "linux", target_os = "android")))]
+ mod common;
+ 
+-#[cfg(any(target_os = "macos", target_os = "linux"))]
++#[cfg(any(target_os = "macos", any(target_os = "linux", target_os = "android")))]
+ mod tests {
+     const TEST_PLATFORM: &str = "wasm32";
+ 
