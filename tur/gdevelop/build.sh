@@ -3,19 +3,19 @@ TERMUX_PKG_DESCRIPTION="Open-source, cross-platform game engine designed for eve
 TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Development"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
-TERMUX_PKG_VERSION="5.6.289"
+TERMUX_PKG_VERSION="5.7.290"
 # Prebuilt libGD.js (Core compiled to wasm) published by upstream CI for the release commit.
 # Rewritten by termux_pkg_auto_update() below, which fails if the new release has none yet.
-_LIBGD_COMMIT="678ab1a526bcbabd00219f162746b1a5a8945bbc"
+_LIBGD_COMMIT="44a4bb6120f1501efd8540518d428a0139fad88c"
 TERMUX_PKG_SRCURL=(
 	"https://github.com/4ian/GDevelop/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
 	"https://s3.amazonaws.com/gdevelop-gdevelop.js/master/commit/${_LIBGD_COMMIT}/libGD.js"
 	"https://s3.amazonaws.com/gdevelop-gdevelop.js/master/commit/${_LIBGD_COMMIT}/libGD.wasm"
 )
 TERMUX_PKG_SHA256=(
-	ff4e847a64d5f0e884c87a07abe0359f206d3e01a43d9a787bf54d676c82174d
-	1812756fcfbbf8459ef1711e3dd5ebd254dbd82f875883ee576ddff5b5840f94
-	c6bf8f92a29afbbb0f4c99d655d59cb1c6ecdb1b9a0a149fb5da41bf7df514d0
+	2f31c16b0e5f6521959b8ba04147eec50cef4c6f0df9b749900e70e66f7a23dd
+	22a5a56f5a6ddc0928f6ee0b20773ecf5395a52156c000a98ca6060bc8518e30
+	cad736d38c514fdaa6dadc2e4090412ab7cc0f0bf3bf395bad162d96156330f2
 )
 TERMUX_PKG_AUTO_UPDATE=true
 # Only stable tags (no -beta etc.). The lookahead also stops the match from backtracking into a shorter number.
