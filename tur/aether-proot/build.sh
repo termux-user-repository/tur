@@ -1,11 +1,10 @@
 TERMUX_PKG_HOMEPAGE=https://github.com/a737812/aether-linux
-TERMUX_PKG_HOMEPAGE=https://github.com/a737812/aether-linux
 TERMUX_PKG_DESCRIPTION="Aether Linux proot rootfs + Aurora Desktop (VNC) launcher"
 TERMUX_PKG_LICENSE="Apache-2.0"
 TERMUX_PKG_MAINTAINER="@a737812"
-TERMUX_PKG_VERSION=2.2.0
+TERMUX_PKG_VERSION=2.4.0
 TERMUX_PKG_SRCURL=https://github.com/a737812/aether-linux/releases/download/v${TERMUX_PKG_VERSION}/aether-proot-arm64.tar.xz
-TERMUX_PKG_SHA256=8d2d4d781a4e12786d33d4dd12cacfe859b44182b55ab02ca32531db6526c08b
+TERMUX_PKG_SHA256=b6a253b5fc19d626776e7d1eff38b847deb287403e4093b5d12ef8d4b0abbdd0
 TERMUX_PKG_SKIP_SRC_EXTRACT=true
 TERMUX_PKG_DEPENDS="proot, tar, xz-utils"
 TERMUX_PKG_PLATFORM_INDEPENDENT=false
