@@ -1,0 +1,47 @@
+Android has no systemd coredumps, and rustix has no pidfd_open there.
+
+diff --git a/crates/gitcomet-app/src/crashlog/native/linux.rs b/crates/gitcomet-app/src/crashlog/native/linux.rs
+index c7bc72e..6fb7e93 100644
+--- a/crates/gitcomet-app/src/crashlog/native/linux.rs
++++ b/crates/gitcomet-app/src/crashlog/native/linux.rs
+@@ -2,8 +2,6 @@ use super::NativeFault;
+ use gitcomet_core::startup_exit::NativeFaultCode;
+ use serde::{Deserialize, Serialize};
+ use smol::io::AsyncReadExt;
+-use std::fs::File;
+-use std::os::unix::fs::MetadataExt;
+ use std::path::Path;
+ use std::process::Stdio;
+ use std::time::{Duration, SystemTime, UNIX_EPOCH};
+@@ -25,30 +23,7 @@ pub(in crate::crashlog) struct ProcessIdentity {
+ }
+ 
+ pub(in crate::crashlog) fn current() -> Option<ProcessIdentity> {
+-    if !cfg!(target_pointer_width = "64")
+-        || Path::new("/.flatpak-info").exists()
+-        || !Path::new(JOURNALCTL).is_file()
+-    {
+-        return None;
+-    }
+-    // On a 64-bit kernel pidfs exposes the boot-unique process identifier directly
+-    // as st_ino, the same value systemd records in COREDUMP_PIDFDID.
+-    let pidfd = rustix::process::pidfd_open(
+-        rustix::process::getpid(),
+-        rustix::process::PidfdFlags::empty(),
+-    )
+-    .ok()?;
+-    let boot = std::fs::read_to_string("/proc/sys/kernel/random/boot_id").ok()?;
+-    Some(ProcessIdentity {
+-        boot: uuid::Uuid::parse_str(boot.trim())
+-            .ok()?
+-            .simple()
+-            .to_string(),
+-        pid: std::process::id(),
+-        uid: rustix::process::getuid().as_raw(),
+-        executable: std::env::current_exe().ok()?.to_str()?.to_owned(),
+-        pidfd_id: File::from(pidfd).metadata().ok()?.ino(),
+-    })
++    None
+ }
+ 
+ pub(in crate::crashlog) fn find(

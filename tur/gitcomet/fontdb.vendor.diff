@@ -1,0 +1,15 @@
+Load system fonts from the Termux prefix.
+
+--- a/vendor-tur/fontdb/src/lib.rs
++++ b/vendor-tur/fontdb/src/lib.rs
+@@ -486,8 +486,8 @@
+     ))]
+     fn load_no_fontconfig(&mut self) {
+         let mut seen = Default::default();
+-        self.load_fonts_dir_impl("/usr/share/fonts/".as_ref(), &mut seen);
+-        self.load_fonts_dir_impl("/usr/local/share/fonts/".as_ref(), &mut seen);
++        self.load_fonts_dir_impl("@TERMUX_PREFIX@/share/fonts/".as_ref(), &mut seen);
++        self.load_fonts_dir_impl("@TERMUX_PREFIX@/local/share/fonts/".as_ref(), &mut seen);
+ 
+         if let Ok(ref home) = std::env::var("HOME") {
+             let home_path = std::path::Path::new(home);

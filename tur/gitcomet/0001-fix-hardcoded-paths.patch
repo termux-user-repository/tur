@@ -1,0 +1,13 @@
+Look for system desktop entries under the Termux prefix.
+
+--- a/crates/gitcomet-ui-gpui/src/view/linux_desktop_integration.rs
++++ b/crates/gitcomet-ui-gpui/src/view/linux_desktop_integration.rs
+@@ -79,7 +79,7 @@
+     // The spec's default applies when the variable is unset or empty; relative entries are invalid.
+     let dirs = xdg_data_dirs
+         .filter(|dirs| !dirs.is_empty())
+-        .unwrap_or_else(|| std::ffi::OsStr::new("/usr/local/share:/usr/share"));
++        .unwrap_or_else(|| std::ffi::OsStr::new("@TERMUX_PREFIX@/share"));
+     let entry = gitcomet_core::identity::current().desktop_file_name();
+     std::env::split_paths(dirs)
+         .filter(|dir| dir.is_absolute())
