@@ -2,9 +2,9 @@ Point the workspace at the patched crates vendored into vendor-termux/.
 
 --- a/Cargo.toml
 +++ b/Cargo.toml
-@@ -46,11 +46,23 @@
- gpui_platform_apple = { path = "vendor/gpui-fast/crates/gpui_platform_apple" }
+@@ -48,6 +48,11 @@
  gpui_platform_linux = { path = "vendor/gpui-fast/crates/gpui_platform_linux" }
+ gpui_platform_macos = { path = "vendor/gpui-fast/crates/gpui_platform_macos" }
  gpui_platform_windows = { path = "vendor/gpui-fast/crates/gpui_platform_windows" }
 +gpui_platform = { path = "vendor-termux/gpui_platform" }
 +gpui_renderer_wgpu = { path = "vendor-termux/gpui_renderer_wgpu" }
@@ -13,7 +13,9 @@ Point the workspace at the patched crates vendored into vendor-termux/.
 +libghostty-vt-sys = { path = "vendor-termux/libghostty-vt-sys" }
  
  # onig 6.5.3 with a search or match error read as no match, where the crate panics (vendor/README.md).
- [patch.crates-io]
+ # khronos-egl 6.0.0 with a failed call that sets no EGL error read as an error, where the crate panics (vendor/README.md).
+@@ -55,6 +60,13 @@
+ khronos-egl = { path = "vendor/khronos-egl" }
  notify = { path = "vendor/notify" }
  onig = { path = "vendor/onig" }
 +fontdb = { path = "vendor-termux/fontdb" }
