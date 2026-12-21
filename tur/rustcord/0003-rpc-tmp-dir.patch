@@ -1,0 +1,13 @@
+Use the Termux tmp directory.
+
+--- a/apps/rustcord/src/rpc.rs
++++ b/apps/rustcord/src/rpc.rs
+@@ -82,7 +82,7 @@
+         .iter()
+         .find_map(std::env::var_os)
+         .map(std::path::PathBuf::from)
+-        .unwrap_or_else(|| "/tmp".into());
++        .unwrap_or_else(|| "@TERMUX_PREFIX@/tmp".into());
+     let mut chosen = None;
+     for n in 0..10 {
+         let path = dir.join(format!("discord-ipc-{n}"));

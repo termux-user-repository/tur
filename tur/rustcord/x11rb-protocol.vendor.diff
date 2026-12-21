@@ -1,0 +1,30 @@
+Look for the X11 socket under the Termux prefix.
+
+--- a/vendor-termux/x11rb-protocol/src/parse_display/connect_instruction.rs
++++ b/vendor-termux/x11rb-protocol/src/parse_display/connect_instruction.rs
+@@ -39,7 +39,7 @@
+         targets.push(ConnectAddress::Hostname(host, TCP_PORT_BASE + display));
+     } else {
+         if protocol.is_none() || protocol.as_deref() == Some("unix") {
+-            let file_name = format!("/tmp/.X11-unix/X{display}");
++            let file_name = format!("@TERMUX_PREFIX@/tmp/.X11-unix/X{display}");
+             targets.push(ConnectAddress::Socket(file_name));
+         }
+ 
+@@ -69,7 +69,7 @@
+         assert_eq!(
+             ci,
+             vec![
+-                ConnectAddress::Socket("/tmp/.X11-unix/X0".into()),
++                ConnectAddress::Socket("@TERMUX_PREFIX@/tmp/.X11-unix/X0".into()),
+                 ConnectAddress::Hostname("localhost", 6000),
+             ]
+         );
+@@ -92,6 +92,6 @@
+ 
+         let ci = ci.collect::<Vec<_>>();
+ 
+-        assert_eq!(ci, vec![ConnectAddress::Socket("/tmp/.X11-unix/X0".into())]);
++        assert_eq!(ci, vec![ConnectAddress::Socket("@TERMUX_PREFIX@/tmp/.X11-unix/X0".into())]);
+     }
+ }

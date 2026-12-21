@@ -1,0 +1,13 @@
+Termux ships an unversioned libpulse.so.
+
+--- a/crates/voice/src/screen/pulse_linux.rs
++++ b/crates/voice/src/screen/pulse_linux.rs
+@@ -29,7 +29,7 @@
+ };
+ 
+ /// The library's name in every distribution (its ABI has kept this soname since 2008).
+-const LIBRARY: &str = "libpulse.so.0";
++const LIBRARY: &str = "libpulse.so";
+ const MISSING: &str = "PulseAudio's client library (libpulse.so.0) isn't installed";
+ 
+ /// Declares the functions RustCord calls and loads them all, or none.
