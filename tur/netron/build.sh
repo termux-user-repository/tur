@@ -6,7 +6,7 @@ TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="9.4.1"
 TERMUX_PKG_SRCURL="https://github.com/lutzroeder/netron/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
 TERMUX_PKG_SHA256=6620968c822e5232615d57adaf1c7b7c7f0d87c543c8b39bfd5266887827ed68
-TERMUX_PKG_DEPENDS="electron43, libx11, xdg-utils"
+TERMUX_PKG_DEPENDS="electron43, libx11"
 TERMUX_PKG_BUILD_IN_SRC=true
 # Chromium/Electron don't support i686 on Linux.
 TERMUX_PKG_EXCLUDED_ARCHES="i686"
@@ -36,11 +36,8 @@ termux_step_make_install() {
 
 	local dest="$TERMUX_PREFIX/opt/netron"
 	rm -rf "$dest"
-	mkdir -p "$dest/bin"
+	mkdir -p "$dest"
 	cp -r "$_dist_dir/resources" "$dest/resources"
-
-	# Electron spawns plain "xdg-open"; Termux ships "xdg-utils-xdg-open"
-	ln -sf "$TERMUX_PREFIX/bin/xdg-utils-xdg-open" "$dest/bin/xdg-open"
 
 	# Install the launcher shim. See: tur/netron/netron-shim.sh
 	sed -e "s|@TERMUX_PREFIX@|${TERMUX_PREFIX}|g" \

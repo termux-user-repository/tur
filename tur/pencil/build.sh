@@ -6,7 +6,7 @@ TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="4.1.0"
 TERMUX_PKG_SRCURL="https://github.com/evolus/pencil/archive/refs/tags/${TERMUX_PKG_VERSION}.tar.gz"
 TERMUX_PKG_SHA256=dcbfa254d1c3566cd303dea39527a3c55e3a29b1b66cfb8eecd1ab519b541df5
-TERMUX_PKG_DEPENDS="electron43, libx11, xdg-utils"
+TERMUX_PKG_DEPENDS="electron43, libx11"
 TERMUX_PKG_BUILD_IN_SRC=true
 # Chromium/Electron don't support i686 on Linux.
 TERMUX_PKG_EXCLUDED_ARCHES="i686"
@@ -27,7 +27,7 @@ termux_step_make() {
 termux_step_make_install() {
 	local dest="$TERMUX_PREFIX/opt/pencil"
 	rm -rf "$dest"
-	mkdir -p "$dest/bin"
+	mkdir -p "$dest"
 
 	# Run the unpacked app dir, same as upstream's "electron ." start script
 	cp -r "$TERMUX_PKG_SRCDIR/app" "$dest/app"
@@ -36,9 +36,6 @@ termux_step_make_install() {
 	# Termux packaging drops every "tmp" dir; move the tmp module and re-export it
 	mv "$dest/app/node_modules/tmp" "$dest/app/node_modules/tmp-pkg"
 	echo 'module.exports = require("./tmp-pkg");' > "$dest/app/node_modules/tmp.js"
-
-	# Electron spawns plain "xdg-open"; Termux ships "xdg-utils-xdg-open"
-	ln -sf "$TERMUX_PREFIX/bin/xdg-utils-xdg-open" "$dest/bin/xdg-open"
 
 	# Install the launcher shim. See: tur/pencil/pencil-shim.sh
 	sed -e "s|@TERMUX_PREFIX@|${TERMUX_PREFIX}|g" \
