@@ -1,0 +1,67 @@
+Point shell list, tool lookup and temp paths at the prefix.
+
+diff --git a/src/app/explorer.rs b/src/app/explorer.rs
+index fcc9b98..00339e9 100644
+--- a/src/app/explorer.rs
++++ b/src/app/explorer.rs
+@@ -3525,7 +3525,7 @@ pub(super) fn is_iterm2_inline_image_drop(p: &Path) -> bool {
+     let parent_str = parent.to_string_lossy();
+     parent_str.contains("/T/")
+         || parent_str.contains("/TemporaryItems")
+-        || parent_str.starts_with("/tmp")
++        || parent_str.starts_with("@TERMUX_PREFIX@/tmp")
+         || parent_str.starts_with("/var/folders")
+         || parent_str.starts_with("/private/var/folders")
+ }
+diff --git a/src/app/terminal_panes.rs b/src/app/terminal_panes.rs
+index 359e55a..0c51865 100644
+--- a/src/app/terminal_panes.rs
++++ b/src/app/terminal_panes.rs
+@@ -340,7 +340,7 @@ impl App {
+     /// (prepended) so the default is always an option even on a box with no
+     /// `/etc/shells`.
+     pub(super) fn terminal_profiles(&self) -> Vec<(String, String)> {
+-        let contents = std::fs::read_to_string("/etc/shells").unwrap_or_default();
++        let contents = std::fs::read_to_string("@TERMUX_PREFIX@/etc/shells").unwrap_or_default();
+         let mut shells = crate::widgets::terminal::parse_shells(&contents);
+         if let Ok(current) = std::env::var("SHELL")
+             && !current.is_empty()
+diff --git a/src/lsp/install.rs b/src/lsp/install.rs
+index d08bfaa..de9defd 100644
+--- a/src/lsp/install.rs
++++ b/src/lsp/install.rs
+@@ -1381,7 +1381,7 @@ pub(crate) fn uv_program_on(
+         candidates.push(home.join(".cargo").join("bin").join("uv"));
+     }
+     candidates.push(PathBuf::from("/opt/homebrew/bin/uv"));
+-    candidates.push(PathBuf::from("/usr/local/bin/uv"));
++    candidates.push(PathBuf::from("@TERMUX_PREFIX@/bin/uv"));
+     candidates
+         .into_iter()
+         .find(|p| crate::proc::find::runnable(p))
+diff --git a/src/lsp/manager/discovery.rs b/src/lsp/manager/discovery.rs
+index a0bbd3b..6ed80a0 100644
+--- a/src/lsp/manager/discovery.rs
++++ b/src/lsp/manager/discovery.rs
+@@ -211,7 +211,7 @@ pub(super) fn toolchain_fallback_dirs() -> Vec<PathBuf> {
+         dirs.push(home.join(".local").join("bin"));
+     }
+     dirs.push(PathBuf::from("/opt/homebrew/bin"));
+-    dirs.push(PathBuf::from("/usr/local/bin"));
++    dirs.push(PathBuf::from("@TERMUX_PREFIX@/bin"));
+     dirs
+ }
+ 
+diff --git a/src/proc/find.rs b/src/proc/find.rs
+index 6b9c7b4..ce55a78 100644
+--- a/src/proc/find.rs
++++ b/src/proc/find.rs
+@@ -53,7 +53,7 @@ pub(crate) fn on_path(name: &str) -> Option<PathBuf> {
+ /// Where Go's installers put `go` when croft's `PATH` lacks it (#2807): the
+ /// official installer's folder, then Homebrew's and the usual local prefix.
+ /// A launcher's `PATH` often has none of them.
+-const GO_HOMES: [&str; 3] = ["/usr/local/go/bin", "/opt/homebrew/bin", "/usr/local/bin"];
++const GO_HOMES: [&str; 3] = ["/usr/local/go/bin", "/opt/homebrew/bin", "@TERMUX_PREFIX@/bin"];
+ 
+ /// The `go` every feature uses (#2807): the Testing view's `go test`, the
+ /// Go language server's install and the Go debugger's all ask here, so a Go
