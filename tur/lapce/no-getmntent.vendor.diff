@@ -1,0 +1,67 @@
+# Bionic libc has no getmntent in the libc crate, so read /proc/mounts directly.
+# Apply with patch -p1 inside the vendor directory, before the linux->android sed.
+--- a/trash/src/freedesktop.rs
++++ b/trash/src/freedesktop.rs
+@@ -622,56 +622,17 @@
+ 
+ #[cfg(target_os = "linux")]
+ fn get_mount_points() -> Result<Vec<MountPoint>, Error> {
+-    use once_cell::sync::Lazy;
+-    use scopeguard::defer;
+-    use std::ffi::{CStr, CString};
+-    use std::sync::Mutex;
+-
+-    // The getmntinfo() function writes the array of structures to an internal
+-    // static object and returns a pointer to that object.  Subsequent calls to
+-    // getmntent() will modify the same object. This means that the function is
+-    // not threadsafe. To help prevent multiple threads using it concurrently
+-    // via get_mount_points a Mutex is used.
+-    // We understand that threads can still call `libc::getmntent(…)` directly
+-    // to bypass the lock and trigger UB.
+-    static LOCK: Lazy<Mutex<()>> = Lazy::new(|| Mutex::new(()));
+-    let _lock = LOCK.lock().unwrap();
+-
+-    //let file;
+-    let read_arg = CString::new("r").unwrap();
+-    let mounts_path = CString::new("/proc/mounts").unwrap();
+-    let mut file = unsafe { libc::fopen(mounts_path.as_c_str().as_ptr(), read_arg.as_c_str().as_ptr()) };
+-    if file.is_null() {
+-        let mtab_path = CString::new("/etc/mtab").unwrap();
+-        file = unsafe { libc::fopen(mtab_path.as_c_str().as_ptr(), read_arg.as_c_str().as_ptr()) };
+-    }
+-    if file.is_null() {
+-        return Err(Error::Unknown { description: "Neither '/proc/mounts' nor '/etc/mtab' could be opened.".into() });
+-    }
+-    defer! { unsafe { libc::fclose(file); } }
++    let file = File::open("/proc/mounts").map_err(|e| Error::Unknown { description: format!("'/proc/mounts' could not be opened: {e}") })?;
+     let mut result = Vec::new();
+-    loop {
+-        let mntent = unsafe { libc::getmntent(file) };
+-        if mntent.is_null() {
+-            break;
+-        }
+-        let dir = unsafe { CStr::from_ptr((*mntent).mnt_dir).to_str().unwrap() };
+-        if dir.bytes().len() == 0 {
++    for line in BufReader::new(file).lines().map_while(Result::ok) {
++        let mut fields = line.split_whitespace();
++        let (Some(fsname), Some(dir), Some(fstype)) = (fields.next(), fields.next(), fields.next()) else {
+             continue;
+-        }
+-        let mount_point = unsafe {
+-            MountPoint {
+-                mnt_dir: dir.into(),
+-                _mnt_fsname: CStr::from_ptr((*mntent).mnt_fsname).to_str().unwrap().into(),
+-                _mnt_type: CStr::from_ptr((*mntent).mnt_type).to_str().unwrap().into(),
+-            }
+         };
+-        result.push(mount_point);
++        result.push(MountPoint { mnt_dir: dir.replace("\\040", " ").into(), _mnt_fsname: fsname.into(), _mnt_type: fstype.into() });
+     }
+     if result.is_empty() {
+-        return Err(Error::Unknown {
+-            description: "A mount points file could be opened, but the call to `getmntent` returned NULL.".into(),
+-        });
++        return Err(Error::Unknown { description: "'/proc/mounts' did not list any mount points.".into() });
+     }
+     Ok(result)
+ }

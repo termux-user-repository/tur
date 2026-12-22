@@ -1,0 +1,25 @@
+# Termux has its fontconfig under $PREFIX and Android keeps system fonts in /system/fonts.
+# @TERMUX_PREFIX@ is substituted by build.sh before the patch is applied.
+--- a/fontdb-0.16.2/src/lib.rs
++++ b/fontdb-0.16.2/src/lib.rs
+@@ -412,6 +412,8 @@
+                     self.load_fonts_dir(home_path.join(".local/share/fonts"));
+                 }
+             }
++            self.load_fonts_dir("@TERMUX_PREFIX@/share/fonts/");
++            self.load_fonts_dir("/system/fonts/");
+         }
+     }
+ 
+@@ -448,9 +450,9 @@
+             };
+ 
+             if read_global {
+-                let _ = fontconfig.merge_config(Path::new("/etc/fonts/local.conf"));
++                let _ = fontconfig.merge_config(Path::new("@TERMUX_PREFIX@/etc/fonts/local.conf"));
+             }
+-            let _ = fontconfig.merge_config(Path::new("/etc/fonts/fonts.conf"));
++            let _ = fontconfig.merge_config(Path::new("@TERMUX_PREFIX@/etc/fonts/fonts.conf"));
+         }
+ 
+         for fontconfig_parser::Alias {

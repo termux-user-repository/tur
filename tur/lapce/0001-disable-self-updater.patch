@@ -1,0 +1,12 @@
+# Build without the "updater" feature, as the package manager handles updates.
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -8,7 +8,7 @@
+ default-run  = "lapce"
+ 
+ [dependencies]
+-lapce-app   = { path = "./lapce-app" }
++lapce-app   = { path = "./lapce-app", default-features = false, features = ["vendored-fonts"] }
+ lapce-proxy = { path = "./lapce-proxy" }
+ 
+ [[bin]]
