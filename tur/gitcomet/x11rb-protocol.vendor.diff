@@ -1,0 +1,24 @@
+Look for the X11 socket under the Termux prefix.
+
+--- a/vendor-tur/x11rb-protocol-0.13.2/src/parse_display/connect_instruction.rs
++++ b/vendor-tur/x11rb-protocol-0.13.2/src/parse_display/connect_instruction.rs
+@@ -39,7 +39,7 @@
+         targets.push(ConnectAddress::Hostname(host, TCP_PORT_BASE + display));
+     } else {
+         if protocol.is_none() || protocol.as_deref() == Some("unix") {
+-            let file_name = format!("/tmp/.X11-unix/X{display}");
++            let file_name = format!("@TERMUX_PREFIX@/tmp/.X11-unix/X{display}");
+             targets.push(ConnectAddress::Socket(file_name));
+         }
+ 
+--- a/vendor-tur/x11rb-protocol/src/parse_display/connect_instruction.rs
++++ b/vendor-tur/x11rb-protocol/src/parse_display/connect_instruction.rs
+@@ -36,7 +36,7 @@
+         targets.push(ConnectAddress::Hostname(host, TCP_PORT_BASE + display));
+     } else {
+         if protocol.is_none() || protocol.as_deref() == Some("unix") {
+-            let file_name = format!("/tmp/.X11-unix/X{display}");
++            let file_name = format!("@TERMUX_PREFIX@/tmp/.X11-unix/X{display}");
+             targets.push(ConnectAddress::Socket(file_name));
+         }
+ 
