@@ -5,15 +5,15 @@ TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Communication"
 TERMUX_PKG_LICENSE="custom"
 TERMUX_PKG_LICENSE_FILE="LICENSE, THIRD_PARTY_NOTICES.md"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
-TERMUX_PKG_VERSION="0.4.52"
+TERMUX_PKG_VERSION="0.4.53"
 TERMUX_PKG_SRCURL="https://github.com/VRonGitHub/RustCord/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=e35132c6ba08ad7a5373010ae5cc55769ec06162b32e58c6f9881102144bafdb
+TERMUX_PKG_SHA256=218e9d4e3530afb52e12610e24686c59424132e68973b6582e888649aac80cf1
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_DEPENDS="alsa-lib, dbus, gdk-pixbuf, glib, gst-plugins-base, gstreamer, gtk3, libc++, libcairo, libglvnd, libsoup3, libwayland, libx11, libxcb, libxcursor, libxi, libxkbcommon, libxrandr, pango, pulseaudio, webkit2gtk-4.1"
 TERMUX_PKG_RECOMMENDS="gst-libav, gst-plugins-bad, gst-plugins-good"
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_ON_DEVICE_BUILD_NOT_SUPPORTED=true
-_RUSTCORD_PATCHED_CRATES="arboard cpal glutin glutin-winit glutin_egl_sys glutin_glx_sys keyring rfd wayland-cursor webbrowser winit wry x11rb-protocol"
+_RUSTCORD_PATCHED_CRATES="arboard glutin glutin-winit glutin_egl_sys glutin_glx_sys keyring rfd wayland-cursor webbrowser winit wry x11rb-protocol"
 
 termux_step_post_get_source() {
 	# Treat Android as Linux; \1 keeps the escaped quotes some Cargo.toml files use.
@@ -61,9 +61,9 @@ termux_step_pre_configure() {
 		[[ -d vendor-termux/$crate ]] || termux_error_exit "$crate was not vendored"
 	done
 
-	# winit, cpal and wry: desktop backends, the Android ones need a JVM.
+	# winit and wry: desktop backends, the Android ones need a JVM.
 	grep -rlE 'target_os ?= ?"(android|linux)"' --include='*.rs' --include=Cargo.toml \
-		vendor-termux/{cpal,winit,wry} | xargs -r sed -i -E \
+		vendor-termux/{winit,wry} | xargs -r sed -i -E \
 		-e 's/target_os ?= ?"android"/target_os = "disabled_on_android"/g' \
 		-e 's/target_os ?= ?"linux"/any(target_os = "linux", target_os = "android")/g'
 	# keyring, rfd and glutin_glx_sys only need their Linux code enabled.
