@@ -2,9 +2,9 @@ TERMUX_PKG_HOMEPAGE=https://github.com/storytold/vectorcraft
 TERMUX_PKG_DESCRIPTION="An open-source, clean-room reimplementation of Adobe Illustrator in pure Rust"
 TERMUX_PKG_LICENSE="MIT, Apache-2.0"
 TERMUX_PKG_MAINTAINER="@termux-user-repository"
-TERMUX_PKG_VERSION="0.26.0"
+TERMUX_PKG_VERSION="0.27.0"
 TERMUX_PKG_SRCURL="https://github.com/storytold/vectorcraft/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=85d0ed27caa2f364970e78bbda93cde1b755ba275276a298b97d3375bc2b8818
+TERMUX_PKG_SHA256=228c923d52bf82a526ccecd02c706d11de34ce5bb486aaf9de986622301b7fce
 TERMUX_PKG_DEPENDS="libx11, libxcb, libxcursor, libxi, libxrandr, libxkbcommon, vulkan-loader-android, hicolor-icon-theme"
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_AUTO_UPDATE=true
@@ -59,6 +59,8 @@ termux_step_pre_configure() {
 			-e "s|libxkbcommon-x11.so.0|libxkbcommon-x11.so|g" \
 			-e "s|libxcb.so.1|libxcb.so|g"
 
+	sed -i 's|target_os = "android", ||g' vendor/craft-platform/Cargo.toml
+
 	for d in vendor/egui vendor/egui-* vendor/egui_* vendor/eframe vendor/epaint* vendor/emath vendor/ecolor; do
 		[ -d "$d" ] || continue
 		crate="$(basename "$d")"
@@ -76,6 +78,15 @@ termux_step_pre_configure() {
 		i=$((i + 1))
 		echo "sctk_patch_$i = { path = \"./$d\", package = \"smithay-client-toolkit\" }" >>Cargo.toml
 	done
+	local craft_rev
+	craft_rev="$(sed -n 's/^craft = .*rev = "\([^"]*\)".*/\1/p' Cargo.toml)"
+	[ -n "$craft_rev" ] || termux_error_exit "Cannot determine the craft-libs revision"
+	sed -i -E \
+		-e "s|^path = \"\.\./[^\"/]+\"$|git = \"https://github.com/storytold/craft-libs\"\nrev = \"$craft_rev\"|" \
+		-e "s|path = \"\.\./[^\"/]+\"|git = \"https://github.com/storytold/craft-libs\", rev = \"$craft_rev\"|g" \
+		vendor/craft-platform/Cargo.toml
+	echo '[patch."https://github.com/storytold/craft-libs"]' >>Cargo.toml
+	echo 'craft-platform = { path = "./vendor/craft-platform" }' >>Cargo.toml
 }
 
 termux_step_make() {
