@@ -7,7 +7,6 @@ TERMUX_PKG_SRCURL=https://github.com/flowexec/flow/archive/v${TERMUX_PKG_VERSION
 TERMUX_PKG_SHA256=9e503370f33207d6bdbbd41d74286bc8d7070816ec34d9e71a1b1e8afb2f05c9
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_AUTO_UPDATE=true
-TERMUX_PKG_UPDATE_TAG_TYPE="latest-release-tag"
 
 termux_step_pre_configure() {
 	termux_setup_golang

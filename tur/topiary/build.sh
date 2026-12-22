@@ -7,7 +7,6 @@ TERMUX_PKG_SRCURL=https://github.com/tweag/topiary/archive/refs/tags/v${TERMUX_P
 TERMUX_PKG_SHA256=203bdc6007989f51ef728424c7e051da2c131c0415fc76fb359da8fc49b8006e
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_AUTO_UPDATE=true
-TERMUX_PKG_UPDATE_TAG_TYPE=latest-release-tag
 
 termux_step_pre_configure() {
 	# clash with rust host build

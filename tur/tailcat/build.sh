@@ -7,7 +7,6 @@ TERMUX_PKG_SRCURL=https://github.com/tailscale/tailcat/archive/refs/tags/v${TERM
 TERMUX_PKG_SHA256=4bcf86535445f1160f29958dbce57fda54bb203ffb89e5a153b6ecc933e91814
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_AUTO_UPDATE=true
-TERMUX_PKG_UPDATE_TAG_TYPE="latest-release-tag"
 
 termux_step_pre_configure() {
 	termux_setup_golang
