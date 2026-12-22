@@ -1,0 +1,12 @@
+diff --git a/apps/geolibre-desktop/src-tauri/Cargo.toml b/apps/geolibre-desktop/src-tauri/Cargo.toml
+index db714d5..cbfb2b6 100644
+--- a/apps/geolibre-desktop/src-tauri/Cargo.toml
++++ b/apps/geolibre-desktop/src-tauri/Cargo.toml
+@@ -164,7 +164,6 @@ keyring = { version = "=3.6.3", features = [
+   "windows-native",
+   "sync-secret-service",
+   "crypto-rust",
+-  "vendored",
+ ] }
+ # Signed desktop auto-updater for non-Store builds (excluded when built with
+ # `--no-default-features --features mas`).

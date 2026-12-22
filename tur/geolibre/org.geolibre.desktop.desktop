@@ -1,0 +1,10 @@
+[Desktop Entry]
+Categories=Science;Geoscience;Geography;
+Comment=Lightweight, cloud-native GIS platform
+Exec=geolibre-desktop %u
+StartupWMClass=geolibre-desktop
+Icon=geolibre-desktop
+Name=GeoLibre Desktop
+Terminal=false
+Type=Application
+MimeType=application/vnd.geolibre.project+json;x-scheme-handler/org.geolibre.desktop;
