@@ -1,0 +1,221 @@
+# Bionic has no shm_open, so rustix::shm is unavailable. Use memfd only.
+# Apply with patch -p1 inside the vendor directory, before the linux->android sed.
+--- a/smithay-client-toolkit/src/shm/raw.rs
++++ b/smithay-client-toolkit/src/shm/raw.rs
+@@ -3,10 +3,7 @@
+ //! This is intended as a safe building block for higher level shared memory pool abstractions and is not
+ //! encouraged for most library users.
+ 
+-use rustix::{
+-    io::Errno,
+-    shm::{Mode, ShmOFlags},
+-};
++use rustix::io::Errno;
+ use std::{
+     fs::File,
+     io,
+@@ -181,43 +178,7 @@
+             };
+         }
+ 
+-        let time = SystemTime::now();
+-        let mut mem_file_handle = format!(
+-            "/smithay-client-toolkit-{}",
+-            time.duration_since(UNIX_EPOCH).unwrap().subsec_nanos()
+-        );
+-
+-        loop {
+-            let flags = ShmOFlags::CREATE | ShmOFlags::EXCL | ShmOFlags::RDWR;
+-
+-            let mode = Mode::RUSR | Mode::WUSR;
+-
+-            match rustix::shm::shm_open(mem_file_handle.as_str(), flags, mode) {
+-                Ok(fd) => match rustix::shm::shm_unlink(mem_file_handle.as_str()) {
+-                    Ok(_) => return Ok(fd),
+-
+-                    Err(errno) => {
+-                        return Err(errno.into());
+-                    }
+-                },
+-
+-                Err(Errno::EXIST) => {
+-                    // Change the handle if we happen to be duplicate.
+-                    let time = SystemTime::now();
+-
+-                    mem_file_handle = format!(
+-                        "/smithay-client-toolkit-{}",
+-                        time.duration_since(UNIX_EPOCH).unwrap().subsec_nanos()
+-                    );
+-
+-                    continue;
+-                }
+-
+-                Err(Errno::INTR) => continue,
+-
+-                Err(err) => return Err(err.into()),
+-            }
+-        }
++        Err(Errno::NOSYS.into())
+     }
+ 
+     #[cfg(target_os = "linux")]
+--- a/smithay-client-toolkit-0.18.0/src/shm/raw.rs
++++ b/smithay-client-toolkit-0.18.0/src/shm/raw.rs
+@@ -3,10 +3,7 @@
+ //! This is intended as a safe building block for higher level shared memory pool abstractions and is not
+ //! encouraged for most library users.
+ 
+-use rustix::{
+-    io::Errno,
+-    shm::{Mode, ShmOFlags},
+-};
++use rustix::io::Errno;
+ use std::{
+     fs::File,
+     io,
+@@ -181,43 +178,7 @@
+             };
+         }
+ 
+-        let time = SystemTime::now();
+-        let mut mem_file_handle = format!(
+-            "/smithay-client-toolkit-{}",
+-            time.duration_since(UNIX_EPOCH).unwrap().subsec_nanos()
+-        );
+-
+-        loop {
+-            let flags = ShmOFlags::CREATE | ShmOFlags::EXCL | ShmOFlags::RDWR;
+-
+-            let mode = Mode::RUSR | Mode::WUSR;
+-
+-            match rustix::shm::shm_open(mem_file_handle.as_str(), flags, mode) {
+-                Ok(fd) => match rustix::shm::shm_unlink(mem_file_handle.as_str()) {
+-                    Ok(_) => return Ok(fd),
+-
+-                    Err(errno) => {
+-                        return Err(errno.into());
+-                    }
+-                },
+-
+-                Err(Errno::EXIST) => {
+-                    // Change the handle if we happen to be duplicate.
+-                    let time = SystemTime::now();
+-
+-                    mem_file_handle = format!(
+-                        "/smithay-client-toolkit-{}",
+-                        time.duration_since(UNIX_EPOCH).unwrap().subsec_nanos()
+-                    );
+-
+-                    continue;
+-                }
+-
+-                Err(Errno::INTR) => continue,
+-
+-                Err(err) => return Err(err.into()),
+-            }
+-        }
++        Err(Errno::NOSYS.into())
+     }
+ 
+     #[cfg(target_os = "linux")]
+--- a/softbuffer/src/backends/x11.rs
++++ b/softbuffer/src/backends/x11.rs
+@@ -14,7 +14,7 @@
+ };
+ use rustix::{
+     fd::{AsFd, BorrowedFd, OwnedFd},
+-    mm, shm as posix_shm,
++    mm,
+ };
+ 
+ use std::{
+@@ -811,41 +811,8 @@
+ 
+ /// Create a shared memory identifier.
+ fn create_shm_id() -> io::Result<OwnedFd> {
+-    use posix_shm::{Mode, ShmOFlags};
+-
+-    let mut rng = fastrand::Rng::new();
+-    let mut name = String::with_capacity(23);
+-
+-    // Only try four times; the chances of a collision on this space is astronomically low, so if
+-    // we miss four times in a row we're probably under attack.
+-    for i in 0..4 {
+-        name.clear();
+-        name.push_str("softbuffer-x11-");
+-        name.extend(std::iter::repeat_with(|| rng.alphanumeric()).take(7));
+-
+-        // Try to create the shared memory segment.
+-        match posix_shm::shm_open(
+-            &name,
+-            ShmOFlags::RDWR | ShmOFlags::CREATE | ShmOFlags::EXCL,
+-            Mode::RWXU,
+-        ) {
+-            Ok(id) => {
+-                posix_shm::shm_unlink(&name).ok();
+-                return Ok(id);
+-            }
+-
+-            Err(rustix::io::Errno::EXIST) => {
+-                log::warn!("x11: SHM ID collision at {} on try number {}", name, i);
+-            }
+-
+-            Err(e) => return Err(e.into()),
+-        };
+-    }
+-
+-    Err(io::Error::new(
+-        io::ErrorKind::Other,
+-        "failed to generate a non-existent SHM name",
+-    ))
++    let name = std::ffi::CStr::from_bytes_with_nul(b"softbuffer-x11\0").unwrap();
++    Ok(rustix::fs::memfd_create(name, rustix::fs::MemfdFlags::CLOEXEC)?)
+ }
+ 
+ /// Test to see if SHM is available.
+--- a/wayland-cursor/src/lib.rs
++++ b/wayland-cursor/src/lib.rs
+@@ -59,7 +59,6 @@
+ #[cfg(any(target_os = "linux", target_os = "android"))]
+ use rustix::fs::{memfd_create, MemfdFlags};
+ use rustix::io::Errno;
+-use rustix::shm::{shm_open, shm_unlink, ShmOFlags};
+ #[cfg(any(target_os = "linux", target_os = "android"))]
+ use std::ffi::CStr;
+ 
+@@ -450,34 +449,7 @@
+         }
+     }
+ 
+-    // Fallback to using shm_open.
+-    let sys_time = SystemTime::now();
+-    let mut mem_file_handle = format!(
+-        "/wayland-cursor-rs-{}",
+-        sys_time.duration_since(UNIX_EPOCH).unwrap().subsec_nanos()
+-    );
+-    loop {
+-        match shm_open(
+-            mem_file_handle.as_str(),
+-            ShmOFlags::CREATE | ShmOFlags::EXCL | ShmOFlags::RDWR,
+-            Mode::RUSR | Mode::WUSR,
+-        ) {
+-            Ok(fd) => match shm_unlink(mem_file_handle.as_str()) {
+-                Ok(_) => return Ok(fd),
+-                Err(errno) => return Err(IoError::from(errno)),
+-            },
+-            Err(Errno::EXIST) => {
+-                // If a file with that handle exists then change the handle
+-                mem_file_handle = format!(
+-                    "/wayland-cursor-rs-{}",
+-                    sys_time.duration_since(UNIX_EPOCH).unwrap().subsec_nanos()
+-                );
+-                continue;
+-            }
+-            Err(Errno::INTR) => continue,
+-            Err(errno) => return Err(IoError::from(errno)),
+-        }
+-    }
++    Err(IoError::from(Errno::NOSYS))
+ }
+ 
+ struct IgnoreObjectData;
