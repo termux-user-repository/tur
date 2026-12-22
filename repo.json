@@ -18,10 +18,10 @@
     "component": "tur-on-device",
     "url": "https://tur.kcubeterm.com"
   },
-  "tur-waydroid": {
-    "name": "tur-waydroid",
+  "tur-redroid": {
+    "name": "tur-redroid",
     "distribution": "tur-packages",
-    "component": "tur-waydroid",
+    "component": "tur-redroid",
     "url": "https://tur.kcubeterm.com"
   },
   "tur-hacking": {
