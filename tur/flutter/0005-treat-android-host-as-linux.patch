@@ -1,0 +1,32 @@
+Termux's dart reports 'android', but the flutter tool must treat this
+device as a linux host to pick artifacts and enable commands.
+
+diff --git a/packages/flutter_tools/lib/src/base/os.dart b/packages/flutter_tools/lib/src/base/os.dart
+index e38a5196..559550dd 100644
+--- a/packages/flutter_tools/lib/src/base/os.dart
++++ b/packages/flutter_tools/lib/src/base/os.dart
+@@ -177,8 +177,8 @@ abstract class OperatingSystemUtils {
+     return switch (_currentAbi) {
+       Abi.macosX64 => HostPlatform.darwin_x64,
+       Abi.macosArm64 => HostPlatform.darwin_arm64,
+-      Abi.linuxX64 => HostPlatform.linux_x64,
+-      Abi.linuxArm64 => HostPlatform.linux_arm64,
++      Abi.linuxX64 || Abi.androidX64 => HostPlatform.linux_x64,
++      Abi.linuxArm64 || Abi.androidArm64 => HostPlatform.linux_arm64,
+       Abi.linuxRiscv64 => HostPlatform.linux_riscv64,
+       Abi.windowsX64 => HostPlatform.windows_x64,
+       Abi.windowsArm64 => HostPlatform.windows_arm64,
+diff --git a/packages/flutter_tools/lib/src/base/platform.dart b/packages/flutter_tools/lib/src/base/platform.dart
+index 55aae58c..ad453869 100644
+--- a/packages/flutter_tools/lib/src/base/platform.dart
++++ b/packages/flutter_tools/lib/src/base/platform.dart
+@@ -132,7 +132,8 @@ class LocalPlatform extends Platform {
+   String get pathSeparator => io.Platform.pathSeparator;
+ 
+   @override
+-  String get operatingSystem => io.Platform.operatingSystem;
++  String get operatingSystem =>
++      io.Platform.operatingSystem == 'android' ? 'linux' : io.Platform.operatingSystem;
+ 
+   @override
+   String get operatingSystemVersion => io.Platform.operatingSystemVersion;

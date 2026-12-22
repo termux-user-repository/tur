@@ -1,0 +1,23 @@
+Flutter downloads a Dart SDK that cannot run here without patching.
+Link bin/cache/dart-sdk to the dart package, which must be snapshot
+compatible with dart_revision in DEPS. The download code below stays untouched.
+
+diff --git a/bin/internal/update_dart_sdk.sh b/bin/internal/update_dart_sdk.sh
+index 080a41c9..c277baec 100755
+--- a/bin/internal/update_dart_sdk.sh
++++ b/bin/internal/update_dart_sdk.sh
+@@ -25,6 +25,14 @@ ENGINE_VERSION=$(< "$FLUTTER_ROOT/bin/cache/engine.stamp")
+ ENGINE_REALM=$(< "$FLUTTER_ROOT/bin/cache/engine.realm")
+ ENGINE_REALM="${ENGINE_REALM//[[:space:]]/}"
+ 
++SYSTEM_DART_SDK="@TERMUX_PREFIX@/lib/dart-sdk"
++if [ "$(readlink "$DART_SDK_PATH" 2>/dev/null)" != "$SYSTEM_DART_SDK" ]; then
++  rm -rf -- "$DART_SDK_PATH" "$DART_SDK_PATH_OLD"
++  ln -s "$SYSTEM_DART_SDK" "$DART_SDK_PATH"
++fi
++echo "$ENGINE_VERSION" > "$ENGINE_STAMP"
++exit 0
++
+ if [ ! -f "$ENGINE_STAMP" ] || [ "$ENGINE_VERSION" != "$(< "$ENGINE_STAMP")" ]; then
+   command -v curl > /dev/null 2>&1 || {
+     >&2 echo

@@ -1,0 +1,55 @@
+Engine tools downloaded into bin/cache/artifacts/engine (impellerc,
+flutter_tester, font-subset, gen_snapshot) are glibc binaries with a missing
+loader path. Run them through grun; every process launch of the tool goes
+through ErrorHandlingProcessManager. Without grun the command is unchanged.
+
+diff --git a/packages/flutter_tools/lib/src/base/error_handling_io.dart b/packages/flutter_tools/lib/src/base/error_handling_io.dart
+index e08f05f9..d467522e 100644
+--- a/packages/flutter_tools/lib/src/base/error_handling_io.dart
++++ b/packages/flutter_tools/lib/src/base/error_handling_io.dart
+@@ -1238,6 +1238,18 @@ class ErrorHandlingProcessManager extends ProcessManager {
+   final Platform _platform;
+   final Analytics Function() _analytics;
+ 
++  List<Object> _withGlibcRunner(List<Object> command) {
++    const grun = '@TERMUX_PREFIX@/bin/grun';
++    if (command.isEmpty ||
++        !command.first.toString().startsWith(
++          '@TERMUX_PREFIX@/opt/flutter/bin/cache/artifacts/engine/',
++        ) ||
++        !io.File(grun).existsSync()) {
++      return command;
++    }
++    return <Object>[grun, ...command];
++  }
++
+   @override
+   bool canRun(dynamic executable, {String? workingDirectory}) {
+     return _runSync(
+@@ -1298,7 +1310,7 @@ class ErrorHandlingProcessManager extends ProcessManager {
+     return _run(
+       () {
+         return _delegate.run(
+-          command,
++          _withGlibcRunner(command),
+           workingDirectory: workingDirectory,
+           environment: _propagateAnalyticsEnvironment(environment),
+           includeParentEnvironment: includeParentEnvironment,
+@@ -1324,7 +1336,7 @@ class ErrorHandlingProcessManager extends ProcessManager {
+     return _run(
+       () {
+         return _delegate.start(
+-          command,
++          _withGlibcRunner(command),
+           workingDirectory: workingDirectory,
+           environment: _propagateAnalyticsEnvironment(environment),
+           includeParentEnvironment: includeParentEnvironment,
+@@ -1350,7 +1362,7 @@ class ErrorHandlingProcessManager extends ProcessManager {
+     return _runSync(
+       () {
+         return _delegate.runSync(
+-          command,
++          _withGlibcRunner(command),
+           workingDirectory: workingDirectory,
+           environment: _propagateAnalyticsEnvironment(environment),
+           includeParentEnvironment: includeParentEnvironment,
