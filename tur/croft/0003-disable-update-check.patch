@@ -1,0 +1,19 @@
+Disable croft's self-updater; pkg handles upgrades.
+
+diff --git a/src/app/host_integration.rs b/src/app/host_integration.rs
+index f959c5b..2c0f7d4 100644
+--- a/src/app/host_integration.rs
++++ b/src/app/host_integration.rs
+@@ -573,7 +573,11 @@ impl App {
+     /// croft. A remote-launched croft is shipped by its launcher; a build
+     /// with `CROFT_NO_UPDATE_CHECK` set in the environment never asks.
+     pub(super) fn start_update_check_if_local(&mut self) {
+-        if self.session.remote_autoupdate || self.session.no_update_check {
++        // The package manager owns the binary on Android.
++        if cfg!(target_os = "android")
++            || self.session.remote_autoupdate
++            || self.session.no_update_check
++        {
+             return;
+         }
+         self.update_check = Some(crate::update_check::UpdateCheck::start(

@@ -1,0 +1,28 @@
+Use the Termux:API clipboard tools before wl-clipboard/xclip/xsel.
+
+diff --git a/src/clipboard.rs b/src/clipboard.rs
+index 400a07a..38e14e7 100644
+--- a/src/clipboard.rs
++++ b/src/clipboard.rs
+@@ -168,6 +168,10 @@ mod linux {
+     pub fn write_string(text: &str) -> bool {
+         // One deadline for the whole copy, fallbacks included, as for paste.
+         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(2);
++        #[cfg(target_os = "android")]
++        if super::helper::write_via(&["termux-clipboard-set"], text, deadline) {
++            return true;
++        }
+         super::helper::write_via(&["wl-copy"], text, deadline)
+             || super::helper::write_via(&["xclip", "-selection", "clipboard"], text, deadline)
+             || super::helper::write_via(&["xsel", "--clipboard", "--input"], text, deadline)
+@@ -183,6 +187,10 @@ mod linux {
+         // One deadline for the whole paste, fallbacks included: a fresh
+         // budget per program let three hung readers freeze croft for 6s.
+         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(2);
++        #[cfg(target_os = "android")]
++        if let Some(text) = super::helper::read_via(&["termux-clipboard-get"], deadline) {
++            return Some(text);
++        }
+         super::helper::read_via(&["wl-paste", "--no-newline", "--type", "text"], deadline)
+             .or_else(|| {
+                 super::helper::read_via(&["xclip", "-selection", "clipboard", "-o"], deadline)

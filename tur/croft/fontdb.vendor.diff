@@ -1,0 +1,28 @@
+Load Android system fonts and the prefix font directories.
+
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -484,8 +484,9 @@
+     ))]
+     fn load_no_fontconfig(&mut self) {
+         let mut seen = Default::default();
+-        self.load_fonts_dir_impl("/usr/share/fonts/".as_ref(), &mut seen);
+-        self.load_fonts_dir_impl("/usr/local/share/fonts/".as_ref(), &mut seen);
++        #[cfg(target_os = "android")]
++        self.load_fonts_dir_impl("/system/fonts".as_ref(), &mut seen);
++        self.load_fonts_dir_impl("@TERMUX_PREFIX@/share/fonts/".as_ref(), &mut seen);
+ 
+         if let Ok(ref home) = std::env::var("HOME") {
+             let home_path = std::path::Path::new(home);
+@@ -527,9 +528,9 @@
+             };
+ 
+             if read_global {
+-                let _ = fontconfig.merge_config(Path::new("/etc/fonts/local.conf"));
++                let _ = fontconfig.merge_config(Path::new("@TERMUX_PREFIX@/etc/fonts/local.conf"));
+             }
+-            let _ = fontconfig.merge_config(Path::new("/etc/fonts/fonts.conf"));
++            let _ = fontconfig.merge_config(Path::new("@TERMUX_PREFIX@/etc/fonts/fonts.conf"));
+         }
+ 
+         for fontconfig_parser::Alias {

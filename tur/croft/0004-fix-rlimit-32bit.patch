@@ -1,0 +1,19 @@
+Widen rlim_t to u64 so 32-bit targets (arm, i686) compile.
+
+diff --git a/src/remote/cross_build.rs b/src/remote/cross_build.rs
+index 08524d1..7a8ad40 100644
+--- a/src/remote/cross_build.rs
++++ b/src/remote/cross_build.rs
+@@ -98,10 +98,10 @@ pub(crate) fn raise_fd_limit() -> u64 {
+             rlim_max: lim.rlim_max,
+         };
+         if unsafe { libc::setrlimit(libc::RLIMIT_NOFILE, &raised) } == 0 {
+-            return candidate;
++            return u64::from(candidate);
+         }
+     }
+-    lim.rlim_cur
++    u64::from(lim.rlim_cur)
+ }
+ 
+ /// Reason the local cross-build fast path can't run, or `None` if it can. Each
