@@ -1,0 +1,41 @@
+--- a/tensorflow/compiler/mlir/python/BUILD
++++ b/tensorflow/compiler/mlir/python/BUILD
+@@ -49,13 +49,12 @@
+         "@com_google_absl//absl/strings",
+         "@llvm-project//mlir:FuncExtensions",
+         "@llvm-project//llvm:Support",
+-        "@llvm-project//mlir:AllPassesAndDialects",
+         "@llvm-project//mlir:BytecodeWriter",
+         "@llvm-project//mlir:ShapeDialect",
+         "@llvm-project//mlir:IR",
+         "@llvm-project//mlir:Parser",
+         "@llvm-project//mlir:Pass",
+-        "@llvm-project//mlir:RegisterAllPasses",  # buildcleaner: keep
++        "@llvm-project//mlir:Transforms",
+         "//tensorflow/core/common_runtime:graph_constructor",
+         "@llvm-project//mlir:Support",
+         "@stablehlo//:register",
+--- a/tensorflow/compiler/mlir/python/mlir.cc
++++ b/tensorflow/compiler/mlir/python/mlir.cc
+@@ -36,11 +36,11 @@
+ #include "mlir/IR/BuiltinOps.h"  // from @llvm-project
+ #include "mlir/IR/Location.h"  // from @llvm-project
+ #include "mlir/IR/OwningOpRef.h"  // from @llvm-project
+-#include "mlir/InitAllPasses.h"  // from @llvm-project
+ #include "mlir/Parser/Parser.h"  // from @llvm-project
+ #include "mlir/Pass/PassManager.h"  // from @llvm-project
+ #include "mlir/Pass/PassRegistry.h"  // from @llvm-project
+ #include "mlir/Support/FileUtilities.h"  // from @llvm-project
++#include "mlir/Transforms/Passes.h"  // from @llvm-project
+ #include "stablehlo/dialect/Register.h"  // from @stablehlo
+ #include "tensorflow/c/eager/c_api.h"
+ #include "tensorflow/c/eager/tfe_context_internal.h"
+@@ -83,7 +83,7 @@
+ // TODO(tf): this should be sharded instead of being monolithic like that.
+ static void RegisterPasses() {
+   static bool unique_registration = [] {
+-    mlir::registerAllPasses();
++    mlir::registerTransformsPasses();
+     mlir::registerTensorFlowPasses();
+     mlir::TFDevice::registerTensorFlowDevicePasses();
+     mlir::mhlo::registerAllMhloPasses();

@@ -1,0 +1,48 @@
+diff --git a/WORKSPACE b/WORKSPACE
+--- a/WORKSPACE
++++ b/WORKSPACE
+@@ -95,13 +95,15 @@ python_init_repositories(
+     },
+ )
+ 
+-load("@xla//third_party/py:python_init_toolchains.bzl", "python_init_toolchains")
+-
+-python_init_toolchains()
+-
+-load("@xla//third_party/py:python_init_pip.bzl", "python_init_pip")
+-
+-python_init_pip()
++load(
++    "//third_party/py:system_python.bzl",
++    "system_pypi_init",
++    "system_python_init_toolchains",
++)
++
++system_python_init_toolchains()
++
++system_pypi_init()
+ 
+ load("@pypi//:requirements.bzl", "install_deps")
+ 
+diff --git a/tensorflow/tools/pip_package/build_pip_package.py b/tensorflow/tools/pip_package/build_pip_package.py
+--- a/tensorflow/tools/pip_package/build_pip_package.py
++++ b/tensorflow/tools/pip_package/build_pip_package.py
+@@ -140,6 +140,9 @@ def prepare_headers(headers: list[str], srcs_dir: str) -> None:
+       get_repo_path("local_config_tensorrt"),
+       "python_x86_64",
+       "python_aarch64",
++      get_repo_path("local_python3"),
++      get_repo_path("termux-prefix"),
++      get_repo_path("termux-toolchain"),
+       get_repo_path("llvm-project") + "llvm/",
+       get_repo_path("cpuinfo"),
+       get_repo_path("FXdiv"),
+@@ -468,7 +471,7 @@ def build_wheel(
+ 
+   subprocess.run(
+       [
+-          sys.executable,
++          shutil.which("python3") or sys.executable,
+           "tensorflow/tools/pip_package/setup.py",
+           "bdist_wheel",
+           f"--dist-dir={dir_path}",
