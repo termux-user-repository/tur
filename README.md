@@ -10,7 +10,7 @@ pkg install tur-repo
 ```
 Once `tur-repo` is successfully installed, TUR packages can be installed with `pkg` or `apt` in same ways. 
 
-NOTE: TUR's APT repository is consist of many components. `tur`, `tur-on-device` and `tur-continuous` are avaiable by default. If you want to subscribe other components in TUR, please add them manually.
+NOTE: TUR's APT repository is consist of many components. `tur`, `tur-on-device` and `tur-continuous` are available by default. If you want to subscribe other components in TUR, please add them manually.
 
 TUR also hosts a PyPI index and contains some prebuilt Python packages.
 ```
