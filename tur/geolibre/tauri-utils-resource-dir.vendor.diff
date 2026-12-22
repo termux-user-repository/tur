@@ -1,0 +1,11 @@
+--- a/tauri-utils/src/platform.rs
++++ b/tauri-utils/src/platform.rs
+@@ -329,7 +329,7 @@
+       )))
+     } else {
+       // running bundle
+-      Ok(PathBuf::from(format!("/usr/lib/{}", package_info.name)))
++      Ok(PathBuf::from(format!("@TERMUX_PREFIX@/lib/{}", package_info.name)))
+     };
+   }
+ 

@@ -1,0 +1,35 @@
+diff --git a/apps/geolibre-desktop/src-tauri/src/deployment.rs b/apps/geolibre-desktop/src-tauri/src/deployment.rs
+index b3606aa..7410b08 100644
+--- a/apps/geolibre-desktop/src-tauri/src/deployment.rs
++++ b/apps/geolibre-desktop/src-tauri/src/deployment.rs
+@@ -70,7 +70,7 @@ fn machine_deployment_policy_path() -> Option<std::path::PathBuf> {
+     }
+     #[cfg(all(unix, not(target_os = "macos")))]
+     {
+-        Some(std::path::PathBuf::from("/etc/geolibre/deployment.json"))
++        Some(std::path::PathBuf::from("@TERMUX_PREFIX@/etc/geolibre/deployment.json"))
+     }
+     #[cfg(not(any(target_os = "windows", target_os = "macos", unix)))]
+     {
+diff --git a/apps/geolibre-desktop/src-tauri/src/linux_fontconfig.rs b/apps/geolibre-desktop/src-tauri/src/linux_fontconfig.rs
+index 0ab4921..a204f97 100644
+--- a/apps/geolibre-desktop/src-tauri/src/linux_fontconfig.rs
++++ b/apps/geolibre-desktop/src-tauri/src/linux_fontconfig.rs
+@@ -142,7 +142,7 @@ fn fontconfig_search_dirs(fontconfig_path: Option<&OsStr>, cwd: Option<&Path>) -
+             }
+         }
+     }
+-    let default_dir = PathBuf::from("/etc/fonts");
++    let default_dir = PathBuf::from("@TERMUX_PREFIX@/etc/fonts");
+     if !dirs.contains(&default_dir) {
+         dirs.push(default_dir);
+     }
+@@ -707,7 +707,7 @@ impl IncludeSanitizeCtx {
+             let resolved_target = fs::canonicalize(target).unwrap_or_else(|_| target.to_path_buf());
+             let parent = resolved_target
+                 .parent()
+-                .unwrap_or_else(|| Path::new("/etc/fonts"));
++                .unwrap_or_else(|| Path::new("@TERMUX_PREFIX@/etc/fonts"));
+             let search_dirs = self.search_dirs.clone();
+             let rewritten = rewrite_fontconfig_xml(&xml, parent, &search_dirs, Some(self))?;
+             if !rewritten.stripped_cache && !rewritten.sanitized_include {
