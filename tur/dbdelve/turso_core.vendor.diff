@@ -1,0 +1,14 @@
+Call new_in through the trait, Vec::new_in is inherent since Rust 1.100 and shadows it.
+
+diff --git a/vendor-termux/turso_core/index_method/fts/directory.rs b/vendor-termux/turso_core/index_method/fts/directory.rs
+--- a/vendor-termux/turso_core/index_method/fts/directory.rs
++++ b/vendor-termux/turso_core/index_method/fts/directory.rs
+@@ -342,7 +342,7 @@ impl Directory for BuildDirectory {
+         }
+         let writer: Box<dyn TerminatingWrite + Send + Sync> = Box::new(CaptureWriter {
+             path: path.to_path_buf(),
+-            buffer: DynVec::new_in(self.allocator.clone()),
++            buffer: <DynVec<u8> as TursoVecInExt<u8, DynAllocator>>::new_in(self.allocator.clone()),
+             inner: Arc::clone(&self.inner),
+         });
+         Ok(BufWriter::new(writer))

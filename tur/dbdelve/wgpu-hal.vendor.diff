@@ -1,0 +1,13 @@
+Enable the X11 and Wayland Vulkan surface extensions on Android too.
+
+diff --git a/vendor-termux/wgpu-hal/src/vulkan/instance.rs b/vendor-termux/wgpu-hal/src/vulkan/instance.rs
+--- a/vendor-termux/wgpu-hal/src/vulkan/instance.rs
++++ b/vendor-termux/wgpu-hal/src/vulkan/instance.rs
+@@ -241,7 +241,6 @@ impl super::Instance {
+         // Platform-specific WSI extensions
+         if cfg!(all(
+             unix,
+-            not(target_os = "android"),
+             not(target_os = "macos")
+         )) {
+             // VK_KHR_xlib_surface

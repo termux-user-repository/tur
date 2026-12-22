@@ -1,0 +1,40 @@
+Call the renameat2 syscall directly on Android, libc only exports it from API 30.
+The last argument is RENAME_NOREPLACE.
+
+diff --git a/src/store.rs b/src/store.rs
+--- a/src/store.rs
++++ b/src/store.rs
+@@ -2605,7 +2605,7 @@ fn rename_query(from: &Path, to: &Path) -> io::Result<()> {
+         // SAFETY: both paths are valid NUL-terminated strings for this call.
+         #[cfg(target_os = "macos")]
+         let result = unsafe { libc::renamex_np(from.as_ptr(), to.as_ptr(), libc::RENAME_EXCL) };
+-        #[cfg(any(target_os = "linux", target_os = "android"))]
++        #[cfg(target_os = "linux")]
+         let result = unsafe {
+             libc::renameat2(
+                 libc::AT_FDCWD,
+@@ -2615,6 +2615,24 @@ fn rename_query(from: &Path, to: &Path) -> io::Result<()> {
+                 libc::RENAME_NOREPLACE,
+             )
+         };
++        #[cfg(target_os = "android")]
++        let result = {
++            #[cfg(target_arch = "aarch64")]
++            const SYS_RENAMEAT2: libc::c_long = 276;
++            #[cfg(target_arch = "x86_64")]
++            const SYS_RENAMEAT2: libc::c_long = 316;
++            // SAFETY: both paths are valid NUL-terminated strings for this call.
++            unsafe {
++                libc::syscall(
++                    SYS_RENAMEAT2,
++                    libc::AT_FDCWD,
++                    from.as_ptr(),
++                    libc::AT_FDCWD,
++                    to.as_ptr(),
++                    1 as libc::c_uint,
++                ) as libc::c_int
++            }
++        };
+         if result == 0 {
+             Ok(())
+         } else {

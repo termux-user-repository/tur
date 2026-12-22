@@ -1,0 +1,14 @@
+Restart through env from the Termux prefix.
+
+diff --git a/vendor-termux/gpui-pre-linux/src/linux/platform.rs b/vendor-termux/gpui-pre-linux/src/linux/platform.rs
+--- a/vendor-termux/gpui-pre-linux/src/linux/platform.rs
++++ b/vendor-termux/gpui-pre-linux/src/linux/platform.rs
+@@ -682,7 +682,7 @@ impl Platform for LinuxPlatform {
+             clippy::disallowed_methods,
+             reason = "We are restarting ourselves, using std command thus is fine"
+         )]
+-        let restart_process = new_std_command("/usr/bin/env")
++        let restart_process = new_std_command("@TERMUX_PREFIX@/bin/env")
+             .arg("bash")
+             .arg("-c")
+             .arg(script)
