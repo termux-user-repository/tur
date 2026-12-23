@@ -4,7 +4,7 @@ TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Networking"
 TERMUX_PKG_LICENSE="MPL-2.0, BSD 3-Clause"
 TERMUX_PKG_LICENSE_FILE="brave/LICENSE, LICENSE"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
-TERMUX_PKG_VERSION="1.101.67"
+TERMUX_PKG_VERSION="1.101.68"
 # Must equal the version of chromium-host-tools.
 _CHROMIUM_VERSION="159.0.8154.112"
 TERMUX_PKG_AUTO_UPDATE=true
@@ -14,7 +14,7 @@ TERMUX_PKG_SRCURL=(
 )
 TERMUX_PKG_SHA256=(
 	3a8baafad4d3c8d02d4be08255a64494e5f00487aaeb678a1a15f33b91d8b9ba
-	4907c54a21130ab87e315b7fa6c7fe689710a57d5ff3a723992e931b2588a11e
+	2b5d32333c905d8cfc5a962aa4404ea0a69942fbd012ca369037f1ea805df7ac
 )
 TERMUX_PKG_DEPENDS="atk, cups, dbus, fontconfig, gtk3, krb5, libc++, libevdev, libxkbcommon, libminizip, libnss, libx11, mesa, openssl, pango, pipewire, pulseaudio, zlib"
 TERMUX_PKG_BUILD_DEPENDS="chromium-host-tools, libffi-static"
