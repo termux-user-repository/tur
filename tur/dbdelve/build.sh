@@ -3,9 +3,9 @@ TERMUX_PKG_DESCRIPTION="A fast, native, multi-engine database client"
 TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Databases"
 TERMUX_PKG_LICENSE="GPL-3.0"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
-TERMUX_PKG_VERSION="0.8.2"
+TERMUX_PKG_VERSION="0.9.0"
 TERMUX_PKG_SRCURL="https://github.com/ShayanAbbas1/dbdelve/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=5e73cd7e687ce716359bc7df8239f9bf39d97b76b3ab3b3a3904cb295d3ae7e7
+TERMUX_PKG_SHA256=963dc4db094c11f7121b7eacc27ff4acd8d48cd452fcdb97b7ddb9c27e7dd6bc
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_DEPENDS="fontconfig, libc++, libwayland, libx11, libxcb, libxkbcommon, vulkan-loader-generic"
 TERMUX_PKG_RECOMMENDS="gnome-keyring, openssh, vulkan-icd, xdg-utils"
@@ -13,11 +13,11 @@ TERMUX_PKG_RECOMMENDS="gnome-keyring, openssh, vulkan-icd, xdg-utils"
 TERMUX_PKG_EXCLUDED_ARCHES="arm, i686"
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_ON_DEVICE_BUILD_NOT_SUPPORTED=true
-_DBDELVE_PATCHED_CRATES="fontdb gpui-pre-linux gpui-pre-platform keyring turso_core wayland-cursor wgpu-hal x11rb-protocol"
+_DBDELVE_PATCHED_CRATES="arboard fontdb gpui-pre-linux gpui-pre-platform keyring turso_core wayland-cursor wgpu-hal x11rb-protocol"
 
 termux_step_post_get_source() {
 	# Treat Android as Linux, except in the self-updater which has no Android installer.
-	grep -rlE 'target_os ?= ?"linux"' --include='*.rs' --include=Cargo.toml --exclude-dir=update --exclude=update.rs src vendor | xargs -r sed -i -E \
+	grep -rlE 'target_os ?= ?"linux"' --include='*.rs' --include=Cargo.toml --exclude-dir=update --exclude=update.rs Cargo.toml src vendor | xargs -r sed -i -E \
 		's/target_os ?= ?"linux"/any(target_os = "linux", target_os = "android")/g'
 }
 
@@ -54,8 +54,8 @@ termux_step_pre_configure() {
 	# gpui's Linux backend: X11, Wayland and the wgpu renderer.
 	grep -rlE 'target_os ?= ?"linux"' --include='*.rs' --include=Cargo.toml vendor-termux/gpui-pre-linux vendor-termux/gpui-pre-platform | xargs -r sed -i -E \
 		's/target_os ?= ?"linux"/any(target_os = "linux", target_os = "android")/g'
-	# keyring: Secret Service instead of the JNI store, which needs a JVM.
-	grep -rlE 'target_os ?= ?"android"' --include='*.rs' --include=Cargo.toml vendor-termux/keyring | xargs -r sed -i -E \
+	# arboard: X11/Wayland clipboard. keyring: Secret Service, the JNI store needs a JVM.
+	grep -rlE 'target_os ?= ?"android"' --include='*.rs' --include=Cargo.toml vendor-termux/arboard vendor-termux/keyring | xargs -r sed -i -E \
 		's/target_os ?= ?"android"/target_os = "disabled_on_android"/g'
 
 	local diff
