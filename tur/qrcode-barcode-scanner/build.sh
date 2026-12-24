@@ -3,9 +3,9 @@ TERMUX_PKG_DESCRIPTION="Read QR codes, Data Matrix and barcodes from images on t
 TERMUX_PKG_LICENSE="MIT, Apache-2.0"
 TERMUX_PKG_LICENSE_FILE="LICENSE, LICENSING.md, crates/qrcode-ai-scanner/LICENSE-APACHE-2.0, crates/qrcode-ai-scanner/THIRD-PARTY.md, crates/qrcode-ai-gs1/third_party/gs1-syntax-dictionary/NOTICE"
 TERMUX_PKG_MAINTAINER="@ThibautMelen"
-TERMUX_PKG_VERSION="0.14.1"
+TERMUX_PKG_VERSION="0.14.2"
 TERMUX_PKG_SRCURL="https://github.com/qrcode-ai-com/qrcode-barcode-scanner-rust/releases/download/v${TERMUX_PKG_VERSION}/qrcode-barcode-scanner-cli-${TERMUX_PKG_VERSION}-source.tar.gz"
-TERMUX_PKG_SHA256=6b8feb4d2aacd83c74b1a42c4eeaecd8f17128ed0a109045a59585b06ad4138c
+TERMUX_PKG_SHA256=227f4abb9c04fea533b69c60fdb57af50a0ca9aaee928a3956b2c0a8958e70bb
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_AUTO_UPDATE=true
 
