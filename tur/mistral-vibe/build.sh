@@ -8,25 +8,26 @@ TERMUX_PKG_SRCURL="https://github.com/mistralai/mistral-vibe/archive/refs/tags/v
 TERMUX_PKG_SHA256=6a762a7cacf9e8484677b16bdeeebc52283862ba635d865264da13c0ec3a72cc
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_UPDATE_TAG_TYPE="newest-tag"
-TERMUX_PKG_DEPENDS="python, python-pip, clang, make, pkg-config, libopenssl, rust, binutils, patchelf, cmake, ninja"
+TERMUX_PKG_DEPENDS="python, python-pip, python-cryptography, python-brotli, clang, make, pkg-config, libopenssl, rust, binutils, patchelf, cmake, ninja"
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_PYTHON_COMMON_BUILD_DEPS="maturin"
 
-# NOTE: mistral-vibe is a maturin (Rust/pyo3) hybrid package with a large
-# pinned dependency tree, several of which are themselves compiled
-# (cryptography, cffi, brotli, pydantic-core). Unlike most termux packages
-# the runtime Python dependencies are installed from PyPI during the build
-# (the upstream sdist pins exact versions), so this build needs network
-# access to pypi.org and a long compile time.
+# mistral-vibe is a maturin (Rust/pyo3) hybrid with a large pinned
+# dependency tree. cryptography and brotli are provided by native termux
+# packages (python-cryptography 51.0.1 >= pinned 51.0.0, python-brotli
+# 1.2.1 == pinned 1.2.1); the exact pin on cryptography is relaxed at
+# build time so pip uses the native package instead of compiling from
+# PyPI (which fails in CI build isolation).
+
+export PIP_NO_BUILD_ISOLATION=1
 
 termux_step_pre_configure() {
-	# The vendored rust TUI binary is built separately upstream; the
-	# pure-Python entry points (vibe, vibe-acp, vibe-app-server) do not
-	# require it. Keep cargo from trying to build the whole workspace.
 	export CARGO_BUILD_TARGET="${CARGO_TARGET_NAME}"
 	export PYO3_CROSS_LIB_DIR="${TERMUX_PREFIX}/lib"
 	export ANDROID_API_LEVEL="$TERMUX_PKG_API_LEVEL"
-	export MATURIN_PEP517_ARGS="--profile release"
+	# Relax exact pins that native termux packages satisfy with newer
+	# versions, so pip does not rebuild them from PyPI.
+	sed -i 's/cryptography==51\.0\.0/cryptography>=51.0.0/' pyproject.toml
 }
 
 termux_step_make_install() {
