@@ -1,0 +1,240 @@
+Fix darlingserver build on Android Bionic / libc++:
+- Guard evidenceExit() / on_exit() with #ifndef __ANDROID__ (missing in Bionic).
+- Fall back to syscall(__NR_memfd_create, ...) on Bionic API < 30.
+- Fall back to syscall(__NR_getrandom, ...) for getrandom()/getentropy() on
+  Bionic API < 28.
+- Replace std::basic_string_view<uint8_t> with a tiny byte-view struct because
+  libc++ removed std::char_traits<unsigned char>.
+
+diff --git a/src/external/darlingserver/internal-include/darlingserver/code-signing.hpp b/src/external/darlingserver/internal-include/darlingserver/code-signing.hpp
+index 8e358db..66cdde7 100644
+--- a/src/external/darlingserver/internal-include/darlingserver/code-signing.hpp
++++ b/src/external/darlingserver/internal-include/darlingserver/code-signing.hpp
+@@ -45,7 +45,21 @@ namespace DarlingServer {
+ 			bool teamVerified = false;
+ 		};
+ 
+-		using LaunchRequirementBytes = std::basic_string_view<uint8_t>;
++		struct LaunchRequirementBytes {
++			const uint8_t* ptr = nullptr;
++			size_t len = 0;
++
++			LaunchRequirementBytes() = default;
++			LaunchRequirementBytes(const uint8_t* p, size_t n) : ptr(p), len(n) {}
++
++			const uint8_t* data() const { return ptr; }
++			size_t size() const { return len; }
++			bool empty() const { return len == 0; }
++			uint8_t front() const { return ptr[0]; }
++			uint8_t operator[](size_t i) const { return ptr[i]; }
++			void remove_prefix(size_t n) { ptr += n; len -= n; }
++			LaunchRequirementBytes substr(size_t pos, size_t count) const { return {ptr + pos, count}; }
++		};
+ 
+ 		/** The result of verifying an image. */
+ 		struct Image {
+diff --git a/src/external/darlingserver/rpc/rpc-ring-memory.c b/src/external/darlingserver/rpc/rpc-ring-memory.c
+index 0d9007f..8b25a52 100644
+--- a/src/external/darlingserver/rpc/rpc-ring-memory.c
++++ b/src/external/darlingserver/rpc/rpc-ring-memory.c
+@@ -23,10 +23,18 @@
+ #include <fcntl.h>
+ #include <sys/mman.h>
+ #include <unistd.h>
++#if defined(__ANDROID__) && __ANDROID_API__ < 30
++#include <linux/memfd.h>
++#include <sys/syscall.h>
++#endif
+ 
+ int dserver_rpc_ring_create(struct dserver_rpc_ring_pair** out)
+ {
++#if defined(__ANDROID__) && __ANDROID_API__ < 30
++	int fd = syscall(__NR_memfd_create, "darling-rpc-ring", MFD_ALLOW_SEALING | MFD_CLOEXEC);
++#else
+ 	int fd = memfd_create("darling-rpc-ring", MFD_ALLOW_SEALING | MFD_CLOEXEC);
++#endif
+ 	if (fd < 0) {
+ 		return -errno;
+ 	}
+diff --git a/src/external/darlingserver/src/call.cpp b/src/external/darlingserver/src/call.cpp
+index 1a4913b..4c2005f 100644
+--- a/src/external/darlingserver/src/call.cpp
++++ b/src/external/darlingserver/src/call.cpp
+@@ -35,6 +35,9 @@
+ #include <sys/syscall.h>
+ #include <sys/mman.h>
+ #include <sys/random.h>
++#if defined(__ANDROID__) && __ANDROID_API__ < 30
++#include <linux/memfd.h>
++#endif
+ #include <darlingserver/mach-sq.h>
+ #include <darlingserver/rpc-ring-lane.hpp>
+ #include <darlingserver/kernel-control.hpp>
+@@ -686,7 +689,11 @@ void DarlingServer::Call::SpawnPortsPrepare::processCall() {
+ 		uint64_t candidate;
+ 		do {
+ 			do {
++#if defined(__ANDROID__) && __ANDROID_API__ < 28
++				bytes = syscall(__NR_getrandom, &candidate, sizeof(candidate), 0);
++#else
+ 				bytes = getrandom(&candidate, sizeof(candidate), 0);
++#endif
+ 			} while (bytes < 0 && errno == EINTR);
+ 			if (bytes != static_cast<ssize_t>(sizeof(candidate))) {
+ 				return bytes < 0 ? -errno : -EIO;
+@@ -1480,7 +1487,11 @@ void DarlingServer::Call::WorkIntervalInstance::processCall() {
+ 
+ // one object of a shared message queue region: a sealed memfd the server keeps mapped read-write
+ static int makeSharedQueueObject(const char* name, size_t size, unsigned int seals, void** mapping) {
++#if defined(__ANDROID__) && __ANDROID_API__ < 30
++	int fd = syscall(__NR_memfd_create, name, MFD_CLOEXEC | MFD_ALLOW_SEALING);
++#else
+ 	int fd = memfd_create(name, MFD_CLOEXEC | MFD_ALLOW_SEALING);
++#endif
+ 	if (fd < 0) {
+ 		return -errno;
+ 	}
+@@ -2477,7 +2488,11 @@ void DarlingServer::Call::Groups::processCall() {
+ // hands the reader its end, so a list longer than the pipe's buffer (64 KiB: a process with a few thousand ports)
+ // blocked the server's thread in write() for good.
+ static int debugListFile(int* fd) {
++#if defined(__ANDROID__) && __ANDROID_API__ < 30
++	*fd = syscall(__NR_memfd_create, "dserver-debug-list", MFD_CLOEXEC);
++#else
+ 	*fd = memfd_create("dserver-debug-list", MFD_CLOEXEC);
++#endif
+ 	return *fd >= 0 ? 0 : -errno;
+ }
+ 
+diff --git a/src/external/darlingserver/src/darlingserver.cpp b/src/external/darlingserver/src/darlingserver.cpp
+index 42cf54b..af407d7 100644
+--- a/src/external/darlingserver/src/darlingserver.cpp
++++ b/src/external/darlingserver/src/darlingserver.cpp
+@@ -437,12 +437,14 @@ static void evidenceTerminating(int sig, siginfo_t* si, void*) {
+ 	raise(sig);
+ }
+ 
++#ifndef __ANDROID__
+ static void evidenceExit(int status, void*) {
+ 	char a[24];
+ 	evidenceWrite("darlingserver: exit(");
+ 	evidenceWrite(evidenceNumber(a + sizeof(a), status));
+ 	evidenceWrite(")\n");
+ }
++#endif
+ 
+ static void leaveEvidence(const char* prefix) {
+ 	std::string path = std::string(prefix) + "/private/var/log/dserver.log";
+@@ -479,7 +481,9 @@ static void leaveEvidence(const char* prefix) {
+ 	for (int sig: { SIGTERM, SIGINT, SIGHUP, SIGQUIT, SIGALRM, SIGVTALRM, SIGXCPU, SIGXFSZ, SIGUSR2, SIGPWR, SIGSTKFLT }) {
+ 		sigaction(sig, &sa, NULL);
+ 	}
++#ifndef __ANDROID__
+ 	on_exit(evidenceExit, NULL);
++#endif
+ }
+ 
+ void spawnLaunchd(const char* prefix)
+diff --git a/src/external/darlingserver/src/kernel-control.cpp b/src/external/darlingserver/src/kernel-control.cpp
+index 87f9454..9eec803 100644
+--- a/src/external/darlingserver/src/kernel-control.cpp
++++ b/src/external/darlingserver/src/kernel-control.cpp
+@@ -22,6 +22,9 @@
+ #include <sys/ioctl.h>
+ #include <sys/socket.h>
+ #include <sys/uio.h>
++#if defined(__ANDROID__) && __ANDROID_API__ < 28
++#include <sys/syscall.h>
++#endif
+ #include <unistd.h>
+ #include <unordered_map>
+ 
+@@ -468,8 +471,20 @@ int DarlingServer::KernelControl::enableChannel(int client, int callerProcDirect
+         return -EEXIST;
+ 
+     ChannelID id;
++#if defined(__ANDROID__) && __ANDROID_API__ < 28
++    for (size_t done = 0; done < id.size();) {
++        ssize_t n = syscall(__NR_getrandom, id.data() + done, id.size() - done, 0);
++        if (n < 0) {
++            if (errno == EINTR)
++                continue;
++            return -errno;
++        }
++        done += static_cast<size_t>(n);
++    }
++#else
+     if (getentropy(id.data(), id.size()) < 0)
+         return -errno;
++#endif
+     id[6] = (id[6] & 0x0f) | 0x40;
+     id[8] = (id[8] & 0x3f) | 0x80;
+     {
+diff --git a/src/external/darlingserver/src/necp.cpp b/src/external/darlingserver/src/necp.cpp
+index a962e9c..a1db3cb 100644
+--- a/src/external/darlingserver/src/necp.cpp
++++ b/src/external/darlingserver/src/necp.cpp
+@@ -22,6 +22,9 @@
+ #include <sys/random.h>
+ #include <sys/socket.h>
+ #include <sys/stat.h>
++#if defined(__ANDROID__) && __ANDROID_API__ < 28
++#include <sys/syscall.h>
++#endif
+ #include <system_error>
+ #include <unistd.h>
+ #include <vector>
+@@ -560,7 +563,11 @@ int DarlingServer::Necp::clientAction(const Process& process, int fd, uint32_t a
+             int status = readGuest(process, buffer, client.parameters.data(), bufferSize);
+             if (status < 0)
+                 return status;
++#if defined(__ANDROID__) && __ANDROID_API__ < 28
++            if (syscall(__NR_getrandom, client.id.data(), client.id.size(), 0) != (ssize_t)client.id.size())
++#else
+             if (getrandom(client.id.data(), client.id.size(), 0) != (ssize_t)client.id.size())
++#endif
+                 return -EAGAIN;
+             client.id[9] &= ~1; // client IDs, unlike flow IDs, have this bit clear
+             status = writeGuest(process, clientID, client.id.data(), client.id.size());
+diff --git a/src/external/darlingserver/CMakeLists.txt b/src/external/darlingserver/CMakeLists.txt
+--- a/src/external/darlingserver/CMakeLists.txt
++++ b/src/external/darlingserver/CMakeLists.txt
+@@ -251,4 +251,6 @@
+ 	)
+ endif()
+ 
+-add_subdirectory(tests)
++if (ENABLE_TESTS)
++	add_subdirectory(tests)
++endif()
+diff --git a/src/external/darlingserver/duct-tape/src/memory.c b/src/external/darlingserver/duct-tape/src/memory.c
+index 2634419..7bd6e28 100644
+--- a/src/external/darlingserver/duct-tape/src/memory.c
++++ b/src/external/darlingserver/duct-tape/src/memory.c
+@@ -49,7 +49,26 @@ void* mmap(void* addr, size_t length, int prot, int flags, int fd, long int offs
+ int munmap(void* addr, size_t length);
+ long sysconf(int name);
+ 
++#if defined(__ANDROID__) && __ANDROID_API__ < 30
++#ifndef SYS_memfd_create
++#if defined(__aarch64__)
++#define SYS_memfd_create 279
++#elif defined(__x86_64__)
++#define SYS_memfd_create 319
++#elif defined(__arm__)
++#define SYS_memfd_create 385
++#elif defined(__i386__)
++#define SYS_memfd_create 356
++#endif
++#endif
++extern long syscall(long number, ...);
++static inline int darling_memfd_create(const char *name, unsigned int flags) {
++	return (int)syscall(SYS_memfd_create, name, flags);
++}
++#define memfd_create darling_memfd_create
++#else
+ int memfd_create(const char *name, unsigned int flags);
++#endif
+ 
+ int close(int fd);
+ int open(const char* path, int flags, ...);

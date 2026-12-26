@@ -1,0 +1,86 @@
+Avoid calling libSystem malloc()/free() inside _proc_pidinfo_listfds().
+
+On Android aarch64, _proc_pidinfo_listfds() in libsystem_kernel.dylib is
+invoked before __malloc_init() finishes initializing malloc_zones, causing
+SIGSEGV at 0xdeaddeaddeaddead inside _default_zone_malloc(). Use a small
+stack buffer with direct mmap/munmap growth instead.
+
+--- a/src/external/xnu/darling/src/libsystem_kernel/emulation/src/xnu_syscall/bsd/impl/misc/proc_info.c
++++ b/src/external/xnu/darling/src/libsystem_kernel/emulation/src/xnu_syscall/bsd/impl/misc/proc_info.c
+@@ -1061,8 +1061,10 @@
+ {
+ 	struct proc_fdinfo* out = (struct proc_fdinfo*) buffer;
+ 	char dirents[4096];
+-	int* fds = NULL;
+-	int count = 0, cap = 0, len, i, j, n = 0, maxout = 0;
++	int stack_fds[128];
++	int* fds = stack_fds;
++	unsigned long mapped_bytes = 0;
++	int count = 0, cap = (int)(sizeof(stack_fds) / sizeof(stack_fds[0])), len, i, j, n = 0, maxout = 0;
+ 	long dfd;
+ 	bool is_self;
+ 
+@@ -1090,33 +1092,43 @@
+ 				continue;
+ 			if (count == cap)
+ 			{
+-				int ncap = cap ? cap * 2 : 64;
+-				int* nfds = (int*) malloc(ncap * sizeof(int));
+-				if (nfds == NULL)
++				unsigned long new_bytes = mapped_bytes ? mapped_bytes * 2 : 4096UL;
++				long mem =
++#ifdef __NR_mmap2
++					LINUX_SYSCALL(__NR_mmap2, NULL, new_bytes, 3, 0x22, -1, 0);
++#else
++					LINUX_SYSCALL(__NR_mmap, NULL, new_bytes, 3, 0x22, -1, 0);
++#endif
++				if (mem < 0 && mem >= -4095)
+ 				{
+-					free(fds);
++					if (mapped_bytes)
++						LINUX_SYSCALL(__NR_munmap, fds, mapped_bytes);
+ 					LINUX_SYSCALL(__NR_close, dfd);
+ 					return -ENOMEM;
+ 				}
+-				if (fds)
+-					memcpy(nfds, fds, count * sizeof(int));
+-				free(fds);
++				int* nfds = (int*) mem;
++				memcpy(nfds, fds, count * sizeof(int));
++				if (mapped_bytes)
++					LINUX_SYSCALL(__NR_munmap, fds, mapped_bytes);
+ 				fds = nfds;
+-				cap = ncap;
++				mapped_bytes = new_bytes;
++				cap = (int)(new_bytes / sizeof(int));
+ 			}
+ 			fds[count++] = __simple_atoi(de->d_name, NULL);
+ 		}
+ 	}
+ 	if (len < 0)
+ 	{
+-		free(fds);
++		if (mapped_bytes)
++			LINUX_SYSCALL(__NR_munmap, fds, mapped_bytes);
+ 		LINUX_SYSCALL(__NR_close, dfd);
+ 		return errno_linux_to_bsd(len);
+ 	}
+ 
+ 	if (buffer == NULL)
+ 	{
+-		free(fds);
++		if (mapped_bytes)
++			LINUX_SYSCALL(__NR_munmap, fds, mapped_bytes);
+ 		LINUX_SYSCALL(__NR_close, dfd);
+ 		return (count + PROC_FDLIST_SLACK) * sizeof(struct proc_fdinfo);
+ 	}
+@@ -1156,7 +1168,8 @@
+ 		n++;
+ 	}
+ 
+-	free(fds);
++	if (mapped_bytes)
++		LINUX_SYSCALL(__NR_munmap, fds, mapped_bytes);
+ 	LINUX_SYSCALL(__NR_close, dfd);
+ 	return n * sizeof(struct proc_fdinfo);
+ }

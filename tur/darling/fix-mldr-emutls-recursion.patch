@@ -1,0 +1,97 @@
+Avoid infinite recursion between mldr's malloc() override and __emutls_get_address()
+on Android Bionic (API < 29).
+
+On API 24, __thread variables compile to __emutls_get_address() in libc++_shared.so,
+which calls malloc() to allocate thread-local storage. Accessing __thread inside
+emu_lowheap32.c's malloc()/calloc()/memalign() recurses infinitely and overflows
+the stack before main(). Replace both __thread flags with lock-free atomics.
+
+--- a/src/startup/mldr/emu/emu_lowheap32.c
++++ b/src/startup/mldr/emu/emu_lowheap32.c
+@@ -51,7 +51,7 @@
+ #endif
+ } g_libc;
+ static int g_libc_ready;
+-static __thread int t_resolving;
++static int g_resolving;
+ static _Alignas(16) unsigned char g_boot[64 * 1024];
+ static size_t g_boot_used;
+ 
+@@ -80,9 +80,8 @@
+ {
+ 	if (__atomic_load_n(&g_libc_ready, __ATOMIC_ACQUIRE))
+ 		return 1;
+-	if (t_resolving)
++	if (__atomic_exchange_n(&g_resolving, 1, __ATOMIC_ACQ_REL))
+ 		return 0;
+-	t_resolving = 1;
+ 	g_libc.malloc = (void* (*)(size_t))dlsym(RTLD_NEXT, "malloc");
+ 	g_libc.free = (void (*)(void*))dlsym(RTLD_NEXT, "free");
+ 	g_libc.calloc = (void* (*)(size_t, size_t))dlsym(RTLD_NEXT, "calloc");
+@@ -93,10 +92,10 @@
+ #else
+ 	g_libc.usable_size = (size_t (*)(void*))dlsym(RTLD_NEXT, "malloc_usable_size");
+ #endif
+-	t_resolving = 0;
+ 	if (!g_libc.malloc || !g_libc.free || !g_libc.calloc || !g_libc.realloc || !g_libc.memalign || !g_libc.usable_size)
+ 		abort();
+ 	__atomic_store_n(&g_libc_ready, 1, __ATOMIC_RELEASE);
++	__atomic_store_n(&g_resolving, 0, __ATOMIC_RELEASE);
+ 	return 1;
+ }
+ 
+@@ -116,7 +115,7 @@
+ 
+ // Set while the low heap maps or unmaps memory: the guest allocator's own allocations (its range table, the maps file
+ // it reads) then come from the C library, not from the heap that is waiting for them.
+-static __thread int t_in_low_mmap;
++static int g_in_low_mmap;
+ 
+ // One bit per 4 KiB page below 4 GiB that the low heap mapped: what free() and realloc() go by.
+ #define PAGE_SHIFT32 12
+@@ -145,10 +144,10 @@
+ 
+ static void* low_mmap(size_t len)
+ {
+-	t_in_low_mmap++;
++	__atomic_fetch_add(&g_in_low_mmap, 1, __ATOMIC_ACQ_REL);
+ 	void* p = emu_guest32_host_mmap(NULL, len, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE,
+ 		-1, 0);
+-	t_in_low_mmap--;
++	__atomic_fetch_sub(&g_in_low_mmap, 1, __ATOMIC_ACQ_REL);
+ 	if (p == MAP_FAILED)
+ 		return (void*)~(uintptr_t)0;
+ 	mark_pages((uintptr_t)p, len, 1);
+@@ -159,9 +158,9 @@
+ static int low_munmap(void* p, size_t len)
+ {
+ 	mark_pages((uintptr_t)p, len, 0);
+-	t_in_low_mmap++;
++	__atomic_fetch_add(&g_in_low_mmap, 1, __ATOMIC_ACQ_REL);
+ 	const int rc = emu_guest32_host_munmap(p, len);
+-	t_in_low_mmap--;
++	__atomic_fetch_sub(&g_in_low_mmap, 1, __ATOMIC_ACQ_REL);
+ 	if (rc == 0)
+ 		__atomic_fetch_sub(&g_footprint, len, __ATOMIC_RELAXED);
+ 	return rc;
+@@ -209,17 +208,17 @@
+ 
+ void emu_lowheap32_host_alloc_begin(void)
+ {
+-	t_in_low_mmap++;
++	__atomic_fetch_add(&g_in_low_mmap, 1, __ATOMIC_ACQ_REL);
+ }
+ 
+ void emu_lowheap32_host_alloc_end(void)
+ {
+-	t_in_low_mmap--;
++	__atomic_fetch_sub(&g_in_low_mmap, 1, __ATOMIC_ACQ_REL);
+ }
+ 
+ static inline int use_low(void)
+ {
+-	return __atomic_load_n(&g_enabled, __ATOMIC_ACQUIRE) && t_in_low_mmap == 0;
++	return __atomic_load_n(&g_enabled, __ATOMIC_ACQUIRE) && __atomic_load_n(&g_in_low_mmap, __ATOMIC_ACQUIRE) == 0;
+ }
+ 
+ #define EXPORT __attribute__((visibility("default")))

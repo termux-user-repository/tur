@@ -1,0 +1,27 @@
+Avoid overwriting __stack_chk_guard while inside read() in __guard_setup().
+
+On Android aarch64, libsystem_kernel's sys_read_common() is compiled with
+stack-protector enabled. Reading /dev/urandom directly into __stack_chk_guard
+changes the canary mid-function (0 -> random) and triggers __stack_chk_fail()
+immediately on return from read(). Read into a local buffer first and copy
+into __stack_chk_guard inside __guard_setup() (compiled with -fno-stack-protector).
+
+--- a/src/external/libc/sys/OpenBSD/stack_protector.c
++++ b/src/external/libc/sys/OpenBSD/stack_protector.c
+@@ -100,11 +100,13 @@
+ 
+ 	fd = open ("/dev/urandom", 0);
+ 	if (fd != -1) {
+-		len = read (fd, (char*)&__stack_chk_guard, sizeof(__stack_chk_guard));
++		long tmp[GUARD_MAX];
++		len = read (fd, (char*)tmp, sizeof(tmp));
+ 		close(fd);
+-		if (len == sizeof(__stack_chk_guard) && 
+-                    *__stack_chk_guard != 0)
++		if (len == sizeof(tmp) && tmp[0] != 0) {
++			memcpy(__stack_chk_guard, tmp, sizeof(tmp));
+ 			return;
++		}
+ 	}
+ 
+ 	/* If If a random generator can't be used, the protector switches the guard

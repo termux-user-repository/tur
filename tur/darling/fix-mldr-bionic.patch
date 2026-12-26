@@ -1,0 +1,235 @@
+Fix mldr and launcher-workdir build on Android Bionic (API 24):
+- Match Bionic's const-qualified malloc_usable_size(const void*) in emu_lowheap32.c.
+- Guard glibc-only dladdr1()/RTLD_DL_SYMENT in emu_dlsym32.c and emu_elfcalls.c.
+- Replace dladdr1()/RTLD_DL_LINKMAP in emu_hostlib.c with dladdr() + dl_iterate_phdr().
+- Fall back to syscall(__NR_memfd_create, ...) and syscall(__NR_statx, ...) on Bionic API < 30.
+
+diff --git a/src/startup/launcher-workdir.c b/src/startup/launcher-workdir.c
+index 22fcb5c..8b42d80 100644
+--- a/src/startup/launcher-workdir.c
++++ b/src/startup/launcher-workdir.c
+@@ -25,6 +25,9 @@ along with Darling.  If not, see <http://www.gnu.org/licenses/>.
+ #include <stdint.h>
+ #include <stdio.h>
+ #include <string.h>
++#if defined(__ANDROID__) && __ANDROID_API__ < 30
++#include <sys/syscall.h>
++#endif
+ #include <unistd.h>
+ 
+ static const char workdirSuffix[] = ".workdir";
+@@ -106,8 +109,15 @@ static uint64_t mountOf(int fd)
+ #ifdef STATX_MNT_ID
+ 	struct statx stx;
+ 
++#if defined(__ANDROID__) && __ANDROID_API__ < 30
++#ifdef __NR_statx
++	if (syscall(__NR_statx, fd, "", AT_EMPTY_PATH, STATX_MNT_ID, &stx) == 0 && (stx.stx_mask & STATX_MNT_ID))
++		return stx.stx_mnt_id;
++#endif
++#else
+ 	if (statx(fd, "", AT_EMPTY_PATH, STATX_MNT_ID, &stx) == 0 && (stx.stx_mask & STATX_MNT_ID))
+ 		return stx.stx_mnt_id;
++#endif
+ #endif
+ 	(void) fd;
+ 	return 0;
+diff --git a/src/startup/mldr/emu/emu_dlsym32.c b/src/startup/mldr/emu/emu_dlsym32.c
+index 74316cb..022df47 100644
+--- a/src/startup/mldr/emu/emu_dlsym32.c
++++ b/src/startup/mldr/emu/emu_dlsym32.c
+@@ -140,6 +140,7 @@ uint32_t emu_dlsym32_wrap(void* sym_addr, const char* sym_name, char* err_out, s
+ 	if (!sym_addr)
+ 		return 0;
+ 
++#ifdef RTLD_DL_SYMENT
+ 	Dl_info info;
+ 	const Elf64_Sym* elf_sym = NULL;
+ 	if (dladdr1(sym_addr, &info, (void**)&elf_sym, RTLD_DL_SYMENT) != 0 && elf_sym != NULL) {
+@@ -162,6 +163,7 @@ uint32_t emu_dlsym32_wrap(void* sym_addr, const char* sym_name, char* err_out, s
+ 			return 0;
+ 		}
+ 	}
++#endif
+ 
+ 	const char* sig = emu_dlsym32_lookup_sig(sym_name);
+ 	const struct emu_hl_library* hl_lib = NULL;
+diff --git a/src/startup/mldr/emu/emu_elfcalls.c b/src/startup/mldr/emu/emu_elfcalls.c
+index b325091..199fdc0 100644
+--- a/src/startup/mldr/emu/emu_elfcalls.c
++++ b/src/startup/mldr/emu/emu_elfcalls.c
+@@ -225,12 +225,14 @@ void* emu_dlsym_wrap_if_func(void* host_sym, const char* symbol_name)
+ 	if (!host_sym)
+ 		return NULL;
+ 
++#ifdef RTLD_DL_SYMENT
+ 	Dl_info info;
+ 	const Elf64_Sym* elf_sym = NULL;
+ 	if (dladdr1(host_sym, &info, (void**)&elf_sym, RTLD_DL_SYMENT) != 0 && elf_sym != NULL) {
+ 		if (ELF64_ST_TYPE(elf_sym->st_info) == STT_OBJECT)
+ 			return host_sym;
+ 	}
++#endif
+ 
+ 	const struct emu_callback_rules rules = callback_rules_for(symbol_name);
+ 	return wrap_host_function(host_sym, symbol_name, &rules);
+diff --git a/src/startup/mldr/emu/emu_hostlib.c b/src/startup/mldr/emu/emu_hostlib.c
+index 2c7e4aa..075ab52 100644
+--- a/src/startup/mldr/emu/emu_hostlib.c
++++ b/src/startup/mldr/emu/emu_hostlib.c
+@@ -24,6 +24,10 @@ along with Darling.  If not, see <http://www.gnu.org/licenses/>.
+ #include "emu_hostlib.h"
+ #include <dlfcn.h>
+ #include <link.h>
++#ifndef RTLD_DL_LINKMAP
++#include <elf.h>
++#include <stdint.h>
++#endif
+ #include <stdlib.h>
+ #include <string.h>
+ 
+@@ -130,9 +134,54 @@ const struct emu_hl_func* emu_hl_find(const char* name, const struct emu_hl_libr
+ 
+ // Read the identity of the ELF object supplying the symbol. A path may refer
+ // to an unversioned symlink or use a package-specific suffix.
++#ifndef RTLD_DL_LINKMAP
++struct soname_search {
++	const void* base;
++	const char* soname;
++};
++
++static int find_soname_cb(struct dl_phdr_info* phdr_info, size_t size, void* data)
++{
++	(void)size;
++	struct soname_search* s = (struct soname_search*)data;
++	if ((const void*)phdr_info->dlpi_addr != s->base)
++		return 0;
++	const ElfW(Dyn)* dyn = NULL;
++	for (ElfW(Half) i = 0; i < phdr_info->dlpi_phnum; i++) {
++		if (phdr_info->dlpi_phdr[i].p_type == PT_DYNAMIC) {
++			dyn = (const ElfW(Dyn)*)(phdr_info->dlpi_addr + phdr_info->dlpi_phdr[i].p_vaddr);
++			break;
++		}
++	}
++	if (!dyn)
++		return 1;
++	const char* strings = NULL;
++	size_t str_size = 0;
++	size_t offset = SIZE_MAX;
++	for (const ElfW(Dyn)* entry = dyn; entry->d_tag != DT_NULL; entry++) {
++		switch (entry->d_tag) {
++		case DT_STRTAB:
++			strings = (const char*)(entry->d_un.d_ptr < phdr_info->dlpi_addr
++				? phdr_info->dlpi_addr + entry->d_un.d_ptr : entry->d_un.d_ptr);
++			break;
++		case DT_STRSZ:
++			str_size = entry->d_un.d_val;
++			break;
++		case DT_SONAME:
++			offset = entry->d_un.d_val;
++			break;
++		}
++	}
++	if (strings && offset < str_size && memchr(strings + offset, 0, str_size - offset))
++		s->soname = strings + offset;
++	return 1;
++}
++#endif
++
+ static const char* provider_soname(const void* symbol)
+ {
+ 	Dl_info info;
++#ifdef RTLD_DL_LINKMAP
+ 	struct link_map* map;
+ 	if (!symbol || dladdr1(symbol, &info, (void**)&map, RTLD_DL_LINKMAP) == 0 || !map || !map->l_ld)
+ 		return NULL;
+@@ -158,6 +207,13 @@ static const char* provider_soname(const void* symbol)
+ 	}
+ 	return strings && offset < size && memchr(strings + offset, 0, size - offset)
+ 		? strings + offset : NULL;
++#else
++	if (!symbol || dladdr(symbol, &info) == 0 || !info.dli_fbase)
++		return NULL;
++	struct soname_search s = { .base = info.dli_fbase, .soname = NULL };
++	dl_iterate_phdr(find_soname_cb, &s);
++	return s.soname;
++#endif
+ }
+ 
+ static bool soname_in_group(const char* soname, const char* group)
+diff --git a/src/startup/mldr/emu/emu_lowheap32.c b/src/startup/mldr/emu/emu_lowheap32.c
+index 38aef5c..94b9c33 100644
+--- a/src/startup/mldr/emu/emu_lowheap32.c
++++ b/src/startup/mldr/emu/emu_lowheap32.c
+@@ -44,7 +44,11 @@ static struct {
+ 	void* (*calloc)(size_t, size_t);
+ 	void* (*realloc)(void*, size_t);
+ 	void* (*memalign)(size_t, size_t);
++#ifdef __ANDROID__
++	size_t (*usable_size)(const void*);
++#else
+ 	size_t (*usable_size)(void*);
++#endif
+ } g_libc;
+ static int g_libc_ready;
+ static __thread int t_resolving;
+@@ -84,7 +88,11 @@ static int resolve_libc(void)
+ 	g_libc.calloc = (void* (*)(size_t, size_t))dlsym(RTLD_NEXT, "calloc");
+ 	g_libc.realloc = (void* (*)(void*, size_t))dlsym(RTLD_NEXT, "realloc");
+ 	g_libc.memalign = (void* (*)(size_t, size_t))dlsym(RTLD_NEXT, "memalign");
++#ifdef __ANDROID__
++	g_libc.usable_size = (size_t (*)(const void*))dlsym(RTLD_NEXT, "malloc_usable_size");
++#else
+ 	g_libc.usable_size = (size_t (*)(void*))dlsym(RTLD_NEXT, "malloc_usable_size");
++#endif
+ 	t_resolving = 0;
+ 	if (!g_libc.malloc || !g_libc.free || !g_libc.calloc || !g_libc.realloc || !g_libc.memalign || !g_libc.usable_size)
+ 		abort();
+@@ -318,12 +326,16 @@ EXPORT void* pvalloc(size_t n)
+ 	return use_low() ? dlpvalloc(n) : libc_memalign(page, (n + page - 1) & ~(page - 1));
+ }
+ 
++#ifdef __ANDROID__
++EXPORT size_t malloc_usable_size(const void* p)
++#else
+ EXPORT size_t malloc_usable_size(void* p)
++#endif
+ {
+ 	if (p == NULL)
+ 		return 0;
+ 	if (emu_lowheap32_owns(p))
+-		return dlmalloc_usable_size(p);
++		return dlmalloc_usable_size((void*)p);
+ 	if (is_boot(p) || !resolve_libc())
+ 		return 0;
+ 	return g_libc.usable_size(p);
+diff --git a/src/startup/mldr/image_protection.c b/src/startup/mldr/image_protection.c
+index 0831df4..7455b58 100644
+--- a/src/startup/mldr/image_protection.c
++++ b/src/startup/mldr/image_protection.c
+@@ -52,7 +52,11 @@ int mldr_snapshot_image(int fd) {
+ 	if ((unsigned long long)st.st_size > MLDR_SNAPSHOT_IMAGE_MAX)
+ 		return -EFBIG;
+ 
++#if defined(__ANDROID__) && __ANDROID_API__ < 30
++	snapshot = syscall(__NR_memfd_create, "darling-image-snapshot", MFD_CLOEXEC | MFD_ALLOW_SEALING);
++#else
+ 	snapshot = memfd_create("darling-image-snapshot", MFD_CLOEXEC | MFD_ALLOW_SEALING);
++#endif
+ 	if (snapshot < 0)
+ 		return -errno;
+ 
+diff --git a/src/startup/mldr/emu/emu_elfcalls32.c b/src/startup/mldr/emu/emu_elfcalls32.c
+index e11b057..536069f 100644
+--- a/src/startup/mldr/emu/emu_elfcalls32.c
++++ b/src/startup/mldr/emu/emu_elfcalls32.c
+@@ -17,6 +17,9 @@
+ #include <limits.h>
+ #include <pthread.h>
+ #include <semaphore.h>
++#undef sem_open
++#undef sem_close
++#undef sem_unlink
+ #include <stddef.h>
+ #include <stdio.h>
+ #include <stdlib.h>

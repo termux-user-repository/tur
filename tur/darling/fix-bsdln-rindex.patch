@@ -1,0 +1,16 @@
+Replace deprecated BSD rindex() with standard strrchr() in bsdln;
+Bionic does not export rindex().
+
+diff --git a/src/bsdln/ln.c b/src/bsdln/ln.c
+index e110762..b8e793d 100644
+--- a/src/bsdln/ln.c
++++ b/src/bsdln/ln.c
+@@ -84,7 +84,7 @@ main(int argc, char *argv[])
+ 	 * "link", for which the functionality provided is greatly
+ 	 * simplified.
+ 	 */
+-	if ((p = rindex(argv[0], '/')) == NULL)
++	if ((p = strrchr(argv[0], '/')) == NULL)
+ 		p = argv[0];
+ 	else
+ 		++p;

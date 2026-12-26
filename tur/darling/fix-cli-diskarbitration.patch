@@ -1,0 +1,24 @@
+Build DiskArbitration in COMPONENT_cli OR COMPONENT_dev_gui_common because
+hdiutil (part of COMPONENT_cli) links against DiskArbitration. Both
+DiskArbitration and diskarbitrationd only depend on system and CoreFoundation.
+
+diff --git a/src/frameworks/CMakeLists.txt b/src/frameworks/CMakeLists.txt
+index c68980a..f0cb3e1 100644
+--- a/src/frameworks/CMakeLists.txt
++++ b/src/frameworks/CMakeLists.txt
+@@ -42,6 +42,7 @@ if (COMPONENT_cli OR COMPONENT_dev_gui_common)
+ 	darling_add_unit(fw-SecurityFoundation SecurityFoundation)
+ 	darling_add_unit(fw-vmnet vmnet)
+ 	darling_add_unit(fw-CoreDisplay CoreDisplay)
++	darling_add_unit(fw-DiskArbitration DiskArbitration)
+ 
+ 	# this is for Java (obviously)
+ 	darling_add_unit(fw-JavaVM JavaVM)
+@@ -82,7 +83,6 @@ if (COMPONENT_dev_gui_stubs_common)
+ 	darling_add_unit(fw-BackgroundAssets BackgroundAssets)
+ 	darling_add_unit(fw-Contacts Contacts)
+ 	darling_add_unit(fw-CoreMedia CoreMedia)
+-	darling_add_unit(fw-DiskArbitration DiskArbitration)
+ 	darling_add_unit(fw-GLKit GLKit)
+ 	darling_add_unit(fw-LinkPresentation LinkPresentation)
+ 	darling_add_unit(fw-NaturalLanguage NaturalLanguage)
