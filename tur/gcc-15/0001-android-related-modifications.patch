@@ -45,7 +45,7 @@ diff -uNr a/gcc/config/aarch64/aarch64-linux-android.h b/gcc/config/aarch64/aarc
 +#undef  CC1_SPEC
 +#define CC1_SPEC							\
 +  LINUX_OR_ANDROID_CC (GNU_USER_TARGET_CC1_SPEC,			\
-+		       GNU_USER_TARGET_CC1_SPEC " " ANDROID_CC1_SPEC("-fpic"))
++		       GNU_USER_TARGET_CC1_SPEC " " ANDROID_CC1_SPEC("-fPIC"))
 +
 +#undef CC1PLUS_SPEC
 +#define CC1PLUS_SPEC \
@@ -108,7 +108,7 @@ diff -uNr a/gcc/config/arm/linux-eabi.h b/gcc/config/arm/linux-eabi.h
  		       FDPIC_CC1_SPEC,					\
  		       GNU_USER_TARGET_CC1_SPEC " " ASAN_CC1_SPEC " "	\
 -		       ANDROID_CC1_SPEC)
-+		       ANDROID_CC1_SPEC("-fpic"))
++		       ANDROID_CC1_SPEC("-fPIC"))
  
  #define CC1PLUS_SPEC \
    LINUX_OR_ANDROID_CC ("", ANDROID_CC1PLUS_SPEC)

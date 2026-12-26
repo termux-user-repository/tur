@@ -1,0 +1,29 @@
+Disable this error handler as it is only for arm/aarch64 (requires sigtramp-android.o).
+
+--- a/gcc/ada/init.c
++++ b/gcc/ada/init.c
+@@ -2846,7 +2846,7 @@
+   __gnat_handler_installed = 1;
+ }
+ 
+-#elif defined(__ANDROID__)
++#elif 0
+ 
+ /*******************/
+ /* Android Section */
+@@ -2956,6 +2956,15 @@
+ /* Default Section */
+ /*******************/
+ 
++#ifdef __ANDROID__
++#if defined(__arm__) || defined(__aarch64__)
++/* This must be in keeping with System.OS_Interface.Alternate_Stack_Size.  */
++char __gnat_alternate_stack[16 * 1024];
++#else
++char __gnat_alternate_stack[32 * 1024];
++#endif
++#endif
++
+ void
+ __gnat_install_handler (void)
+ {
