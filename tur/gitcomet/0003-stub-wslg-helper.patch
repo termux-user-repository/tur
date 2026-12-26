@@ -1,0 +1,13 @@
+The WSLg focus helper is Windows-only; an empty file disables it on Android.
+
+--- a/crates/gitcomet-ui-gpui/build.rs
++++ b/crates/gitcomet-ui-gpui/build.rs
+@@ -58,6 +58,8 @@
+     let out_dir = PathBuf::from(env::var_os("OUT_DIR").expect("OUT_DIR missing"));
+     if env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("linux") {
+         wslg::build(&manifest_dir, &out_dir);
++    } else {
++        fs::write(out_dir.join("wslg-focus.exe"), []).expect("write WSLg stub");
+     }
+     for variant in ["dark", "light"] {
+         let asset = format!("splash_backdrop_{variant}");
