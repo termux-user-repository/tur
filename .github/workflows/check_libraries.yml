@@ -1,0 +1,86 @@
+##
+##  Copyright 2026 Termux
+##
+##  Licensed under the Apache License, Version 2.0 (the "License");
+##  you may not use this file except in compliance with the License.
+##  You may obtain a copy of the License at
+##
+##    http://www.apache.org/licenses/LICENSE-2.0
+##
+##  Unless required by applicable law or agreed to in writing, software
+##  distributed under the License is distributed on an "AS IS" BASIS,
+##  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+##  See the License for the specific language governing permissions and
+##  limitations under the License.
+##
+
+name: Check-Libraries-TUR
+
+on:
+  schedule:
+    # Run daily at 02:30 UTC (offset from package_updates and dists auto-build).
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+    inputs:
+      arches:
+        description: "Space-separated architectures to check (default: all 4)"
+        default: "aarch64 arm i686 x86_64"
+        required: false
+      update_issue:
+        description: "Create/update/close the rolling tracker issue"
+        type: boolean
+        default: true
+      versioned_only:
+        description: "Only check version-suffixed libraries (*.so.[0-9]*)"
+        type: boolean
+        default: false
+
+permissions: {} # none
+
+concurrency:
+  group: check-libraries-tur
+  cancel-in-progress: false
+
+jobs:
+  check-libraries:
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+
+      - name: Check TUR shared library dependencies
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_ARCHES: ${{ github.event.inputs.arches }}
+          INPUT_UPDATE_ISSUE: ${{ github.event.inputs.update_issue }}
+          INPUT_VERSIONED_ONLY: ${{ github.event.inputs.versioned_only }}
+        run: |
+          set -euo pipefail
+          read -r -a arches <<< "${INPUT_ARCHES:-aarch64 arm i686 x86_64}"
+          args=(
+            --arches "${arches[@]}"
+            --markdown-out report.md
+            --repo "${GITHUB_REPOSITORY}"
+            --run-url "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          )
+          if [[ "${INPUT_VERSIONED_ONLY:-false}" == "true" ]]; then
+            args+=(--versioned-only)
+          fi
+          should_update="false"
+          if [[ "${GITHUB_REPOSITORY}" == "termux-user-repository/tur" ]]; then
+            if [[ "${GITHUB_EVENT_NAME}" == "schedule" || "${INPUT_UPDATE_ISSUE:-true}" == "true" ]]; then
+              should_update="true"
+            fi
+          fi
+          if [[ "${should_update}" == "true" ]]; then
+            args+=(--update-issue)
+          fi
+
+          python3 ./common-files/check-tur-libraries.py "${args[@]}"
+          cat report.md >> "${GITHUB_STEP_SUMMARY}"
+          cat report.md
