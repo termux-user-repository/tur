@@ -1,0 +1,228 @@
+##
+##  Copyright 2026 Termux
+##
+##  Licensed under the Apache License, Version 2.0 (the "License");
+##  you may not use this file except in compliance with the License.
+##  You may obtain a copy of the License at
+##
+##    http://www.apache.org/licenses/LICENSE-2.0
+##
+##  Unless required by applicable law or agreed to in writing, software
+##  distributed under the License is distributed on an "AS IS" BASIS,
+##  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+##  See the License for the specific language governing permissions and
+##  limitations under the License.
+##
+
+name: Test-Packages-Redroid
+
+on:
+  workflow_dispatch:
+    inputs:
+      packages:
+        description: "Space-separated package names to test (auto-detected from artifacts if run_id is set and packages is empty)"
+        required: false
+        default: ""
+      arches:
+        description: "Target architectures to test"
+        type: choice
+        default: "aarch64,x86_64"
+        options:
+          - "aarch64,x86_64"
+          - "aarch64"
+          - "x86_64"
+          - "all"
+      run_id:
+        description: "Optional workflow run ID to download debs-<arch>-* artifacts from (tests freshly built unpublished debs)"
+        required: false
+        default: ""
+      skip_purge:
+        description: "Skip final apt-get purge check"
+        type: boolean
+        default: false
+
+  workflow_call:
+    inputs:
+      packages:
+        description: "Space-separated package names to test (optional if artifacts contain built_*_packages.txt)"
+        type: string
+        required: false
+        default: ""
+      arches:
+        description: "Target architectures: 'aarch64,x86_64', 'aarch64', 'x86_64', or 'all'"
+        type: string
+        required: false
+        default: "aarch64,x86_64"
+      run_id:
+        description: "Optional workflow run ID to download debs-<arch>-* artifacts from"
+        type: string
+        required: false
+        default: ""
+      use_current_run_artifacts:
+        description: "Download debs-<arch>-* artifacts from the calling workflow run"
+        type: boolean
+        default: false
+      skip_purge:
+        description: "Skip final apt-get purge check"
+        type: boolean
+        default: false
+
+permissions: {} # none
+
+jobs:
+  prepare-matrix:
+    permissions:
+      contents: read
+    runs-on: ubuntu-slim
+    outputs:
+      matrix: ${{ steps.set-matrix.outputs.matrix }}
+    steps:
+      - name: Build target matrix
+        id: set-matrix
+        env:
+          ARCHES: ${{ inputs.arches || 'aarch64,x86_64' }}
+        run: |
+          case "$ARCHES" in
+            all)
+              matrix='{"include":[{"runner":"ubuntu-26.04-arm","target_arch":"aarch64"},{"runner":"ubuntu-26.04-arm","target_arch":"arm"},{"runner":"ubuntu-26.04","target_arch":"x86_64"},{"runner":"ubuntu-26.04","target_arch":"i686"}]}'
+              ;;
+            aarch64)
+              matrix='{"include":[{"runner":"ubuntu-26.04-arm","target_arch":"aarch64"}]}'
+              ;;
+            x86_64)
+              matrix='{"include":[{"runner":"ubuntu-26.04","target_arch":"x86_64"}]}'
+              ;;
+            *)
+              matrix='{"include":[{"runner":"ubuntu-26.04-arm","target_arch":"aarch64"},{"runner":"ubuntu-26.04","target_arch":"x86_64"}]}'
+              ;;
+          esac
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+
+  test:
+    needs: prepare-matrix
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      matrix: ${{ fromJson(needs.prepare-matrix.outputs.matrix) }}
+      fail-fast: false
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - name: Clone repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+
+      - name: Download built debs from current run
+        if: ${{ inputs.use_current_run_artifacts == true }}
+        uses: actions/download-artifact@v7
+        with:
+          pattern: debs-${{ matrix.target_arch }}-*
+          path: ./downloaded-artifacts
+          merge-multiple: true
+
+      - name: Download built debs from run_id
+        if: ${{ inputs.use_current_run_artifacts != true && inputs.run_id != '' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_ID: ${{ inputs.run_id }}
+          TARGET_ARCH: ${{ matrix.target_arch }}
+        run: |
+          mkdir -p ./downloaded-artifacts
+          gh run download "$RUN_ID" \
+            --repo "${{ github.repository }}" \
+            --pattern "debs-${TARGET_ARCH}-*" \
+            --dir ./downloaded-artifacts
+
+      - name: Unpack artifacts and resolve packages to test
+        id: resolve
+        env:
+          INPUT_PACKAGES: ${{ inputs.packages }}
+        run: |
+          mkdir -p ./test-debs
+          if [ -d ./downloaded-artifacts ]; then
+            while IFS= read -r -d '' tarfile; do
+              echo "Extracting $(basename "$tarfile")..."
+              tar -xf "$tarfile" -C ./test-debs
+            done < <(find ./downloaded-artifacts -type f -name 'debs-*.tar' -print0)
+          fi
+
+          # Flatten ./test-debs/debs/*.deb if tar contained a top-level debs/ directory
+          if [ -d ./test-debs/debs ]; then
+            find ./test-debs/debs -maxdepth 1 -type f -name '*.deb' -exec mv -t ./test-debs {} +
+          fi
+          chmod -R a+rX ./test-debs
+
+          declare -a pkgs=()
+          if [ -n "${INPUT_PACKAGES// /}" ]; then
+            read -r -a pkgs <<< "${INPUT_PACKAGES//$'\n'/ }"
+          elif [ -d ./test-debs/debs ]; then
+            while IFS= read -r -d '' listfile; do
+              while IFS= read -r line; do
+                [ -n "$line" ] && pkgs+=("$line")
+              done < "$listfile"
+            done < <(find ./test-debs/debs -maxdepth 1 -type f -name 'built_*_packages.txt' -print0 | sort -z)
+          fi
+
+          # Deduplicate while preserving order
+          declare -a unique_pkgs=()
+          seen=" "
+          for p in "${pkgs[@]}"; do
+            if [[ "$seen" != *" $p "* ]]; then
+              seen+="$p "
+              unique_pkgs+=("$p")
+            fi
+          done
+
+          deb_count="$(find ./test-debs -maxdepth 1 -type f -name '*.deb' | wc -l | tr -d ' ')"
+          echo "Resolved packages: ${unique_pkgs[*]:-<none>}"
+          echo "Local deb count: $deb_count"
+
+          if [ "${#unique_pkgs[@]}" -eq 0 ]; then
+            echo "No packages specified or discovered from artifacts."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+            echo "packages=${unique_pkgs[*]}" >> "$GITHUB_OUTPUT"
+          fi
+          if [ "$deb_count" -gt 0 ]; then
+            echo "debs_dir=$(pwd)/test-debs" >> "$GITHUB_OUTPUT"
+          else
+            echo "debs_dir=" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup binder kernel module
+        if: ${{ steps.resolve.outputs.skip != 'true' }}
+        run: |
+          uname -a
+          grep -E 'ANDROID_BINDER|CONFIG_COMPAT=' "/boot/config-$(uname -r)" 2>/dev/null || true
+          if grep -q binder /proc/filesystems || sudo modprobe binder_linux devices="binder,hwbinder,vndbinder" 2>/dev/null; then
+            echo "Binder is already available in kernel."
+          else
+            echo "Attempting to install linux-modules-extra-$(uname -r)..."
+            sudo apt-get update
+            sudo apt-get install -y "linux-modules-extra-$(uname -r)" || true
+            sudo modprobe binder_linux devices="binder,hwbinder,vndbinder"
+          fi
+          grep -E 'binder' /proc/filesystems || true
+
+      - name: Setup binfmt for 32-bit arm (if needed)
+        if: ${{ steps.resolve.outputs.skip != 'true' && matrix.runner == 'ubuntu-26.04-arm' }}
+        run: |
+          lscpu | grep -iE 'architecture|model name|op-mode' || true
+          if lscpu | grep -i 'CPU op-mode(s):' | grep -q '32-bit'; then
+            echo "Host CPU supports 32-bit ARM natively; skipping binfmt setup."
+          else
+            echo "Host CPU is 64-bit only; registering qemu-arm via binfmt_misc..."
+            docker run --privileged --rm tonistiigi/binfmt --install arm
+          fi
+
+      - name: Run Redroid real-environment tests
+        if: ${{ steps.resolve.outputs.skip != 'true' }}
+        env:
+          TERMUX_ARCH: ${{ matrix.target_arch }}
+          PACKAGES_TO_TEST: ${{ steps.resolve.outputs.packages }}
+          DEBS_DIR: ${{ steps.resolve.outputs.debs_dir }}
+          SKIP_PURGE: ${{ inputs.skip_purge }}
+        run: |
+          bash ./redroid-test-wrapper.sh
