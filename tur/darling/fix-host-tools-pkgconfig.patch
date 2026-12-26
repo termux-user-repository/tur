@@ -1,0 +1,15 @@
+Bypass Termux's pkg-config wrapper in the host-tools cross-build so
+buildtools/adhoc-sign links against the build machine's OpenSSL instead of
+the target's /data/data/com.termux/files/usr/lib/libcrypto.so.
+
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -228,6 +228,8 @@
+ 				-DTARGET_x86_64=${TARGET_x86_64}
+ 				-DTARGET_i386=${TARGET_i386}
+ 				-DADHOC_CODESIGN=${ADHOC_CODESIGN}
++				-DPKG_CONFIG_EXECUTABLE=/usr/bin/pkg-config
++				-DOPENSSL_ROOT_DIR=/usr
+ 				-DDARLING_TOP_DIRECTORY=${CMAKE_SOURCE_DIR}
+ 			RESULT_VARIABLE host_tools_cfg_res
+ 		)
