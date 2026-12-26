@@ -70,6 +70,21 @@ ANDROID_SYSTEM_LIBS: frozenset[str] = frozenset(
 # Packages shipping cross/link-time stubs under <triplet>/lib rather than runtime $PREFIX/lib.
 STUB_ONLY_OWNERS: frozenset[str] = frozenset({"ndk-multilib-native-stubs"})
 
+# Non-Android Linux glibc/musl runtime sonames (defense-in-depth for pre-existing metadata).
+NON_ANDROID_RUNTIME_LIBS: frozenset[str] = frozenset(
+    {
+        "libc.so.6",
+        "libm.so.6",
+        "libdl.so.2",
+        "libpthread.so.0",
+        "librt.so.1",
+        "ld-linux-x86-64.so.2",
+        "ld-linux-aarch64.so.1",
+        "ld-linux-armhf.so.3",
+        "ld-linux.so.2",
+    }
+)
+
 VERSIONED_SO_RE = re.compile(r"\.so\.[0-9]")
 RELAXED_STEM_RE = re.compile(r"^(lib[^.]+?)[-_]?[0-9][0-9._-]*$")
 
@@ -375,6 +390,36 @@ def find_replacement_candidates(
     return candidates, strong
 
 
+def dpkg_version_gt(ver_a: str, ver_b: str) -> bool:
+    if ver_a == ver_b:
+        return False
+    try:
+        proc = subprocess.run(
+            ["dpkg", "--compare-versions", ver_a, "gt", ver_b],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=False,
+        )
+        return proc.returncode == 0
+    except FileNotFoundError:
+        return ver_a > ver_b
+
+
+def merge_candidates(
+    *cand_lists: list[tuple[str, str, set[str]]],
+) -> list[tuple[str, str, set[str]]]:
+    merged: dict[tuple[str, str], set[str]] = {}
+    order: list[tuple[str, str]] = []
+    for clist in cand_lists:
+        for base, dir_path, owners in clist:
+            key = (base, dir_path)
+            if key not in merged:
+                merged[key] = set()
+                order.append(key)
+            merged[key].update(owners)
+    return [(base, dir_path, merged[(base, dir_path)]) for base, dir_path in order]
+
+
 def check_arch(
     arch: str,
     termux_repos: list[dict[str, str]],
@@ -384,9 +429,12 @@ def check_arch(
     local_libraries_override: dict[str, Path],
     versioned_only: bool,
     strict_index: bool,
+    include_orphans: bool = False,
 ) -> tuple[list[Finding], dict[str, int]]:
     stats = {
         "indexed_packages": 0,
+        "checked_packages": 0,
+        "skipped_orphans": 0,
         "checked_libraries": 0,
         "missing": 0,
         "relocated": 0,
@@ -446,7 +494,8 @@ def check_arch(
             # solely to Termux upstream (no active recipe in this TUR repo).
             if name in termux_catalog.all_owners and name not in recipe_map:
                 continue
-            tur_pkgs[name] = ctrl
+            if name not in tur_pkgs or dpkg_version_gt(ctrl.version, tur_pkgs[name].version):
+                tur_pkgs[name] = ctrl
             for vpkg in ctrl.provides:
                 if vpkg in termux_catalog.all_owners and vpkg not in recipe_map:
                     continue
@@ -458,9 +507,14 @@ def check_arch(
         for rel_path in entry.get("provides", []):
             tur_catalog.add(rel_path, {pkg_name})
 
-    # 5. Validate each indexed package's libraries
+    # 5. Validate each active indexed package's libraries
     findings: list[Finding] = []
     for pkg_name in sorted(indexed_pkgs):
+        if not include_orphans and pkg_name not in recipe_map:
+            stats["skipped_orphans"] += 1
+            continue
+
+        stats["checked_packages"] += 1
         entry = indexed_pkgs[pkg_name]
         version = entry.get("version", "")
         component = entry.get("component", "")
@@ -489,15 +543,25 @@ def check_arch(
             paths = tuple(lib.get("paths", []))
             if not soname or soname in ANDROID_SYSTEM_LIBS:
                 continue
+            if soname in NON_ANDROID_RUNTIME_LIBS or soname.startswith(("libc.musl-", "ld-musl-")):
+                continue
             if versioned_only and not VERSIONED_SO_RE.search(soname):
                 continue
 
             stats["checked_libraries"] += 1
 
             # Step A: exact path match in Termux or TUR
-            found_exact = False
+            # OpenJDK plugins (e.g. libawt_xawt.so) link libjvm.so with RUNPATH set to
+            # <jdk>/lib while libjvm.so is preloaded by the JVM from <jdk>/lib/{server,client}.
+            candidate_rel_paths: list[str] = []
             for d in paths:
-                candidate = soname if d == "." else f"{d}/{soname}"
+                candidate_rel_paths.append(soname if d == "." else f"{d}/{soname}")
+                if soname == "libjvm.so" and d != ".":
+                    candidate_rel_paths.append(f"{d}/server/{soname}")
+                    candidate_rel_paths.append(f"{d}/client/{soname}")
+
+            found_exact = False
+            for candidate in candidate_rel_paths:
                 if candidate in termux_catalog.by_rel_path:
                     owners = termux_catalog.by_rel_path[candidate]
                     if owners - STUB_ONLY_OWNERS:
@@ -509,6 +573,22 @@ def check_arch(
             if found_exact:
                 continue
 
+            # Precompute replacement candidates so an unrelated package shipping the old
+            # soname in a private subdir (e.g. jellyfin-ffmpeg under opt/jellyfin/lib/)
+            # does not mask a real SONAME bump in the package's own dependency (e.g. ffmpeg).
+            termux_cands, termux_strong = find_replacement_candidates(
+                soname, paths, termux_catalog, termux_deps
+            )
+            tur_cands, tur_strong = find_replacement_candidates(
+                soname, paths, tur_catalog, tur_deps
+            )
+            all_cands = merge_candidates(termux_cands, tur_cands)
+            expected_path_set = set(paths)
+            has_dep_replacement_in_expected = any(
+                dir_path in expected_path_set and bool(owners & all_known_deps)
+                for _, dir_path, owners in all_cands
+            )
+
             # Step B: relocated check (exists elsewhere in Termux or TUR)
             relocated_locations: list[tuple[str, set[str], bool]] = []
             for dir_path, owners in sorted(termux_catalog.by_basename.get(soname, {}).items()):
@@ -518,6 +598,14 @@ def check_arch(
             for dir_path, owners in sorted(tur_catalog.by_basename.get(soname, {}).items()):
                 if owners:
                     relocated_locations.append((dir_path, owners, False))
+
+            if relocated_locations:
+                dep_owned = any(bool(owners & all_known_deps) for _, owners, _ in relocated_locations)
+                if not dep_owned and has_dep_replacement_in_expected:
+                    # Fall through to Step C (Missing): the package's actual dependency
+                    # bumped SONAME at the expected path; the other location belongs to
+                    # an unrelated package.
+                    relocated_locations = []
 
             if relocated_locations:
                 dep_owned = any(bool(owners & all_known_deps) for _, owners, _ in relocated_locations)
@@ -559,15 +647,7 @@ def check_arch(
                     stats["unverified"] += 1
                     continue
 
-            # Step C: missing — search replacement candidates in Termux first, then TUR
-            termux_cands, termux_strong = find_replacement_candidates(
-                soname, paths, termux_catalog, termux_deps
-            )
-            tur_cands, tur_strong = find_replacement_candidates(
-                soname, paths, tur_catalog, tur_deps
-            )
-            all_cands = termux_cands + tur_cands
-
+            # Step C: missing — report with replacement candidates if available
             if not unindexed_tur_deps or termux_strong or tur_strong:
                 if all_cands:
                     cand_summary = format_candidates(all_cands)
@@ -624,15 +704,21 @@ def render_markdown(
     lines.append("")
 
     # Coverage summary
-    total_indexed = sum(s["indexed_packages"] for s in stats_by_arch.values())
+    total_checked = sum(s["checked_packages"] for s in stats_by_arch.values())
+    total_orphans = sum(s["skipped_orphans"] for s in stats_by_arch.values())
     total_libs = sum(s["checked_libraries"] for s in stats_by_arch.values())
     arch_bits = ", ".join(
-        f"`{a}`: {s['indexed_packages']} pkgs" for a, s in stats_by_arch.items()
+        f"`{a}`: {s['checked_packages']} pkgs" for a, s in stats_by_arch.items()
     )
-    lines.append(
-        f"Checked **{total_indexed}** indexed package entries (**{total_libs}** external library bindings) "
+    summary_line = (
+        f"Checked **{total_checked}** active TUR package entries (**{total_libs}** external library bindings) "
         f"across {arch_bits}."
     )
+    if total_orphans:
+        summary_line += (
+            f" Skipped **{total_orphans}** legacy/migrated pool entries with no recipe in this repo."
+        )
+    lines.append(summary_line)
     if unverified:
         lines.append(
             f"Skipped **{len(unverified)}** unverified binding(s) on packages whose transitive "
@@ -848,6 +934,11 @@ def main() -> int:
         help="Fail if libraries-<arch>.json returns HTTP 404",
     )
     parser.add_argument(
+        "--include-orphans",
+        action="store_true",
+        help="Also check legacy/migrated pool packages with no active recipe in this repo",
+    )
+    parser.add_argument(
         "--markdown-out",
         help="Write full Markdown report (including unverified details) to this file",
     )
@@ -893,6 +984,7 @@ def main() -> int:
             local_libraries_override=local_overrides,
             versioned_only=args.versioned_only,
             strict_index=args.strict_index,
+            include_orphans=args.include_orphans,
         )
         all_findings.extend(findings)
         stats_by_arch[arch] = stats
