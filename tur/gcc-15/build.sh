@@ -3,6 +3,7 @@ TERMUX_PKG_DESCRIPTION="GNU C compiler"
 TERMUX_PKG_LICENSE="GPL-3.0"
 TERMUX_PKG_DEPENDS="binutils, libc++, libgmp, libmpfr, libmpc, libisl, zlib"
 TERMUX_PKG_VERSION="15.3.0"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_MAINTAINER="@licy183"
 TERMUX_PKG_SRCURL="https://mirrors.kernel.org/gnu/gcc/gcc-${TERMUX_PKG_VERSION}/gcc-${TERMUX_PKG_VERSION}.tar.gz"
 TERMUX_PKG_SHA256=d6c1a7d2da0f2a3bc52c7d02fdd4a531ead78fd694dd31cae1ca532cf5e2b7e3
@@ -13,7 +14,7 @@ TERMUX_PKG_ON_DEVICE_BUILD_NOT_SUPPORTED=true
 TERMUX_PKG_EXTRA_CONFIGURE_ARGS+="\
 --enable-initfini-array
 --enable-default-pie
---enable-languages=c,c++,fortran
+--enable-languages=c,c++,fortran,ada
 --enable-lto
 --enable-host-shared
 --enable-host-libquadmath
@@ -76,6 +77,26 @@ termux_step_pre_configure() {
 	export ac_cv_c_bigendian=no
 
 	_setup_toolchain_ndk_gcc_15
+
+	# For GNAT build
+	env -i PATH="$PATH" sudo apt update
+	env -i PATH="$PATH" sudo apt install -y gnat-15
+	if command -v gnatmake-15 >/dev/null 2>&1; then
+		local _gnat_shim_dir="$TERMUX_PKG_TMPDIR/gnat-bin"
+		mkdir -p "$_gnat_shim_dir"
+		local _tool _real_tool
+		for _tool in gnat gnatbind gnatchop gnatclean gnatkr gnatlink gnatls gnatmake gnatname gnatprep; do
+			_real_tool="$(command -v "${_tool}-15" || true)"
+			if [ -n "$_real_tool" ]; then
+				cat > "$_gnat_shim_dir/$_tool" <<-EOF
+					#!/bin/sh
+					exec "$_real_tool" "\$@"
+				EOF
+				chmod +x "$_gnat_shim_dir/$_tool"
+			fi
+		done
+		export PATH="$_gnat_shim_dir:$PATH"
+	fi
 
 	# Explicitly define __BIONIC__ and __ANDROID__API__
 	CFLAGS+=" -D__BIONIC__ -D__ANDROID_API__=$TERMUX_PKG_API_LEVEL"

@@ -1,0 +1,20 @@
+--- a/gcc/ada/gcc-interface/Makefile.in
++++ b/gcc/ada/gcc-interface/Makefile.in
+@@ -649,7 +649,7 @@
+ 	$(MAKE) -C $(RTSDIR) \
+ 		CC="$(GCC_FOR_ADA_RTS)" \
+ 	        INCLUDES="$(INCLUDES_FOR_SUBDIR) -I./../.." \
+-                CFLAGS="$(GNATLIBCFLAGS_FOR_C)" \
++                CFLAGS="$(GNATLIBCFLAGS_FOR_C) $(PICFLAG_FOR_TARGET)" \
+ 	        FORCE_DEBUG_ADAFLAGS="$(FORCE_DEBUG_ADAFLAGS)" \
+ 		srcdir=$(fsrcdir) \
+ 	        -f ../Makefile $(LIBGNAT_OBJS) $(EXTRA_ADALIB_OBJS)
+@@ -658,7 +658,7 @@
+ 		CC="$(GCC_FOR_ADA_RTS)" \
+ 	        ADA_INCLUDES="" \
+                 CFLAGS="$(GNATLIBCFLAGS)" \
+-	        ADAFLAGS="$(GNATLIBFLAGS)" \
++	        ADAFLAGS="$(GNATLIBFLAGS) $(PICFLAG_FOR_TARGET)" \
+ 	        FORCE_DEBUG_ADAFLAGS="$(FORCE_DEBUG_ADAFLAGS)" \
+ 		srcdir=$(fsrcdir) \
+ 	        -f ../Makefile $(GNATRTL_OBJS)

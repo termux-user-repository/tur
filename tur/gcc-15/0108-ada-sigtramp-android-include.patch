@@ -1,0 +1,13 @@
+Fix `#include <sigtramp-android-asm.h>` to use quotes so `-iquote` finds it in gcc/ada when building libgnat for 32-bit ARM Android.
+
+--- a/gcc/ada/sigtramp-android.c
++++ b/gcc/ada/sigtramp-android.c
+@@ -62,7 +62,7 @@
+   TRAMP_COMMON (signo, si, mcontext, handler);
+ }
+ 
+-#include <sigtramp-android-asm.h>
++#include "sigtramp-android-asm.h"
+ 
+ asm (SIGTRAMP_START(TRAMP_COMMON));
+ asm (SIGTRAMP_BODY);
