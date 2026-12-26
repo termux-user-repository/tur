@@ -1,0 +1,4 @@
+TERMUX_SUBPKG_DESCRIPTION="Educational 3D programming strategy game (data files)"
+TERMUX_SUBPKG_PLATFORM_INDEPENDENT=true
+TERMUX_SUBPKG_DEPEND_ON_PARENT=no
+TERMUX_SUBPKG_INCLUDE="share/colobot"
