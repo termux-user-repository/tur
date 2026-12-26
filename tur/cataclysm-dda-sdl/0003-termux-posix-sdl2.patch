@@ -1,0 +1,1196 @@
+diff --git a/src/advanced_inv.cpp b/src/advanced_inv.cpp
+index 619358d..bc72516 100644
+--- a/src/advanced_inv.cpp
++++ b/src/advanced_inv.cpp
+@@ -69,7 +69,7 @@
+ #include "units_utility.h"
+ #include "vehicle.h"
+ 
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+ #   include <SDL_keyboard.h>
+ #endif
+ 
+diff --git a/src/advanced_inv_pane.cpp b/src/advanced_inv_pane.cpp
+index 4882fd7..09e8c89 100644
+--- a/src/advanced_inv_pane.cpp
++++ b/src/advanced_inv_pane.cpp
+@@ -29,7 +29,7 @@
+ 
+ class item_category;
+ 
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+ #   include <SDL_keyboard.h>
+ #endif
+ 
+diff --git a/src/bionics_ui.cpp b/src/bionics_ui.cpp
+index 1d90766..b757529 100644
+--- a/src/bionics_ui.cpp
++++ b/src/bionics_ui.cpp
+@@ -762,7 +762,7 @@ void avatar::power_bionics()
+         scroll_position = clamp( scroll_position, 0, max_scroll_position );
+         cursor = clamp<int>( cursor, 0, current_bionic_list->size() );
+ 
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+         ctxt.get_registered_manual_keys().clear();
+         for( size_t i = 0; i < current_bionic_list->size(); i++ ) {
+             ctxt.register_manual_key( ( *current_bionic_list )[i]->invlet,
+diff --git a/src/cata_tiles.cpp b/src/cata_tiles.cpp
+index 8fb96a1..d72ec3c 100644
+--- a/src/cata_tiles.cpp
++++ b/src/cata_tiles.cpp
+@@ -1335,7 +1335,7 @@ void cata_tiles::draw( const point &dest, const tripoint_bub_ms &center, int wid
+         return;
+     }
+ 
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+     // Attempted bugfix for Google Play crash - prevent divide-by-zero if no tile
+     // width/height specified
+     if( tile_width == 0 || tile_height == 0 ) {
+diff --git a/src/crash.cpp b/src/crash.cpp
+index 94e1ab5..a470cc3 100644
+--- a/src/crash.cpp
++++ b/src/crash.cpp
+@@ -66,7 +66,7 @@ extern "C" {
+ #endif
+         const std::string crash_log_file = PATH_INFO::crash();
+         std::ostringstream log_text;
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+         // At this point, Android JVM is already doomed
+         // No further UI interaction (including the SDL message box)
+         // Show a dialogue at next launch
+@@ -99,7 +99,7 @@ extern "C" {
+                 std::cerr << "Error: closing log file failed: " << strerror( errno ) << "\n";
+             }
+         }
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+         // Create a placeholder dummy file "config/crash.log.prompt"
+         // to let the app show a dialog box at next start
+         file = fopen( ( crash_log_file + ".prompt" ).c_str(), "w" );
+@@ -200,7 +200,7 @@ extern "C" {
+ 
+ void init_crash_handlers()
+ {
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+     // Clean dummy file crash.log.prompt
+     remove( ( PATH_INFO::crash() + ".prompt" ).c_str() );
+ #endif
+diff --git a/src/debug.cpp b/src/debug.cpp
+index 091ef4b..c69dd0e 100644
+--- a/src/debug.cpp
++++ b/src/debug.cpp
+@@ -62,7 +62,7 @@
+ #       if defined(LIBBACKTRACE)
+ #           include <winnt.h>
+ #       endif
+-#   elif defined(__ANDROID__)
++#   elif (defined(__ANDROID__) && !defined(__TERMUX__))
+ #       include <unwind.h>
+ #       include <dlfcn.h>
+ #   else
+@@ -79,7 +79,7 @@
+ #include "sdl_wrappers.h"
+ #endif // TILES
+ 
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+ // used by android_version() function for __system_property_get().
+ #include <sys/system_properties.h>
+ #include "input_context.h"
+@@ -377,7 +377,7 @@ static void debug_error_prompt(
+         wnoutrefresh( catacurses::stdscr );
+     } );
+ 
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+     input_context ctxt( "DEBUG_MSG", keyboard_mode::keycode );
+     ctxt.register_manual_key( 'C' );
+     ctxt.register_manual_key( 'I' );
+@@ -898,7 +898,7 @@ static std::ostream &operator<<( std::ostream &out, DebugClass cl )
+ }
+ 
+ #if defined(BACKTRACE)
+-#if !defined(_WIN32) && !defined(__CYGWIN__) && !defined(__ANDROID__) && !defined(LIBBACKTRACE)
++#if !defined(_WIN32) && !defined(__CYGWIN__) && (!defined(__ANDROID__) || defined(__TERMUX__)) && !defined(LIBBACKTRACE)
+ // Verify that a string is safe for passing as an argument to addr2line.
+ // In particular, we want to avoid any characters of significance to the shell.
+ static bool debug_is_safe_string( const char *start, const char *finish )
+@@ -1119,13 +1119,13 @@ struct backtrace_module_info_t {
+ };
+ static std::map<DWORD64, backtrace_module_info_t> bt_module_info_map;
+ #endif
+-#elif !defined(__ANDROID__) && !defined(LIBBACKTRACE)
++#elif (!defined(__ANDROID__) || defined(__TERMUX__)) && !defined(LIBBACKTRACE)
+ static constexpr int bt_cnt = 20;
+ // NOLINTNEXTLINE(modernize-avoid-c-arrays)
+ static void *bt[bt_cnt];
+ #endif
+ 
+-#if !defined(_WIN32) && !defined(__ANDROID__) && !defined(LIBBACKTRACE)
++#if !defined(_WIN32) && (!defined(__ANDROID__) || defined(__TERMUX__)) && !defined(LIBBACKTRACE)
+ static void write_demangled_frame( std::ostream &out, const char *frame )
+ {
+ #if defined(__linux__)
+@@ -1173,9 +1173,9 @@ static void write_demangled_frame( std::ostream &out, const char *frame )
+     out << "\n    " << frame;
+ #endif
+ }
+-#endif // !defined(_WIN32) && !defined(__ANDROID__)
++#endif // !defined(_WIN32) && (!defined(__ANDROID__) || defined(__TERMUX__))
+ 
+-#if !defined(__ANDROID__)
++#if (!defined(__ANDROID__) || defined(__TERMUX__))
+ void debug_write_backtrace( std::ostream &out )
+ {
+ #if defined(LIBBACKTRACE)
+@@ -1439,9 +1439,9 @@ void debug_write_backtrace( std::ostream &out )
+ #endif
+ 
+ // Probably because there are too many nested #if..#else..#endif in this file
+-// NDK compiler doesn't understand #if defined(__ANDROID__)..#else..#endif
++// NDK compiler doesn't understand #if (defined(__ANDROID__) && !defined(__TERMUX__))..#else..#endif
+ // So write as two separate #if blocks
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+ 
+ // The following Android backtrace code was originally written by Eugene Shapovalov
+ // on https://stackoverflow.com/questions/8115192/android-ndk-getting-the-backtrace
+@@ -1580,7 +1580,7 @@ bool isDebuggerActive()
+ 
+ std::string game_info::operating_system()
+ {
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+     return "Android";
+ #elif defined(_WIN32)
+     return "Windows";
+@@ -1612,7 +1612,7 @@ std::string game_info::operating_system()
+ #endif
+ }
+ 
+-#if !defined(EMSCRIPTEN) && !defined(__CYGWIN__) && !defined (__ANDROID__) && ( defined (__linux__) || defined(unix) || defined(__unix__) || defined(__unix) || ( defined(__APPLE__) && defined(__MACH__) ) || defined(CATA_IS_ON_BSD) ) // linux; unix; MacOs; BSD
++#if !defined(EMSCRIPTEN) && !defined(__CYGWIN__) && (!defined(__ANDROID__) || defined(__TERMUX__)) && ( defined (__linux__) || defined(unix) || defined(__unix__) || defined(__unix) || ( defined(__APPLE__) && defined(__MACH__) ) || defined(CATA_IS_ON_BSD) ) // linux; unix; MacOs; BSD
+ class FILEDeleter
+ {
+     public:
+@@ -1644,7 +1644,7 @@ static std::string shell_exec( const std::string &command )
+ }
+ #endif
+ 
+-#if defined (__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+ /** Get a precise version number for Android systems.
+  * @note see:
+  *    - https://stackoverflow.com/a/19777977/507028
+@@ -1869,7 +1869,7 @@ static std::string windows_version()
+ 
+ std::string game_info::operating_system_version()
+ {
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+     return android_version();
+ #elif defined(CATA_IS_ON_BSD)
+     return bsd_version();
+diff --git a/src/debug_menu.cpp b/src/debug_menu.cpp
+index 9823763..7e21210 100644
+--- a/src/debug_menu.cpp
++++ b/src/debug_menu.cpp
+@@ -3135,7 +3135,7 @@ static void draw_benchmark( const int max_difference )
+                                "\n| USE_TILES |  RENDERER | FRAMEBUFFER_ACCEL | USE_COLOR_MODULATED_TEXTURES | FPS |" <<
+                                "\n|:---:|:---:|:---:|:---:|:---:|\n| " <<
+                                get_option<bool>( "USE_TILES" ) << " | " <<
+-#if !defined(__ANDROID__)
++#if (!defined(__ANDROID__) || defined(__TERMUX__))
+                                get_option<std::string>( "RENDERER" ) << " | " <<
+ #else
+                                get_option<bool>( "SOFTWARE_RENDERING" ) << " | " <<
+diff --git a/src/do_turn.cpp b/src/do_turn.cpp
+index a7011f8..9f00f46 100644
+--- a/src/do_turn.cpp
++++ b/src/do_turn.cpp
+@@ -94,7 +94,7 @@ static const event_statistic_id event_statistic_last_words( "last_words" );
+ 
+ static const trait_id trait_HAS_NEMESIS( "HAS_NEMESIS" );
+ 
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+ extern std::map<std::string, std::list<input_event>> quick_shortcuts_map;
+ extern bool add_best_key_for_action_to_quick_shortcuts( action_id action,
+         const std::string &category, bool back );
+@@ -218,7 +218,7 @@ bool cleanup_at_end()
+     MAPBUFFER.clear();
+     overmap_buffer.clear();
+ 
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+     quick_shortcuts_map.clear();
+ #endif
+     return true;
+diff --git a/src/game.cpp b/src/game.cpp
+index 163f186..6e8be9d 100644
+--- a/src/game.cpp
++++ b/src/game.cpp
+@@ -386,7 +386,7 @@ static const zone_type_id zone_type_NO_AUTO_PICKUP( "NO_AUTO_PICKUP" );
+ 
+ static constexpr int DANGEROUS_PROXIMITY = 5;
+ 
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+ extern bool add_key_to_quick_shortcuts( int key, const std::string &category, bool back ); // NOLINT
+ #endif
+ 
+@@ -2234,7 +2234,7 @@ int game::inventory_item_menu( item_location locThisItem,
+ 
+     item &oThisItem = *locThisItem;
+     if( u.has_item( oThisItem ) ) {
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+         if( get_option<bool>( "ANDROID_INVENTORY_AUTOADD" ) ) {
+             add_key_to_quick_shortcuts( oThisItem.invlet, "INVENTORY", false );
+         }
+@@ -2807,7 +2807,7 @@ input_context get_default_mode_input_context()
+     ctxt.register_action( "debug_mode" );
+     ctxt.register_action( "zoom_out" );
+     ctxt.register_action( "zoom_in" );
+-#if !defined(__ANDROID__) && !defined(EMSCRIPTEN)
++#if (!defined(__ANDROID__) || defined(__TERMUX__)) && !defined(EMSCRIPTEN)
+     ctxt.register_action( "toggle_fullscreen" );
+ #endif
+     ctxt.register_action( "toggle_pixel_minimap" );
+@@ -3295,7 +3295,7 @@ bool game::load( const save_t &name )
+                 _( "Finalizing" ), [&]()
+                 {
+ 
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+                     const cata_path shortcuts_filename =
+                     worldpath / ( name.base_path() + SAVE_EXTENSION_SHORTCUTS );
+                     if( file_exist( shortcuts_filename ) ) {
+@@ -3530,7 +3530,7 @@ bool game::save_player_data()
+     std::ostream & fout ) {
+         memorial().save( fout );
+     }, _( "player memorial" ) );
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+     const bool saved_shortcuts = write_to_file( playerfile + SAVE_EXTENSION_SHORTCUTS, [&](
+     std::ostream & fout ) {
+         save_shortcuts( fout );
+@@ -3538,7 +3538,7 @@ bool game::save_player_data()
+ #endif
+     const bool saved_diary = u.get_avatar_diary()->store();
+     return saved_data && saved_map_memory && saved_log && saved_diary
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+            && saved_shortcuts
+ #endif
+            ;
+diff --git a/src/game.h b/src/game.h
+index 4086877..aae5f3b 100644
+--- a/src/game.h
++++ b/src/game.h
+@@ -889,7 +889,7 @@ class game
+         // Game-start procedures
+         bool load( const save_t &name ); // Load a player-specific save file
+         void load_master(); // Load the master data file, with factions &c
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+         void load_shortcuts( const cata_path &path );
+ #endif
+         bool start_game(); // Starts a new game in the active world
+@@ -901,7 +901,7 @@ class game
+         void serialize_master( std::ostream &fout );
+         // returns false if saving failed for whatever reason
+         bool save_maps();
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+         void save_shortcuts( std::ostream &fout );
+ #endif
+         // Data Initialization
+diff --git a/src/handle_action.cpp b/src/handle_action.cpp
+index a1b4f75..1718f9a 100644
+--- a/src/handle_action.cpp
++++ b/src/handle_action.cpp
+@@ -181,7 +181,7 @@ static const zone_type_id zone_type_VEHICLE_REPAIR( "VEHICLE_REPAIR" );
+ 
+ #define dbg(x) DebugLog((x),D_GAME) << __FILE__ << ":" << __LINE__ << ": "
+ 
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+ extern std::map<std::string, std::list<input_event>> quick_shortcuts_map;
+ extern bool add_best_key_for_action_to_quick_shortcuts( action_id action,
+         const std::string &category, bool back );
+@@ -3173,7 +3173,7 @@ bool game::handle_action()
+             if( act == ACTION_NULL ) {
+                 return false;
+             }
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+             if( get_option<bool>( "ANDROID_ACTIONMENU_AUTOADD" ) && ctxt.get_category() == "DEFAULTMODE" ) {
+                 add_best_key_for_action_to_quick_shortcuts( act, ctxt.get_category(), false );
+             }
+diff --git a/src/input.cpp b/src/input.cpp
+index 1c357ad..d148645 100644
+--- a/src/input.cpp
++++ b/src/input.cpp
+@@ -60,7 +60,7 @@ bool is_mouse_enabled()
+ 
+ bool is_keycode_mode_supported()
+ {
+-#if defined(TILES) && !defined(__ANDROID__) && !(defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE == 1)
++#if defined(TILES) && (!defined(__ANDROID__) || defined(__TERMUX__)) && !(defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE == 1)
+     return keycode_mode;
+ #else
+     return false;
+@@ -88,7 +88,7 @@ input_event::input_event( const std::set<keymod_t> &mod, const int s, const inpu
+     : type( t ), modifiers( mod ), edit_refresh( false )
+ {
+     sequence.emplace_back( s );
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+     shortcut_last_used_action_counter = 0;
+ #endif
+ }
+@@ -890,7 +890,7 @@ int input_manager::get_previously_pressed_key() const
+ 
+ void input_manager::wait_for_any_key()
+ {
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+     input_context ctxt( "WAIT_FOR_ANY_KEY", keyboard_mode::keycode );
+ #endif
+     while( true ) {
+diff --git a/src/input_context.cpp b/src/input_context.cpp
+index 778b6f9..31a9f07 100644
+--- a/src/input_context.cpp
++++ b/src/input_context.cpp
+@@ -153,7 +153,7 @@ const std::string &input_context::input_to_action( const input_event &inp ) cons
+     return CATA_ERROR;
+ }
+ 
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+ std::list<input_context *> input_context::input_context_stack;
+ 
+ void input_context::register_manual_key( manual_key mk )
+diff --git a/src/input_context.h b/src/input_context.h
+index 7b24dcf..8ade017 100644
+--- a/src/input_context.h
++++ b/src/input_context.h
+@@ -8,7 +8,7 @@
+ #include <string_view>
+ #include <vector>
+ 
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+ #include <list>
+ #endif
+ 
+@@ -41,14 +41,14 @@ class input_context
+ {
+         friend class keybindings_ui;
+     public:
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+         // Whatever's on top is our current input context.
+         static std::list<input_context *> input_context_stack;
+ #endif
+ 
+         input_context() : registered_any_input( false ), category( "default" ),
+             coordinate_input_received( false ), handling_coordinate_input( false ) {
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+             input_context_stack.push_back( this );
+             allow_text_entry = false;
+ #endif
+@@ -61,14 +61,14 @@ class input_context
+             : registered_any_input( false ), category( category ),
+               coordinate_input_received( false ), handling_coordinate_input( false ),
+               preferred_keyboard_mode( preferred_keyboard_mode ) {
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+             input_context_stack.push_back( this );
+             allow_text_entry = false;
+ #endif
+             register_action( "toggle_language_to_en" );
+         }
+ 
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+         virtual ~input_context() {
+             input_context_stack.remove( this );
+         }
+@@ -416,7 +416,7 @@ class input_context
+         input_event first_unassigned_hotkey( const hotkey_queue &queue ) const;
+         input_event next_unassigned_hotkey( const hotkey_queue &queue, const input_event &prev ) const;
+     private:
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+         std::vector<manual_key> registered_manual_keys;
+ #endif
+         std::vector<std::string> registered_actions;
+diff --git a/src/input_enums.h b/src/input_enums.h
+index 314a0cd..8ef842b 100644
+--- a/src/input_enums.h
++++ b/src/input_enums.h
+@@ -78,7 +78,7 @@ struct input_event {
+     std::string edit;
+     bool edit_refresh;
+ 
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+     // Used exclusively by the quick shortcuts to determine how stale a shortcut is
+     int shortcut_last_used_action_counter = 0;
+ #endif
+diff --git a/src/inventory.cpp b/src/inventory.cpp
+index 04c7c99..6f46ebb 100644
+--- a/src/inventory.cpp
++++ b/src/inventory.cpp
+@@ -349,7 +349,7 @@ void inventory::push_back( const item &newit )
+     add_item( newit );
+ }
+ 
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+ extern void remove_stale_inventory_quick_shortcuts();
+ #endif
+ 
+@@ -444,7 +444,7 @@ void inventory::restack( Character &p )
+     }
+     items.sort( stack_compare );
+ 
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+     remove_stale_inventory_quick_shortcuts();
+ #endif
+ }
+diff --git a/src/inventory_ui.cpp b/src/inventory_ui.cpp
+index 1fd3b2a..87b6e30 100644
+--- a/src/inventory_ui.cpp
++++ b/src/inventory_ui.cpp
+@@ -63,7 +63,7 @@
+ #include "vehicle_selector.h"
+ #include "vpart_position.h"
+ 
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+ #include <SDL_keyboard.h>
+ #endif
+ 
+@@ -3909,7 +3909,7 @@ inventory_drop_selector::inventory_drop_selector( Character &p,
+     inventory_multiselector( p, preset, selection_column_title ),
+     warn_liquid( warn_liquid )
+ {
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+     // allow user to type a drop number without dismissing virtual keyboard after each keypress
+     ctxt.allow_text_entry = true;
+ #endif
+@@ -3921,7 +3921,7 @@ inventory_insert_selector::inventory_insert_selector( Character &p,
+         const bool warn_liquid ) :
+     inventory_drop_selector( p, preset, selection_column_title, warn_liquid )
+ {
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+     // allow user to type a drop number without dismissing virtual keyboard after each keypress
+     ctxt.allow_text_entry = true;
+ #endif
+@@ -4247,7 +4247,7 @@ pickup_selector::pickup_selector( Character &p, const inventory_selector_preset
+ {
+     ctxt.register_action( "WEAR" );
+     ctxt.register_action( "WIELD" );
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+     // allow user to type a drop number without dismissing virtual keyboard after each keypress
+     ctxt.allow_text_entry = true;
+ #endif
+diff --git a/src/main.cpp b/src/main.cpp
+index cd7b94e..f2c71f1 100644
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -80,7 +80,7 @@ class ui_adaptor;
+ #   endif
+ #endif
+ 
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+ #include <SDL_filesystem.h>
+ #include <SDL_keyboard.h>
+ #include <SDL_system.h>
+@@ -152,7 +152,7 @@ void exit_handler( int s )
+ 
+         catacurses::endwin();
+ 
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+         // Avoid capturing SIGABRT on exit on Android in crash report
+         // Can be removed once the SIGABRT on exit problem is fixed
+         signal( SIGABRT, SIG_DFL );
+@@ -619,7 +619,7 @@ int APIENTRY WinMain( _In_ HINSTANCE /* hInstance */, _In_opt_ HINSTANCE /* hPre
+ {
+     int argc = __argc;
+     char **argv = __argv;
+-#elif defined(__ANDROID__)
++#elif (defined(__ANDROID__) && !defined(__TERMUX__))
+ extern "C" int SDL_main( int argc, char **argv ) {
+ #else
+ int main( int argc, const char *argv[] )
+@@ -654,7 +654,7 @@ int main( int argc, const char *argv[] )
+         }
+     }
+ #endif
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+     // Start the standard output logging redirector
+     start_logger( "cdda" );
+ 
+@@ -672,7 +672,7 @@ int main( int argc, const char *argv[] )
+ #endif
+ #endif
+ 
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+     PATH_INFO::init_user_dir( external_storage_path );
+ #else
+ #   if defined(USE_HOME_DIR) || defined(USE_XDG_DIR) || defined(EMSCRIPTEN)
+diff --git a/src/messages.cpp b/src/messages.cpp
+index dfa62be..1915861 100644
+--- a/src/messages.cpp
++++ b/src/messages.cpp
+@@ -36,7 +36,7 @@
+ #include "ui_manager.h"
+ #include "viewer.h"
+ 
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+ #include <SDL_keyboard.h>
+ #endif
+ 
+diff --git a/src/mutation_ui.cpp b/src/mutation_ui.cpp
+index c4fc8dd..a07c8e7 100644
+--- a/src/mutation_ui.cpp
++++ b/src/mutation_ui.cpp
+@@ -227,7 +227,7 @@ void avatar::power_mutations()
+     ctxt.register_action( "CONFIRM" );
+     ctxt.register_action( "HELP_KEYBINDINGS" );
+     ctxt.register_action( "QUIT" );
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+     for( const auto &p : passive ) {
+         ctxt.register_manual_key( cached_mutations[p].key, p.obj().name() );
+     }
+diff --git a/src/npctalk.cpp b/src/npctalk.cpp
+index b323951..d738f76 100644
+--- a/src/npctalk.cpp
++++ b/src/npctalk.cpp
+@@ -2964,7 +2964,7 @@ talk_topic dialogue::opt( dialogue_window &d_win, const talk_topic &topic )
+     std::vector<talk_data> response_lines;
+     std::vector<input_event> response_hotkeys;
+     const auto generate_response_lines = [&]() {
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+         ctxt.get_registered_manual_keys().clear();
+ #endif
+         const hotkey_queue &queue = hotkey_queue::alphabets();
+@@ -2975,7 +2975,7 @@ talk_topic dialogue::opt( dialogue_window &d_win, const talk_topic &topic )
+             const talk_data &td = response.create_option_line( *this, evt, d_win.is_computer );
+             response_lines.emplace_back( td );
+             response_hotkeys.emplace_back( evt );
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+             ctxt.register_manual_key( evt.get_first_input(), td.text );
+ #endif
+             evt = ctxt.next_unassigned_hotkey( queue, evt );
+diff --git a/src/options.cpp b/src/options.cpp
+index a671b4a..e2ab3e5 100644
+--- a/src/options.cpp
++++ b/src/options.cpp
+@@ -44,7 +44,7 @@
+ #include "cata_tiles.h"
+ #endif // TILES
+ 
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+ #include <jni.h>
+ #endif
+ 
+@@ -221,7 +221,7 @@ options_manager::options_manager()
+         pages_.emplace_back( "debug", to_translation( "Debug" ) );
+     }
+ 
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+     pages_.emplace_back( "android", to_translation( "Android" ) );
+ #endif
+ 
+@@ -1396,7 +1396,7 @@ std::vector<options_manager::id_and_option> options_manager::get_lang_options()
+     return options;
+ }
+ 
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+ bool android_get_default_setting( const char *settings_name, bool default_value )
+ {
+     JNIEnv *env = ( JNIEnv * )SDL_AndroidGetJNIEnv();
+@@ -2654,7 +2654,7 @@ void options_manager::add_options_graphics()
+              display_list.front().first, COPT_CURSES_HIDE );
+ #endif
+ 
+-#if !defined(__ANDROID__) || !defined(__EMSCRIPTEN__) // Android and Emscripten are always fullscreen
++#if (!defined(__ANDROID__) || defined(__TERMUX__)) || !defined(__EMSCRIPTEN__) // Android and Emscripten are always fullscreen
+         add( "FULLSCREEN", page_id, to_translation( "Fullscreen" ),
+              to_translation( "Starts Cataclysm in one of the fullscreen modes.  Requires restart." ),
+         { { "no", to_translation( "No" ) }, { "maximized", to_translation( "Maximized" ) }, { "fullscreen", to_translation( "Fullscreen" ) }, { "windowedbl", to_translation( "Windowed borderless" ) } },
+@@ -2667,7 +2667,7 @@ void options_manager::add_options_graphics()
+            );
+ #endif
+ 
+-#if !defined(__ANDROID__)
++#if (!defined(__ANDROID__) || defined(__TERMUX__))
+ #   if !defined(TILES)
+         // No renderer selection in non-TILES mode
+         add( "RENDERER", page_id, to_translation( "Renderer" ),
+@@ -2709,7 +2709,7 @@ void options_manager::add_options_graphics()
+              false, COPT_CURSES_HIDE
+            );
+ 
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+         get_option( "FRAMEBUFFER_ACCEL" ).setPrerequisite( "SOFTWARE_RENDERING" );
+ #else
+         get_option( "FRAMEBUFFER_ACCEL" ).setPrerequisite( "RENDERER", "software" );
+@@ -2731,7 +2731,7 @@ void options_manager::add_options_graphics()
+         },
+         "none", COPT_CURSES_HIDE );
+ 
+-#if !defined(__ANDROID__)
++#if (!defined(__ANDROID__) || defined(__TERMUX__))
+         add( "SCALING_FACTOR", page_id, to_translation( "Scaling factor" ),
+         to_translation( "Factor by which to scale the display.  Requires restart." ), {
+             { "1", to_translation( "1x" )},
+@@ -2904,7 +2904,7 @@ void options_manager::add_options_debug()
+ 
+ void options_manager::add_options_android()
+ {
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+     const auto add_empty_line = [&]() {
+         this->add_empty_line( "android" );
+     };
+@@ -3921,7 +3921,7 @@ std::string options_manager::show( bool ingame, const bool world_options_only, b
+     calendar::set_eternal_night( ::get_option<std::string>( "ETERNAL_TIME_OF_DAY" ) == "night" );
+     calendar::set_eternal_day( ::get_option<std::string>( "ETERNAL_TIME_OF_DAY" ) == "day" );
+ 
+-#if !defined(EMSCRIPTEN) && !defined(__ANDROID__) && !defined(TUI)
++#if !defined(EMSCRIPTEN) && (!defined(__ANDROID__) || defined(__TERMUX__)) && !defined(TUI)
+     if( terminal_size_changed ) {
+         int scaling_factor = get_scaling_factor();
+         point TERM( ::get_option<int>( "TERMINAL_X" ), ::get_option<int>( "TERMINAL_Y" ) );
+diff --git a/src/output.cpp b/src/output.cpp
+index 5fd9265..e951c3e 100644
+--- a/src/output.cpp
++++ b/src/output.cpp
+@@ -44,7 +44,7 @@
+ #include "units_utility.h"
+ #include "wcwidth.h"
+ 
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+ #include <jni.h>
+ #include <SDL_keyboard.h>
+ #endif
+@@ -842,7 +842,7 @@ int border_helper::border_connection::as_curses_line() const
+ 
+ bool query_yn( const std::string &text )
+ {
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+     if( get_option<bool>( "ANDROID_NATIVE_UI" ) ) {
+         JNIEnv *env = ( JNIEnv * )SDL_AndroidGetJNIEnv();
+         jobject activity = ( jobject )SDL_AndroidGetActivity();
+@@ -861,7 +861,7 @@ bool query_yn( const std::string &text )
+         env->DeleteLocalRef( activity );
+         return result;
+     }
+-#endif // defined(__ANDROID__)
++#endif // (defined(__ANDROID__) && !defined(__TERMUX__))
+     const bool force_uc = get_option<bool>( "FORCE_CAPITAL_YN" );
+     const auto &allow_key = force_uc ? input_context::disallow_lower_case_or_non_modified_letters
+                             : input_context::allow_all_keys;
+@@ -955,7 +955,7 @@ PopupFlags popup_flag_from_string( const std::string &str )
+ 
+ int popup( const std::string &text, PopupFlags flags )
+ {
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+     if( get_option<bool>( "ANDROID_NATIVE_UI" ) && flags == PF_NONE ) {
+         JNIEnv *env = ( JNIEnv * )SDL_AndroidGetJNIEnv();
+         jobject activity = ( jobject )SDL_AndroidGetActivity();
+@@ -2943,7 +2943,7 @@ void insert_table( const catacurses::window &w, int pad, int line, int columns,
+     int div = columns - 1;
+     int offset = 0;
+ 
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+     input_context ctxt( "INSERT_TABLE" );
+ #endif
+     wattron( w, FG );
+diff --git a/src/overmap.cpp b/src/overmap.cpp
+index d068ac0..ed52fa9 100644
+--- a/src/overmap.cpp
++++ b/src/overmap.cpp
+@@ -3675,7 +3675,7 @@ void overmap::generate( const std::vector<const overmap *> &neighbor_overmaps,
+         get_option<std::string>( "OVERMAP_PREGENERATED_PATH" );
+     if( !overmap_pregenerated_path.empty() ) {
+         // HACK: For some reason gz files are automatically unpacked and renamed during Android build process
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+         static const std::string fname = "%s/overmap_%d_%d.omap";
+ #else
+         static const std::string fname = "%s/overmap_%d_%d.omap.gz";
+diff --git a/src/overmap_ui.cpp b/src/overmap_ui.cpp
+index 84311ec..61b63bd 100644
+--- a/src/overmap_ui.cpp
++++ b/src/overmap_ui.cpp
+@@ -102,7 +102,7 @@ static const oter_type_str_id oter_type_forest_trail( "forest_trail" );
+ static const trait_id trait_DEBUG_CLAIRVOYANCE( "DEBUG_CLAIRVOYANCE" );
+ static const trait_id trait_DEBUG_NIGHTVISION( "DEBUG_NIGHTVISION" );
+ 
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+ #include <SDL_keyboard.h>
+ #endif
+ 
+diff --git a/src/savegame.cpp b/src/savegame.cpp
+index 839ccd3..feca48d 100644
+--- a/src/savegame.cpp
++++ b/src/savegame.cpp
+@@ -59,7 +59,7 @@ static const oter_str_id oter_omt_obsolete( "omt_obsolete" );
+ 
+ static const string_id<overmap_connection> overmap_connection_local_road( "local_road" );
+ 
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+ #include "input.h"
+ 
+ extern std::map<std::string, std::list<input_event>> quick_shortcuts_map;
+@@ -333,7 +333,7 @@ void scent_map::deserialize( const std::string &data, bool is_type )
+     }
+ }
+ 
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+ ///// quick shortcuts
+ void game::load_shortcuts( const cata_path &path )
+ {
+diff --git a/src/sdltiles.cpp b/src/sdltiles.cpp
+index 020cf3d..64d0d19 100644
+--- a/src/sdltiles.cpp
++++ b/src/sdltiles.cpp
+@@ -89,7 +89,7 @@ std::unique_ptr<cataimgui::client> imclient;
+ #   include <shlwapi.h>
+ #endif
+ 
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+ #include <jni.h>
+ 
+ #include "action.h"
+@@ -136,7 +136,7 @@ static SDL_Renderer_Ptr renderer;
+ static SDL_PixelFormat_Ptr format;
+ static SDL_Texture_Ptr display_buffer;
+ static GeometryRenderer_Ptr geometry;
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+ static SDL_Texture_Ptr touch_joystick;
+ #endif
+ static int WindowWidth;        //Width of the actual window, not the curses window
+@@ -262,7 +262,7 @@ static void WinCreate()
+         SDL_SetHint( SDL_HINT_RENDER_SCALE_QUALITY, get_option<std::string>( "SCALING_MODE" ).c_str() );
+     }
+ 
+-#if !defined(__ANDROID__) && !defined(EMSCRIPTEN)
++#if (!defined(__ANDROID__) || defined(__TERMUX__)) && !defined(EMSCRIPTEN)
+     if( get_option<std::string>( "FULLSCREEN" ) == "fullscreen" ) {
+         window_flags |= SDL_WINDOW_FULLSCREEN;
+         fullscreen = true;
+@@ -282,7 +282,7 @@ static void WinCreate()
+     // Without this, the game only displays in the top-left 1/4 of the window.
+     window_flags &= ~SDL_WINDOW_ALLOW_HIGHDPI;
+ #endif
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+     // Without this, the game only displays in the top-left 1/4 of the window.
+     window_flags = SDL_WINDOW_ALLOW_HIGHDPI | SDL_WINDOW_MAXIMIZED;
+ #endif
+@@ -292,7 +292,7 @@ static void WinCreate()
+         display = 0;
+     }
+ 
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+     // Bugfix for red screen on Samsung S3/Mali
+     // https://forums.libsdl.org/viewtopic.php?t=11445
+     SDL_GL_SetAttribute( SDL_GL_RED_SIZE, 5 );
+@@ -323,7 +323,7 @@ static void WinCreate()
+                                     ) );
+     throwErrorIf( !::window, "SDL_CreateWindow failed" );
+ 
+-#if !defined(__ANDROID__) && !defined(EMSCRIPTEN)
++#if (!defined(__ANDROID__) || defined(__TERMUX__)) && !defined(EMSCRIPTEN)
+     // On Android SDL seems janky in windowed mode so we're fullscreen all the time.
+     // Fullscreen mode is now modified so it obeys terminal width/height, rather than
+     // overwriting it with this calculation.
+@@ -340,7 +340,7 @@ static void WinCreate()
+     throwErrorIf( !format, "SDL_AllocFormat failed" );
+ 
+     int renderer_id = -1;
+-#if !defined(__ANDROID__)
++#if (!defined(__ANDROID__) || defined(__TERMUX__))
+     bool software_renderer = get_option<std::string>( "RENDERER" ).empty();
+     std::string renderer_name;
+     if( software_renderer ) {
+@@ -401,7 +401,7 @@ static void WinCreate()
+     SDL_SetWindowMinimumSize( ::window.get(), fontwidth * EVEN_MINIMUM_TERM_WIDTH * scaling_factor,
+                               fontheight * EVEN_MINIMUM_TERM_HEIGHT * scaling_factor );
+ 
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+     // TODO: Not too sure why this works to make fullscreen on Android behave. :/
+     if( window_flags & SDL_WINDOW_FULLSCREEN || window_flags & SDL_WINDOW_FULLSCREEN_DESKTOP
+         || window_flags & SDL_WINDOW_MAXIMIZED ) {
+@@ -443,7 +443,7 @@ static void WinCreate()
+ 
+ static void WinDestroy()
+ {
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+     touch_joystick.reset();
+ #endif
+     imclient.reset();
+@@ -463,7 +463,7 @@ static const SDL_Color &color_as_sdl( const unsigned char color )
+     return windowsPalette[color];
+ }
+ 
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+ void draw_terminal_size_preview();
+ void draw_quick_shortcuts();
+ void draw_virtual_joystick();
+@@ -549,7 +549,7 @@ void refresh_display()
+     // there, present it, select the buffer as target again.
+     SetRenderTarget( renderer, nullptr );
+     ClearScreen();
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+     SDL_Rect dstrect = get_android_render_rect( TERMINAL_WIDTH * fontwidth,
+                        TERMINAL_HEIGHT * fontheight );
+     RenderCopy( renderer, display_buffer, NULL, &dstrect );
+@@ -557,7 +557,7 @@ void refresh_display()
+     RenderCopy( renderer, display_buffer, nullptr, nullptr );
+ #endif
+ 
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+     draw_terminal_size_preview();
+     if( g ) {
+         draw_quick_shortcuts();
+@@ -763,7 +763,7 @@ void cata_tiles::draw_om( const point &dest, const tripoint_abs_omt &center_abs_
+         return;
+     }
+ 
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+     // Attempted bugfix for Google Play crash - prevent divide-by-zero if no tile
+     // width/height specified
+     if( tile_width == 0 || tile_height == 0 ) {
+@@ -1881,7 +1881,7 @@ void toggle_fullscreen_window()
+     fullscreen = !fullscreen;
+ }
+ 
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+ static float finger_down_x = -1.0f; // in pixels
+ static float finger_down_y = -1.0f; // in pixels
+ static float finger_curr_x = -1.0f; // in pixels
+@@ -2622,7 +2622,7 @@ void android_vibrate()
+ }
+ #endif
+ 
+-#if !defined(__ANDROID__)
++#if (!defined(__ANDROID__) || defined(__TERMUX__))
+ static bool window_focus = false;
+ static bool text_input_active_when_regaining_focus = false;
+ #endif
+@@ -2633,7 +2633,7 @@ void StartTextInput()
+     if( SDL_IsTextInputActive() == SDL_TRUE ) {
+         return;
+     }
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+     SDL_StartTextInput();
+ #else
+     if( window_focus ) {
+@@ -2646,7 +2646,7 @@ void StartTextInput()
+ 
+ void StopTextInput()
+ {
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+     SDL_StopTextInput();
+ #else
+     if( window_focus ) {
+@@ -2665,7 +2665,7 @@ static void CheckMessages()
+     bool text_refresh = false;
+     bool is_repeat = false;
+ 
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+     if( visible_display_frame_dirty ) {
+         needupdate = true;
+         ui_manager::redraw_invalidated();
+@@ -2983,7 +2983,7 @@ static void CheckMessages()
+         switch( ev.type ) {
+             case SDL_WINDOWEVENT:
+                 switch( ev.window.event ) {
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+                     // SDL will send a focus lost event whenever the app loses focus (eg. lock screen, switch app focus etc.)
+                     // If we detect it and the game seems in a saveable state, try and do a quicksave. This is a bit dodgy
+                     // as the player could be ANYWHERE doing ANYTHING (a sub-menu, interacting with an NPC/computer etc.)
+@@ -3040,7 +3040,7 @@ static void CheckMessages()
+                         needupdate = true;
+                         break;
+                     case SDL_WINDOWEVENT_RESTORED:
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+                         needs_sdl_surface_visibility_refresh = true;
+                         if( android_is_hardware_keyboard_available() ) {
+                             StopTextInput();
+@@ -3059,7 +3059,7 @@ static void CheckMessages()
+                 render_target_reset = true;
+                 break;
+             case SDL_KEYDOWN: {
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+                 // Toggle virtual keyboard with Android back button. For some reason I get double inputs, so ignore everything once it's already down.
+                 if( ev.key.keysym.sym == SDLK_AC_BACK && ac_back_down_time == 0 ) {
+                     ac_back_down_time = ticks;
+@@ -3072,7 +3072,7 @@ static void CheckMessages()
+                     SDL_ShowCursor( SDL_DISABLE );
+                 }
+                 keyboard_mode mode = keyboard_mode::keychar;
+-#if !defined(__ANDROID__) && !(defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE == 1)
++#if (!defined(__ANDROID__) || defined(__TERMUX__)) && !(defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE == 1)
+                 if( !SDL_IsTextInputActive() ) {
+                     mode = keyboard_mode::keycode;
+                 }
+@@ -3086,7 +3086,7 @@ static void CheckMessages()
+                         // key was handled
+                     } else {
+                         last_input = input_event( lc, input_event_t::keyboard_char );
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+                         if( !android_is_hardware_keyboard_available() ) {
+                             if( !is_string_input( touch_input_context ) && !touch_input_context.allow_text_entry ) {
+                                 if( get_option<bool>( "ANDROID_AUTO_KEYBOARD" ) ) {
+@@ -3115,7 +3115,7 @@ static void CheckMessages()
+             }
+             break;
+             case SDL_KEYUP: {
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+                 // Toggle virtual keyboard with Android back button
+                 if( ev.key.keysym.sym == SDLK_AC_BACK ) {
+                     if( ticks - ac_back_down_time <= static_cast<uint32_t>
+@@ -3130,7 +3130,7 @@ static void CheckMessages()
+                 }
+ #endif
+                 keyboard_mode mode = keyboard_mode::keychar;
+-#if !defined(__ANDROID__) && !(defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE == 1)
++#if (!defined(__ANDROID__) || defined(__TERMUX__)) && !(defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE == 1)
+                 if( !SDL_IsTextInputActive() ) {
+                     mode = keyboard_mode::keycode;
+                 }
+@@ -3154,7 +3154,7 @@ static void CheckMessages()
+                     if( strlen( ev.text.text ) > 0 ) {
+                         const unsigned lc = UTF8_getch( ev.text.text );
+                         last_input = input_event( lc, input_event_t::keyboard_char );
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+                         if( !android_is_hardware_keyboard_available() ) {
+                             if( !is_string_input( touch_input_context ) && !touch_input_context.allow_text_entry ) {
+                                 if( get_option<bool>( "ANDROID_AUTO_KEYBOARD" ) ) {
+@@ -3297,7 +3297,7 @@ static void CheckMessages()
+                 }
+                 break;
+ 
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+             case SDL_FINGERMOTION:
+                 if( ev.tfinger.fingerId == 0 ) {
+                     if( !is_quick_shortcut_touch ) {
+@@ -3640,7 +3640,7 @@ static void init_term_size_and_scaling_factor()
+     scaling_factor = 1;
+     point terminal( get_option<int>( "TERMINAL_X" ), get_option<int>( "TERMINAL_Y" ) );
+ 
+-#if !defined(__ANDROID__)
++#if (!defined(__ANDROID__) || defined(__TERMUX__))
+ 
+     if( get_option<std::string>( "SCALING_FACTOR" ) == "2" ) {
+         scaling_factor = 2;
+@@ -3844,7 +3844,7 @@ void catacurses::init_interface()
+     stdscr = newwin( get_terminal_height(), get_terminal_width(), point::zero );
+     //newwin calls `new WINDOW`, and that will throw, but not return nullptr.
+     imclient->load_fonts( gui_font, font, windowsPalette, fl.gui_typeface, fl.typeface );
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+     // Make sure we initialize preview_terminal_width/height to sensible values
+     preview_terminal_width = TERMINAL_WIDTH * fontwidth;
+     preview_terminal_height = TERMINAL_HEIGHT * fontheight;
+@@ -3930,7 +3930,7 @@ input_event input_manager::get_input_event( const keyboard_mode preferred_keyboa
+         throw std::runtime_error( "input_manager::get_input_event called in test mode" );
+     }
+ 
+-#if !defined(__ANDROID__) && !(defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE == 1)
++#if (!defined(__ANDROID__) || defined(__TERMUX__)) && !(defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE == 1)
+     if( actual_keyboard_mode( preferred_keyboard_mode ) == keyboard_mode::keychar ) {
+         StartTextInput();
+     } else {
+@@ -3988,11 +3988,11 @@ input_event input_manager::get_input_event( const keyboard_mode preferred_keyboa
+     SDL_GetMouseState( &last_input.mouse_pos.x, &last_input.mouse_pos.y );
+     if( last_input.type == input_event_t::keyboard_char ) {
+         previously_pressed_key = last_input.get_first_input();
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+         android_vibrate();
+ #endif
+     }
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+     else if( last_input.type == input_event_t::gamepad ) {
+         android_vibrate();
+     }
+diff --git a/src/string_editor_window.cpp b/src/string_editor_window.cpp
+index 018896e..8595234 100644
+--- a/src/string_editor_window.cpp
++++ b/src/string_editor_window.cpp
+@@ -10,7 +10,7 @@
+ #include "sdl_wrappers.h"
+ #endif
+ 
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+ #include <SDL_keyboard.h>
+ 
+ #include "cata_utility.h"
+@@ -413,7 +413,7 @@ std::pair<bool, std::string> string_editor_window::query_string()
+         wnoutrefresh( _win );
+     } );
+ 
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+     on_out_of_scope stop_text_input( []() {
+         if( get_option<bool>( "ANDROID_AUTO_KEYBOARD" ) ) {
+             StopTextInput();
+diff --git a/src/string_input_popup.cpp b/src/string_input_popup.cpp
+index 1091068..7094bd2 100644
+--- a/src/string_input_popup.cpp
++++ b/src/string_input_popup.cpp
+@@ -25,7 +25,7 @@
+ #include "sdl_wrappers.h"
+ #endif
+ 
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+ #include <SDL_keyboard.h>
+ 
+ #include "options.h"
+@@ -487,7 +487,7 @@ const std::string &string_input_popup::query_string( const bool loop, const bool
+         if( desc_view_ptr && desc_view_ptr->handle_navigation( action, *ctxt ) ) {
+             // NO FURTHER ACTION REQUIRED
+         } else if( action == "TEXT.QUIT" ) {
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+             if( get_option<bool>( "ANDROID_AUTO_KEYBOARD" ) ) {
+                 StopTextInput();
+             }
+diff --git a/src/system_locale.cpp b/src/system_locale.cpp
+index 752dcf1..b7ddf05 100644
+--- a/src/system_locale.cpp
++++ b/src/system_locale.cpp
+@@ -10,7 +10,7 @@
+ #elif defined(__APPLE__)
+ #include <CoreFoundation/CFLocale.h>
+ #include <CoreFoundation/CoreFoundation.h>
+-#elif defined(__ANDROID__)
++#elif (defined(__ANDROID__) && !defined(__TERMUX__))
+ #include <jni.h>
+ #include "sdl_wrappers.h" // for SDL_AndroidGetJNIEnv()
+ #include "debug.h" // for DebugLog/D_INFO/D_MAIN
+@@ -127,7 +127,7 @@ std::optional<std::string> Language()
+     }
+ 
+     return matchGameLanguage( lang_code );
+-#elif defined(__ANDROID__)
++#elif (defined(__ANDROID__) && !defined(__TERMUX__))
+     JNIEnv *env = ( JNIEnv * )SDL_AndroidGetJNIEnv();
+     jobject activity = ( jobject )SDL_AndroidGetActivity();
+     jclass clazz( env->GetObjectClass( activity ) );
+diff --git a/src/translations.cpp b/src/translations.cpp
+index 6efab4b..0448a9b 100644
+--- a/src/translations.cpp
++++ b/src/translations.cpp
+@@ -52,7 +52,7 @@ std::string locale_dir()
+ #define CATA_IS_ON_BSD
+ #endif
+ 
+-#if !defined(__ANDROID__) && ((defined(__linux__) || defined(CATA_IS_ON_BSD) || (defined(MACOSX) && !defined(TILES))))
++#if (!defined(__ANDROID__) || defined(__TERMUX__)) && ((defined(__linux__) || defined(CATA_IS_ON_BSD) || (defined(MACOSX) && !defined(TILES))))
+     if( !PATH_INFO::base_path().get_logical_root_path().empty() ) {
+         loc_dir = ( PATH_INFO::base_path() / "share" / "locale" ).generic_u8string();
+     } else {
+diff --git a/src/uilist.cpp b/src/uilist.cpp
+index 18c2b9c..73059bc 100644
+--- a/src/uilist.cpp
++++ b/src/uilist.cpp
+@@ -25,14 +25,14 @@
+ #include "imgui/imgui.h"
+ #include "imgui/imgui_internal.h"
+ 
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+ #include <jni.h>
+ #include <SDL_keyboard.h>
+ #include <SDL_mouse.h>
+ #include "options.h"
+ #endif
+ 
+-#if defined(TILES) && !defined(__ANDROID__)
++#if defined(TILES) && (!defined(__ANDROID__) || defined(__TERMUX__))
+ #include "sdl_wrappers.h"
+ #endif
+ 
+@@ -875,7 +875,7 @@ shared_ptr_fast<uilist_impl> uilist::create_or_get_ui()
+ shared_ptr_fast<uilist_impl> uilist::query( bool loop, int timeout,
+         bool allow_unfiltered_hotkeys )
+ {
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+     if( get_option<bool>( "ANDROID_NATIVE_UI" ) && !entries.empty() && !desired_bounds ) {
+         if( !started ) {
+             calc_data();
+@@ -950,7 +950,7 @@ shared_ptr_fast<uilist_impl> uilist::query( bool loop, int timeout,
+ 
+     shared_ptr_fast<uilist_impl> ui = create_or_get_ui();
+ 
+-#if defined(__ANDROID__)
++#if (defined(__ANDROID__) && !defined(__TERMUX__))
+     for( const auto &entry : entries ) {
+         if( entry.enabled && entry.hotkey.has_value()
+             && entry.hotkey.value() != input_event() ) {
