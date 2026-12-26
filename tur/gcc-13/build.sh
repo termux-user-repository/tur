@@ -3,6 +3,7 @@ TERMUX_PKG_DESCRIPTION="GNU C compiler"
 TERMUX_PKG_LICENSE="GPL-3.0"
 TERMUX_PKG_DEPENDS="binutils, libc++, libgmp, libmpfr, libmpc, libisl, zlib"
 TERMUX_PKG_VERSION=13.5.0
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_MAINTAINER="@licy183"
 TERMUX_PKG_SRCURL=https://mirrors.kernel.org/gnu/gcc/gcc-${TERMUX_PKG_VERSION}/gcc-${TERMUX_PKG_VERSION}.tar.gz
 TERMUX_PKG_SHA256=ee0c6280fb2e18304cb447a1abb5ed479c74196c75e01cde634489b80bcd172b
@@ -31,6 +32,7 @@ TERMUX_PKG_EXTRA_CONFIGURE_ARGS+="\
 --disable-libstdcxx
 --disable-multilib
 --disable-tls
+--with-gnu-ld
 --with-ld=$TERMUX_PREFIX/bin/ld.bfd
 --with-libatomic
 --with-system-zlib
@@ -76,6 +78,11 @@ termux_step_pre_configure() {
 	export ac_cv_c_bigendian=no
 
 	_setup_toolchain_ndk_gcc_13
+
+	# Use the cross-toolchain's runnable ld.bfd for gcc/configure feature checks
+	# (such as HAVE_LD_EH_FRAME_HDR) instead of the Android target binary passed
+	# via --with-ld=$TERMUX_PREFIX/bin/ld.bfd.
+	export gcc_cv_ld="$GCC_STANDALONE_TOOLCHAIN/bin/$TERMUX_HOST_PLATFORM-ld.bfd"
 
 	# Explicitly define __BIONIC__ and __ANDROID__API__
 	CFLAGS+=" -D__BIONIC__ -D__ANDROID_API__=$TERMUX_PKG_API_LEVEL"
