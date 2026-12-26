@@ -2,9 +2,9 @@ TERMUX_PKG_HOMEPAGE=https://github.com/huggingface/tokenizers
 TERMUX_PKG_DESCRIPTION="Fast State-of-the-Art Tokenizers optimized for Research and Production"
 TERMUX_PKG_LICENSE="Apache-2.0"
 TERMUX_PKG_MAINTAINER="@termux-user-repository"
-TERMUX_PKG_VERSION="0.23.3"
+TERMUX_PKG_VERSION="1.0.1"
 TERMUX_PKG_SRCURL="https://github.com/huggingface/tokenizers/archive/refs/tags/v$TERMUX_PKG_VERSION.tar.gz"
-TERMUX_PKG_SHA256=2a0ff80c61f263cca608264a99b43dd487a3194a362d20c31193bc083e16a46b
+TERMUX_PKG_SHA256=6dc5738cc23d1ca13034e50cd2c7d8c3d272340ea60bb84ca8dfa1e5ca4aca55
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_DEPENDS="libc++, python, python-pip, python-hf-xet"
 TERMUX_PKG_PYTHON_COMMON_BUILD_DEPS="'maturin<1.13'"
@@ -67,7 +67,7 @@ termux_step_make_install() {
 			echo "ERROR: Unknown architecture: $TERMUX_ARCH"
 			return 1 ;;
 	esac
-	local native_wheel_ext="${TERMUX_PKG_VERSION}-cp310-abi3-android_${ANDROID_API_LEVEL}_${native_wheel_arch}.whl"
+	local native_wheel_ext="${TERMUX_PKG_VERSION}-cp311-abi3-android_${ANDROID_API_LEVEL}_${native_wheel_arch}.whl"
 
 	# Fix wheel name, although it it built with tag `cp310-abi3`, but it is linked against `python3.x.so`
 	# so it will not work on other pythons.
