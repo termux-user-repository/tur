@@ -3,7 +3,7 @@ TERMUX_PKG_DESCRIPTION="GNU C compiler"
 TERMUX_PKG_LICENSE="GPL-3.0"
 TERMUX_PKG_DEPENDS="binutils, libc++, libgmp, libmpfr, libmpc, libisl, zlib"
 TERMUX_PKG_VERSION="15.3.0"
-TERMUX_PKG_REVISION=1
+TERMUX_PKG_REVISION=2
 TERMUX_PKG_MAINTAINER="@licy183"
 TERMUX_PKG_SRCURL="https://mirrors.kernel.org/gnu/gcc/gcc-${TERMUX_PKG_VERSION}/gcc-${TERMUX_PKG_VERSION}.tar.gz"
 TERMUX_PKG_SHA256=d6c1a7d2da0f2a3bc52c7d02fdd4a531ead78fd694dd31cae1ca532cf5e2b7e3
@@ -32,6 +32,7 @@ TERMUX_PKG_EXTRA_CONFIGURE_ARGS+="\
 --disable-libstdcxx
 --disable-multilib
 --disable-tls
+--with-gnu-ld
 --with-ld=$TERMUX_PREFIX/bin/ld.bfd
 --with-libatomic
 --with-system-zlib
@@ -77,6 +78,11 @@ termux_step_pre_configure() {
 	export ac_cv_c_bigendian=no
 
 	_setup_toolchain_ndk_gcc_15
+
+	# Use the cross-toolchain's runnable ld.bfd for gcc/configure feature checks
+	# (such as HAVE_LD_EH_FRAME_HDR) instead of the Android target binary passed
+	# via --with-ld=$TERMUX_PREFIX/bin/ld.bfd.
+	export gcc_cv_ld="$GCC_STANDALONE_TOOLCHAIN/bin/$TERMUX_HOST_PLATFORM-ld.bfd"
 
 	# For GNAT build
 	env -i PATH="$PATH" sudo apt update
