@@ -1,0 +1,374 @@
+# Based on .github/workflows/package_on_device.yml
+##
+##  Copyright 2026 Termux
+##
+##  Licensed under the Apache License, Version 2.0 (the "License");
+##  you may not use this file except in compliance with the License.
+##  You may obtain a copy of the License at
+##
+##    http://www.apache.org/licenses/LICENSE-2.0
+##
+##  Unless required by applicable law or agreed to in writing, software
+##  distributed under the License is distributed on an "AS IS" BASIS,
+##  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+##  See the License for the specific language governing permissions and
+##  limitations under the License.
+##
+
+name: Packages-TUR-Redroid
+
+on:
+  push:
+    branches:
+    - master
+    - dev
+    - 'dev/**'
+    paths:
+    - 'tur-redroid/**'
+  pull_request:
+    paths:
+    - 'tur-redroid/**'
+  workflow_dispatch:
+    inputs:
+      packages:
+        description: "A space-separated names of packages selected for rebuilding"
+        required: true
+      free-space:
+        description: "Free space even if not building large package (useful when building a large number of packages)"
+        type: boolean
+        default: false
+
+permissions: {} # none
+
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.run_id }}-tur-redroid
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    permissions:
+      contents: read
+    strategy:
+      matrix:
+        include:
+          - runner: ubuntu-26.04
+            target_arch: i686
+          - runner: ubuntu-26.04
+            target_arch: x86_64
+          - runner: ubuntu-26.04-arm
+            target_arch: arm
+          - runner: ubuntu-26.04-arm
+            target_arch: aarch64
+      fail-fast: false
+    runs-on: ${{ matrix.runner }}
+    steps:
+    - name: Clone repository
+      uses: actions/checkout@v6
+      with:
+        fetch-depth: 1000
+
+    - name: Merge repos
+      run: ./setup-environment.sh
+
+    - name: Gather build summary
+      id: build-info
+      env:
+        MANUAL_INPUT_PACKAGES: ${{ github.event.inputs.packages }}
+      run: |
+        OLD_COMMIT="${{ github.event.before }}"
+        HEAD_COMMIT="${{ github.event.after }}"
+        if [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
+          BASE_REF="${{ github.event.pull_request.base.ref }}"
+          git fetch origin "${BASE_REF:-master}" 2>/dev/null
+          BASE_COMMIT="$(git merge-base "origin/${BASE_REF:-master}" "HEAD")"
+          if [ -z "${{ github.event.pull_request.base.sha }}" ]; then
+            if ! git log "$OLD_COMMIT" > /dev/null 2>&1; then
+              if [ "$(git branch --show-current)" = "master" ]; then
+                echo "Force push detected on master branch. Unable to proceed."
+                exit 1
+              else
+                OLD_COMMIT=$(git fetch origin master >&2; git merge-base origin/master $HEAD_COMMIT)
+              fi
+            fi
+            echo "Processing commit range: ${OLD_COMMIT}..${HEAD_COMMIT}"
+            CHANGED_FILES=$(git diff-tree --no-commit-id --name-only -r "${OLD_COMMIT}" "${HEAD_COMMIT}")
+          else
+            # Pull requests.
+            echo "Processing pull request #${{ github.event.pull_request.number }}: ${BASE_COMMIT}..HEAD"
+            CHANGED_FILES=$(git diff-tree --no-commit-id --name-only -r "${BASE_COMMIT}" "HEAD")
+          fi
+        fi
+        mkdir -p ./artifacts ./debs
+        touch ./debs/.placeholder
+
+        if [[ "${{ github.event_name }}" == "pull_request" && -n "$(git rev-list --merges "$(git fetch origin master >&2; git merge-base origin/master $HEAD_COMMIT)..$HEAD_COMMIT")" ]]; then
+          echo "::error ::Merge commits are not allowed in pull requests.%0AYou should rebase your commits or squash them.%0Ahttps://docs.github.com/en/get-started/using-git/using-git-rebase-on-the-command-line"
+          exit 1
+        fi
+
+        OLD_COMMIT="$OLD_COMMIT" HEAD_COMMIT="$HEAD_COMMIT" GITHUB_TOKEN="${{ secrets.GITHUB_TOKEN }}" scripts/utils/termux_reuse_pr_build_artifacts.sh "${{ github.event_name }}" "${{ matrix.target_arch }}" ".github/workflows/package_redroid.yml" || true
+
+        if [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
+          if grep -qiP '^\s*%ci:no-build\s*$' <(git log --format="%B" -n 1 --no-merges "HEAD"); then
+            tar cf artifacts/debs-${{ matrix.target_arch }}.tar debs
+            echo "[!] Force exiting as tag '%ci:no-build' was applied to HEAD commit message."
+            exit 0
+          fi
+
+          for repo_path in $(jq --raw-output 'del(.pkg_format) | keys | .[]' repo.json); do
+            repo=$(jq --raw-output '.["'${repo_path}'"].name' repo.json)
+            if [[ "${repo}" != "tur-redroid" ]]; then
+              continue
+            fi
+            while read -r file; do
+              if ! [[ $file == ${repo_path}/* ]]; then
+                continue
+              fi
+              if [[ $file =~ ^${repo_path}/([.a-z0-9+-]*)/([.a-z0-9+-]*).subpackage.sh$ ]]; then
+                pkg=${BASH_REMATCH[1]}
+                subpkg=${BASH_REMATCH[2]}
+                if [ ! -f "${repo_path}/${pkg}/${subpkg}.subpackage.sh" ]; then
+                  echo "$subpkg" >> ./deleted_${repo}_packages.txt
+                fi
+              elif [[ $file =~ ^${repo_path}/([.a-z0-9+-]*)/.*$ ]]; then
+                pkg=${BASH_REMATCH[1]}
+                if [ -d "${repo_path}/${pkg}" ]; then
+                  echo "$pkg" >> ./built_${repo}_packages.txt
+                  for file in $(find "${repo_path}/${pkg}/" -maxdepth 1 -type f -name \*.subpackage.sh | sort); do
+                    echo "$(basename "${file%%.subpackage.sh}")" >> ./built_${repo}_subpackages.txt
+                  done
+                else
+                  echo "$pkg" >> ./deleted_${repo}_packages.txt
+                fi
+              fi
+            done<<<${CHANGED_FILES}
+          done
+        else
+          read -a PACKAGES <<< "${MANUAL_INPUT_PACKAGES//$'\n'/ }"
+          for pkg in "${PACKAGES[@]}"; do
+            repo_paths=$(jq --raw-output 'del(.pkg_format) | keys | .[]' repo.json)
+            found=false
+            for repo_path in $repo_paths; do
+              repo=$(jq --raw-output '.["'${repo_path}'"].name' repo.json)
+              if [ -d "${repo_path}/${pkg}" ]; then
+                found=true
+                echo "$pkg" >> ./built_${repo}_packages.txt
+                for subpkg in $(find "${repo_path}/${pkg}/" -maxdepth 1 -type f -name \*.subpackage.sh | sort); do
+                  echo "$(basename "${subpkg%%.subpackage.sh}")" >> ./built_${repo}_subpackages.txt
+                done
+              fi
+            done
+            if [ "$found" != true ]; then
+              echo "Package '${pkg}' not found in any of the repo"
+              exit 1
+            fi
+          done
+        fi
+
+        for repo in $(jq --raw-output 'del(.pkg_format) | .[].name' repo.json); do
+          if [ -f ./built_${repo}_packages.txt ]; then
+            sort ./built_${repo}_packages.txt | uniq > ./built_${repo}_packages.txt.tmp
+            mv ./built_${repo}_packages.txt.tmp ./built_${repo}_packages.txt
+          fi
+          if [ -f ./built_${repo}_subpackages.txt ]; then
+            sort ./built_${repo}_subpackages.txt | uniq > ./built_${repo}_subpackages.txt.tmp
+            mv ./built_${repo}_subpackages.txt.tmp ./built_${repo}_subpackages.txt
+          fi
+          if [ -f ./deleted_${repo}_packages.txt ]; then
+            sort ./deleted_${repo}_packages.txt | uniq > ./deleted_${repo}_packages.txt.tmp
+            mv ./deleted_${repo}_packages.txt.tmp ./deleted_${repo}_packages.txt
+          fi
+        done
+
+        declare -a packages=()
+        for repo_path in $(jq --raw-output 'del(.pkg_format) | keys | .[]' repo.json); do
+          repo=$(jq --raw-output '.["'${repo_path}'"].name' repo.json)
+          if [ -f "./built_${repo}_packages.txt" ]; then
+            packages+=($(cat "./built_${repo}_packages.txt"))
+          fi
+        done
+
+        echo "packages: ${packages[*]}"
+
+        free_space='false'
+        if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
+          free_space=${{ github.event.inputs.free-space }}
+        else
+          if grep -qiP '^\s*%ci:free-disk\s*$' <(git log --format="%B" -n 1 --no-merges "HEAD"); then
+            free_space=true
+          fi
+        fi
+        if [[ "${#packages[@]}" -gt 0 ]]; then
+          for pkg in "${packages[@]}"; do
+            if grep -qFx "$pkg" ./big-pkgs.list; then
+              free_space='true'
+              break
+            fi
+            if grep -qFx "$pkg" ./scripts/big-pkgs.list; then
+              free_space='true'
+              break
+            fi
+          done
+        fi
+        echo "free-space=$free_space" >> $GITHUB_OUTPUT
+
+    - name: Lint packages
+      run: |
+        declare -a package_recipes=()
+        for repo_path in $(jq --raw-output 'del(.pkg_format) | keys | .[]' repo.json); do
+          repo=$(jq --raw-output '.["'${repo_path}'"].name' repo.json)
+          if [ -f "./built_${repo}_packages.txt" ]; then
+            package_recipes+=($(cat "./built_${repo}_packages.txt" | repo_path="${repo_path}" awk '{print ENVIRON["repo_path"]"/"$1"/build.sh"}'))
+          fi
+        done
+
+        if [[ "${#package_recipes[@]}" -gt 0 ]]; then
+          ./scripts/lint-packages.sh "${package_recipes[@]}"
+        fi
+
+    - name: Enable zram
+      if: ${{ steps.build-info.outputs.skip-building != 'true' && matrix.runner == 'ubuntu-26.04' }}
+      uses: ./.github/actions/zram
+      with:
+        algorithm: zstd
+        size: 16G
+        priority: 100
+        device_name: /dev/zram0
+
+    - name: Setup binder kernel module
+      if: ${{ steps.build-info.outputs.skip-building != 'true' }}
+      run: |
+        uname -a
+        grep -E 'ANDROID_BINDER|CONFIG_COMPAT=' "/boot/config-$(uname -r)" 2>/dev/null || true
+        if grep -q binder /proc/filesystems || sudo modprobe binder_linux devices="binder,hwbinder,vndbinder" 2>/dev/null; then
+          echo "Binder is already available in kernel."
+        else
+          echo "Attempting to install linux-modules-extra-$(uname -r)..."
+          sudo apt-get update
+          sudo apt-get install -y "linux-modules-extra-$(uname -r)" || true
+          if ! sudo modprobe binder_linux devices="binder,hwbinder,vndbinder" 2>/dev/null; then
+            echo "binder_linux unavailable from linux-modules-extra; attempting DKMS binder build..."
+            sudo apt-get install -y dkms "linux-headers-$(uname -r)"
+            git clone --depth=1 https://github.com/remote-android/redroid-modules.git /tmp/redroid-modules
+            (
+              cd /tmp/redroid-modules/binder
+              . ./dkms.conf
+              sudo cp -r /tmp/redroid-modules/binder "/usr/src/${PACKAGE_NAME}-${PACKAGE_VERSION}"
+              sudo dkms install -m "${PACKAGE_NAME}" -v "${PACKAGE_VERSION}"
+            )
+            sudo modprobe binder_linux devices="binder,hwbinder,vndbinder"
+          fi
+        fi
+        grep -E 'binder' /proc/filesystems || true
+        ls -la /dev/*binder* || true
+
+    - name: Setup binfmt for 32-bit arm (if needed)
+      if: ${{ steps.build-info.outputs.skip-building != 'true' && matrix.runner == 'ubuntu-26.04-arm' }}
+      run: |
+        lscpu | grep -iE 'architecture|model name|op-mode' || true
+        if lscpu | grep -i 'CPU op-mode(s):' | grep -q '32-bit'; then
+          echo "Host CPU supports 32-bit ARM natively; skipping binfmt setup."
+        else
+          echo "Host CPU is 64-bit only; registering qemu-arm via binfmt_misc..."
+          docker run --privileged --rm tonistiigi/binfmt --install arm
+        fi
+
+    - name: Free additional disk space (if needed)
+      if: ${{ steps.build-info.outputs.free-space == 'true' && steps.build-info.outputs.skip-building != 'true' }}
+      run: |
+        ./scripts/free-space.sh
+
+    - name: Build packages
+      if: ${{ steps.build-info.outputs.skip-building != 'true' }}
+      env:
+        TERMUX_ARCH: ${{ matrix.target_arch }}
+      run: |
+        declare -a packages=()
+        for repo_path in $(jq --raw-output 'del(.pkg_format) | keys | .[]' repo.json); do
+          repo=$(jq --raw-output '.["'${repo_path}'"].name' repo.json)
+          if [ -f "./built_${repo}_packages.txt" ]; then
+            packages+=($(cat "./built_${repo}_packages.txt"))
+          fi
+        done
+
+        echo "packages: ${packages[*]}"
+
+        if [[ "${#packages[@]}" -gt 0 ]]; then
+          PACKAGE_TO_BUILD="${packages[*]}" bash -x ./redroid-build-wrapper.sh
+        fi
+
+    - name: Generate build artifacts
+      if: always()
+      run: |
+        sudo chown -R $(id -u):$(id -u) $(pwd)
+        test -d tur/output && mv tur/output/* ./output/ || true
+
+        for repo in $(jq --raw-output 'del(.pkg_format) | .[].name' repo.json); do
+          test -f ./built_${repo}_packages.txt && mv ./built_${repo}_packages.txt ./debs/
+          test -f ./built_${repo}_subpackages.txt && cat ./built_${repo}_subpackages.txt >> ./debs/built_${repo}_packages.txt \
+            && rm ./built_${repo}_subpackages.txt
+          test -f ./deleted_${repo}_packages.txt && mv ./deleted_${repo}_packages.txt ./debs/
+
+          if [ -f "./debs/built_${repo}_packages.txt" ] && [ -d "output" ]; then
+            while read -r pkg; do
+              find output \( -name "${pkg}_*.deb" -o -name "${pkg}-static_*.deb" \) -type f -print0 | xargs -0r mv -t debs/
+            done < <(cat "./debs/built_${repo}_packages.txt")
+          fi
+        done
+
+        tar cf artifacts/debs-${{ matrix.target_arch }}-${{ github.sha }}.tar debs
+
+    - name: Checksums for built *.deb files
+      if: always()
+      run: |
+        find debs -type f -name "*.deb" -exec sha256sum "{}" \; | sort -k2 | tee checksum-${{ matrix.target_arch }}-${{ github.sha }}.txt
+
+    - name: Store checksums for built *.deb files
+      if: always()
+      uses: actions/upload-artifact@v6
+      with:
+        name: checksum-${{ matrix.target_arch }}-${{ github.sha }}
+        path: checksum-${{ matrix.target_arch }}-${{ github.sha }}.txt
+
+    - name: Store *.deb files
+      if: always()
+      uses: actions/upload-artifact@v6
+      with:
+        name: debs-${{ matrix.target_arch }}-${{ github.sha }}
+        path: ./artifacts
+        include-hidden-files: true
+        overwrite: true
+        compression-level: 0
+
+  upload:
+    permissions:
+      contents: read
+    if: github.repository == 'termux-user-repository/tur' && github.ref == 'refs/heads/master'
+    needs: build
+    runs-on: ubuntu-slim
+    steps:
+    - name: Clone repository
+      uses: actions/checkout@v6
+    - name: Get *.deb files
+      uses: actions/download-artifact@v7
+      with:
+        path: ./
+    - name: Upload to a temporary release
+      env:
+        GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
+      run: |
+        shopt -s nullglob
+        for archive in debs-*/debs-*-${{ github.sha }}.tar; do
+          tur_redroid_archive="${archive//.tar/-tur-redroid.tar}"
+          mv "$archive" "$tur_redroid_archive"
+          gh release upload -R https://github.com/termux-user-repository/tur "0.1" "$tur_redroid_archive"
+          echo "$tur_redroid_archive uploaded"
+        done
+    - name: Trigger workflow in dists repository
+      env:
+        GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
+        EVENT: "from_tur"
+        ORG: "termux-user-repository"
+        REPO: "dists"
+      run: |
+        curl -d "{\"event_type\": \"${EVENT}\"}" -H "Content-Type: application/json" -H "Authorization: token ${GITHUB_TOKEN}" -H "Accept: application/vnd.github.everest-preview+json" "https://api.github.com/repos/${ORG}/${REPO}/dispatches"
