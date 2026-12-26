@@ -1,0 +1,3 @@
+#!/bin/sh
+PREFIX="$(cd "$(dirname "$(command -v "$0")")/.." && pwd)"
+exec java -Xmx2G -cp "$PREFIX/share/freecol/FreeCol.jar:$PREFIX/share/freecol/jars/*" net.sf.freecol.FreeCol --freecol-data "$PREFIX/share/freecol/data" "$@"
