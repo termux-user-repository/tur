@@ -1,0 +1,15 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -31,11 +31,7 @@
+ add_definitions("-DPACKAGE_DATA_DIR=\"${CMAKE_INSTALL_FULL_DATADIR}\"")
+ add_definitions("-DPACKAGE=\"${PROJECT_NAME}\"")
+ add_definitions("-DVERS=\"${BYGFOOT_VERSION}\"")
+-find_package(JSON-C REQUIRED)
+-
+-if (NOT JSON-C_LIBRARIES)
+-     set(JSON-C_LIBRARIES json-c::json-c)
+-endif()
++pkg_check_modules(JSON-C REQUIRED json-c)
+ 
+ set(JSON_FILES src/json_interface.c src/json_serialize.c src/json_deserialize.c)
+ add_definitions("-DENABLE_JSON")
