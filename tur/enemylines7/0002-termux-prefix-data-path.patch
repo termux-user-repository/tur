@@ -1,0 +1,25 @@
+Point the data file search path at the Termux prefix.
+
+Upstream looks for the data directory (ogg sounds, png textures and
+glysen.ell maps - everything is resolved relative to the directory
+returned by load_audio()) in data/, /usr/local/share and /usr/share.
+Replace the /usr/local/share fallback with $TERMUX_PREFIX/share/
+(substituted at build time via @TERMUX_PREFIX@) and drop the /usr/share
+fallback, so the installed game data is found when the game is launched
+from any directory.
+--- a/main.cc
++++ b/main.cc
+@@ -33,12 +33,7 @@
+       path="data/";
+       std::cout << "  Looking in " << path << std::endl;
+       if (Audio::load(path)) return path;
+-      path="/usr/local/share/";
+-      path+=PATHNAME;
+-      path+="/";
+-      std::cout << "  Looking in " << path << std::endl;
+-      if (Audio::load(path)) return path;
+-      path="/usr/share/";
++      path="@TERMUX_PREFIX@/share/";
+       path+=PATHNAME;
+       path+="/";
+       std::cout << "  Looking in " << path << std::endl;

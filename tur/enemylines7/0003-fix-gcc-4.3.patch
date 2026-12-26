@@ -1,0 +1,33 @@
+From: =?utf-8?q?Gon=C3=A9ri_Le_Bouder?= <goneri@rulezlan.org>
+Date: Sun, 11 Aug 2013 11:37:43 +0200
+Subject: fix gcc 4.3
+
+---
+ math/c3_tpl.h | 2 +-
+ random.cc     | 1 +
+ 2 files changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/math/c3_tpl.h b/math/c3_tpl.h
+index 79f95a2..3233117 100644
+--- a/math/c3_tpl.h
++++ b/math/c3_tpl.h
+@@ -2,7 +2,7 @@
+ #include <sstream>
+ #include <utility>
+ #include <cmath>
+-
++#include <limits>
+ 
+ using namespace std::rel_ops;
+ 
+diff --git a/random.cc b/random.cc
+index 8367729..c0b9c82 100644
+--- a/random.cc
++++ b/random.cc
+@@ -1,5 +1,6 @@
+ #include "random.h"
+ 
++#include <cstdlib>
+ #include <iostream>
+ 
+ 
