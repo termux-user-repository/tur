@@ -263,6 +263,17 @@ jobs:
       run: |
         ./common-files/build-termux-docker.sh true
 
+    - name: Setup binfmt for 32-bit arm (if needed)
+      if: ${{ steps.build-info.outputs.skip-building != 'true' && matrix.runner == 'ubuntu-26.04-arm' }}
+      run: |
+        lscpu | grep -iE 'architecture|model name|op-mode' || true
+        if lscpu | grep -i 'CPU op-mode(s):' | grep -q '32-bit'; then
+          echo "Host CPU supports 32-bit ARM natively; skipping binfmt setup."
+        else
+          echo "Host CPU is 64-bit only; registering qemu-arm via binfmt_misc..."
+          docker run --privileged --rm tonistiigi/binfmt --install arm
+        fi
+
     - name: Free additional disk space (if needed)
       if: ${{ steps.build-info.outputs.free-space == 'true' && steps.build-info.outputs.skip-building != 'true' }}
       run: |
