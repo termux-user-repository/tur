@@ -1,0 +1,12 @@
+Index: performous/game/ffmpeg.cc
+===================================================================
+--- performous.orig/game/ffmpeg.cc
++++ performous/game/ffmpeg.cc
+@@ -306,7 +306,6 @@ void FFmpeg::avformat_close_input(AVForm
+ }
+ void FFmpeg::avcodec_free_context(AVCodecContext *avctx) {
+ 	if (avctx == nullptr) return;
+-	avcodec_close(avctx);
+ 	::avcodec_free_context(&avctx);
+ }
+ 
