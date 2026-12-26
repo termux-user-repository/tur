@@ -4,14 +4,14 @@ TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Development"
 TERMUX_PKG_LICENSE="Apache-2.0, MIT"
 TERMUX_PKG_LICENSE_FILE="LICENSE.txt, NOTICE.txt"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
-TERMUX_PKG_VERSION="1.151.0.5"
+TERMUX_PKG_VERSION="1.151.0.6"
 # The second source is the VS Code release that RSCode is built from.
 TERMUX_PKG_SRCURL=(
 	"https://github.com/rokartur/rscode/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
 	"https://github.com/microsoft/vscode/archive/refs/tags/${TERMUX_PKG_VERSION%.*}.tar.gz"
 )
 TERMUX_PKG_SHA256=(
-	99d58c67dc9d67bff9852513ed579d6aebea936a55468e9208f78607974a4a2e
+	cd9d9a6c828cc1e5b8993d1100b367a7f4fa562cdf3261f6afb9da99062b4bcf
 	18e6f578b9aa6f225dd84fdba87ce6b021ce439226c3d7c7fb4de4a5a2f866ba
 )
 TERMUX_PKG_DEPENDS="bun, curl, fontconfig, gdk-pixbuf, glib, gtk3, krb5, libc++, libcairo, libsoup3, libsqlite, libwayland, libx11, libxcb, libxkbcommon, openssl, pango, procps, ripgrep, vulkan-loader-generic, webkit2gtk-4.1, zlib"
