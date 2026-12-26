@@ -1,0 +1,42 @@
+Accept Flutter's downloaded kernel files with Termux's dart.
+
+diff --git a/packages/flutter_tools/lib/src/cache.dart b/packages/flutter_tools/lib/src/cache.dart
+index c1ec3b98..50f64cff 100644
+--- a/packages/flutter_tools/lib/src/cache.dart
++++ b/packages/flutter_tools/lib/src/cache.dart
+@@ -982,6 +982,7 @@ abstract class CachedArtifact extends ArtifactSet {
+       return;
+     }
+     await updateInner(artifactUpdater, fileSystem, operatingSystemUtils);
++    _clearKernelSdkHash(location);
+     try {
+       cache.setStampFor(stampName, version);
+     } on FileSystemException catch (err) {
+@@ -995,6 +996,27 @@ abstract class CachedArtifact extends ArtifactSet {
+     artifactUpdater.removeDownloadedFiles();
+   }
+ 
++  // Termux's dart is built from another commit, so reset the SDK hash in
++  // downloaded kernel files to the null hash, which any dart accepts.
++  void _clearKernelSdkHash(Directory directory) {
++    for (final File file in directory.listSync(recursive: true).whereType<File>()) {
++      if (!file.path.endsWith('.dill')) {
++        continue;
++      }
++      final List<int> bytes = file.readAsBytesSync();
++      // Header: magic (4 bytes), format version (4 bytes), SDK hash (10 bytes).
++      if (bytes.length < 18 ||
++          bytes[0] != 0x90 ||
++          bytes[1] != 0xab ||
++          bytes[2] != 0xcd ||
++          bytes[3] != 0xef) {
++        continue;
++      }
++      bytes.fillRange(8, 18, 0x30); // ASCII '0'
++      file.writeAsBytesSync(bytes);
++    }
++  }
++
+   /// Hook method for extra checks for being up-to-date.
+   bool isUpToDateInner(FileSystem fileSystem) => true;
+ 
