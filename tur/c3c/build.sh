@@ -1,0 +1,10 @@
+TERMUX_PKG_HOMEPAGE="https://c3-lang.org"
+TERMUX_PKG_DESCRIPTION="Compiler for the C3 language"
+TERMUX_PKG_LICENSE="MIT, LGPL-3.0"
+TERMUX_PKG_MAINTAINER="@CosmyBeyondStars"
+TERMUX_PKG_VERSION="0.8.7"
+TERMUX_PKG_SRCURL="https://github.com/c3lang/c3c/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
+TERMUX_PKG_SHA256=c64184b324f956ebe9f5d0dc0bd508cf18f2053dec41fd4f0fb822efa872b4a3
+TERMUX_PKG_DEPENDS="curl, libedit, libffi, libxml2, zlib, zstd"
+TERMUX_PKG_BUILD_DEPENDS="lld, libllvm, libllvm-static"
+TERMUX_PKG_AUTO_UPDATE=true
