@@ -1,0 +1,9 @@
+TERMUX_PKG_HOMEPAGE=https://github.com/Cyxuan0311/PNANA
+TERMUX_PKG_DESCRIPTION="Modern terminal text editor built with FTXUI"
+TERMUX_PKG_LICENSE="MIT"
+TERMUX_PKG_MAINTAINER="@bailuocf"
+TERMUX_PKG_VERSION=0.0.7
+TERMUX_PKG_SRCURL=https://github.com/Cyxuan0311/PNANA/archive/refs/tags/v0.0.7.tar.gz
+TERMUX_PKG_SHA256=57d6b1e381a06362d516bcc7bec9e98d9cdb5b068ec669b2d4aed8d5b7c24a55
+TERMUX_PKG_DEPENDS="libftxui"
+TERMUX_PKG_FORCE_CMAKE=true
