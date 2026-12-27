@@ -1,0 +1,28 @@
+# Point hardcoded /usr paths at the prefix.
+
+diff --git a/apps/materialcraft/src/profile_root.rs b/apps/materialcraft/src/profile_root.rs
+index 08cf1e6..188dcd6 100644
+--- a/apps/materialcraft/src/profile_root.rs
++++ b/apps/materialcraft/src/profile_root.rs
+@@ -58,7 +58,7 @@ fn extra_forbidden_roots(env: &impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf
+     }
+     #[cfg(all(unix, not(target_os = "macos")))]
+     {
+-        roots.extend(["/usr/bin/materialcraft", "/usr/local/bin/materialcraft", "/opt/materialcraft"].map(PathBuf::from));
++        roots.extend(["@TERMUX_PREFIX@/bin/materialcraft", "@TERMUX_PREFIX@/local/bin/materialcraft", "/opt/materialcraft"].map(PathBuf::from));
+         // The stable Flatpak keeps its data in its own per-app folder.
+         if let Some(home) = non_empty_abs(env, "HOME") {
+             roots.push(home.join(".var/app/ai.storyteller.materialcraft"));
+diff --git a/crates/render/src/compute/preview_memory.rs b/crates/render/src/compute/preview_memory.rs
+index a9b89aa..74fa844 100644
+--- a/crates/render/src/compute/preview_memory.rs
++++ b/crates/render/src/compute/preview_memory.rs
+@@ -105,7 +105,7 @@ fn nvidia_memory(device: u32) -> Option<Memory> {
+     #[cfg(windows)]
+     let mut command = Command::new(r"C:\Windows\System32\nvidia-smi.exe");
+     #[cfg(not(windows))]
+-    let mut command = Command::new("/usr/bin/nvidia-smi");
++    let mut command = Command::new("@TERMUX_PREFIX@/bin/nvidia-smi");
+     #[cfg(windows)]
+     {
+         use std::os::windows::process::CommandExt;
