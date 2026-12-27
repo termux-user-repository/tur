@@ -1,0 +1,117 @@
+name: Auto-merge TUR updates
+
+on:
+  workflow_run:
+    workflows:
+      - "Packages-TUR"
+      - "Packages-TUR-on-Device"
+      - "Packages-TUR-Redroid"
+      - "Package updates TUR"
+      - "Check-Libraries-TUR"
+    types:
+      - completed
+
+permissions: {}
+
+concurrency:
+  group: automerge-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+
+jobs:
+  automerge:
+    if: >-
+      github.repository == 'termux-user-repository/tur' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == 'termux-user-repository/tur' &&
+      startsWith(github.event.workflow_run.head_branch, 'autoupdate/')
+    permissions:
+      checks: read
+      pull-requests: read
+    runs-on: ubuntu-slim
+    steps:
+      - name: Check PR eligibility
+        id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          if [[ "${HEAD_BRANCH}" != autoupdate/* ]]; then
+            echo "Branch '${HEAD_BRANCH}' is not an autoupdate/* branch, skipping."
+            exit 0
+          fi
+
+          pr_json="$(gh api "repos/${GITHUB_REPOSITORY}/pulls?state=open&base=master&head=termux-user-repository:${HEAD_BRANCH}" \
+            --jq '.[0] // empty')"
+          if [[ -z "${pr_json}" ]]; then
+            echo "No open PR found for 'termux-user-repository:${HEAD_BRANCH}', skipping."
+            exit 0
+          fi
+
+          pr_number="$(jq -r '.number' <<< "${pr_json}")"
+          pr_sha="$(jq -r '.head.sha' <<< "${pr_json}")"
+          pr_author="$(jq -r '.user.login' <<< "${pr_json}")"
+          pr_repo="$(jq -r '.head.repo.full_name' <<< "${pr_json}")"
+          pr_draft="$(jq -r '.draft' <<< "${pr_json}")"
+          has_automerge="$(jq -r '[.labels[].name] | index("automerge") != null' <<< "${pr_json}")"
+
+          if [[ "${pr_sha}" != "${HEAD_SHA}" ]]; then
+            echo "PR #${pr_number} HEAD (${pr_sha}) does not match completed run (${HEAD_SHA}), skipping."
+            exit 0
+          fi
+          if [[ "${pr_author}" != "tur-ci-release-bot[bot]" ]]; then
+            echo "PR #${pr_number} author '${pr_author}' is not tur-ci-release-bot[bot], skipping."
+            exit 0
+          fi
+          if [[ "${pr_repo}" != "${GITHUB_REPOSITORY}" ]]; then
+            echo "PR #${pr_number} is from a fork ('${pr_repo}'), skipping."
+            exit 0
+          fi
+          if [[ "${pr_draft}" == "true" || "${has_automerge}" != "true" ]]; then
+            echo "PR #${pr_number} is draft or missing 'automerge' label, skipping."
+            exit 0
+          fi
+
+          check_runs="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${HEAD_SHA}/check-runs" --paginate --slurp \
+            --jq '[.[].check_runs[] | select(.name != "automerge")]')"
+          build_passed="$(jq '[.[] | select((.name | startswith("build (")) and .status == "completed" and .conclusion == "success")] | length' <<< "${check_runs}")"
+          pending_or_failed="$(jq '[.[] | select(.status != "completed" or (.conclusion != "success" and .conclusion != "skipped" and .conclusion != "neutral"))] | length' <<< "${check_runs}")"
+
+          if [[ "${build_passed}" == "0" ]]; then
+            echo "PR #${pr_number} has no completed passing build check yet, waiting."
+            exit 0
+          fi
+          if [[ "${pending_or_failed}" != "0" ]]; then
+            echo "PR #${pr_number} still has ${pending_or_failed} pending/non-passing check run(s), waiting."
+            exit 0
+          fi
+
+          echo "PR #${pr_number} is eligible for auto-merge."
+          echo "eligible=true" >> "$GITHUB_OUTPUT"
+          echo "pr_number=${pr_number}" >> "$GITHUB_OUTPUT"
+
+      - name: Generate GitHub App token
+        if: steps.check.outputs.eligible == 'true'
+        id: app-token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.TUR_RELEASE_BOT_APP_ID || '6414113' }}
+          private-key: ${{ secrets.TUR_RELEASE_BOT_PRIVATE_KEY }}
+          owner: termux-user-repository
+          repositories: tur
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Auto-merge PR
+        if: steps.check.outputs.eligible == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          PR_NUMBER: ${{ steps.check.outputs.pr_number }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          gh pr merge "${PR_NUMBER}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --rebase \
+            --delete-branch \
+            --match-head-commit "${HEAD_SHA}"

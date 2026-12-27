@@ -1,0 +1,21 @@
+Allow update-packages to skip the single-arch Docker build before committing
+when SKIP_BUILD_BEFORE_COMMIT=true, so updates can be opened as PRs and built
+across all architectures by the PR CI workflows (with artifact reuse on merge).
+--- a/scripts/updates/utils/termux_pkg_upgrade_version.sh
++++ b/scripts/updates/utils/termux_pkg_upgrade_version.sh
+@@ -141,6 +141,7 @@ termux_pkg_upgrade_version() {
+ 		fi
+ 	done
+ 
++	if [[ "${SKIP_BUILD_BEFORE_COMMIT:-false}" != "true" ]]; then
+ 	# check cleanup conditions
+ 	local big_package=true
+ 	while IFS= read -r p; do
+@@ -165,6 +166,7 @@ termux_pkg_upgrade_version() {
+ 	rm -f "${_build_marker}"
+ 
+ 	_termux_should_cleanup "${big_package}" && "${TERMUX_SCRIPTDIR}/scripts/run-docker.sh" ./clean.sh
++	fi
+ 
+ 	if [[ "${GIT_COMMIT_PACKAGES}" == "true" ]]; then
+ 		echo "INFO: Committing package."
