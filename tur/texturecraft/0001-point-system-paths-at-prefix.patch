@@ -1,0 +1,88 @@
+# Point hardcoded /usr and /tmp paths at the prefix.
+
+diff --git a/apps/texturecraft/src/profile_root.rs b/apps/texturecraft/src/profile_root.rs
+index 4d8fc25..fd035ac 100644
+--- a/apps/texturecraft/src/profile_root.rs
++++ b/apps/texturecraft/src/profile_root.rs
+@@ -82,7 +82,7 @@ fn extra_forbidden_roots(env: &impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf
+ 
+     #[cfg(any(target_os = "linux", target_os = "android"))]
+     {
+-        roots.extend(["/usr/bin/texturecraft", "/usr/local/bin/texturecraft", "/opt/texturecraft"].map(PathBuf::from));
++        roots.extend(["@TERMUX_PREFIX@/bin/texturecraft", "@TERMUX_PREFIX@/local/bin/texturecraft", "/opt/texturecraft"].map(PathBuf::from));
+         if let Some(home) = non_empty_abs_env(env, "HOME") {
+             roots.push(home.join(format!(".var/app/{STABLE_ID}")));
+         }
+diff --git a/apps/texturecraft/src/xwayland_pen.rs b/apps/texturecraft/src/xwayland_pen.rs
+index 8a15a6e..650b385 100644
+--- a/apps/texturecraft/src/xwayland_pen.rs
++++ b/apps/texturecraft/src/xwayland_pen.rs
+@@ -87,7 +87,7 @@ fn local_display(display: &str) -> Option<(u16, usize)> {
+ fn connect_local_x_server(display_number: u16) -> Option<UnixStream> {
+     use rustix::net::{AddressFamily, SocketAddrUnix, SocketFlags, SocketType, connect, socket_with};
+ 
+-    let path = format!("/tmp/.X11-unix/X{display_number}");
++    let path = format!("@TERMUX_PREFIX@/tmp/.X11-unix/X{display_number}");
+ 
+     // Try the abstract socket first, as Xlib does on Linux
+     [SocketAddrUnix::new_abstract_name(path.as_bytes()), SocketAddrUnix::new(&path)].into_iter().find_map(|address| {
+diff --git a/crates/formats/src/fonts.rs b/crates/formats/src/fonts.rs
+index 187073c..d6993b2 100644
+--- a/crates/formats/src/fonts.rs
++++ b/crates/formats/src/fonts.rs
+@@ -48,7 +48,7 @@ pub fn font_folders() -> (Vec<PathBuf>, Vec<PathBuf>) {
+         let system = vec![PathBuf::from("/System/Library/Fonts"), PathBuf::from("/Library/Fonts")];
+         (system, home.map(|h| h.join("Library/Fonts")).into_iter().collect())
+     } else {
+-        let system = vec![PathBuf::from("/usr/share/fonts"), PathBuf::from("/usr/local/share/fonts")];
++        let system = vec![PathBuf::from("@TERMUX_PREFIX@/share/fonts"), PathBuf::from("@TERMUX_PREFIX@/local/share/fonts"), PathBuf::from("/system/fonts")];
+         (system, home.iter().flat_map(|h| [h.join(".local/share/fonts"), h.join(".fonts")]).collect())
+     }
+ }
+diff --git a/crates/ui-egui/src/fonts.rs b/crates/ui-egui/src/fonts.rs
+index 8ddaf62..09b5c3c 100644
+--- a/crates/ui-egui/src/fonts.rs
++++ b/crates/ui-egui/src/fonts.rs
+@@ -182,13 +182,13 @@ impl Script {
+             v.push((PathBuf::from("/System/Library/Fonts/Supplemental/Arial Unicode.ttf"), 0));
+         } else if self == Script::Arabic {
+             for f in [
+-                "/usr/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf",
+-                "/usr/share/fonts/noto/NotoSansArabic-Regular.ttf",
+-                "/usr/share/fonts/google-noto/NotoSansArabic-Regular.ttf",
+-                "/usr/local/share/fonts/noto/NotoSansArabic-Regular.ttf",
+-                "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+-                "/usr/share/fonts/dejavu/DejaVuSans.ttf",
+-                "/usr/local/share/fonts/dejavu/DejaVuSans.ttf",
++                "@TERMUX_PREFIX@/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf",
++                "@TERMUX_PREFIX@/share/fonts/noto/NotoSansArabic-Regular.ttf",
++                "@TERMUX_PREFIX@/share/fonts/google-noto/NotoSansArabic-Regular.ttf",
++                "@TERMUX_PREFIX@/local/share/fonts/noto/NotoSansArabic-Regular.ttf",
++                "@TERMUX_PREFIX@/share/fonts/truetype/dejavu/DejaVuSans.ttf",
++                "@TERMUX_PREFIX@/share/fonts/dejavu/DejaVuSans.ttf",
++                "@TERMUX_PREFIX@/local/share/fonts/dejavu/DejaVuSans.ttf",
+             ] {
+                 v.push((PathBuf::from(f), 0));
+             }
+@@ -199,16 +199,16 @@ impl Script {
+                 Script::Korean => 1,
+                 Script::Chinese => 2,
+             };
+-            for dir in ["/usr/share/fonts/opentype/noto", "/usr/share/fonts/noto-cjk", "/usr/share/fonts/google-noto-cjk", "/usr/local/share/fonts/noto"] {
++            for dir in ["@TERMUX_PREFIX@/share/fonts/opentype/noto", "@TERMUX_PREFIX@/share/fonts/noto-cjk", "@TERMUX_PREFIX@/share/fonts/google-noto-cjk", "@TERMUX_PREFIX@/local/share/fonts/noto"] {
+                 v.push((PathBuf::from(dir).join("NotoSansCJK-Regular.ttc"), face));
+             }
+             if self == Script::Korean {
+-                v.push((PathBuf::from("/usr/share/fonts/truetype/nanum/NanumGothic.ttf"), 0));
++                v.push((PathBuf::from("@TERMUX_PREFIX@/share/fonts/truetype/nanum/NanumGothic.ttf"), 0));
+             }
+             for f in [
+-                "/usr/share/fonts/truetype/wqy/wqy-microhei.ttc",
+-                "/usr/share/fonts/wenquanyi/wqy-microhei/wqy-microhei.ttc",
+-                "/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf",
++                "@TERMUX_PREFIX@/share/fonts/truetype/wqy/wqy-microhei.ttc",
++                "@TERMUX_PREFIX@/share/fonts/wenquanyi/wqy-microhei/wqy-microhei.ttc",
++                "@TERMUX_PREFIX@/share/fonts/truetype/droid/DroidSansFallbackFull.ttf",
+             ] {
+                 v.push((PathBuf::from(f), 0));
+             }

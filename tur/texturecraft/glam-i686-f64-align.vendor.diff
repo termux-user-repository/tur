@@ -1,0 +1,112 @@
+# f64 is only 4-byte aligned on i686, so do not assert 8 for the DVec/DMat types.
+diff --git a/vendor-tur/glam-0.15.2/src/affine2.rs b/vendor-tur/glam-0.15.2/src/affine2.rs
+index 73e9116..6e64bc8 100644
+--- a/vendor-tur/glam-0.15.2/src/affine2.rs
++++ b/vendor-tur/glam-0.15.2/src/affine2.rs
+@@ -497,6 +497,6 @@ mod const_test_affine2 {
+ }
+ 
+ mod const_test_daffine2 {
+-    const_assert_eq!(8, core::mem::align_of::<super::DAffine2>());
++    const_assert_eq!(core::mem::align_of::<f64>(), core::mem::align_of::<super::DAffine2>());
+     const_assert_eq!(48, core::mem::size_of::<super::DAffine2>());
+ }
+diff --git a/vendor-tur/glam-0.15.2/src/affine3.rs b/vendor-tur/glam-0.15.2/src/affine3.rs
+index 6e49d73..d9481d7 100644
+--- a/vendor-tur/glam-0.15.2/src/affine3.rs
++++ b/vendor-tur/glam-0.15.2/src/affine3.rs
+@@ -616,6 +616,6 @@ mod const_test_affine3a {
+ }
+ 
+ mod const_test_daffine3 {
+-    const_assert_eq!(8, core::mem::align_of::<super::DAffine3>());
++    const_assert_eq!(core::mem::align_of::<f64>(), core::mem::align_of::<super::DAffine3>());
+     const_assert_eq!(96, core::mem::size_of::<super::DAffine3>());
+ }
+diff --git a/vendor-tur/glam-0.15.2/src/mat2.rs b/vendor-tur/glam-0.15.2/src/mat2.rs
+index e743cf9..382e8ab 100644
+--- a/vendor-tur/glam-0.15.2/src/mat2.rs
++++ b/vendor-tur/glam-0.15.2/src/mat2.rs
+@@ -433,6 +433,6 @@ mod const_test_mat2 {
+ }
+ 
+ mod const_test_dmat2 {
+-    const_assert_eq!(8, core::mem::align_of::<super::DMat2>());
++    const_assert_eq!(core::mem::align_of::<f64>(), core::mem::align_of::<super::DMat2>());
+     const_assert_eq!(32, core::mem::size_of::<super::DMat2>());
+ }
+diff --git a/vendor-tur/glam-0.15.2/src/mat3.rs b/vendor-tur/glam-0.15.2/src/mat3.rs
+index 4ac83f1..16fd280 100644
+--- a/vendor-tur/glam-0.15.2/src/mat3.rs
++++ b/vendor-tur/glam-0.15.2/src/mat3.rs
+@@ -627,6 +627,6 @@ mod const_test_mat3a {
+ }
+ 
+ mod const_test_dmat3 {
+-    const_assert_eq!(8, core::mem::align_of::<super::DMat3>());
++    const_assert_eq!(core::mem::align_of::<f64>(), core::mem::align_of::<super::DMat3>());
+     const_assert_eq!(72, core::mem::size_of::<super::DMat3>());
+ }
+diff --git a/vendor-tur/glam-0.15.2/src/mat4.rs b/vendor-tur/glam-0.15.2/src/mat4.rs
+index 0436822..fd532ce 100644
+--- a/vendor-tur/glam-0.15.2/src/mat4.rs
++++ b/vendor-tur/glam-0.15.2/src/mat4.rs
+@@ -868,6 +868,6 @@ mod const_test_mat4 {
+ }
+ 
+ mod const_test_dmat4 {
+-    const_assert_eq!(8, core::mem::align_of::<super::DMat4>());
++    const_assert_eq!(core::mem::align_of::<f64>(), core::mem::align_of::<super::DMat4>());
+     const_assert_eq!(128, core::mem::size_of::<super::DMat4>());
+ }
+diff --git a/vendor-tur/glam-0.15.2/src/quat.rs b/vendor-tur/glam-0.15.2/src/quat.rs
+index 08bb7d2..de200f0 100644
+--- a/vendor-tur/glam-0.15.2/src/quat.rs
++++ b/vendor-tur/glam-0.15.2/src/quat.rs
+@@ -707,6 +707,6 @@ mod const_test_quat {
+ }
+ 
+ mod const_test_dquat {
+-    const_assert_eq!(8, core::mem::align_of::<super::DQuat>());
++    const_assert_eq!(core::mem::align_of::<f64>(), core::mem::align_of::<super::DQuat>());
+     const_assert_eq!(32, core::mem::size_of::<super::DQuat>());
+ }
+diff --git a/vendor-tur/glam-0.15.2/src/vec2.rs b/vendor-tur/glam-0.15.2/src/vec2.rs
+index f4743fc..3fafbd0 100644
+--- a/vendor-tur/glam-0.15.2/src/vec2.rs
++++ b/vendor-tur/glam-0.15.2/src/vec2.rs
+@@ -222,7 +222,7 @@ mod const_test_vec2 {
+ }
+ 
+ mod const_test_dvec2 {
+-    const_assert_eq!(8, core::mem::align_of::<super::DVec2>());
++    const_assert_eq!(core::mem::align_of::<f64>(), core::mem::align_of::<super::DVec2>());
+     const_assert_eq!(16, core::mem::size_of::<super::DVec2>());
+ }
+ 
+diff --git a/vendor-tur/glam-0.15.2/src/vec3.rs b/vendor-tur/glam-0.15.2/src/vec3.rs
+index 7ef1cbd..ddd17ae 100644
+--- a/vendor-tur/glam-0.15.2/src/vec3.rs
++++ b/vendor-tur/glam-0.15.2/src/vec3.rs
+@@ -364,7 +364,7 @@ mod const_test_vec3a {
+ }
+ 
+ mod const_test_dvec3 {
+-    const_assert_eq!(8, core::mem::align_of::<super::DVec3>());
++    const_assert_eq!(core::mem::align_of::<f64>(), core::mem::align_of::<super::DVec3>());
+     const_assert_eq!(24, core::mem::size_of::<super::DVec3>());
+ }
+ 
+diff --git a/vendor-tur/glam-0.15.2/src/vec4.rs b/vendor-tur/glam-0.15.2/src/vec4.rs
+index 91dafb5..71179e9 100644
+--- a/vendor-tur/glam-0.15.2/src/vec4.rs
++++ b/vendor-tur/glam-0.15.2/src/vec4.rs
+@@ -324,7 +324,7 @@ mod const_test_vec4 {
+ }
+ 
+ mod const_test_dvec4 {
+-    const_assert_eq!(8, core::mem::align_of::<super::DVec4>());
++    const_assert_eq!(core::mem::align_of::<f64>(), core::mem::align_of::<super::DVec4>());
+     const_assert_eq!(32, core::mem::size_of::<super::DVec4>());
+ }
+ 
