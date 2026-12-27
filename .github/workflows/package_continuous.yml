@@ -39,7 +39,7 @@ jobs:
     env:
       ANDROID_HOME: "/opt/termux/android-sdk"
       NDK: "/opt/termux/android-ndk"
-      GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     strategy:
       matrix:
         target_arch: [aarch64, arm, i686, x86_64]
@@ -220,7 +220,7 @@ jobs:
     env:
       ANDROID_HOME: "/opt/termux/android-sdk"
       NDK: "/opt/termux/android-ndk"
-      GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       TUR_CONTINUOUS_FLAG: true
     strategy:
       matrix:
@@ -287,7 +287,7 @@ jobs:
     env:
       ANDROID_HOME: "/opt/termux/android-sdk"
       NDK: "/opt/termux/android-ndk"
-      GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       TUR_CONTINUOUS_FLAG: true
     strategy:
       matrix:
@@ -354,7 +354,7 @@ jobs:
     env:
       ANDROID_HOME: "/opt/termux/android-sdk"
       NDK: "/opt/termux/android-ndk"
-      GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       TUR_CONTINUOUS_FLAG: true
     strategy:
       matrix:
@@ -421,7 +421,7 @@ jobs:
     env:
       ANDROID_HOME: "/opt/termux/android-sdk"
       NDK: "/opt/termux/android-ndk"
-      GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       TUR_CONTINUOUS_FLAG: true
     strategy:
       matrix:
@@ -488,7 +488,7 @@ jobs:
     env:
       ANDROID_HOME: "/opt/termux/android-sdk"
       NDK: "/opt/termux/android-ndk"
-      GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       TUR_CONTINUOUS_FLAG: true
     strategy:
       matrix:
@@ -555,7 +555,7 @@ jobs:
     env:
       ANDROID_HOME: "/opt/termux/android-sdk"
       NDK: "/opt/termux/android-ndk"
-      GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       TUR_CONTINUOUS_FLAG: true
     strategy:
       matrix:
@@ -622,7 +622,7 @@ jobs:
     env:
       ANDROID_HOME: "/opt/termux/android-sdk"
       NDK: "/opt/termux/android-ndk"
-      GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       TUR_CONTINUOUS_FLAG: true
     strategy:
       matrix:
@@ -689,7 +689,7 @@ jobs:
     env:
       ANDROID_HOME: "/opt/termux/android-sdk"
       NDK: "/opt/termux/android-ndk"
-      GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       TUR_CONTINUOUS_FLAG: true
     strategy:
       matrix:
@@ -756,7 +756,7 @@ jobs:
     env:
       ANDROID_HOME: "/opt/termux/android-sdk"
       NDK: "/opt/termux/android-ndk"
-      GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       TUR_CONTINUOUS_FLAG: true
     strategy:
       matrix:
@@ -823,7 +823,7 @@ jobs:
     env:
       ANDROID_HOME: "/opt/termux/android-sdk"
       NDK: "/opt/termux/android-ndk"
-      GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     strategy:
       matrix:
         target_arch: [aarch64, arm, i686, x86_64]
@@ -891,8 +891,20 @@ jobs:
         include-hidden-files: true
         overwrite: true
         compression-level: 0
+    - name: Generate GitHub App token
+      id: app-token
+      if: github.event_name != 'pull_request' && github.repository == 'termux-user-repository/tur'
+      uses: actions/create-github-app-token@v2
+      with:
+        app-id: ${{ secrets.TUR_RELEASE_BOT_APP_ID || '6414113' }}
+        private-key: ${{ secrets.TUR_RELEASE_BOT_PRIVATE_KEY }}
+        owner: termux-user-repository
+        repositories: tur
+        permission-contents: write
     - name: Upload to temporary release.
-      if: github.event_name != 'pull_request'
+      if: github.event_name != 'pull_request' && github.repository == 'termux-user-repository/tur'
+      env:
+        GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
       run: | 
           for i in ./artifacts/*;do
             gh release upload -R https://github.com/termux-user-repository/tur "0.1" $i
@@ -901,12 +913,21 @@ jobs:
 
   trigeer:
     runs-on: ubuntu-26.04
-    if: github.event_name != 'pull_request' && github.ref != 'refs/heads/dev' && !startsWith(github.ref, 'refs/heads/dev/')
+    if: github.event_name != 'pull_request' && github.repository == 'termux-user-repository/tur' && github.ref != 'refs/heads/dev' && !startsWith(github.ref, 'refs/heads/dev/')
     needs: finished-build
     steps:
+    - name: Generate GitHub App token
+      id: app-token
+      uses: actions/create-github-app-token@v2
+      with:
+        app-id: ${{ secrets.TUR_RELEASE_BOT_APP_ID || '6414113' }}
+        private-key: ${{ secrets.TUR_RELEASE_BOT_PRIVATE_KEY }}
+        owner: termux-user-repository
+        repositories: dists
+        permission-contents: write
     - name: Trigger workflow in dists repository
       env:
-        GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
+        GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
         EVENT: "from_tur"
         ORG: "termux-user-repository"
         REPO: "dists"

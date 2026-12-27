@@ -359,9 +359,18 @@ jobs:
       uses: actions/download-artifact@v7
       with:
         path: ./
+    - name: Generate GitHub App token
+      id: app-token
+      uses: actions/create-github-app-token@v2
+      with:
+        app-id: ${{ secrets.TUR_RELEASE_BOT_APP_ID || '6414113' }}
+        private-key: ${{ secrets.TUR_RELEASE_BOT_PRIVATE_KEY }}
+        owner: termux-user-repository
+        repositories: tur, dists
+        permission-contents: write
     - name: Upload to a temporary release
       env:
-       GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
+        GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
       run: |
         GITHUB_SHA=${{ github.sha }}
         for archive in debs-*/debs-{aarch64,arm,i686,x86_64}-${{ github.sha }}.tar; do
@@ -372,7 +381,7 @@ jobs:
         done
     - name: Trigger workflow in dists repository
       env:
-        GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
+        GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
         EVENT: "from_tur"
         ORG: "termux-user-repository"
         REPO: "dists"
