@@ -1,7 +1,20 @@
-Widen rlim_t to u64 so 32-bit targets (arm, i686) compile.
+Widen rlim_t and mode_t values so 32-bit targets (arm, i686) compile.
 
+diff --git a/src/app/language_servers/server_edits.rs b/src/app/language_servers/server_edits.rs
+index 1fb0445..7fc6403 100644
+--- a/src/app/language_servers/server_edits.rs
++++ b/src/app/language_servers/server_edits.rs
+@@ -451,7 +451,7 @@ mod unix_fs {
+         if unsafe { libc::fstat(dir_fd, &mut st) } != 0 {
+             return Err(std::io::Error::last_os_error());
+         }
+-        let is_dir = (st.st_mode & libc::S_IFMT) == libc::S_IFDIR;
++        let is_dir = (st.st_mode & u32::from(libc::S_IFMT)) == u32::from(libc::S_IFDIR);
+         let owner_ok = st.st_uid == unsafe { libc::geteuid() };
+         let mode_ok = (st.st_mode & 0o777) == 0o700;
+         if !is_dir || !owner_ok || !mode_ok {
 diff --git a/src/remote/cross_build.rs b/src/remote/cross_build.rs
-index 08524d1..7a8ad40 100644
+index 702719f..14820ac 100644
 --- a/src/remote/cross_build.rs
 +++ b/src/remote/cross_build.rs
 @@ -98,10 +98,10 @@ pub(crate) fn raise_fd_limit() -> u64 {
