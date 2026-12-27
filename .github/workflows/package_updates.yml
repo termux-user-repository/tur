@@ -125,7 +125,7 @@ jobs:
         uses: actions/checkout@v6
         with:
           fetch-depth: 0
-          token: ${{ secrets.GH_TOKEN }}
+          persist-credentials: false
 
       - name: Merge repos
         run: ./setup-environment.sh
@@ -149,17 +149,28 @@ jobs:
             curl \
             python3 \
             jq
+      - name: Generate GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.TUR_RELEASE_BOT_APP_ID || '6414113' }}
+          private-key: ${{ secrets.TUR_RELEASE_BOT_PRIVATE_KEY }}
+          owner: termux-user-repository
+          repositories: tur
+          permission-contents: write
+          permission-issues: write
       - name: Process package updates
         env:
-          GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
           BUILD_PACKAGES: "true"
           CREATE_ISSUE: "true"
           GIT_COMMIT_PACKAGES: "true"
           GIT_PUSH_PACKAGES: "true"
           MANUAL_INPUT_PACKAGES: ${{ github.event.inputs.packages }}
         run: |
-          git config --global user.name "TUR Github Actions"
-          git config --global user.email "abc@example.com"
+          gh auth setup-git
+          git config --global user.name "tur-ci-release-bot[bot]"
+          git config --global user.email "374144759+tur-ci-release-bot[bot]@users.noreply.github.com"
           if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
             # Ensure MANUAL_INPUT_PACKAGES is newline free, and put it
             # into an array
