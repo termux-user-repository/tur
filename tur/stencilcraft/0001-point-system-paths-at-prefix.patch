@@ -1,0 +1,17 @@
+# Point hardcoded /usr paths at the prefix.
+
+diff --git a/apps/stencilcraft/src/profile_root.rs b/apps/stencilcraft/src/profile_root.rs
+index 86dde7e..52f935d 100644
+--- a/apps/stencilcraft/src/profile_root.rs
++++ b/apps/stencilcraft/src/profile_root.rs
+@@ -65,8 +65,8 @@ fn extra_forbidden_roots(env: &impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf
+     {
+         roots.extend(
+             [
+-                "/usr/bin/stencilcraft",
+-                "/usr/local/bin/stencilcraft",
++                "@TERMUX_PREFIX@/bin/stencilcraft",
++                "@TERMUX_PREFIX@/local/bin/stencilcraft",
+                 "/opt/stencilcraft",
+             ]
+             .map(PathBuf::from),
