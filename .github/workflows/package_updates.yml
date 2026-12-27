@@ -116,10 +116,14 @@ jobs:
 
   update-packages:
     permissions:
+      contents: read
       issues: write
-      contents: write
+      pull-requests: read
+      actions: read
     if: github.event_name != 'pull_request' && github.event_name != 'push' && github.repository == 'termux-user-repository/tur'
     runs-on: ubuntu-26.04
+    outputs:
+      has-patches: ${{ steps.export-patches.outputs.has-patches }}
     steps:
       - name: Clone repository
         uses: actions/checkout@v6
@@ -130,25 +134,75 @@ jobs:
       - name: Merge repos
         run: ./setup-environment.sh
 
-      - name: Enable zram
-        uses: ./.github/actions/zram
+      - name: Process package updates
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BUILD_PACKAGES: "true"
+          SKIP_BUILD_BEFORE_COMMIT: "true"
+          CREATE_ISSUE: "true"
+          GIT_COMMIT_PACKAGES: "true"
+          GIT_PUSH_PACKAGES: "false"
+          MANUAL_INPUT_PACKAGES: ${{ github.event.inputs.packages }}
+        run: |
+          git config --global user.name "tur-ci-release-bot[bot]"
+          git config --global user.email "374144759+tur-ci-release-bot[bot]@users.noreply.github.com"
+          if [ "${{ github.event_name }}" == "workflow_dispatch" ] && [ -n "${MANUAL_INPUT_PACKAGES}" ] && [ "${MANUAL_INPUT_PACKAGES}" != "@all" ]; then
+            # Ensure MANUAL_INPUT_PACKAGES is newline free, and put it
+            # into an array
+            read -a PACKAGES <<< "${MANUAL_INPUT_PACKAGES//$'\n'/ }"
+            ./scripts/bin/update-packages "${PACKAGES[@]}"
+          else
+            declare -A open_pr_pkgs=()
+            while IFS= read -r pkg_dir; do
+              [ -n "${pkg_dir}" ] && open_pr_pkgs["${pkg_dir}"]=1
+            done < <(
+              gh pr list --state open --limit 500 --json headRefName \
+                --jq '.[] | select(.headRefName | startswith("autoupdate/")) | .headRefName | sub("^autoupdate/"; "")'
+            )
+
+            declare -a packages=()
+            shopt -s nullglob
+            for channel in tur tur-on-device tur-multilib tur-hacking tur-nightly; do
+              for pkg_dir in "${channel}"/*; do
+                [ -f "${pkg_dir}/build.sh" ] || continue
+                if [ -n "${open_pr_pkgs[${pkg_dir}]:-}" ]; then
+                  echo "INFO: Skipping '${pkg_dir}', an open autoupdate PR already exists."
+                  continue
+                fi
+                packages+=("${pkg_dir}")
+              done
+            done
+            if [ "${#packages[@]}" -gt 0 ]; then
+              ./scripts/bin/update-packages "${packages[@]}"
+            fi
+          fi
+      - name: Export update patches
+        id: export-patches
+        if: always()
+        run: |
+          mkdir -p ./update-patches
+          if git rev-parse --verify "${{ github.sha }}^{commit}" >/dev/null 2>&1 \
+            && [ "$(git rev-parse HEAD)" != "${{ github.sha }}" ]; then
+            git format-patch --binary --output-directory ./update-patches "${{ github.sha }}..HEAD"
+          fi
+          if compgen -G "./update-patches/*.patch" >/dev/null; then
+            echo "has-patches=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has-patches=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Upload update patches
+        if: always() && steps.export-patches.outputs.has-patches == 'true'
+        uses: actions/upload-artifact@v6
         with:
-          algorithm: zstd
-          size: 16G
-          priority: 100
-          device_name: /dev/zram0
-      - name: Load Docker image
-        run: |
-          ./scripts/run-docker.sh true
-      - name: Free additional disk space
-        run: ./scripts/free-space.sh
-      - name: Install needed dependencies for package updates
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            curl \
-            python3 \
-            jq
+          name: update-patches
+          path: ./update-patches/*.patch
+          retention-days: 1
+
+  open-update-prs:
+    needs: update-packages
+    if: always() && needs.update-packages.outputs.has-patches == 'true' && github.repository == 'termux-user-repository/tur'
+    runs-on: ubuntu-slim
+    steps:
       - name: Generate GitHub App token
         id: app-token
         uses: actions/create-github-app-token@v2
@@ -159,23 +213,94 @@ jobs:
           repositories: tur
           permission-contents: write
           permission-issues: write
-      - name: Process package updates
+          permission-pull-requests: write
+      - name: Clone repository
+        uses: actions/checkout@v6
+        with:
+          ref: master
+          fetch-depth: 20
+          token: ${{ steps.app-token.outputs.token }}
+      - name: Download update patches
+        uses: actions/download-artifact@v6
+        with:
+          name: update-patches
+          path: ./update-patches
+      - name: Validate patches and open PRs
         env:
-          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
-          BUILD_PACKAGES: "true"
-          CREATE_ISSUE: "true"
-          GIT_COMMIT_PACKAGES: "true"
-          GIT_PUSH_PACKAGES: "true"
-          MANUAL_INPUT_PACKAGES: ${{ github.event.inputs.packages }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
-          gh auth setup-git
-          git config --global user.name "tur-ci-release-bot[bot]"
-          git config --global user.email "374144759+tur-ci-release-bot[bot]@users.noreply.github.com"
-          if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
-            # Ensure MANUAL_INPUT_PACKAGES is newline free, and put it
-            # into an array
-            read -a PACKAGES <<< "${MANUAL_INPUT_PACKAGES//$'\n'/ }"
-            ./scripts/bin/update-packages "${PACKAGES[@]}"
-          else
-            ./scripts/bin/update-packages "@all"
+          git config user.name "tur-ci-release-bot[bot]"
+          git config user.email "374144759+tur-ci-release-bot[bot]@users.noreply.github.com"
+
+          has_automerge_label=false
+          if gh api "repos/${GITHUB_REPOSITORY}/labels/automerge" >/dev/null 2>&1; then
+            has_automerge_label=true
           fi
+
+          shopt -s nullglob
+          for patch in ./update-patches/*.patch; do
+            echo "::group::Processing $(basename "$patch")"
+            git checkout --detach origin/master
+            if ! git am --3way "$patch"; then
+              echo "::warning::Failed to apply $(basename "$patch"), skipping."
+              git am --abort
+              echo "::endgroup::"
+              continue
+            fi
+
+            changed_files="$(git diff-tree --no-commit-id --name-only -r --no-renames HEAD)"
+            if [ -z "$changed_files" ]; then
+              echo "::endgroup::"
+              continue
+            fi
+            while IFS= read -r f; do
+              case "$f" in
+                tur/*|tur-on-device/*|tur-multilib/*|tur-hacking/*|tur-nightly/*) ;;
+                *)
+                  echo "::error::Refusing patch $(basename "$patch") modifying disallowed path: $f"
+                  echo "::endgroup::"
+                  exit 1
+                  ;;
+              esac
+            done <<< "$changed_files"
+
+            pkg_dirs="$(awk -F/ '{print $1"/"$2}' <<< "$changed_files" | sort -u)"
+            if [ "$(wc -l <<< "$pkg_dirs")" -ne 1 ]; then
+              echo "::error::Expected patch $(basename "$patch") to modify a single package directory, got: $pkg_dirs"
+              echo "::endgroup::"
+              exit 1
+            fi
+
+            branch="autoupdate/${pkg_dirs}"
+            title="$(git log -1 --format=%s)"
+            existing_pr="$(gh pr list --state open --head "${branch}" --json number --jq '.[0].number // empty')"
+            if [ -n "${existing_pr}" ]; then
+              echo "Open PR #${existing_pr} already exists for '${branch}', skipping."
+              echo "::endgroup::"
+              continue
+            fi
+
+            git push --force origin "HEAD:refs/heads/${branch}"
+
+            declare -a label_args=(--label "bot")
+            if [ "${has_automerge_label}" = true ]; then
+              label_args+=(--label "automerge")
+            fi
+
+            gh pr create \
+              --base master \
+              --head "${branch}" \
+              --title "${title}" \
+              "${label_args[@]}" \
+              --body "$(cat <<'EOF'
+          Automated package update generated by `package_updates.yml`.
+
+          [ci reuse]
+
+          - If all CI checks pass and the `automerge` label is present, this PR will be merged automatically.
+          - If CI fails, leave this PR open and push fixes directly to this branch (remove the `automerge` label to prevent automatic merging).
+          EOF
+          )"
+            sleep 1
+            echo "::endgroup::"
+          done
