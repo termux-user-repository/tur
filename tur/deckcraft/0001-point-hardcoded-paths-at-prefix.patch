@@ -1,5 +1,3 @@
-diff --git a/apps/deckcraft/src/display.rs b/apps/deckcraft/src/display.rs
-index 2a6eeca..0431f1a 100644
 --- a/apps/deckcraft/src/display.rs
 +++ b/apps/deckcraft/src/display.rs
 @@ -35,7 +35,7 @@ pub fn choose(display: Option<&str>, wayland: Option<&str>, force_wayland: bool,
@@ -11,24 +9,20 @@ index 2a6eeca..0431f1a 100644
                  log::warn!("DISPLAY={d} has no X server; starting on Wayland");
                  Choice::Default
              }
-diff --git a/apps/deckcraft/src/profile_root.rs b/apps/deckcraft/src/profile_root.rs
-index 5dcad5d..4ce2660 100644
 --- a/apps/deckcraft/src/profile_root.rs
 +++ b/apps/deckcraft/src/profile_root.rs
-@@ -119,7 +119,7 @@ fn forbidden_roots(platform: Platform, env: &impl Fn(&str) -> Option<OsString>,
-                     .into_iter()
-                     .map(|(key, fallback)| xdg_base(env, key, fallback).map(|p| p.join("deckcraft")))
-                     .collect::<Result<Vec<_>, _>>()?;
--            roots.extend(["/usr/bin/deckcraft", "/usr/local/bin/deckcraft", "/opt/deckcraft"].map(PathBuf::from));
-+            roots.extend(["@TERMUX_PREFIX@/bin/deckcraft", "@TERMUX_PREFIX@/local/bin/deckcraft", "@TERMUX_PREFIX@/opt/deckcraft"].map(PathBuf::from));
-             // The stable Flatpak keeps its data in its own per-app folder.
-             roots.push(required_base(env, "HOME")?.join(".var/app/ai.storyteller.deckcraft"));
-             roots
-diff --git a/crates/engine/src/spell.rs b/crates/engine/src/spell.rs
-index 44879a8..232300b 100644
+@@ -71,7 +71,7 @@ fn extra_forbidden_roots(env: impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf>
+     }
+     #[cfg(all(unix, not(target_os = "macos")))]
+     {
+-        let mut roots = vec![PathBuf::from("/usr/bin/deckcraft"), PathBuf::from("/usr/local/bin/deckcraft"), PathBuf::from("/opt/deckcraft")];
++        let mut roots = vec![PathBuf::from("@TERMUX_PREFIX@/bin/deckcraft"), PathBuf::from("@TERMUX_PREFIX@/local/bin/deckcraft"), PathBuf::from("@TERMUX_PREFIX@/opt/deckcraft")];
+         // The stable Flatpak keeps its data in its own per-app folder.
+         if let Some(home) = non_empty_abs(&env, "HOME") {
+             roots.push(home.join(".var/app/ai.storyteller.deckcraft"));
 --- a/crates/engine/src/spell.rs
 +++ b/crates/engine/src/spell.rs
-@@ -519,7 +519,7 @@ pub fn search_dirs() -> Vec<PathBuf> {
+@@ -609,7 +609,7 @@ pub fn search_dirs() -> Vec<PathBuf> {
          let data = std::env::var_os("XDG_DATA_HOME").map(PathBuf::from).or_else(|| home.as_ref().map(|h| h.join(".local/share")));
          out.extend(data.iter().map(|d| d.join("deckcraft/dictionaries")));
          out.extend(data.iter().map(|d| d.join("hunspell")));
@@ -37,35 +31,3 @@ index 44879a8..232300b 100644
              out.push(d.into());
          }
      }
-diff --git a/crates/fonts/src/fontdb.rs b/crates/fonts/src/fontdb.rs
-index e542c8d..e38b977 100644
---- a/crates/fonts/src/fontdb.rs
-+++ b/crates/fonts/src/fontdb.rs
-@@ -630,7 +630,7 @@ pub fn system_font_dirs() -> Vec<std::path::PathBuf> {
-             dirs.push(l.join("Microsoft\\FontCache\\4\\CloudFonts"));
-         }
-     } else {
--        dirs.extend(["/usr/share/fonts", "/usr/local/share/fonts"].map(Into::into));
-+        dirs.extend(["@TERMUX_PREFIX@/share/fonts", "@TERMUX_PREFIX@/local/share/fonts"].map(Into::into));
-         if let Some(h) = &home {
-             dirs.push(h.join(".fonts"));
-             dirs.push(h.join(".local/share/fonts"));
-@@ -663,15 +663,15 @@ fn xdg_font_dirs(data_home: Option<&str>, data_dirs: Option<&str>, home: Option<
-             }
-         }
-     }
--    let dirs = data_dirs.filter(|d| !d.is_empty()).unwrap_or("/usr/local/share:/usr/share");
-+    let dirs = data_dirs.filter(|d| !d.is_empty()).unwrap_or("@TERMUX_PREFIX@/local/share:@TERMUX_PREFIX@/share");
-     v.extend(dirs.split(':').filter(|d| d.starts_with('/')).take(64).map(|d| std::path::Path::new(d).join("fonts")));
-     v
- }
- 
- /// The fontconfig configuration files: `/etc/fonts/fonts.conf` and `/etc/fonts/conf.d/*.conf`.
- fn fontconfig_files() -> Vec<std::path::PathBuf> {
--    let mut v = vec![std::path::PathBuf::from("/etc/fonts/fonts.conf"), std::path::PathBuf::from("/etc/fonts/local.conf")];
--    if let Ok(entries) = std::fs::read_dir("/etc/fonts/conf.d") {
-+    let mut v = vec![std::path::PathBuf::from("@TERMUX_PREFIX@/etc/fonts/fonts.conf"), std::path::PathBuf::from("@TERMUX_PREFIX@/etc/fonts/local.conf")];
-+    if let Ok(entries) = std::fs::read_dir("@TERMUX_PREFIX@/etc/fonts/conf.d") {
-         let mut files: Vec<_> = entries.flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "conf")).collect();
-         files.sort();
-         files.truncate(512);
