@@ -1,0 +1,54 @@
+# Point hardcoded /usr and /tmp paths at the prefix.
+# build.sh replaces @TERMUX_PREFIX@ before applying.
+diff --git a/apps/figcraft/src/profile_root.rs b/apps/figcraft/src/profile_root.rs
+index d6f7e77..42ee826 100644
+--- a/apps/figcraft/src/profile_root.rs
++++ b/apps/figcraft/src/profile_root.rs
+@@ -93,7 +93,7 @@ fn extra_forbidden_roots(env: &impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf
+ 
+     #[cfg(all(unix, not(target_os = "macos")))]
+     {
+-        let mut roots = vec![PathBuf::from("/usr/bin/figcraft"), PathBuf::from("/usr/local/bin/figcraft"), PathBuf::from("/opt/figcraft")];
++        let mut roots = vec![PathBuf::from("@TERMUX_PREFIX@/bin/figcraft"), PathBuf::from("@TERMUX_PREFIX@/local/bin/figcraft"), PathBuf::from("/opt/figcraft")];
+         // The Linux wrapper (`packaging/linux/nightly-launch.sh`) points XDG_CONFIG_HOME and
+         // XDG_DATA_HOME at per-channel folders and passes the bases in effect before that override
+         // as STABLE_XDG_KEY_PREFIX + key, so the stable folders under them stay fenced.
+diff --git a/apps/figcraft/src/user_name.rs b/apps/figcraft/src/user_name.rs
+index c93eebe..4017f12 100644
+--- a/apps/figcraft/src/user_name.rs
++++ b/apps/figcraft/src/user_name.rs
+@@ -281,7 +281,7 @@ const MAX_ANSWER_BYTES: u64 = 4096;
+ /// have on a Mac with coreutils installed, has no `-F` and would only print an error.
+ #[cfg(target_os = "macos")]
+ fn lookup_id_dash_f() -> Option<String> {
+-    let mut command = std::process::Command::new("/usr/bin/id");
++    let mut command = std::process::Command::new("@TERMUX_PREFIX@/bin/id");
+     command.arg("-F");
+     answer_of(command, "id -F")
+ }
+diff --git a/apps/figcraft/src/xwayland_pen.rs b/apps/figcraft/src/xwayland_pen.rs
+index cad2fbe..5719f4c 100644
+--- a/apps/figcraft/src/xwayland_pen.rs
++++ b/apps/figcraft/src/xwayland_pen.rs
+@@ -118,7 +118,7 @@ fn connect_local_x_server(display_number: u16) -> Option<UnixStream> {
+     use std::os::linux::net::SocketAddrExt as _;
+     use std::os::unix::net::SocketAddr;
+ 
+-    let path = format!("/tmp/.X11-unix/X{display_number}");
++    let path = format!("@TERMUX_PREFIX@/tmp/.X11-unix/X{display_number}");
+     [SocketAddr::from_abstract_name(path.as_bytes()), SocketAddr::from_pathname(&path)]
+         .into_iter()
+         .find_map(|address| UnixStream::connect_addr(&address.ok()?).ok())
+diff --git a/crates/agent/src/cli.rs b/crates/agent/src/cli.rs
+index 3d4abd1..73ffeba 100644
+--- a/crates/agent/src/cli.rs
++++ b/crates/agent/src/cli.rs
+@@ -40,7 +40,7 @@ pub fn locate(kind: ApiKind) -> Option<PathBuf> {
+             dirs.push(home.join(d));
+         }
+     }
+-    for d in ["/opt/homebrew/bin", "/usr/local/bin", "/usr/bin"] {
++    for d in ["/opt/homebrew/bin", "@TERMUX_PREFIX@/local/bin", "@TERMUX_PREFIX@/bin"] {
+         dirs.push(PathBuf::from(d));
+     }
+     find_in(dirs, &names)
