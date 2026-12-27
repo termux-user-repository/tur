@@ -1,0 +1,187 @@
+# Point hardcoded /usr and /etc font and program paths at the prefix.
+# build.sh replaces @TERMUX_PREFIX@ before applying.
+diff --git a/apps/cadcraft/src/profile_root.rs b/apps/cadcraft/src/profile_root.rs
+index 0859764..9048c7b 100644
+--- a/apps/cadcraft/src/profile_root.rs
++++ b/apps/cadcraft/src/profile_root.rs
+@@ -54,7 +54,7 @@ fn extra_forbidden_roots(env: &impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf
+     }
+     #[cfg(all(unix, not(target_os = "macos")))]
+     {
+-        roots.extend(["/usr/bin/cadcraft", "/usr/local/bin/cadcraft", "/opt/cadcraft"].map(PathBuf::from));
++        roots.extend(["@TERMUX_PREFIX@/bin/cadcraft", "@TERMUX_PREFIX@/local/bin/cadcraft", "/opt/cadcraft"].map(PathBuf::from));
+         // The stable Flatpak keeps its data in its own per-app folder.
+         if let Some(home) = non_empty_abs(env, "HOME") {
+             roots.push(home.join(".var/app/ai.storyteller.cadcraft"));
+diff --git a/crates/fonts/src/ttf/dirs.rs b/crates/fonts/src/ttf/dirs.rs
+index 7652372..bff9626 100644
+--- a/crates/fonts/src/ttf/dirs.rs
++++ b/crates/fonts/src/ttf/dirs.rs
+@@ -45,11 +45,11 @@ pub(super) fn font_dirs(env: impl Fn(&str) -> Option<OsString>, read: impl Fn(&P
+         std::env::split_paths(&var(k).unwrap_or_else(|| default.into())).filter(|p| p.is_absolute()).take(MAX_PATH_LIST).collect()
+     };
+     let mut user: Vec<PathBuf> = data_home.iter().map(|d| d.join("fonts")).chain(home.iter().map(|h| h.join(".fonts"))).collect();
+-    user.extend(list("XDG_DATA_DIRS", "/usr/local/share:/usr/share").into_iter().map(|d| d.join("fonts")));
+-    user.extend(["/usr/local/share/fonts", "/usr/share/fonts"].iter().chain(FLATPAK_FONT_DIRS).map(PathBuf::from));
+-    let mut config_path = list("FONTCONFIG_PATH", "/etc/fonts");
+-    if !config_path.iter().any(|p| p == Path::new("/etc/fonts")) {
+-        config_path.push(PathBuf::from("/etc/fonts"));
++    user.extend(list("XDG_DATA_DIRS", "@TERMUX_PREFIX@/local/share:@TERMUX_PREFIX@/share").into_iter().map(|d| d.join("fonts")));
++    user.extend(["@TERMUX_PREFIX@/local/share/fonts", "@TERMUX_PREFIX@/share/fonts"].iter().chain(FLATPAK_FONT_DIRS).map(PathBuf::from));
++    let mut config_path = list("FONTCONFIG_PATH", "@TERMUX_PREFIX@/etc/fonts");
++    if !config_path.iter().any(|p| p == Path::new("@TERMUX_PREFIX@/etc/fonts")) {
++        config_path.push(PathBuf::from("@TERMUX_PREFIX@/etc/fonts"));
+     }
+     let mut r = Resolver { home, data_home, config_home, config_path, read: &read, out: Vec::new(), visited: HashSet::new() };
+     for d in user {
+diff --git a/crates/ui-egui/src/theme.rs b/crates/ui-egui/src/theme.rs
+index 1674f3b..f21cf4f 100644
+--- a/crates/ui-egui/src/theme.rs
++++ b/crates/ui-egui/src/theme.rs
+@@ -756,10 +756,10 @@ fn system_ui_candidates() -> &'static [&'static str] {
+         &["C:\\Windows\\Fonts\\segoeui.ttf", "C:\\Windows\\Fonts\\arial.ttf"]
+     } else {
+         &[
+-            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+-            "/usr/share/fonts/TTF/DejaVuSans.ttf",
+-            "/usr/share/fonts/noto/NotoSans-Regular.ttf",
+-            "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
++            "@TERMUX_PREFIX@/share/fonts/truetype/dejavu/DejaVuSans.ttf",
++            "@TERMUX_PREFIX@/share/fonts/TTF/DejaVuSans.ttf",
++            "@TERMUX_PREFIX@/share/fonts/noto/NotoSans-Regular.ttf",
++            "@TERMUX_PREFIX@/share/fonts/truetype/noto/NotoSans-Regular.ttf",
+         ]
+     }
+ }
+@@ -915,15 +915,15 @@ pub fn cjk_font() -> Option<&'static std::path::Path> {
+                     &["C:\\Windows\\Fonts\\msyh.ttc", "C:\\Windows\\Fonts\\msyh.ttf", "C:\\Windows\\Fonts\\simsun.ttc"]
+                 } else {
+                     &[
+-                        "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+-                        "/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc",
+-                        "/usr/share/fonts/google-noto-cjk/NotoSansCJK-Regular.ttc",
+-                        "/usr/share/fonts/opentype/noto/NotoSansCJKsc-Regular.otf",
+-                        "/usr/local/share/fonts/noto/NotoSansCJK-Regular.ttc",
+-                        "/usr/share/fonts/truetype/wqy/wqy-microhei.ttc",
+-                        "/usr/share/fonts/wqy-microhei/wqy-microhei.ttc",
+-                        "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
+-                        "/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf",
++                        "@TERMUX_PREFIX@/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
++                        "@TERMUX_PREFIX@/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc",
++                        "@TERMUX_PREFIX@/share/fonts/google-noto-cjk/NotoSansCJK-Regular.ttc",
++                        "@TERMUX_PREFIX@/share/fonts/opentype/noto/NotoSansCJKsc-Regular.otf",
++                        "@TERMUX_PREFIX@/local/share/fonts/noto/NotoSansCJK-Regular.ttc",
++                        "@TERMUX_PREFIX@/share/fonts/truetype/wqy/wqy-microhei.ttc",
++                        "@TERMUX_PREFIX@/share/fonts/wqy-microhei/wqy-microhei.ttc",
++                        "@TERMUX_PREFIX@/share/fonts/truetype/wqy/wqy-zenhei.ttc",
++                        "@TERMUX_PREFIX@/share/fonts/truetype/droid/DroidSansFallbackFull.ttf",
+                     ]
+                 };
+                 first_font(candidates)
+@@ -959,14 +959,14 @@ pub fn arabic_font() -> Option<&'static std::path::Path> {
+                     ]
+                 } else {
+                     &[
+-                        "/usr/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf",
+-                        "/usr/share/fonts/noto/NotoSansArabic-Regular.ttf",
+-                        "/usr/share/fonts/opentype/noto/NotoSansArabic-Regular.ttf",
+-                        "/usr/share/fonts/truetype/noto/NotoNaskhArabic-Regular.ttf",
+-                        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+-                        "/usr/share/fonts/TTF/DejaVuSans.ttf",
+-                        "/usr/share/fonts/truetype/amiri/Amiri-Regular.ttf",
+-                        "/usr/share/fonts/truetype/kacst/KacstOne.ttf",
++                        "@TERMUX_PREFIX@/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf",
++                        "@TERMUX_PREFIX@/share/fonts/noto/NotoSansArabic-Regular.ttf",
++                        "@TERMUX_PREFIX@/share/fonts/opentype/noto/NotoSansArabic-Regular.ttf",
++                        "@TERMUX_PREFIX@/share/fonts/truetype/noto/NotoNaskhArabic-Regular.ttf",
++                        "@TERMUX_PREFIX@/share/fonts/truetype/dejavu/DejaVuSans.ttf",
++                        "@TERMUX_PREFIX@/share/fonts/TTF/DejaVuSans.ttf",
++                        "@TERMUX_PREFIX@/share/fonts/truetype/amiri/Amiri-Regular.ttf",
++                        "@TERMUX_PREFIX@/share/fonts/truetype/kacst/KacstOne.ttf",
+                     ]
+                 };
+                 first_font(candidates)
+@@ -1036,14 +1036,14 @@ pub fn hebrew_font() -> Option<&'static cadcraft_fonts::ttf::Face> {
+                     ]
+                 } else {
+                     &[
+-                        "/usr/share/fonts/truetype/noto/NotoSansHebrew-Regular.ttf",
+-                        "/usr/share/fonts/noto/NotoSansHebrew-Regular.ttf",
+-                        "/usr/share/fonts/opentype/noto/NotoSansHebrew-Regular.ttf",
+-                        "/usr/share/fonts/google-noto-vf/NotoSansHebrew[wdth,wght].ttf",
+-                        "/usr/share/fonts/truetype/noto/NotoSansHebrew[wdth,wght].ttf",
+-                        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+-                        "/usr/share/fonts/TTF/DejaVuSans.ttf",
+-                        "/usr/share/fonts/truetype/freefont/FreeSans.ttf",
++                        "@TERMUX_PREFIX@/share/fonts/truetype/noto/NotoSansHebrew-Regular.ttf",
++                        "@TERMUX_PREFIX@/share/fonts/noto/NotoSansHebrew-Regular.ttf",
++                        "@TERMUX_PREFIX@/share/fonts/opentype/noto/NotoSansHebrew-Regular.ttf",
++                        "@TERMUX_PREFIX@/share/fonts/google-noto-vf/NotoSansHebrew[wdth,wght].ttf",
++                        "@TERMUX_PREFIX@/share/fonts/truetype/noto/NotoSansHebrew[wdth,wght].ttf",
++                        "@TERMUX_PREFIX@/share/fonts/truetype/dejavu/DejaVuSans.ttf",
++                        "@TERMUX_PREFIX@/share/fonts/TTF/DejaVuSans.ttf",
++                        "@TERMUX_PREFIX@/share/fonts/truetype/freefont/FreeSans.ttf",
+                     ]
+                 };
+                 first_hebrew_face(installed(candidates), MAX_UI_FONT_BYTES)
+@@ -1102,14 +1102,14 @@ pub fn tamil_font() -> Option<&'static std::path::Path> {
+                     ]
+                 } else {
+                     &[
+-                        "/usr/share/fonts/truetype/noto/NotoSansTamil-Regular.ttf",
+-                        "/usr/share/fonts/noto/NotoSansTamil-Regular.ttf",
+-                        "/usr/share/fonts/google-noto/NotoSansTamil-Regular.ttf",
+-                        "/usr/share/fonts/google-noto-vf/NotoSansTamil[wght].ttf",
+-                        "/usr/share/fonts/truetype/noto/NotoSansTamilUI-Regular.ttf",
+-                        "/usr/share/fonts/truetype/lohit-tamil/Lohit-Tamil.ttf",
+-                        "/usr/share/fonts/lohit-tamil/Lohit-Tamil.ttf",
+-                        "/usr/share/fonts/truetype/samyak-fonts/Samyak-Tamil.ttf",
++                        "@TERMUX_PREFIX@/share/fonts/truetype/noto/NotoSansTamil-Regular.ttf",
++                        "@TERMUX_PREFIX@/share/fonts/noto/NotoSansTamil-Regular.ttf",
++                        "@TERMUX_PREFIX@/share/fonts/google-noto/NotoSansTamil-Regular.ttf",
++                        "@TERMUX_PREFIX@/share/fonts/google-noto-vf/NotoSansTamil[wght].ttf",
++                        "@TERMUX_PREFIX@/share/fonts/truetype/noto/NotoSansTamilUI-Regular.ttf",
++                        "@TERMUX_PREFIX@/share/fonts/truetype/lohit-tamil/Lohit-Tamil.ttf",
++                        "@TERMUX_PREFIX@/share/fonts/lohit-tamil/Lohit-Tamil.ttf",
++                        "@TERMUX_PREFIX@/share/fonts/truetype/samyak-fonts/Samyak-Tamil.ttf",
+                     ]
+                 };
+                 let covers = |p: &std::path::Path| {
+@@ -1144,10 +1144,10 @@ fn japanese_font() -> Option<&'static std::path::Path> {
+                     &["C:\\Windows\\Fonts\\YuGothR.ttc", "C:\\Windows\\Fonts\\meiryo.ttc", "C:\\Windows\\Fonts\\msgothic.ttc"]
+                 } else {
+                     &[
+-                        "/usr/share/fonts/opentype/ipafont-gothic/ipagp.ttf",
+-                        "/usr/share/fonts/truetype/fonts-japanese-gothic.ttf",
+-                        "/usr/share/fonts/ipa-pgothic/ipagp.ttf",
+-                        "/usr/share/fonts/vl-gothic/VL-PGothic-Regular.ttf",
++                        "@TERMUX_PREFIX@/share/fonts/opentype/ipafont-gothic/ipagp.ttf",
++                        "@TERMUX_PREFIX@/share/fonts/truetype/fonts-japanese-gothic.ttf",
++                        "@TERMUX_PREFIX@/share/fonts/ipa-pgothic/ipagp.ttf",
++                        "@TERMUX_PREFIX@/share/fonts/vl-gothic/VL-PGothic-Regular.ttf",
+                     ]
+                 };
+                 first_font(candidates)
+@@ -1237,14 +1237,14 @@ pub fn korean_font() -> Option<&'static cadcraft_fonts::ttf::Face> {
+                     &["C:\\Windows\\Fonts\\malgun.ttf", "C:\\Windows\\Fonts\\gulim.ttc"]
+                 } else {
+                     &[
+-                        "/usr/share/fonts/truetype/nanum/NanumGothic.ttf",
+-                        "/usr/share/fonts/nanum/NanumGothic.ttf",
+-                        "/usr/share/fonts/opentype/noto/NotoSansCJKkr-Regular.otf",
+-                        "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+-                        "/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc",
+-                        "/usr/share/fonts/google-noto-cjk/NotoSansCJK-Regular.ttc",
+-                        "/usr/local/share/fonts/nanum/NanumGothic.ttf",
+-                        "/usr/local/share/fonts/noto/NotoSansCJK-Regular.ttc",
++                        "@TERMUX_PREFIX@/share/fonts/truetype/nanum/NanumGothic.ttf",
++                        "@TERMUX_PREFIX@/share/fonts/nanum/NanumGothic.ttf",
++                        "@TERMUX_PREFIX@/share/fonts/opentype/noto/NotoSansCJKkr-Regular.otf",
++                        "@TERMUX_PREFIX@/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
++                        "@TERMUX_PREFIX@/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc",
++                        "@TERMUX_PREFIX@/share/fonts/google-noto-cjk/NotoSansCJK-Regular.ttc",
++                        "@TERMUX_PREFIX@/local/share/fonts/nanum/NanumGothic.ttf",
++                        "@TERMUX_PREFIX@/local/share/fonts/noto/NotoSansCJK-Regular.ttc",
+                     ]
+                 };
+                 for path in installed(candidates) {
