@@ -23,6 +23,7 @@ on:
     - master
     - dev
     - 'dev/**'
+    - 'autoupdate/**'
     paths:
     - 'tur-on-device/**'
   pull_request:
@@ -115,7 +116,9 @@ jobs:
           exit 1
         fi
 
-        OLD_COMMIT="$OLD_COMMIT" HEAD_COMMIT="$HEAD_COMMIT" GITHUB_TOKEN="${{ secrets.GITHUB_TOKEN }}" scripts/utils/termux_reuse_pr_build_artifacts.sh "${{ github.event_name }}" "${{ matrix.target_arch }}" ".github/workflows/package_on_device.yml" || true
+        OLD_COMMIT="$OLD_COMMIT" HEAD_COMMIT="$HEAD_COMMIT" GITHUB_TOKEN="${{ secrets.GITHUB_TOKEN }}" .github/scripts/reuse_autoupdate_artifacts.sh "${{ github.event_name }}" "${{ matrix.target_arch }}" ".github/workflows/package_on_device.yml" \
+          || OLD_COMMIT="$OLD_COMMIT" HEAD_COMMIT="$HEAD_COMMIT" GITHUB_TOKEN="${{ secrets.GITHUB_TOKEN }}" scripts/utils/termux_reuse_pr_build_artifacts.sh "${{ github.event_name }}" "${{ matrix.target_arch }}" ".github/workflows/package_on_device.yml" \
+          || true
 
         if [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
           # GitHub sometimes add merge commits at the end

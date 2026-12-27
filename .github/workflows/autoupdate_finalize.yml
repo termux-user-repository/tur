@@ -1,0 +1,189 @@
+name: Finalize TUR auto-updates
+
+on:
+  workflow_run:
+    workflows:
+      - "Packages-TUR"
+      - "Packages-TUR-on-Device"
+      - "Packages-TUR-Redroid"
+    types:
+      - completed
+
+permissions: {}
+
+concurrency:
+  group: autoupdate-finalize
+  cancel-in-progress: false
+
+jobs:
+  finalize:
+    if: >-
+      github.repository == 'termux-user-repository/tur' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == 'termux-user-repository/tur' &&
+      startsWith(github.event.workflow_run.head_branch, 'autoupdate/') &&
+      (github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'failure')
+    permissions:
+      contents: read
+      issues: write
+      actions: read
+      checks: read
+    runs-on: ubuntu-slim
+    steps:
+      - name: Inspect completed autoupdate build
+        id: inspect
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+          RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+        run: |
+          if [[ ! "${HEAD_BRANCH}" =~ ^autoupdate/(tur|tur-on-device|tur-multilib|tur-hacking|tur-nightly)/([^/]+)$ ]]; then
+            echo "Branch '${HEAD_BRANCH}' does not match expected autoupdate/<channel>/<pkg> pattern, skipping."
+            exit 0
+          fi
+          pkg_dir="${HEAD_BRANCH#autoupdate/}"
+          pkg_name="${BASH_REMATCH[2]}"
+
+          ref_sha="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/${HEAD_BRANCH}" --jq '.object.sha' 2>/dev/null || true)"
+          if [[ "${ref_sha}" != "${HEAD_SHA}" ]]; then
+            echo "Branch '${HEAD_BRANCH}' ref (${ref_sha:-missing}) does not match run HEAD (${HEAD_SHA}), skipping."
+            exit 0
+          fi
+
+          commit_author="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${HEAD_SHA}" --jq '.author.login // empty')"
+          if [[ "${commit_author}" != "tur-ci-release-bot[bot]" ]]; then
+            echo "Commit ${HEAD_SHA} author '${commit_author}' is not tur-ci-release-bot[bot], skipping."
+            exit 0
+          fi
+
+          if [[ "${RUN_CONCLUSION}" == "success" ]]; then
+            check_runs="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${HEAD_SHA}/check-runs" --paginate --slurp | jq '[.[].check_runs[]]')"
+            build_passed="$(jq '[.[] | select((.name | startswith("build (")) and .status == "completed" and .conclusion == "success")] | length' <<< "${check_runs}")"
+            pending_or_failed="$(jq '[.[] | select(.status != "completed" or (.conclusion != "success" and .conclusion != "skipped" and .conclusion != "neutral"))] | length' <<< "${check_runs}")"
+
+            if [[ "${build_passed}" == "0" || "${pending_or_failed}" != "0" ]]; then
+              echo "Checks for ${HEAD_BRANCH} not all green (build_passed=${build_passed}, pending_or_failed=${pending_or_failed}), waiting."
+              exit 0
+            fi
+
+            echo "All checks passed for ${HEAD_BRANCH}; promoting to master."
+            echo "action=promote" >> "$GITHUB_OUTPUT"
+            echo "pkg_dir=${pkg_dir}" >> "$GITHUB_OUTPUT"
+            echo "pkg_name=${pkg_name}" >> "$GITHUB_OUTPUT"
+          else
+            failed_jobs="$(
+              gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${RUN_ID}/jobs" --paginate --slurp \
+                | jq -r '[.[].jobs[] | select(.conclusion == "failure" and (.name | startswith("build"))) | .name] | join(", ")'
+            )"
+            issue_title="Auto update failing for ${pkg_name}"
+            existing_issue="$(
+              gh issue list --repo "${GITHUB_REPOSITORY}" --state open \
+                --label "auto update failing" --label "bot" \
+                --search "${issue_title} in:title" \
+                --json number,title \
+                | jq -r --arg t "${issue_title}" '.[] | select(.title == $t) | .number' \
+                | head -n 1
+            )"
+            if [[ -n "${existing_issue}" ]]; then
+              echo "Open issue #${existing_issue} already exists for '${pkg_name}'."
+            else
+              commit_subject="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${HEAD_SHA}" --jq '.commit.message | split("\n")[0]')"
+              body="$(cat <<EOF
+          Hi, I'm TUR 🤖.
+
+          I tried to update [${pkg_name}](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/tree/master/${pkg_dir}) (\`${commit_subject}\`) on a staging branch, but it failed to build${failed_jobs:+: ${failed_jobs}}.
+
+          - Commit diff: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/commit/${HEAD_SHA}
+          - Failed run: [${RUN_ID}](${RUN_URL})
+
+          <hr>
+          <i><b>Note:</b> Automatic updates for \`${pkg_name}\` will be paused until this issue is closed.</i>
+          EOF
+          )"
+              gh issue create \
+                --repo "${GITHUB_REPOSITORY}" \
+                --title "${issue_title}" \
+                --body "${body}" \
+                --label "auto update failing" \
+                --label "bot"
+            fi
+
+            echo "action=cleanup" >> "$GITHUB_OUTPUT"
+            echo "pkg_dir=${pkg_dir}" >> "$GITHUB_OUTPUT"
+            echo "pkg_name=${pkg_name}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Generate GitHub App token
+        if: steps.inspect.outputs.action == 'promote' || steps.inspect.outputs.action == 'cleanup'
+        id: app-token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.TUR_RELEASE_BOT_APP_ID || '6414113' }}
+          private-key: ${{ secrets.TUR_RELEASE_BOT_PRIVATE_KEY }}
+          owner: termux-user-repository
+          repositories: tur
+          permission-contents: write
+
+      - name: Checkout master for promotion
+        if: steps.inspect.outputs.action == 'promote'
+        uses: actions/checkout@v6
+        with:
+          ref: master
+          fetch-depth: 20
+          token: ${{ steps.app-token.outputs.token }}
+
+      - name: Verify diff and push to master
+        if: steps.inspect.outputs.action == 'promote'
+        env:
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+          PKG_DIR: ${{ steps.inspect.outputs.pkg_dir }}
+        run: |
+          git config user.name "tur-ci-release-bot[bot]"
+          git config user.email "374144759+tur-ci-release-bot[bot]@users.noreply.github.com"
+
+          git fetch origin "refs/heads/${HEAD_BRANCH}:refs/tmp/autoupdate"
+          if [[ "$(git rev-parse refs/tmp/autoupdate)" != "${HEAD_SHA}" ]]; then
+            echo "Ref moved during promotion, aborting."
+            exit 1
+          fi
+
+          changed_files="$(git diff-tree --no-commit-id --name-only -r --no-renames "${HEAD_SHA}")"
+          if [[ -z "${changed_files}" ]]; then
+            echo "Empty commit, skipping."
+            exit 0
+          fi
+          while IFS= read -r f; do
+            case "${f}" in
+              "${PKG_DIR}"/*) ;;
+              *)
+                echo "::error::Refusing to promote ${HEAD_SHA} modifying disallowed path: ${f}"
+                exit 1
+                ;;
+            esac
+          done <<< "${changed_files}"
+
+          # Cherry-pick onto latest master and record the verified staging run URL
+          # so master can reuse its 4-arch build artifacts without rebuilding.
+          git fetch origin master
+          git checkout -B master origin/master
+          if ! git cherry-pick --no-commit "${HEAD_SHA}"; then
+            echo "::warning::Cherry-pick conflict for ${HEAD_BRANCH} onto master, skipping promotion."
+            git cherry-pick --abort 2>/dev/null || true
+            exit 0
+          fi
+          orig_msg="$(git log -1 --format=%B "${HEAD_SHA}")"
+          git commit -m "${orig_msg}" -m "Built-By: ${RUN_URL}"
+          git push origin HEAD:refs/heads/master
+
+      - name: Delete autoupdate branch
+        if: always() && (steps.inspect.outputs.action == 'promote' || steps.inspect.outputs.action == 'cleanup')
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          gh api -X DELETE "repos/${GITHUB_REPOSITORY}/git/refs/heads/${HEAD_BRANCH}" || true
