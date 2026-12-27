@@ -1,0 +1,28 @@
+# Point hardcoded /usr paths at the prefix.
+
+diff --git a/crates/engine/src/cmds_desktop.rs b/crates/engine/src/cmds_desktop.rs
+index 1a67cc9..651b2d9 100644
+--- a/crates/engine/src/cmds_desktop.rs
++++ b/crates/engine/src/cmds_desktop.rs
+@@ -64,7 +64,7 @@ pub fn specs() -> Vec<CommandSpec> {
+ const MAX_PATH_BYTES: usize = 4096;
+ 
+ /// System folders desktop integration never writes into, whatever it is told: packages own them.
+-const SYSTEM: [&str; 10] = ["/usr", "/etc", "/opt", "/var/lib", "/bin", "/sbin", "/lib", "/lib64", "/boot", "/snap"];
++const SYSTEM: [&str; 10] = ["@TERMUX_PREFIX@", "/etc", "/opt", "/var/lib", "/bin", "/sbin", "/lib", "/lib64", "/boot", "/snap"];
+ 
+ /// `path` as text a desktop entry can hold: UTF-8, absolute, no control characters, bounded.
+ fn entry_text<'a>(path: &'a Path, what: &str) -> Result<&'a str> {
+diff --git a/src/profile_root.rs b/src/profile_root.rs
+index 047d3a4..e00c37b 100644
+--- a/src/profile_root.rs
++++ b/src/profile_root.rs
+@@ -71,7 +71,7 @@ fn extra_forbidden_roots(env: impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf>
+ 
+     #[cfg(any(target_os = "linux", target_os = "android"))]
+     {
+-        let mut roots = vec![PathBuf::from("/usr/bin/anicraft"), PathBuf::from("/usr/local/bin/anicraft"), PathBuf::from("/opt/anicraft")];
++        let mut roots = vec![PathBuf::from("@TERMUX_PREFIX@/bin/anicraft"), PathBuf::from("@TERMUX_PREFIX@/local/bin/anicraft"), PathBuf::from("/opt/anicraft")];
+         if let Some(home) = non_empty_abs(&env, "HOME") {
+             roots.push(home.join(".var/app/ai.storyteller.anicraft"));
+         }
