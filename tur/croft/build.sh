@@ -3,9 +3,9 @@ TERMUX_PKG_DESCRIPTION="VSCode-style TUI written in Rust"
 TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Development"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
-TERMUX_PKG_VERSION="0.2.281"
+TERMUX_PKG_VERSION="0.2.314"
 TERMUX_PKG_SRCURL="https://github.com/vitali87/croft/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=40e8e08807890754362140cf151a97680f253382ed9252cee51f36bf6dd477c8
+TERMUX_PKG_SHA256=d70f6127f59c318ea436cd2c722092fb8934f50b6244d150255ee54196bdbdeb
 TERMUX_PKG_RECOMMENDS="git"
 TERMUX_PKG_SUGGESTS="gh, termux-api"
 TERMUX_PKG_BUILD_IN_SRC=true
@@ -27,13 +27,13 @@ termux_step_pre_configure() {
 	cargo vendor cargo-vendor
 
 	local cfg='any(target_os = "linux", target_os = "android")'
-	find src cargo-vendor/{alacritty_terminal,signal-hook-registry} \
+	find src crates cargo-vendor/{alacritty_terminal,signal-hook-registry} \
 		-name '*.rs' -exec sed -i "s/target_os = \"linux\"/${cfg}/g" {} +
 
 	sed -i \
 		-e 's/target_os = \\"linux\\"/any(target_os = \\"linux\\", target_os = \\"android\\")/g' \
 		-e 's/target_os == "linux"/(target_os == "linux" || target_os == "android")/g' \
-		build_ts_pack.rs
+		crates/croft-software-ts-pack/build.rs
 
 	# Let fontdb use its Unix font loader on Android too.
 	sed -i 's/not(any(target_os = "macos", target_os = "android"))/not(target_os = "macos")/g' \
