@@ -4,6 +4,7 @@ TERMUX_PKG_LICENSE="MIT, Apache-2.0, ISC"
 TERMUX_PKG_LICENSE_FILE="LICENSE, LICENSING.md, crates/qrcode-ai-scanner/LICENSE-APACHE-2.0, crates/qrcode-ai-scanner/THIRD-PARTY.md, crates/qrcode-ai-gs1/third_party/gs1-syntax-dictionary/NOTICE"
 TERMUX_PKG_MAINTAINER="@ThibautMelen"
 TERMUX_PKG_VERSION="0.15.0"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="https://github.com/qrcode-ai-com/qrcode-barcode-scanner-rust/releases/download/v${TERMUX_PKG_VERSION}/qrcode-barcode-scanner-cli-${TERMUX_PKG_VERSION}-source.tar.gz"
 TERMUX_PKG_SHA256=ce877c009b615fb3c29c62d3e69746af91277f1bfb684edf3ee710b3df3e1655
 TERMUX_PKG_BUILD_IN_SRC=true
