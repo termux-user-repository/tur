@@ -1,0 +1,12 @@
+# from_xid takes c_ulong, which is 32 bits on arm and i686.
+--- a/vendor-tur/gpui_ce_linux/src/linux/x11/client.rs	2026-12-28 10:17:34.615078728 +0000
++++ b/vendor-tur/gpui_ce_linux/src/linux/x11/client.rs	2026-12-28 10:17:34.616522909 +0000
+@@ -1945,7 +1945,7 @@
+         state
+             .keyboard_focused_window
+             .and_then(|focused_window| state.windows.get(&focused_window))
+-            .map(|window| window.window.x_window as u64)
++            .map(|window| window.window.x_window as std::os::raw::c_ulong)
+             .map(|x_window| std::future::ready(Some(WindowIdentifier::from_xid(x_window))))
+             .unwrap_or(std::future::ready(None))
+     }

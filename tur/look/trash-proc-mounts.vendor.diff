@@ -1,0 +1,79 @@
+# Android’s libc bindings lack getmntent, so parse /proc/mounts instead.
+--- a/vendor-tur/trash/src/freedesktop.rs	2026-12-28 10:11:42.416821789 +0000
++++ b/vendor-tur/trash/src/freedesktop.rs	2026-12-28 10:11:42.442032329 +0000
+@@ -776,56 +776,26 @@
+ 
+ #[cfg(target_os = "linux")]
+ fn get_mount_points() -> Result<Vec<MountPoint>, Error> {
+-    use once_cell::sync::Lazy;
+-    use scopeguard::defer;
+-    use std::ffi::{CStr, CString};
+-    use std::sync::Mutex;
+-
+-    // The getmntinfo() function writes the array of structures to an internal
+-    // static object and returns a pointer to that object.  Subsequent calls to
+-    // getmntent() will modify the same object. This means that the function is
+-    // not threadsafe. To help prevent multiple threads using it concurrently
+-    // via get_mount_points a Mutex is used.
+-    // We understand that threads can still call `libc::getmntent(…)` directly
+-    // to bypass the lock and trigger UB.
+-    static LOCK: Lazy<Mutex<()>> = Lazy::new(|| Mutex::new(()));
+-    let _lock = LOCK.lock().unwrap();
+-
+-    //let file;
+-    let read_arg = CString::new("r").unwrap();
+-    let mounts_path = CString::new("/proc/mounts").unwrap();
+-    let mut file = unsafe { libc::fopen(mounts_path.as_c_str().as_ptr(), read_arg.as_c_str().as_ptr()) };
+-    if file.is_null() {
+-        let mtab_path = CString::new("/etc/mtab").unwrap();
+-        file = unsafe { libc::fopen(mtab_path.as_c_str().as_ptr(), read_arg.as_c_str().as_ptr()) };
+-    }
+-    if file.is_null() {
+-        return Err(Error::Unknown { description: "Neither '/proc/mounts' nor '/etc/mtab' could be opened.".into() });
+-    }
+-    defer! { unsafe { libc::fclose(file); } }
+-    let mut result = Vec::new();
+-    loop {
+-        let mntent = unsafe { libc::getmntent(file) };
+-        if mntent.is_null() {
+-            break;
+-        }
+-        let dir = unsafe { CStr::from_ptr((*mntent).mnt_dir).to_str().unwrap() };
+-        if dir.is_empty() {
+-            continue;
+-        }
+-        let mount_point = unsafe {
+-            MountPoint {
+-                mnt_dir: dir.into(),
+-                _mnt_fsname: CStr::from_ptr((*mntent).mnt_fsname).to_str().unwrap().into(),
+-                _mnt_type: CStr::from_ptr((*mntent).mnt_type).to_str().unwrap().into(),
+-            }
+-        };
+-        result.push(mount_point);
+-    }
++    // Read the table directly: the libc crate has no getmntent for Android.
++    let table = std::fs::read_to_string("/proc/mounts")
++        .map_err(|e| Error::Unknown { description: format!("'/proc/mounts' could not be read: {e}") })?;
++    // Space, tab, newline and backslash are written as octal escapes.
++    let unescape =
++        |s: &str| s.replace("\\040", " ").replace("\\011", "\t").replace("\\012", "\n").replace("\\134", "\\");
++    let result: Vec<MountPoint> = table
++        .lines()
++        .filter_map(|line| {
++            let mut fields = line.split_whitespace();
++            let (fsname, dir, kind) = (fields.next()?, fields.next()?, fields.next()?);
++            Some(MountPoint {
++                mnt_dir: unescape(dir).into(),
++                _mnt_fsname: unescape(fsname).into(),
++                _mnt_type: kind.into(),
++            })
++        })
++        .collect();
+     if result.is_empty() {
+-        return Err(Error::Unknown {
+-            description: "A mount points file could be opened, but the call to `getmntent` returned NULL.".into(),
+-        });
++        return Err(Error::Unknown { description: "No mount points found in '/proc/mounts'.".into() });
+     }
+     Ok(result)
+ }
