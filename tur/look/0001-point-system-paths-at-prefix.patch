@@ -1,0 +1,32 @@
+# Find installed applications and icons under the prefix.
+
+diff --git a/apps/linows/backend/src/platform/linux/icons.rs b/apps/linows/backend/src/platform/linux/icons.rs
+index 4d5a130..cfad4bb 100644
+--- a/apps/linows/backend/src/platform/linux/icons.rs
++++ b/apps/linows/backend/src/platform/linux/icons.rs
+@@ -28,8 +28,8 @@ fn xdg_data_dirs() -> Vec<String> {
+             }
+         }
+     } else {
+-        dirs.push("/usr/local/share".to_string());
+-        dirs.push("/usr/share".to_string());
++        dirs.push("@TERMUX_PREFIX@/local/share".to_string());
++        dirs.push("@TERMUX_PREFIX@/share".to_string());
+     }
+ 
+     // NixOS-specific fallbacks
+diff --git a/apps/linows/backend/src/platform/linux/process.rs b/apps/linows/backend/src/platform/linux/process.rs
+index bb0f68d..8afb34d 100644
+--- a/apps/linows/backend/src/platform/linux/process.rs
++++ b/apps/linows/backend/src/platform/linux/process.rs
+@@ -762,8 +762,8 @@ pub(crate) fn xdg_app_dirs() -> Vec<String> {
+             }
+         }
+     } else {
+-        dirs.push("/usr/share/applications".to_string());
+-        dirs.push("/usr/local/share/applications".to_string());
++        dirs.push("@TERMUX_PREFIX@/share/applications".to_string());
++        dirs.push("@TERMUX_PREFIX@/local/share/applications".to_string());
+     }
+ 
+     // NixOS
