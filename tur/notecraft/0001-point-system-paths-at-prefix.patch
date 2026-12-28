@@ -1,0 +1,64 @@
+# Point hardcoded font, dictionary and program paths at the prefix.
+
+diff --git a/crates/proofing/src/lib.rs b/crates/proofing/src/lib.rs
+index f3c3bc7..9675218 100644
+--- a/crates/proofing/src/lib.rs
++++ b/crates/proofing/src/lib.rs
+@@ -497,11 +497,11 @@ pub fn default_folders(user: &Path) -> Vec<PathBuf> {
+     let home = std::env::var_os("HOME").map(PathBuf::from);
+     if cfg!(any(target_os = "linux", target_os = "android")) || cfg!(target_os = "freebsd") {
+         for dir in [
+-            "/usr/share/hunspell",
+-            "/usr/share/myspell",
+-            "/usr/share/myspell/dicts",
+-            "/usr/share/mythes",
+-            "/usr/local/share/hunspell",
++            "@TERMUX_PREFIX@/share/hunspell",
++            "@TERMUX_PREFIX@/share/myspell",
++            "@TERMUX_PREFIX@/share/myspell/dicts",
++            "@TERMUX_PREFIX@/share/mythes",
++            "@TERMUX_PREFIX@/local/share/hunspell",
+             "/app/share/hunspell",
+         ] {
+             out.push(PathBuf::from(dir));
+diff --git a/crates/ui-egui/src/fonts.rs b/crates/ui-egui/src/fonts.rs
+index e58e2cd..33d2194 100644
+--- a/crates/ui-egui/src/fonts.rs
++++ b/crates/ui-egui/src/fonts.rs
+@@ -412,13 +412,14 @@ const WINDOWS_JAPANESE_CANDIDATES: [(&str, u32); 4] = [("BIZ-UDGothicR.ttc", 1),
+ /// Where Linux distributions keep the Japanese candidates. Debian and Ubuntu put the Noto CJK
+ /// collection under `opentype/noto`; Arch puts it under `noto-cjk`.
+ #[cfg(any(any(target_os = "linux", target_os = "android"), all(test, windows)))]
+-const LINUX_JAPANESE_DIRS: [&str; 6] = [
+-    "/usr/share/fonts/opentype/noto",
+-    "/usr/share/fonts/noto-cjk",
+-    "/usr/share/fonts",
+-    "/usr/local/share/fonts",
+-    "/usr/share/fonts/opentype",
+-    "/usr/share/fonts/truetype",
++const LINUX_JAPANESE_DIRS: [&str; 7] = [
++    "@TERMUX_PREFIX@/share/fonts/opentype/noto",
++    "@TERMUX_PREFIX@/share/fonts/noto-cjk",
++    "@TERMUX_PREFIX@/share/fonts",
++    "@TERMUX_PREFIX@/local/share/fonts",
++    "@TERMUX_PREFIX@/share/fonts/opentype",
++    "@TERMUX_PREFIX@/share/fonts/truetype",
++    "/system/fonts",
+ ];
+ 
+ /// The Linux Japanese candidates, in order: file name and the face inside the collection.
+diff --git a/crates/ui-egui/src/gridcraft.rs b/crates/ui-egui/src/gridcraft.rs
+index 1a66410..8cdc0d2 100644
+--- a/crates/ui-egui/src/gridcraft.rs
++++ b/crates/ui-egui/src/gridcraft.rs
+@@ -54,8 +54,8 @@ fn known_homes() -> Vec<PathBuf> {
+             homes.extend(homes_under(&PathBuf::from(dir)));
+         }
+     }
+-    homes.push(PathBuf::from("/usr/local/bin"));
+-    homes.push(PathBuf::from("/usr/bin"));
++    homes.push(PathBuf::from("@TERMUX_PREFIX@/local/bin"));
++    homes.push(PathBuf::from("@TERMUX_PREFIX@/bin"));
+     homes
+ }
+ 
