@@ -1,0 +1,28 @@
+# Load fonts from the Termux prefix and from Android itself.
+# build.sh replaces @TERMUX_PREFIX@ before applying.
+diff --git a/vendor-tur/vectorcraft-text/src/fontconfig.rs b/vendor-tur/vectorcraft-text/src/fontconfig.rs
+index 61a69f9..310da8e 100644
+--- a/vendor-tur/vectorcraft-text/src/fontconfig.rs
++++ b/vendor-tur/vectorcraft-text/src/fontconfig.rs
+@@ -165,7 +165,7 @@ impl Reader<'_> {
+ /// `FONTCONFIG_PATH`, else `/etc/fonts/fonts.conf`.
+ pub(crate) fn root() -> PathBuf {
+     let var = |name| std::env::var_os(name).map(PathBuf::from).filter(|p| p.is_absolute());
+-    var("FONTCONFIG_FILE").or_else(|| var("FONTCONFIG_PATH").map(|d| d.join("fonts.conf"))).unwrap_or_else(|| "/etc/fonts/fonts.conf".into())
++    var("FONTCONFIG_FILE").or_else(|| var("FONTCONFIG_PATH").map(|d| d.join("fonts.conf"))).unwrap_or_else(|| "@TERMUX_PREFIX@/etc/fonts/fonts.conf".into())
+ }
+ 
+ #[cfg(test)]
+diff --git a/vendor-tur/vectorcraft-text/src/fontdb/dirs.rs b/vendor-tur/vectorcraft-text/src/fontdb/dirs.rs
+index 0ff448e..d468bb0 100644
+--- a/vendor-tur/vectorcraft-text/src/fontdb/dirs.rs
++++ b/vendor-tur/vectorcraft-text/src/fontdb/dirs.rs
+@@ -151,7 +151,7 @@ pub fn system_font_dirs() -> Vec<PathBuf> {
+         #[cfg(windows)]
+         dirs.extend(registered_font_files(&dirs));
+     } else {
+-        dirs.extend(["/usr/share/fonts", "/usr/local/share/fonts"].map(Into::into));
++        dirs.extend(["@TERMUX_PREFIX@/share/fonts", "@TERMUX_PREFIX@/local/share/fonts", "/system/fonts"].map(Into::into));
+         // The XDG data folders' `fonts` (fontconfig's user folder; Flatpak, Snap, NixOS and Guix
+         // list their own data folders), relative paths ignored as the XDG spec says.
+         let xdg = |var| std::env::var_os(var).map(|v| std::env::split_paths(&v).filter(|p| p.is_absolute()).collect::<Vec<_>>()).unwrap_or_default();
