@@ -1,0 +1,68 @@
+# Look for fonts and agent programs under the prefix.
+
+diff --git a/crates/sketch/src/fonts.rs b/crates/sketch/src/fonts.rs
+index 4808b2b..2c99292 100644
+--- a/crates/sketch/src/fonts.rs
++++ b/crates/sketch/src/fonts.rs
+@@ -1069,8 +1069,9 @@ pub fn font_folders() -> Vec<PathBuf> {
+             dirs.push(h.join(".local").join("share").join("fonts"));
+             dirs.push(h.join(".fonts"));
+         }
+-        dirs.push(PathBuf::from("/usr/local/share/fonts"));
+-        dirs.push(PathBuf::from("/usr/share/fonts"));
++        dirs.push(PathBuf::from("@TERMUX_PREFIX@/local/share/fonts"));
++        dirs.push(PathBuf::from("@TERMUX_PREFIX@/share/fonts"));
++        dirs.push(PathBuf::from("/system/fonts"));
+         #[cfg(any(target_os = "linux", target_os = "android"))]
+         {
+             dirs.push(PathBuf::from("/run/host/fonts"));
+@@ -1085,7 +1086,7 @@ pub fn font_folders() -> Vec<PathBuf> {
+ /// form the cache key for each missing character on a drawing.
+ #[cfg(any(target_os = "linux", target_os = "android"))]
+ fn fontconfig_source() -> PathBuf {
+-    std::env::var_os("FONTCONFIG_FILE").filter(|file| !file.is_empty()).map_or_else(|| PathBuf::from("/etc/fonts/fonts.conf"), PathBuf::from)
++    std::env::var_os("FONTCONFIG_FILE").filter(|file| !file.is_empty()).map_or_else(|| PathBuf::from("@TERMUX_PREFIX@/etc/fonts/fonts.conf"), PathBuf::from)
+ }
+ 
+ /// Fontconfig can register individual files outside the usual folders, including Nix store packages.
+diff --git a/crates/ui-egui/src/agent_chat/discover.rs b/crates/ui-egui/src/agent_chat/discover.rs
+index 9e105d5..53927d5 100644
+--- a/crates/ui-egui/src/agent_chat/discover.rs
++++ b/crates/ui-egui/src/agent_chat/discover.rs
+@@ -264,7 +264,7 @@ fn search_dirs_in(var: &dyn Fn(&str) -> Option<OsString>, windows: bool) -> Vec<
+         }
+         dirs.extend(var("NVM_SYMLINK").map(PathBuf::from));
+     } else {
+-        for d in ["/opt/homebrew/bin", "/usr/local/bin", "/home/linuxbrew/.linuxbrew/bin", "/usr/bin"] {
++        for d in ["/opt/homebrew/bin", "@TERMUX_PREFIX@/local/bin", "/home/linuxbrew/.linuxbrew/bin", "@TERMUX_PREFIX@/bin"] {
+             dirs.push(PathBuf::from(d));
+         }
+     }
+diff --git a/crates/ui-egui/src/fonts.rs b/crates/ui-egui/src/fonts.rs
+index 4366d5c..8556ab0 100644
+--- a/crates/ui-egui/src/fonts.rs
++++ b/crates/ui-egui/src/fonts.rs
+@@ -620,8 +620,9 @@ fn find_system_cjk_font() -> Option<Vec<u8>> {
+     #[cfg(any(target_os = "linux", target_os = "android"))]
+     {
+         let search_dirs = [
+-            std::path::PathBuf::from("/usr/share/fonts"),
+-            std::path::PathBuf::from("/usr/local/share/fonts"),
++            std::path::PathBuf::from("@TERMUX_PREFIX@/share/fonts"),
++            std::path::PathBuf::from("@TERMUX_PREFIX@/local/share/fonts"),
++            std::path::PathBuf::from("/system/fonts"),
+             std::path::PathBuf::from("/run/host/fonts"),
+             std::path::PathBuf::from("/run/host/user-fonts"),
+         ];
+@@ -837,8 +838,9 @@ fn system_font_dirs() -> Vec<std::path::PathBuf> {
+     }
+     #[cfg(any(target_os = "linux", target_os = "android"))]
+     {
+-        dirs.push(std::path::PathBuf::from("/usr/share/fonts"));
+-        dirs.push(std::path::PathBuf::from("/usr/local/share/fonts"));
++        dirs.push(std::path::PathBuf::from("@TERMUX_PREFIX@/share/fonts"));
++        dirs.push(std::path::PathBuf::from("@TERMUX_PREFIX@/local/share/fonts"));
++        dirs.push(std::path::PathBuf::from("/system/fonts"));
+         dirs.push(std::path::PathBuf::from("/run/host/fonts"));
+         dirs.push(std::path::PathBuf::from("/run/host/user-fonts"));
+         if let Ok(home) = std::env::var("HOME") {
