@@ -3,6 +3,7 @@ TERMUX_PKG_DESCRIPTION="Qt Quick Controls module"
 TERMUX_PKG_LICENSE="LGPL-3.0"
 TERMUX_PKG_MAINTAINER="@CosmyBeyondStars"
 TERMUX_PKG_VERSION="5.15.19"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="https://download.qt.io/archive/qt/${TERMUX_PKG_VERSION%.*}/${TERMUX_PKG_VERSION}/submodules/qtquickcontrols-everywhere-opensource-src-${TERMUX_PKG_VERSION}.tar.xz"
 TERMUX_PKG_SHA256=d1182b44d1e60cc653f831e6bb264b74db78946b4cbc6c82a5385d65edafcdc6
 TERMUX_PKG_DEPENDS="libc++, qt5-qtbase, qt5-qtdeclarative"
