@@ -1,0 +1,46 @@
+# Find fonts, GnuPG and the PKCS#11 proxy under the prefix.
+
+diff --git a/apps/mailcraft/src/gpg_agent.rs b/apps/mailcraft/src/gpg_agent.rs
+index b8a4ea3..1a57f77 100644
+--- a/apps/mailcraft/src/gpg_agent.rs
++++ b/apps/mailcraft/src/gpg_agent.rs
+@@ -306,7 +306,7 @@ pub(crate) fn gpgconf_candidates(var: &dyn Fn(&str) -> Option<OsString>) -> Vec<
+         }
+     } else {
+         // GPG Suite, Homebrew (Apple silicon, then Intel), MacPorts, the system's own.
+-        for dir in ["/usr/local/MacGPG2/bin", "/opt/homebrew/bin", "/usr/local/bin", "/opt/local/bin", "/usr/bin"] {
++        for dir in ["/usr/local/MacGPG2/bin", "/opt/homebrew/bin", "/usr/local/bin", "/opt/local/bin", "@TERMUX_PREFIX@/bin"] {
+             installed.push(Path::new(dir).join(exe));
+         }
+     }
+diff --git a/apps/mailcraft/src/key_holders/pkcs11.rs b/apps/mailcraft/src/key_holders/pkcs11.rs
+index 1462640..b69f059 100644
+--- a/apps/mailcraft/src/key_holders/pkcs11.rs
++++ b/apps/mailcraft/src/key_holders/pkcs11.rs
+@@ -63,6 +63,7 @@ pub const MODULE_VARIABLE: &str = "MAILCRAFT_PKCS11_MODULE";
+ /// with both, `/usr/lib` may hold the 32-bit one): Fedora and openSUSE, Debian and Ubuntu on
+ /// each architecture, Arch, then FreeBSD's ports.
+ pub const PROXY_PLACES: &[&str] = &[
++    "@TERMUX_PREFIX@/lib/p11-kit-proxy.so",
+     "/usr/lib64/p11-kit-proxy.so",
+     "/usr/lib/x86_64-linux-gnu/p11-kit-proxy.so",
+     "/usr/lib/aarch64-linux-gnu/p11-kit-proxy.so",
+diff --git a/crates/engine/src/system_fonts.rs b/crates/engine/src/system_fonts.rs
+index c0086f1..365fbb9 100644
+--- a/crates/engine/src/system_fonts.rs
++++ b/crates/engine/src/system_fonts.rs
+@@ -109,10 +109,11 @@ pub fn font_dirs() -> Vec<std::path::PathBuf> {
+         // Flatpak and other containers expose host fonts here. Missing paths are harmless.
+         #[cfg(any(target_os = "linux", target_os = "android"))]
+         dirs.extend(["/run/host/user-fonts", "/run/host/local-fonts", "/run/host/fonts"].map(PathBuf::from));
+-        let data_dirs = std::env::var_os("XDG_DATA_DIRS").filter(|d| !d.is_empty()).unwrap_or_else(|| "/usr/local/share:/usr/share".into());
++        let data_dirs = std::env::var_os("XDG_DATA_DIRS").filter(|d| !d.is_empty()).unwrap_or_else(|| "@TERMUX_PREFIX@/local/share:@TERMUX_PREFIX@/share".into());
+         dirs.extend(std::env::split_paths(&data_dirs).filter(|d| d.is_absolute()).map(|d| d.join("fonts")));
+-        dirs.push("/usr/local/share/fonts".into());
+-        dirs.push("/usr/share/fonts".into());
++        dirs.push("@TERMUX_PREFIX@/local/share/fonts".into());
++        dirs.push("@TERMUX_PREFIX@/share/fonts".into());
++        dirs.push("/system/fonts".into());
+     }
+     let mut unique: Vec<PathBuf> = Vec::new();
+     for dir in dirs {

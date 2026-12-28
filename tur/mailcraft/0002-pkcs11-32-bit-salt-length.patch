@@ -1,0 +1,15 @@
+# cryptoki’s Ulong is 32 bits on arm and i686, so u64 does not convert to it.
+
+--- a/apps/mailcraft/src/key_holders/pkcs11.rs
++++ b/apps/mailcraft/src/key_holders/pkcs11.rs
+@@ -316,8 +316,8 @@
+         SignatureScheme::RsaPkcs1v15 => (Mechanism::RsaPkcs, digest_info(algorithm, digest)?),
+         SignatureScheme::RsaPss => {
+             let (hash_alg, mgf) = hash_and_mgf(algorithm);
+-            let s_len = u64::try_from(algorithm.digest_len()).map_err(|_| KeyHolderError::BadInput("digest length"))?;
+-            (Mechanism::RsaPkcsPss(PkcsPssParams { hash_alg, mgf, s_len: s_len.into() }), digest.to_vec())
++            let s_len = cryptoki::types::Ulong::try_from(algorithm.digest_len()).map_err(|_| KeyHolderError::BadInput("digest length"))?;
++            (Mechanism::RsaPkcsPss(PkcsPssParams { hash_alg, mgf, s_len }), digest.to_vec())
+         }
+         SignatureScheme::Ecdsa => (Mechanism::Ecdsa, digest.to_vec()),
+     };
