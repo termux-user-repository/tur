@@ -1,0 +1,111 @@
+# Point hardcoded font and plugin paths at the prefix.
+
+diff --git a/crates/clap-host/src/scan.rs b/crates/clap-host/src/scan.rs
+index 9edec8f..14b535f 100644
+--- a/crates/clap-host/src/scan.rs
++++ b/crates/clap-host/src/scan.rs
+@@ -43,8 +43,8 @@ pub fn os_search_paths(home: Option<PathBuf>, common_program_files: Option<PathB
+         if let Some(h) = home {
+             v.push(h.join(".clap"));
+         }
+-        v.push(PathBuf::from("/usr/lib/clap"));
+-        v.push(PathBuf::from("/usr/local/lib/clap"));
++        v.push(PathBuf::from("@TERMUX_PREFIX@/lib/clap"));
++        v.push(PathBuf::from("@TERMUX_PREFIX@/local/lib/clap"));
+     }
+     v
+ }
+@@ -195,7 +195,7 @@ mod tests {
+             assert_eq!(v.len(), 2);
+             assert!(v[0].ends_with("CLAP") && v[1].ends_with("CLAP"));
+         } else {
+-            assert_eq!(v, vec![PathBuf::from("/home/u/.clap"), PathBuf::from("/usr/lib/clap"), PathBuf::from("/usr/local/lib/clap")]);
++            assert_eq!(v, vec![PathBuf::from("/home/u/.clap"), PathBuf::from("@TERMUX_PREFIX@/lib/clap"), PathBuf::from("@TERMUX_PREFIX@/local/lib/clap")]);
+         }
+         assert!(default_search_paths().len() >= v.len().saturating_sub(1));
+     }
+diff --git a/crates/ui-egui/src/fonts.rs b/crates/ui-egui/src/fonts.rs
+index 4fd3a42..89bbbec 100644
+--- a/crates/ui-egui/src/fonts.rs
++++ b/crates/ui-egui/src/fonts.rs
+@@ -12,26 +12,26 @@ const REGULAR: &[(&str, u32)] = &[
+     ("/System/Library/Fonts/HelveticaNeue.ttc", 0),
+     ("/System/Library/Fonts/Helvetica.ttc", 0),
+     ("C:\\Windows\\Fonts\\segoeui.ttf", 0),
+-    ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 0),
+-    ("/usr/share/fonts/TTF/DejaVuSans.ttf", 0),
+-    ("/usr/share/fonts/dejavu/DejaVuSans.ttf", 0),
+-    ("/usr/share/fonts/dejavu-sans-fonts/DejaVuSans.ttf", 0),
+-    ("/usr/local/share/fonts/dejavu/DejaVuSans.ttf", 0),
+-    ("/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf", 0),
+-    ("/usr/share/fonts/liberation-sans-fonts/LiberationSans-Regular.ttf", 0),
++    ("@TERMUX_PREFIX@/share/fonts/truetype/dejavu/DejaVuSans.ttf", 0),
++    ("@TERMUX_PREFIX@/share/fonts/TTF/DejaVuSans.ttf", 0),
++    ("@TERMUX_PREFIX@/share/fonts/dejavu/DejaVuSans.ttf", 0),
++    ("@TERMUX_PREFIX@/share/fonts/dejavu-sans-fonts/DejaVuSans.ttf", 0),
++    ("@TERMUX_PREFIX@/local/share/fonts/dejavu/DejaVuSans.ttf", 0),
++    ("@TERMUX_PREFIX@/share/fonts/truetype/liberation/LiberationSans-Regular.ttf", 0),
++    ("@TERMUX_PREFIX@/share/fonts/liberation-sans-fonts/LiberationSans-Regular.ttf", 0),
+ ];
+ #[cfg(not(target_arch = "wasm32"))]
+ const BOLD: &[(&str, u32)] = &[
+     ("/System/Library/Fonts/HelveticaNeue.ttc", 1),
+     ("/System/Library/Fonts/Helvetica.ttc", 1),
+     ("C:\\Windows\\Fonts\\segoeuib.ttf", 0),
+-    ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 0),
+-    ("/usr/share/fonts/TTF/DejaVuSans-Bold.ttf", 0),
+-    ("/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf", 0),
+-    ("/usr/share/fonts/dejavu-sans-fonts/DejaVuSans-Bold.ttf", 0),
+-    ("/usr/local/share/fonts/dejavu/DejaVuSans-Bold.ttf", 0),
+-    ("/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf", 0),
+-    ("/usr/share/fonts/liberation-sans-fonts/LiberationSans-Bold.ttf", 0),
++    ("@TERMUX_PREFIX@/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 0),
++    ("@TERMUX_PREFIX@/share/fonts/TTF/DejaVuSans-Bold.ttf", 0),
++    ("@TERMUX_PREFIX@/share/fonts/dejavu/DejaVuSans-Bold.ttf", 0),
++    ("@TERMUX_PREFIX@/share/fonts/dejavu-sans-fonts/DejaVuSans-Bold.ttf", 0),
++    ("@TERMUX_PREFIX@/local/share/fonts/dejavu/DejaVuSans-Bold.ttf", 0),
++    ("@TERMUX_PREFIX@/share/fonts/truetype/liberation/LiberationSans-Bold.ttf", 0),
++    ("@TERMUX_PREFIX@/share/fonts/liberation-sans-fonts/LiberationSans-Bold.ttf", 0),
+ ];
+ /// Hangul fallback, appended after every family so Korean session, track and clip names draw
+ /// whatever the interface language. The Noto Sans CJK collection's face 1 is its Korean face.
+@@ -41,11 +41,11 @@ const HANGUL: &[(&str, u32)] = &[
+     ("/System/Library/Fonts/Supplemental/AppleGothic.ttf", 0),
+     ("C:\\Windows\\Fonts\\malgun.ttf", 0),
+     ("C:\\Windows\\Fonts\\gulim.ttc", 0),
+-    ("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc", 1),
+-    ("/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc", 1),
+-    ("/usr/share/fonts/google-noto-cjk/NotoSansCJK-Regular.ttc", 1),
+-    ("/usr/share/fonts/truetype/nanum/NanumGothic.ttf", 0),
+-    ("/usr/share/fonts/naver-nanum/NanumGothic.ttf", 0),
++    ("@TERMUX_PREFIX@/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc", 1),
++    ("@TERMUX_PREFIX@/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc", 1),
++    ("@TERMUX_PREFIX@/share/fonts/google-noto-cjk/NotoSansCJK-Regular.ttc", 1),
++    ("@TERMUX_PREFIX@/share/fonts/truetype/nanum/NanumGothic.ttf", 0),
++    ("@TERMUX_PREFIX@/share/fonts/naver-nanum/NanumGothic.ttf", 0),
+ ];
+ /// Han fallback (Simplified Chinese first), placed before [`HANGUL`] for every interface language
+ /// except Korean, so a Chinese interface and Chinese session, track and clip names draw in Chinese
+@@ -61,14 +61,14 @@ const HAN: &[(&str, u32)] = &[
+     ("C:\\Windows\\Fonts\\msyh.ttc", 0),
+     ("C:\\Windows\\Fonts\\msyh.ttf", 0),
+     ("C:\\Windows\\Fonts\\simhei.ttf", 0),
+-    ("/usr/share/fonts/opentype/source-han-cjk/SourceHanSansSC-Regular.otf", 0),
+-    ("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc", 2),
+-    ("/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc", 2),
+-    ("/usr/share/fonts/google-noto-cjk/NotoSansCJK-Regular.ttc", 2),
+-    ("/usr/share/fonts/opentype/noto/NotoSansCJKsc-Regular.otf", 0),
+-    ("/usr/share/fonts/truetype/wqy/wqy-microhei.ttc", 0),
+-    ("/usr/share/fonts/wqy-microhei/wqy-microhei.ttc", 0),
+-    ("/usr/share/fonts/truetype/arphic/uming.ttc", 0),
++    ("@TERMUX_PREFIX@/share/fonts/opentype/source-han-cjk/SourceHanSansSC-Regular.otf", 0),
++    ("@TERMUX_PREFIX@/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc", 2),
++    ("@TERMUX_PREFIX@/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc", 2),
++    ("@TERMUX_PREFIX@/share/fonts/google-noto-cjk/NotoSansCJK-Regular.ttc", 2),
++    ("@TERMUX_PREFIX@/share/fonts/opentype/noto/NotoSansCJKsc-Regular.otf", 0),
++    ("@TERMUX_PREFIX@/share/fonts/truetype/wqy/wqy-microhei.ttc", 0),
++    ("@TERMUX_PREFIX@/share/fonts/wqy-microhei/wqy-microhei.ttc", 0),
++    ("@TERMUX_PREFIX@/share/fonts/truetype/arphic/uming.ttc", 0),
+ ];
+ /// Font files larger than this are skipped: egui keeps the whole file in memory.
+ #[cfg(not(target_arch = "wasm32"))]
