@@ -1,0 +1,29 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 18b379d..a405deb 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -249,10 +249,6 @@ if(C3_WITH_LLVM)
+             find_package(LLVM REQUIRED CONFIG)
+             find_package(LLD REQUIRED CONFIG)
+         else()
+-            # Default system search
+-            file (GLOB LLVM_CMAKE_PATHS "/usr/lib/llvm/*/lib/cmake/llvm/")
+-            list (APPEND CMAKE_PREFIX_PATH ${LLVM_CMAKE_PATHS} "/usr/lib/")
+-
+             if (NOT C3_LLVM_VERSION STREQUAL "auto")
+                 find_package(LLVM ${C3_LLVM_VERSION} REQUIRED CONFIG)
+             else()
+@@ -265,13 +261,6 @@ if(C3_WITH_LLVM)
+         if (EXISTS /opt/homebrew/lib)
+             list(APPEND LLVM_LIBRARY_DIRS /opt/homebrew/lib)
+         endif()
+-
+-        if (EXISTS /usr/lib AND NOT EMSCRIPTEN)
+-            # Some systems (such as Alpine Linux) seem to put some of the relevant
+-            # LLVM files in /usr/lib, but this doesn't seem to be included in the
+-            # value of LLVM_LIBRARY_DIRS.
+-            list(APPEND LLVM_LIBRARY_DIRS /usr/lib)
+-        endif()
+     endif()
+ 
+     list(REMOVE_DUPLICATES LLVM_LIBRARY_DIRS)

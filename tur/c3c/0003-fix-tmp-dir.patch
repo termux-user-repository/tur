@@ -1,0 +1,13 @@
+diff --git a/src/utils/file_utils.c b/src/utils/file_utils.c
+index ed46f83..234c79b 100644
+--- a/src/utils/file_utils.c
++++ b/src/utils/file_utils.c
+@@ -113,7 +113,7 @@ const char *find_temp_dir(void)
+ 	if ((temp_base = getenv("TMP"))) return temp_base;
+ 	if ((temp_base = getenv("TEMP"))) return temp_base;
+ 	if ((temp_base = getenv("TEMPDIR"))) return temp_base;
+-	return "/tmp";
++	return "@TERMUX_PREFIX@/tmp";
+ }
+ #endif
+ 

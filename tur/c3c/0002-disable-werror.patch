@@ -1,0 +1,12 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 18b379d..a400682 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -805,7 +805,6 @@ else()
+     endif()
+     target_compile_options(c3c PRIVATE
+         -Wall
+-        -Werror
+ 		-Wstrict-prototypes
+ 		-Wsign-compare
+ 		-Wno-unused-command-line-argument
