@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Bygfoot
+Comment=Football (soccer) management game
+Exec=bygfoot
+Icon=bygfoot
+Terminal=false
+Type=Application
+Categories=Game;SportsGame;
