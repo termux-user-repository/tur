@@ -1,0 +1,11 @@
+--- a/src/GameEngine.py
++++ b/src/GameEngine.py
+@@ -20,8 +20,6 @@
+ # MA  02110-1301, USA.                                              #
+ #####################################################################
+ 
+-import os
+-os.environ["SDL_VIDEO_X11_FORCE_EGL"] = "1"
+ from OpenGL.GL import *
+ import pygame
+ import os
