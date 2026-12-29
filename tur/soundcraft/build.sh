@@ -4,11 +4,12 @@ TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Multimedia"
 TERMUX_PKG_LICENSE="MIT, Apache-2.0"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="0.21.0"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="https://github.com/storytold/soundcraft/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
 TERMUX_PKG_SHA256=cb62f2802ef562a50bab5625a8829d89d36e23852d1d33ed6f4d963448f200ce
 TERMUX_PKG_AUTO_UPDATE=true
-TERMUX_PKG_DEPENDS="alsa-lib, libwayland, libx11, libxcb, libxcursor, libxi, libxkbcommon, libxrandr, vulkan-loader-generic"
-TERMUX_PKG_RECOMMENDS="alsa-plugins, hicolor-icon-theme, pulseaudio, vulkan-icd, xdg-utils"
+TERMUX_PKG_DEPENDS="alsa-lib, alsa-plugins, libwayland, libx11, libxcb, libxcursor, libxi, libxkbcommon, libxrandr, pulseaudio, vulkan-loader-generic"
+TERMUX_PKG_RECOMMENDS="hicolor-icon-theme, vulkan-icd, xdg-utils"
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_ON_DEVICE_BUILD_NOT_SUPPORTED=true
 # Crates edited for Android; egui, winit and smithay-client-toolkit are found after vendoring.
