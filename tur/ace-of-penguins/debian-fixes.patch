@@ -1,0 +1,146 @@
+Author: Reiner Herrmann <reiner@reiner-h.de>
+Description: Fix FTBFS with GCC 10
+ Use extern keyword, as linker otherwise sees multiple definitions.
+Bug-Debian: https://bugs.debian.org/956976
+
+--- a/lib/table.c
++++ b/lib/table.c
+@@ -53,7 +53,7 @@
+ static int graphics_disabled = 1;
+ 
+ OptionDesc *app_options;
+-OptionDesc *xwin_options;
++extern OptionDesc *xwin_options;
+ static OptionDesc *options[5];
+ 
+ static OptionDesc ace_options[] = {
+From: Esa Peuha <esa.peuha@gmail.com>
+Date: Fri, 2 Mar 2018 21:44:42 +0100
+Subject: freecell KDE
+
+Only the freecell game would not start on KDE. This is probably a bug in xwin.c
+or KDE itself but fortunately we can work around it. Thanks to Esa Peuha for
+the insight and patch.
+
+Bug-Debian: https://bugs.debian.org/883707
+---
+ games/freecell.c | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/games/freecell.c b/games/freecell.c
+index 1fac238..cd035a2 100644
+--- a/games/freecell.c
++++ b/games/freecell.c
+@@ -71,10 +71,10 @@ init()
+ 
+   for (s=0; s<4; s++)
+   {
+-    freecells[s] = stack_create(s*W, 0);
++    freecells[s] = stack_create(s*W, 1);
+     stack_set_empty_picture(freecells[s], empty);
+ 
+-    outcells[s] = stack_create(4*W+9*M+s*W, 0);
++    outcells[s] = stack_create(4*W+9*M+s*W, 1);
+     stack_set_empty_picture(outcells[s], empty);
+   }
+ 
+Description: fix missing function declaration
+ 64-bit time_t requires use of -Werror=implicit-function-declaration,
+ and we have one here - isgraph().  Include the standard header to fix
+ the build failure.
+Author: Steve Langasek <steve.langasek@canonical.com>
+Last-Update: 2024-02-28
+Forwarded: no
+Bug-Debian: https://bugs.debian.org/1065046
+
+--- a/lib/funcs.c
++++ b/lib/funcs.c
+@@ -18,6 +18,8 @@
+ 
+ #include <stdlib.h>
+ #include "funcs.h"
++#include "table.h"
++#include "cards.h"
+ 
+ static void
+ default_click_cb(int x, int y, int b)
+--- a/lib/imagelib.c
++++ b/lib/imagelib.c
+@@ -1,5 +1,6 @@
+ #include <stdio.h>
+ #include <string.h>
++#include <stdlib.h>
+ #include "imagelib.h"
+ #include "table.h"
+ 
+--- a/lib/make-imglib.c
++++ b/lib/make-imglib.c
+@@ -5,6 +5,7 @@
+ #include <sys/stat.h>
+ #include <unistd.h>
+ #include <dirent.h>
++#include <ctype.h>
+ 
+ #include <png.h>
+ 
+Description: Make image generation independent of directory enumeration order
+ Filesystem enumeration order affects image indices and the order of image
+ variants in generated C sources. Sort filenames bytewise before processing
+ them so both are stable across filesystems and build locales.
+Forwarded: no
+
+--- a/lib/make-imglib.c
++++ b/lib/make-imglib.c
+@@ -44,21 +44,28 @@
+ image_struct *image_list = 0;
+ int current_index = 0;
+ 
++static int
++compare_image_names (const struct dirent **a, const struct dirent **b)
++{
++  return strcmp((*a)->d_name, (*b)->d_name);
++}
++
+ void
+ scan_image_directory ()
+ {
+-  DIR *dir;
+-  struct dirent *de;
++  struct dirent **entries, *de;
++  int count, entry;
+   image_struct *img;
+   subimage_struct *sub;
+ 
+-  dir = opendir(imagedir);
+-  if (!dir) {
++  /* Sort bytewise so image indices and variant order are reproducible. */
++  count = scandir(imagedir, &entries, 0, compare_image_names);
++  if (count < 0) {
+     fprintf(stderr, "Unable to scan directory %s for images.\n", imagedir);
+     perror("The error was");
+     exit(1);
+   }
+-  while (de = readdir(dir)) {
++  for (entry = 0; entry < count; entry++) {
+     FILE *f;
+     char *dot;
+     png_structp png_ptr;
+@@ -66,6 +73,7 @@
+     png_uint_32 width, height;
+     int bit_depth, color_type, interlace_type, type;
+ 
++    de = entries[entry];
+     dot = strrchr(de->d_name, '.');
+     if (!dot)
+       continue;
+@@ -116,7 +124,9 @@
+     fclose (f);
+   }
+ 
+-  closedir(dir);
++  for (entry = 0; entry < count; entry++)
++    free(entries[entry]);
++  free(entries);
+ }
+ 
+ static int print_col = 0;
