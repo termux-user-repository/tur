@@ -1,0 +1,93 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -233,7 +233,7 @@
+         $<$<PLATFORM_ID:NetBSD>:FREEORION_NETBSD>
+         $<$<PLATFORM_ID:DragonFly>:FREEORION_DRAGONFLY>
+         $<$<PLATFORM_ID:Haiku>:FREEORION_HAIKU>
+-        $<$<PLATFORM_ID:Android>:FREEORION_ANDROID>
++        $<$<PLATFORM_ID:Android>:FREEORION_LINUX>
+ )
+ 
+ if(WIN32 AND MSVC AND NOT (MSVC_VERSION LESS 1900)) # _MSC_VER >= 1900
+@@ -251,7 +251,7 @@
+     set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} /NODEFAULTLIB:LIBCMT")
+ endif()
+ 
+-if(UNIX AND NOT APPLE AND NOT ANDROID)
++if(UNIX AND NOT APPLE)
+     add_definitions(-DENABLE_BINRELOC -DBINPATH=\"${CMAKE_INSTALL_FULL_BINDIR}\" -DSHAREPATH=\"${CMAKE_INSTALL_FULL_DATADIR}\")
+ endif()
+ 
+@@ -325,14 +325,6 @@
+     find_library(ICONV_LIBRARY iconv)
+ endif()
+ 
+-if(ANDROID)
+-    find_library(ICUI18N_LIBRARY icui18n) # Symbol _ZTIN6icu_6210DateFormatE
+-    find_library(ICUUC_LIBRARY icuuc) # Symbol _ZN6icu_6213UnicodeStringD1Ev
+-    find_library(ICUDATA_LIBRARY icudata) # Symbol icudt62_dat
+-    find_library(ICONV_LIBRARY iconv) # Symbol libiconv_open
+-    find_library(ANDROID_LIBRARY android) # Asset Manager
+-    find_library(LOG_LIBRARY log) # Android logging
+-endif()
+ 
+ if(BUILD_TESTING)
+     add_subdirectory(test)
+@@ -404,12 +396,12 @@
+     )
+ endif()
+ 
+-if(NOT WIN32 AND NOT ANDROID)
++if(NOT WIN32)
+     add_library(freeorioncommon "")
+ endif()
+ 
+ 
+-if(WIN32 OR ANDROID)
++if(WIN32)
+     add_library(freeorioncommon STATIC "")
+ 
+     set_property(TARGET freeorioncommon
+@@ -434,7 +426,7 @@
+ 
+ target_compile_definitions(freeorioncommon
+     PUBLIC
+-        $<$<NOT:$<PLATFORM_ID:Android>>:BOOST_ALL_DYN_LINK>
++        BOOST_ALL_DYN_LINK
+     PRIVATE
+         -DFREEORION_BUILD_COMMON
+ )
+@@ -447,8 +439,7 @@
+     PUBLIC
+         Boost::boost
+         Boost::disable_autolinking
+-        $<$<NOT:$<PLATFORM_ID:Android>>:Boost::dynamic_linking>
+-    INTERFACE
++        Boost::dynamic_linking
+         Boost::filesystem
+         Boost::iostreams
+         Boost::locale
+@@ -530,11 +521,12 @@
+         -DFREEORION_BUILD_PARSE
+ )
+ 
+-if(NOT WIN32 AND NOT ANDROID)
++if(NOT WIN32)
+     add_library(freeorionparse $<TARGET_OBJECTS:freeorionparseobj>)
++    target_link_libraries(freeorionparse PUBLIC freeorioncommon)
+ endif()
+ 
+-if(WIN32 OR ANDROID)
++if(WIN32)
+     add_library(freeorionparse STATIC $<TARGET_OBJECTS:freeorionparseobj>)
+ 
+     set_property(TARGET freeorionparse
+@@ -1005,7 +997,7 @@
+     endif()
+ endif()
+ 
+-if(NOT APPLE AND NOT ANDROID)
++if(NOT APPLE)
+     if(NOT WIN32)
+         install(
+             TARGETS
