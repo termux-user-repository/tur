@@ -1,0 +1,287 @@
+<?xml version="1.0"?>
+<dump>
+  <class name="XviewerListStore" get-type="xviewer_list_store_get_type" parents="GtkListStore,GObject">
+    <implements name="GtkTreeModel"/>
+    <implements name="GtkTreeDragSource"/>
+    <implements name="GtkTreeDragDest"/>
+    <implements name="GtkTreeSortable"/>
+    <implements name="GtkBuildable"/>
+  </class>
+  <class name="XviewerTransform" get-type="xviewer_transform_get_type" parents="GObject">
+  </class>
+  <class name="XviewerURIConverter" get-type="xviewer_uri_converter_get_type" parents="GObject">
+    <property name="convert-spaces" type="gboolean" flags="3" default-value="FALSE"/>
+    <property name="space-character" type="gchar" flags="3" default-value="95"/>
+    <property name="counter-start" type="gulong" flags="3" default-value="1"/>
+    <property name="counter-n-digits" type="guint" flags="3" default-value="1"/>
+    <property name="n-images" type="guint" flags="2" default-value="1"/>
+  </class>
+  <class name="XviewerJob" get-type="xviewer_job_get_type" parents="GObject" abstract="1">
+    <signal name="progress" return="void" when="last">
+      <param type="gfloat"/>
+    </signal>
+    <signal name="cancelled" return="void" when="last">
+    </signal>
+    <signal name="finished" return="void" when="last">
+    </signal>
+  </class>
+  <class name="XviewerJobCopy" get-type="xviewer_job_copy_get_type" parents="XviewerJob,GObject">
+  </class>
+  <class name="XviewerJobLoad" get-type="xviewer_job_load_get_type" parents="XviewerJob,GObject">
+  </class>
+  <class name="XviewerJobModel" get-type="xviewer_job_model_get_type" parents="XviewerJob,GObject">
+  </class>
+  <class name="XviewerJobSave" get-type="xviewer_job_save_get_type" parents="XviewerJob,GObject">
+  </class>
+  <class name="XviewerJobSaveAs" get-type="xviewer_job_save_as_get_type" parents="XviewerJobSave,XviewerJob,GObject">
+  </class>
+  <class name="XviewerJobThumbnail" get-type="xviewer_job_thumbnail_get_type" parents="XviewerJob,GObject">
+  </class>
+  <class name="XviewerJobTransform" get-type="xviewer_job_transform_get_type" parents="XviewerJob,GObject">
+  </class>
+  <class name="XviewerImageSaveInfo" get-type="xviewer_image_save_info_get_type" parents="GObject">
+  </class>
+  <class name="XviewerImage" get-type="xviewer_image_get_type" parents="GObject">
+    <signal name="size-prepared" return="void" when="last">
+      <param type="gint"/>
+      <param type="gint"/>
+    </signal>
+    <signal name="changed" return="void" when="last">
+    </signal>
+    <signal name="thumbnail-changed" return="void" when="last">
+    </signal>
+    <signal name="save-progress" return="void" when="last">
+      <param type="gfloat"/>
+    </signal>
+    <signal name="next-frame" return="void" when="last">
+      <param type="gint"/>
+    </signal>
+    <signal name="file-changed" return="void" when="last">
+    </signal>
+  </class>
+  <class name="XviewerWindow" get-type="xviewer_window_get_type" parents="GtkApplicationWindow,GtkWindow,GtkBin,GtkContainer,GtkWidget,GInitiallyUnowned,GObject">
+    <implements name="AtkImplementorIface"/>
+    <implements name="GtkBuildable"/>
+    <implements name="GActionGroup"/>
+    <implements name="GActionMap"/>
+    <property name="gallery-position" type="XviewerWindowGalleryPos" flags="35" default-value="XVIEWER_WINDOW_GALLERY_POS_BOTTOM"/>
+    <property name="gallery-resizable" type="gboolean" flags="35" default-value="FALSE"/>
+    <property name="startup-flags" type="XviewerStartupFlags" flags="11" default-value="0"/>
+    <signal name="prepared" return="void" when="last">
+    </signal>
+  </class>
+  <class name="XviewerApplication" get-type="xviewer_application_get_type" parents="GtkApplication,GApplication,GObject">
+    <implements name="GActionGroup"/>
+    <implements name="GActionMap"/>
+  </class>
+  <interface name="XviewerApplicationActivatable" get-type="xviewer_application_activatable_get_type">
+    <property name="app" type="XviewerApplication" flags="235"/>
+  </interface>
+  <class name="XviewerClipboardHandler" get-type="xviewer_clipboard_handler_get_type" parents="GInitiallyUnowned,GObject">
+    <property name="pixbuf" type="GdkPixbuf" flags="235"/>
+    <property name="uri" type="gchararray" flags="235" default-value="NULL"/>
+  </class>
+  <class name="XviewerFileChooser" get-type="xviewer_file_chooser_get_type" parents="GtkFileChooserDialog,GtkDialog,GtkWindow,GtkBin,GtkContainer,GtkWidget,GInitiallyUnowned,GObject">
+    <implements name="AtkImplementorIface"/>
+    <implements name="GtkBuildable"/>
+    <implements name="GtkFileChooser"/>
+  </class>
+  <class name="XviewerThumbView" get-type="xviewer_thumb_view_get_type" parents="GtkIconView,GtkContainer,GtkWidget,GInitiallyUnowned,GObject">
+    <implements name="AtkImplementorIface"/>
+    <implements name="GtkBuildable"/>
+    <implements name="GtkCellLayout"/>
+    <implements name="GtkScrollable"/>
+    <implements name="GtkOrientable"/>
+  </class>
+  <class name="XviewerPropertiesDialog" get-type="xviewer_properties_dialog_get_type" parents="GtkDialog,GtkWindow,GtkBin,GtkContainer,GtkWidget,GInitiallyUnowned,GObject">
+    <implements name="AtkImplementorIface"/>
+    <implements name="GtkBuildable"/>
+    <property name="thumbview" type="XviewerThumbView" flags="235"/>
+    <property name="netbook-mode" type="gboolean" flags="227" default-value="FALSE"/>
+    <property name="next-action" type="GtkAction" flags="235"/>
+    <property name="prev-action" type="GtkAction" flags="235"/>
+  </class>
+  <class name="XviewerScrollView" get-type="xviewer_scroll_view_get_type" parents="GtkGrid,GtkContainer,GtkWidget,GInitiallyUnowned,GObject">
+    <implements name="AtkImplementorIface"/>
+    <implements name="GtkBuildable"/>
+    <implements name="GtkOrientable"/>
+    <property name="antialiasing-in" type="gboolean" flags="35" default-value="TRUE"/>
+    <property name="antialiasing-out" type="gboolean" flags="35" default-value="TRUE"/>
+    <property name="background-color" type="GdkRGBA" flags="35"/>
+    <property name="image" type="XviewerImage" flags="35"/>
+    <property name="scrollwheel-zoom" type="gboolean" flags="35" default-value="TRUE"/>
+    <property name="transparency-color" type="GdkRGBA" flags="34"/>
+    <property name="transparency-style" type="XviewerTransparencyStyle" flags="35" default-value="XVIEWER_TRANSP_CHECKED"/>
+    <property name="use-background-color" type="gboolean" flags="35" default-value="FALSE"/>
+    <property name="zoom-mode" type="XviewerZoomMode" flags="35" default-value="XVIEWER_ZOOM_MODE_SHRINK_TO_FIT"/>
+    <property name="zoom-multiplier" type="gdouble" flags="35" default-value="0.050000"/>
+    <signal name="zoom-changed" return="void" when="last">
+      <param type="gdouble"/>
+    </signal>
+    <signal name="rotation-changed" return="void" when="last">
+      <param type="gdouble"/>
+    </signal>
+    <signal name="next-image" return="void" when="last">
+    </signal>
+    <signal name="previous-image" return="void" when="last">
+    </signal>
+  </class>
+  <class name="XviewerSidebar" get-type="xviewer_sidebar_get_type" parents="GtkBox,GtkContainer,GtkWidget,GInitiallyUnowned,GObject">
+    <implements name="AtkImplementorIface"/>
+    <implements name="GtkBuildable"/>
+    <implements name="GtkOrientable"/>
+    <property name="current-page" type="GtkWidget" flags="3"/>
+    <signal name="page-added" return="void" when="first">
+      <param type="GtkWidget"/>
+    </signal>
+    <signal name="page-removed" return="void" when="first">
+      <param type="GtkWidget"/>
+    </signal>
+  </class>
+  <class name="XviewerStatusbar" get-type="xviewer_statusbar_get_type" parents="GtkStatusbar,GtkBox,GtkContainer,GtkWidget,GInitiallyUnowned,GObject">
+    <implements name="AtkImplementorIface"/>
+    <implements name="GtkBuildable"/>
+    <implements name="GtkOrientable"/>
+  </class>
+  <class name="XviewerThumbNav" get-type="xviewer_thumb_nav_get_type" parents="GtkBox,GtkContainer,GtkWidget,GInitiallyUnowned,GObject">
+    <implements name="AtkImplementorIface"/>
+    <implements name="GtkBuildable"/>
+    <implements name="GtkOrientable"/>
+    <property name="show-buttons" type="gboolean" flags="3" default-value="TRUE"/>
+    <property name="thumbview" type="XviewerThumbView" flags="11"/>
+    <property name="mode" type="gint" flags="3" default-value="0"/>
+  </class>
+  <interface name="XviewerWindowActivatable" get-type="xviewer_window_activatable_get_type">
+    <property name="window" type="XviewerWindow" flags="235"/>
+  </interface>
+  <boxed name="XviewerExifData" get-type="xviewer_exif_data_get_type"/>
+  <flags name="XviewerDebug" get-type="xviewer_debug_get_type">
+    <member name="XVIEWER_DEBUG_NO_DEBUG" nick="no-debug" value="0"/>
+    <member name="XVIEWER_DEBUG_WINDOW" nick="window" value="1"/>
+    <member name="XVIEWER_DEBUG_VIEW" nick="view" value="2"/>
+    <member name="XVIEWER_DEBUG_JOBS" nick="jobs" value="4"/>
+    <member name="XVIEWER_DEBUG_THUMBNAIL" nick="thumbnail" value="8"/>
+    <member name="XVIEWER_DEBUG_IMAGE_DATA" nick="image-data" value="16"/>
+    <member name="XVIEWER_DEBUG_IMAGE_LOAD" nick="image-load" value="32"/>
+    <member name="XVIEWER_DEBUG_IMAGE_SAVE" nick="image-save" value="64"/>
+    <member name="XVIEWER_DEBUG_LIST_STORE" nick="list-store" value="128"/>
+    <member name="XVIEWER_DEBUG_PREFERENCES" nick="preferences" value="256"/>
+    <member name="XVIEWER_DEBUG_PRINTING" nick="printing" value="512"/>
+    <member name="XVIEWER_DEBUG_LCMS" nick="lcms" value="1024"/>
+    <member name="XVIEWER_DEBUG_PLUGINS" nick="plugins" value="2048"/>
+  </flags>
+  <flags name="XviewerImageData" get-type="xviewer_image_data_get_type">
+    <member name="XVIEWER_IMAGE_DATA_IMAGE" nick="image" value="1"/>
+    <member name="XVIEWER_IMAGE_DATA_DIMENSION" nick="dimension" value="2"/>
+    <member name="XVIEWER_IMAGE_DATA_EXIF" nick="exif" value="4"/>
+    <member name="XVIEWER_IMAGE_DATA_XMP" nick="xmp" value="8"/>
+  </flags>
+  <enum name="XviewerImageError" get-type="xviewer_image_error_get_type">
+    <member name="XVIEWER_IMAGE_ERROR_SAVE_NOT_LOCAL" nick="save-not-local" value="0"/>
+    <member name="XVIEWER_IMAGE_ERROR_NOT_LOADED" nick="not-loaded" value="1"/>
+    <member name="XVIEWER_IMAGE_ERROR_NOT_SAVED" nick="not-saved" value="2"/>
+    <member name="XVIEWER_IMAGE_ERROR_VFS" nick="vfs" value="3"/>
+    <member name="XVIEWER_IMAGE_ERROR_FILE_EXISTS" nick="file-exists" value="4"/>
+    <member name="XVIEWER_IMAGE_ERROR_TMP_FILE_FAILED" nick="tmp-file-failed" value="5"/>
+    <member name="XVIEWER_IMAGE_ERROR_GENERIC" nick="generic" value="6"/>
+    <member name="XVIEWER_IMAGE_ERROR_UNKNOWN" nick="unknown" value="7"/>
+  </enum>  <enum name="XviewerImageStatus" get-type="xviewer_image_status_get_type">
+    <member name="XVIEWER_IMAGE_STATUS_UNKNOWN" nick="unknown" value="0"/>
+    <member name="XVIEWER_IMAGE_STATUS_LOADING" nick="loading" value="1"/>
+    <member name="XVIEWER_IMAGE_STATUS_LOADED" nick="loaded" value="2"/>
+    <member name="XVIEWER_IMAGE_STATUS_SAVING" nick="saving" value="3"/>
+    <member name="XVIEWER_IMAGE_STATUS_FAILED" nick="failed" value="4"/>
+  </enum>  <enum name="XviewerImageMetadataStatus" get-type="xviewer_image_metadata_status_get_type">
+    <member name="XVIEWER_IMAGE_METADATA_NOT_READ" nick="not-read" value="0"/>
+    <member name="XVIEWER_IMAGE_METADATA_NOT_AVAILABLE" nick="not-available" value="1"/>
+    <member name="XVIEWER_IMAGE_METADATA_READY" nick="ready" value="2"/>
+  </enum>  <enum name="XviewerJobPriority" get-type="xviewer_job_priority_get_type">
+    <member name="XVIEWER_JOB_PRIORITY_HIGH" nick="priority-high" value="0"/>
+    <member name="XVIEWER_JOB_PRIORITY_MEDIUM" nick="priority-medium" value="1"/>
+    <member name="XVIEWER_JOB_PRIORITY_LOW" nick="priority-low" value="2"/>
+    <member name="XVIEWER_JOB_N_PRIORITIES" nick="n-priorities" value="3"/>
+  </enum>  <enum name="XviewerListStoreColumn" get-type="xviewer_list_store_column_get_type">
+    <member name="XVIEWER_LIST_STORE_THUMBNAIL" nick="thumbnail" value="0"/>
+    <member name="XVIEWER_LIST_STORE_THUMB_SET" nick="thumb-set" value="1"/>
+    <member name="XVIEWER_LIST_STORE_XVIEWER_IMAGE" nick="xviewer-image" value="2"/>
+    <member name="XVIEWER_LIST_STORE_XVIEWER_JOB" nick="xviewer-job" value="3"/>
+    <member name="XVIEWER_LIST_STORE_NUM_COLUMNS" nick="num-columns" value="4"/>
+  </enum>  <enum name="XviewerPropertiesDialogPage" get-type="xviewer_properties_dialog_page_get_type">
+    <member name="XVIEWER_PROPERTIES_DIALOG_PAGE_GENERAL" nick="page-general" value="0"/>
+    <member name="XVIEWER_PROPERTIES_DIALOG_PAGE_EXIF" nick="page-exif" value="1"/>
+    <member name="XVIEWER_PROPERTIES_DIALOG_PAGE_DETAILS" nick="page-details" value="2"/>
+    <member name="XVIEWER_PROPERTIES_DIALOG_N_PAGES" nick="n-pages" value="3"/>
+  </enum>  <enum name="XviewerTransparencyStyle" get-type="xviewer_transparency_style_get_type">
+    <member name="XVIEWER_TRANSP_BACKGROUND" nick="background" value="0"/>
+    <member name="XVIEWER_TRANSP_CHECKED" nick="checked" value="1"/>
+    <member name="XVIEWER_TRANSP_COLOR" nick="color" value="2"/>
+  </enum>  <enum name="XviewerZoomMode" get-type="xviewer_zoom_mode_get_type">
+    <member name="XVIEWER_ZOOM_MODE_FREE" nick="free" value="0"/>
+    <member name="XVIEWER_ZOOM_MODE_SHRINK_TO_FIT" nick="shrink-to-fit" value="1"/>
+  </enum>  <enum name="XviewerThumbNavMode" get-type="xviewer_thumb_nav_mode_get_type">
+    <member name="XVIEWER_THUMB_NAV_MODE_ONE_ROW" nick="one-row" value="0"/>
+    <member name="XVIEWER_THUMB_NAV_MODE_ONE_COLUMN" nick="one-column" value="1"/>
+    <member name="XVIEWER_THUMB_NAV_MODE_MULTIPLE_ROWS" nick="multiple-rows" value="2"/>
+    <member name="XVIEWER_THUMB_NAV_MODE_MULTIPLE_COLUMNS" nick="multiple-columns" value="3"/>
+  </enum>  <enum name="XviewerThumbViewSelectionChange" get-type="xviewer_thumb_view_selection_change_get_type">
+    <member name="XVIEWER_THUMB_VIEW_SELECT_CURRENT" nick="current" value="0"/>
+    <member name="XVIEWER_THUMB_VIEW_SELECT_LEFT" nick="left" value="1"/>
+    <member name="XVIEWER_THUMB_VIEW_SELECT_RIGHT" nick="right" value="2"/>
+    <member name="XVIEWER_THUMB_VIEW_SELECT_FIRST" nick="first" value="3"/>
+    <member name="XVIEWER_THUMB_VIEW_SELECT_LAST" nick="last" value="4"/>
+    <member name="XVIEWER_THUMB_VIEW_SELECT_RANDOM" nick="random" value="5"/>
+  </enum>  <enum name="XviewerTransformType" get-type="xviewer_transform_type_get_type">
+    <member name="XVIEWER_TRANSFORM_NONE" nick="none" value="0"/>
+    <member name="XVIEWER_TRANSFORM_ROT_90" nick="rot-90" value="1"/>
+    <member name="XVIEWER_TRANSFORM_ROT_180" nick="rot-180" value="2"/>
+    <member name="XVIEWER_TRANSFORM_ROT_270" nick="rot-270" value="3"/>
+    <member name="XVIEWER_TRANSFORM_FLIP_HORIZONTAL" nick="flip-horizontal" value="4"/>
+    <member name="XVIEWER_TRANSFORM_FLIP_VERTICAL" nick="flip-vertical" value="5"/>
+    <member name="XVIEWER_TRANSFORM_TRANSPOSE" nick="transpose" value="6"/>
+    <member name="XVIEWER_TRANSFORM_TRANSVERSE" nick="transverse" value="7"/>
+  </enum>  <enum name="XviewerUCType" get-type="xviewer_uc_type_get_type">
+    <member name="XVIEWER_UC_STRING" nick="string" value="0"/>
+    <member name="XVIEWER_UC_FILENAME" nick="filename" value="1"/>
+    <member name="XVIEWER_UC_COUNTER" nick="counter" value="2"/>
+    <member name="XVIEWER_UC_COMMENT" nick="comment" value="3"/>
+    <member name="XVIEWER_UC_DATE" nick="date" value="4"/>
+    <member name="XVIEWER_UC_TIME" nick="time" value="5"/>
+    <member name="XVIEWER_UC_DAY" nick="day" value="6"/>
+    <member name="XVIEWER_UC_MONTH" nick="month" value="7"/>
+    <member name="XVIEWER_UC_YEAR" nick="year" value="8"/>
+    <member name="XVIEWER_UC_HOUR" nick="hour" value="9"/>
+    <member name="XVIEWER_UC_MINUTE" nick="minute" value="10"/>
+    <member name="XVIEWER_UC_SECOND" nick="second" value="11"/>
+    <member name="XVIEWER_UC_END" nick="end" value="12"/>
+  </enum>  <enum name="XviewerUCError" get-type="xviewer_uc_error_get_type">
+    <member name="XVIEWER_UC_ERROR_INVALID_UNICODE" nick="invalid-unicode" value="0"/>
+    <member name="XVIEWER_UC_ERROR_INVALID_CHARACTER" nick="invalid-character" value="1"/>
+    <member name="XVIEWER_UC_ERROR_EQUAL_FILENAMES" nick="equal-filenames" value="2"/>
+    <member name="XVIEWER_UC_ERROR_UNKNOWN" nick="unknown" value="3"/>
+  </enum>  <enum name="XviewerWindowMode" get-type="xviewer_window_mode_get_type">
+    <member name="XVIEWER_WINDOW_MODE_UNKNOWN" nick="unknown" value="0"/>
+    <member name="XVIEWER_WINDOW_MODE_NORMAL" nick="normal" value="1"/>
+    <member name="XVIEWER_WINDOW_MODE_FULLSCREEN" nick="fullscreen" value="2"/>
+    <member name="XVIEWER_WINDOW_MODE_SLIDESHOW" nick="slideshow" value="3"/>
+  </enum>  <enum name="XviewerWindowGalleryPos" get-type="xviewer_window_gallery_pos_get_type">
+    <member name="XVIEWER_WINDOW_GALLERY_POS_BOTTOM" nick="bottom" value="0"/>
+    <member name="XVIEWER_WINDOW_GALLERY_POS_LEFT" nick="left" value="1"/>
+    <member name="XVIEWER_WINDOW_GALLERY_POS_TOP" nick="top" value="2"/>
+    <member name="XVIEWER_WINDOW_GALLERY_POS_RIGHT" nick="right" value="3"/>
+  </enum>  <enum name="XviewerWindowError" get-type="xviewer_window_error_get_type">
+    <member name="XVIEWER_WINDOW_ERROR_CONTROL_NOT_FOUND" nick="control-not-found" value="0"/>
+    <member name="XVIEWER_WINDOW_ERROR_UI_NOT_FOUND" nick="ui-not-found" value="1"/>
+    <member name="XVIEWER_WINDOW_ERROR_NO_PERSIST_FILE_INTERFACE" nick="no-persist-file-interface" value="2"/>
+    <member name="XVIEWER_WINDOW_ERROR_IO" nick="io" value="3"/>
+    <member name="XVIEWER_WINDOW_ERROR_TRASH_NOT_FOUND" nick="trash-not-found" value="4"/>
+    <member name="XVIEWER_WINDOW_ERROR_GENERIC" nick="generic" value="5"/>
+    <member name="XVIEWER_WINDOW_ERROR_UNKNOWN" nick="unknown" value="6"/>
+  </enum>  <flags name="XviewerStartupFlags" get-type="xviewer_startup_flags_get_type">
+    <member name="XVIEWER_STARTUP_FULLSCREEN" nick="fullscreen" value="1"/>
+    <member name="XVIEWER_STARTUP_SLIDE_SHOW" nick="slide-show" value="2"/>
+    <member name="XVIEWER_STARTUP_DISABLE_GALLERY" nick="disable-gallery" value="4"/>
+    <member name="XVIEWER_STARTUP_SINGLE_WINDOW" nick="single-window" value="8"/>
+  </flags>
+  <error-quark function="xviewer_uc_error_quark" domain="xviewer-uri-converter-error-quark"/>
+  <error-quark function="xviewer_image_error_quark" domain="xviewer-image-error-quark"/>
+</dump>
