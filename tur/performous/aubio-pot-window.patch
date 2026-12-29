@@ -1,0 +1,17 @@
+Termux's aubio package is built without FFTW3 (using Ooura FFT), which requires
+a power-of-two FFT window size. Changing 1536/768 to 1024/512 prevents
+new_aubio_tempo() from returning NULL and crashing in aubio_tempo_set_silence().
+
+--- a/game/audio.cc
++++ b/game/audio.cc
+@@ -137,8 +137,8 @@
+ 	suppressCenterChannel = config["audio/suppress_center_channel"].b();
+ }
+ 
+-unsigned Audio::aubio_win_size = 1536;
+-unsigned Audio::aubio_hop_size = 768;
++unsigned Audio::aubio_win_size = 1024;
++unsigned Audio::aubio_hop_size = 512;
+ 
+ std::unique_ptr<aubio_tempo_t, void(*)(aubio_tempo_t*)> Audio::aubioTempo =
+ 					std::unique_ptr<aubio_tempo_t, void(*)(aubio_tempo_t*)>(

@@ -1,0 +1,26 @@
+Point default system song search paths at @TERMUX_PREFIX@ and include
+Termux's Frets On Fire and FoFiX song directories.
+
+--- a/data/config/schema.xml
++++ b/data/config/schema.xml
+@@ -413,13 +413,14 @@
+ 	</entry>
+ 	<entry name="paths/system-songs" type="string_list">
+ 		<stringvalue>DATADIR/songs</stringvalue>
+-		<stringvalue>/usr/local/share/games/ultrastar/songs</stringvalue>
+-		<stringvalue>/usr/local/share/games/fretsonfire/data/songs</stringvalue>
+-		<stringvalue>/usr/share/games/ultrastar/songs</stringvalue>
+-		<stringvalue>/usr/share/games/fretsonfire/data/songs</stringvalue>
++		<stringvalue>@TERMUX_PREFIX@/share/fretsonfire/data/songs</stringvalue>
++		<stringvalue>@TERMUX_PREFIX@/share/games/fretsonfire/data/songs</stringvalue>
++		<stringvalue>@TERMUX_PREFIX@/share/games/ultrastar/songs</stringvalue>
++		<stringvalue>@TERMUX_PREFIX@/share/performous/songs</stringvalue>
++		<stringvalue>~/.fofix/songs</stringvalue>
++		<stringvalue>~/.fretsonfire/data/songs</stringvalue>
++		<stringvalue>~/.fretsonfire/songs</stringvalue>
+ 		<stringvalue>~/.ultrastar/songs</stringvalue>
+-		<stringvalue>/usr/local/share/performous/songs</stringvalue>
+-		<stringvalue>/usr/share/performous/songs</stringvalue>
+ 		<stringvalue>~/.local/share/games/performous</stringvalue>
+ 		<stringvalue>~/.local/share/performous</stringvalue>
+ 		<stringvalue>%USERPROFILE%\AppData\Roaming\performous</stringvalue>

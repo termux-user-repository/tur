@@ -1,0 +1,41 @@
+Description: fix build with Boost >= 1.88
+Origin: upstream commit:a67cb6adb90e94ab0a1029f1b661fa6c0b74e687
+--- a/game/webserver.cc
++++ b/game/webserver.cc
+@@ -77,11 +77,10 @@ WebServer::~WebServer() {
+ 
+ std::string WebServer::getIPaddr() {
+ 	try {
+-		boost::asio::io_service netService;
++		boost::asio::io_context netService;
+ 		boost::asio::ip::udp::resolver resolver(netService);
+-		boost::asio::ip::udp::resolver::query query(boost::asio::ip::udp::v4(), "1.1.1.1", "80");
+-		boost::asio::ip::udp::resolver::iterator endpoints = resolver.resolve(query);
+-		boost::asio::ip::udp::endpoint ep = *endpoints;
++		auto endpoints = resolver.resolve("1.1.1.1", "80");
++		boost::asio::ip::udp::endpoint ep = endpoints.begin()->endpoint();
+ 		boost::asio::ip::udp::socket socket(netService);
+ 		socket.connect(ep);
+ 		boost::asio::ip::address addr = socket.local_endpoint().address();
+--- a/game/CMakeLists.txt
++++ b/game/CMakeLists.txt
+@@ -89,7 +89,7 @@ set(SOURCES ${SOURCE_FILES} ${HEADER_FIL
+ add_executable(performous ${SUBSYSTEM_WIN32} ${SOURCES} ${SDL2_SOURCES})
+ # Libraries
+ 
+-find_package(Boost 1.55 REQUIRED COMPONENTS program_options iostreams system locale)
++find_package(Boost 1.69 REQUIRED COMPONENTS program_options iostreams locale)
+ target_include_directories(performous SYSTEM PRIVATE ${Boost_INCLUDE_DIRS})
+ target_link_libraries(performous PRIVATE ${Boost_LIBRARIES})
+ 
+--- a/testing/CMakeLists.txt
++++ b/testing/CMakeLists.txt
+@@ -40,7 +40,7 @@ if(GTest_FOUND)
+ 
+ 	add_executable(performous_test ${SOURCES})
+ 
+-	find_package(Boost 1.55 REQUIRED COMPONENTS program_options iostreams system locale)
++	find_package(Boost 1.69 REQUIRED COMPONENTS program_options iostreams locale)
+ 	target_link_libraries(performous_test PRIVATE ${Boost_LIBRARIES})
+ 
+ 	find_package(fmt REQUIRED CONFIG)
