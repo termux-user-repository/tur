@@ -1,0 +1,116 @@
+# Use files and helper programs from the prefix.
+
+diff --git a/src/appicon.rs b/src/appicon.rs
+index 6eb5e1f..ee9fabc 100644
+--- a/src/appicon.rs
++++ b/src/appicon.rs
+@@ -919,7 +919,7 @@ mod desktop {
+             }
+             return Ok(changed as usize);
+         }
+-        let dirs = std::env::var("XDG_DATA_DIRS").ok().filter(|d| !d.is_empty()).unwrap_or_else(|| "/usr/local/share:/usr/share".into());
++        let dirs = std::env::var("XDG_DATA_DIRS").ok().filter(|d| !d.is_empty()).unwrap_or_else(|| "@TERMUX_PREFIX@/local/share:@TERMUX_PREFIX@/share".into());
+         let system: Vec<PathBuf> = dirs.split(':').filter(|d| !d.is_empty()).map(|d| Path::new(d).join("applications")).collect();
+         let icon = if v.id == super::CLASSIC { None } else { Some(icon_png(v, data_dir)?) };
+         let changed = sync_at(icon.as_deref(), &apps, &system, &exe)?;
+diff --git a/src/main.rs b/src/main.rs
+index d1f344b..ef306f3 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -760,9 +760,9 @@ mod tests {
+     #[test]
+     fn startup_error_description_includes_log_path_only_when_present() {
+         assert_eq!(startup_error_description("OpenGL 2.0 required", None), "OpenGL 2.0 required");
+-        let with_log = startup_error_description("OpenGL 2.0 required", Some(Path::new("/tmp/aeri.log")));
++        let with_log = startup_error_description("OpenGL 2.0 required", Some(Path::new("@TERMUX_PREFIX@/tmp/aeri.log")));
+         assert!(with_log.contains("OpenGL 2.0 required"));
+-        assert!(with_log.contains("/tmp/aeri.log"));
++        assert!(with_log.contains("@TERMUX_PREFIX@/tmp/aeri.log"));
+     }
+ 
+     /// The files in a folder that had `before` in it, once a launch has set the last log aside.
+diff --git a/src/theme.rs b/src/theme.rs
+index a012642..8c82f1b 100644
+--- a/src/theme.rs
++++ b/src/theme.rs
+@@ -1413,7 +1413,7 @@ fn font_dirs() -> Vec<std::path::PathBuf> {
+     #[cfg(target_os = "macos")]
+     dirs.extend(["/System/Library/Fonts", "/Library/Fonts"].map(Into::into));
+     #[cfg(all(unix, not(target_os = "macos")))]
+-    dirs.extend(["/usr/share/fonts", "/usr/local/share/fonts"].map(Into::into));
++    dirs.extend(["@TERMUX_PREFIX@/share/fonts", "@TERMUX_PREFIX@/local/share/fonts"].map(Into::into));
+     if let Some(home) = std::env::var_os("HOME") {
+         dirs.push(std::path::PathBuf::from(home).join(".local/share/fonts"));
+     }
+@@ -1621,13 +1621,13 @@ const CANDIDATES: &[(&str, u32)] = &[
+ 
+ #[cfg(all(unix, not(target_os = "macos")))]
+ const CANDIDATES: &[(&str, u32)] = &[
+-    ("/usr/share/fonts/noto/NotoSans-Regular.ttf", 0),
+-    ("/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf", 0),
+-    ("/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc", 0),
+-    ("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc", 0),
+-    ("/usr/share/fonts/google-noto-cjk/NotoSansCJK-Regular.ttc", 0),
+-    ("/usr/share/fonts/truetype/noto/NotoSansSymbols2-Regular.ttf", 0),
+-    ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 0),
++    ("@TERMUX_PREFIX@/share/fonts/noto/NotoSans-Regular.ttf", 0),
++    ("@TERMUX_PREFIX@/share/fonts/truetype/noto/NotoSans-Regular.ttf", 0),
++    ("@TERMUX_PREFIX@/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc", 0),
++    ("@TERMUX_PREFIX@/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc", 0),
++    ("@TERMUX_PREFIX@/share/fonts/google-noto-cjk/NotoSansCJK-Regular.ttc", 0),
++    ("@TERMUX_PREFIX@/share/fonts/truetype/noto/NotoSansSymbols2-Regular.ttf", 0),
++    ("@TERMUX_PREFIX@/share/fonts/truetype/dejavu/DejaVuSans.ttf", 0),
+ ];
+ 
+ // Native color emoji fonts, after the other fallbacks: these keep drawing the plain symbols
+@@ -1639,10 +1639,10 @@ const COLOR_EMOJI: &[&str] = &["C:\\Windows\\Fonts\\seguiemj.ttf"];
+ const COLOR_EMOJI: &[&str] = &["/System/Library/Fonts/Apple Color Emoji.ttc"];
+ #[cfg(all(unix, not(target_os = "macos")))]
+ const COLOR_EMOJI: &[&str] = &[
+-    "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf",
+-    "/usr/share/fonts/noto-emoji/NotoColorEmoji.ttf",
+-    "/usr/share/fonts/google-noto-color-emoji-fonts/NotoColorEmoji.ttf",
+-    "/usr/share/fonts/noto/NotoColorEmoji.ttf",
++    "@TERMUX_PREFIX@/share/fonts/truetype/noto/NotoColorEmoji.ttf",
++    "@TERMUX_PREFIX@/share/fonts/noto-emoji/NotoColorEmoji.ttf",
++    "@TERMUX_PREFIX@/share/fonts/google-noto-color-emoji-fonts/NotoColorEmoji.ttf",
++    "@TERMUX_PREFIX@/share/fonts/noto/NotoColorEmoji.ttf",
+ ];
+ 
+ /// Ascent and line height in em, as egui lays text out (skrifa's metrics: OS/2 typo
+diff --git a/src/update.rs b/src/update.rs
+index 3a4fa83..951b653 100644
+--- a/src/update.rs
++++ b/src/update.rs
+@@ -275,12 +275,12 @@ pub fn other_copy() -> Option<(&'static str, &'static str)> {
+         home.join(".local/lib/ytm-rs/install.txt").exists().then_some(("install.sh", "~/.local/lib/ytm-rs/install.sh --uninstall"))
+     } else if !installed() {
+         None
+-    } else if Path::new("/usr/lib/ytm-rs/deb.txt").exists() {
++    } else if Path::new("@TERMUX_PREFIX@/lib/ytm-rs/deb.txt").exists() {
+         Some((crate::tr!("settings-another-copy-deb"), "sudo apt remove ytm-rs"))
+-    } else if Path::new("/usr/lib/ytm-rs/pacman.txt").exists() {
++    } else if Path::new("@TERMUX_PREFIX@/lib/ytm-rs/pacman.txt").exists() {
+         Some((crate::tr!("settings-another-copy-arch"), "sudo pacman -R ytm-rs"))
+     } else {
+-        Path::new("/usr/lib/ytm-rs/rpm.txt").exists().then(|| (crate::tr!("settings-another-copy-rpm"), "sudo rpm -e ytm-rs"))
++        Path::new("@TERMUX_PREFIX@/lib/ytm-rs/rpm.txt").exists().then(|| (crate::tr!("settings-another-copy-rpm"), "sudo rpm -e ytm-rs"))
+     }
+ }
+ 
+diff --git a/src/ytdlp.rs b/src/ytdlp.rs
+index a9f0690..69b4b17 100644
+--- a/src/ytdlp.rs
++++ b/src/ytdlp.rs
+@@ -383,6 +383,11 @@ fn look<F: Future<Output = anyhow::Result<bool>> + Send + 'static>(name: &'stati
+ /// until `until` or `cancel`. One past its age is used as it is, with the download of a
+ /// newer one that's under way; when that fails, the next song tries again.
+ async fn ensure(http: &reqwest::Client, data_dir: &Path, tool: Tool, until: Instant, cancel: Cancel<'_>) -> anyhow::Result<(PathBuf, Option<Fetch>)> {
++    // Downloaded builds need glibc: use the tool from the system when it is installed.
++    let system = Path::new("@TERMUX_PREFIX@/bin").join(tool.name);
++    if system.is_file() {
++        return Ok((system, None));
++    }
+     let bin = data_dir.join(tool.name);
+     #[cfg(windows)]
+     tidy(&bin);
