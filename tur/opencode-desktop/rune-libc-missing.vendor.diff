@@ -106,3 +106,16 @@ index fab3835ddc..48281ab3d9 100644
      // SAFETY: `addr` is a properly initialized `sockaddr_nl` and `sock.0` is our open netlink fd.
      let rc = unsafe {
          libc::bind(
+diff --git a/crates/rune-host/src/app/crash/modules_unix.rs b/crates/rune-host/src/app/crash/modules_unix.rs
+index 1017a1fe5..486656a77 100644
+--- a/crates/rune-host/src/app/crash/modules_unix.rs
++++ b/crates/rune-host/src/app/crash/modules_unix.rs
+@@ -242,7 +242,7 @@ pub(super) fn snapshot_modules() -> Vec<ModuleEntry> {
+         let mut build_id_len = 0usize;
+ 
+         for ph in phdrs {
+-            if ph.p_type == libc::PT_LOAD && (ph.p_flags & libc::PF_X) != 0 && ph.p_memsz > 0 {
++            if ph.p_type == libc::PT_LOAD && (ph.p_flags & 1) != 0 && ph.p_memsz > 0 {
+                 let start = base_addr.wrapping_add(ph.p_vaddr as usize);
+                 let end = start.saturating_add(ph.p_memsz as usize);
+                 min_start = min_start.min(start);
