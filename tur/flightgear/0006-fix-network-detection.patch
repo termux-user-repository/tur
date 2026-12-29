@@ -1,0 +1,91 @@
+Description: Disable QNetworkInformation on Android/Termux to prevent false offline status
+ On Android/Termux, NetworkManager and ConnMan daemons are not running, causing
+ QNetworkInformation in Qt6 to falsely report no connectivity and block online
+ features (aircraft browser, scenery download, multiplayer). Fall back to
+ assuming online connectivity as was done in Qt5.
+Author: Fervi (IntinteDAO) <lordfervi@protonmail.com>
+
+--- a/src/GUI/QtLauncher.cxx
++++ b/src/GUI/QtLauncher.cxx
+@@ -44,7 +44,7 @@
+ #include <QUrl>
+ #include <QtGlobal>
+ 
+-#if (QT_VERSION >= QT_VERSION_CHECK(6, 1, 0))
++#if (QT_VERSION >= QT_VERSION_CHECK(6, 1, 0)) && !defined(__ANDROID__)
+ #include <QNetworkInformation>
+ #endif
+ 
+@@ -563,9 +563,9 @@
+ #endif
+     }
+ 
+-#if (QT_VERSION >= QT_VERSION_CHECK(6, 3, 0))
++#if (QT_VERSION >= QT_VERSION_CHECK(6, 3, 0)) && !defined(__ANDROID__)
+     QNetworkInformation::loadDefaultBackend();
+-#elif (QT_VERSION >= QT_VERSION_CHECK(6,1,0))
++#elif (QT_VERSION >= QT_VERSION_CHECK(6,1,0)) && !defined(__ANDROID__)
+     bool ok = QNetworkInformation::load(QNetworkInformation::Feature::Reachability);
+     if (!ok) {
+         qInfo() << "network information plugins:" << QNetworkInformation::availableBackends();
+--- a/src/GUI/LauncherController.cxx
++++ b/src/GUI/LauncherController.cxx
+@@ -23,7 +23,7 @@
+ #include <QRegularExpressionValidator>
+ #include <QSettings>
+ 
+-#if (QT_VERSION >= QT_VERSION_CHECK(6, 1, 0))
++#if (QT_VERSION >= QT_VERSION_CHECK(6, 1, 0)) && !defined(__ANDROID__)
+ #include <QNetworkInformation>
+ #endif
+ 
+@@ -184,7 +184,7 @@
+         settings.setValue(versionedCountKey, m_versionLaunchCount + 1);
+     }
+ 
+-#if (QT_VERSION >= QT_VERSION_CHECK(6, 1, 0))
++#if (QT_VERSION >= QT_VERSION_CHECK(6, 1, 0)) && !defined(__ANDROID__)
+     if (QNetworkInformation::instance()) {
+         connect(QNetworkInformation::instance(), &QNetworkInformation::reachabilityChanged,
+                 this, &LauncherController::onReachabilityChanged);
+@@ -1065,9 +1065,9 @@
+ 
+ bool LauncherController::isNetworkAvailable() const
+ {
+-#if (QT_VERSION >= QT_VERSION_CHECK(6, 1, 0))
++#if (QT_VERSION >= QT_VERSION_CHECK(6, 1, 0)) && !defined(__ANDROID__)
+     // No backend (e.g. no NetworkManager): assume online, like Qt < 6.1.
+     const auto info = QNetworkInformation::instance();
+     return !info || info->reachability() == QNetworkInformation::Reachability::Online;
+ #else
+     return true;
+ #endif
+@@ -1076,7 +1076,7 @@
+ 
+ void LauncherController::onReachabilityChanged()
+ {
+-#if (QT_VERSION >= QT_VERSION_CHECK(6, 1, 0))
++#if (QT_VERSION >= QT_VERSION_CHECK(6, 1, 0)) && !defined(__ANDROID__)
+     const auto online = (QNetworkInformation::instance()->reachability() == QNetworkInformation::Reachability::Online);
+     auto pkgRoot = globals->packageRoot();
+     pkgRoot->setOnlineMode(online);
+--- a/src/GUI/UpdateChecker.cxx
++++ b/src/GUI/UpdateChecker.cxx
+@@ -24,7 +24,7 @@
+ #include <QDebug>
+ #include <QSettings>
+ 
+-#if (QT_VERSION >= QT_VERSION_CHECK(6, 1, 0))
++#if (QT_VERSION >= QT_VERSION_CHECK(6, 1, 0)) && !defined(__ANDROID__)
+ #include <QNetworkInformation>
+ #endif
+ 
+@@ -97,7 +97,7 @@
+     }
+ 
+ // if we're offline when the launcher starts, skip the check
+-#if (QT_VERSION >= QT_VERSION_CHECK(6, 1, 0))
++#if (QT_VERSION >= QT_VERSION_CHECK(6, 1, 0)) && !defined(__ANDROID__)
+     const auto info = QNetworkInformation::instance();
+     if (info && info->reachability() != QNetworkInformation::Reachability::Online) {
+         qInfo() << "Launcher update check: not online, deferring";
