@@ -3,9 +3,9 @@ TERMUX_PKG_DESCRIPTION="An open-source parametric 3D CAD application built in pu
 TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Science"
 TERMUX_PKG_LICENSE="MIT, Apache-2.0"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
-TERMUX_PKG_VERSION="0.75.0"
+TERMUX_PKG_VERSION="0.76.0"
 TERMUX_PKG_SRCURL="https://github.com/tangency-labs/solidcraft/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=65732af0ae490722fe0666373e12f34a1ce81cbcb68c47bd9a113b46c4aa55d2
+TERMUX_PKG_SHA256=c33a9dc336b93682a177eb2732818693c1ca12daef178a6ac5cacbfea1748163
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_DEPENDS="libwayland, libx11, libxcb, libxcursor, libxi, libxkbcommon, libxrandr, vulkan-loader-generic"
 TERMUX_PKG_RECOMMENDS="hicolor-icon-theme, vulkan-icd, xdg-utils"
@@ -108,9 +108,15 @@ termux_step_pre_configure() {
 }
 
 termux_step_make() {
+	# solidcraft-engine gets OOM-killed on aarch64 with the default job count.
+	local jobs="$TERMUX_PKG_MAKE_PROCESSES"
+	if [[ "$TERMUX_ARCH" == "aarch64" ]]; then
+		jobs=2
+	fi
+
 	# Upstream asks for line tables; leave them out to save memory when linking.
 	CARGO_PROFILE_RELEASE_DEBUG=false \
-		cargo build --jobs "$TERMUX_PKG_MAKE_PROCESSES" --target "$CARGO_TARGET_NAME" --release \
+		cargo build --jobs "$jobs" --target "$CARGO_TARGET_NAME" --release \
 		-p solidcraft -p solidcraft-cli --bin solidcraft --bin solidcraft-cli-bundle
 }
 
