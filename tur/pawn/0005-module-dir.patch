@@ -1,0 +1,13 @@
+diff --git a/amx/pawnrun.c b/amx/pawnrun.c
+index 04f301f..2b7c639 100644
+--- a/amx/pawnrun.c
++++ b/amx/pawnrun.c
+@@ -324,7 +324,7 @@ int main(int argc,char *argv[])
+     /* see www.autopackage.org (now Listaller) for the BinReloc module */
+     if (br_init(NULL)) {
+       char *libroot=br_find_exe_dir("");
+-      setenv("AMXLIB",libroot,0);
++      setenv("AMXLIB","@TERMUX_PREFIX@/lib",0);
+       free(libroot);
+     } /* if */
+   #endif

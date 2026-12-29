@@ -1,0 +1,68 @@
+diff --git a/amx/CMakeLists.txt b/amx/CMakeLists.txt
+index 83ea824..c5ac550 100644
+--- a/amx/CMakeLists.txt
++++ b/amx/CMakeLists.txt
+@@ -83,7 +83,6 @@ IF(APPLE)   #Export list is set at link time
+   SET_PROPERTY(TARGET amxArgs APPEND_STRING PROPERTY LINK_FLAGS " -Wl,-exported_symbol,_amx_ArgsSetCmdLine ")
+ ENDIF(APPLE)
+ IF(UNIX AND NOT APPLE)
+-  ADD_CUSTOM_COMMAND(TARGET amxArgs POST_BUILD COMMAND strip ARGS -K amx_ArgsInit -K amx_ArgsCleanup -K amx_ArgsSetCmdLine ${CMAKE_BINARY_DIR}/amxArgs.so)
+ ENDIF(UNIX AND NOT APPLE)
+ INSTALL(TARGETS amxArgs LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
+ 
+@@ -108,7 +107,6 @@ IF(APPLE)   #Export list is set at link time
+   SET_PROPERTY(TARGET amxDGram APPEND_STRING PROPERTY LINK_FLAGS " -Wl,-exported_symbol,_amx_DGramCleanup ")
+ ENDIF(APPLE)
+ IF(UNIX AND NOT APPLE)
+-  ADD_CUSTOM_COMMAND(TARGET amxDGram POST_BUILD COMMAND strip ARGS -K amx_DGramInit -K amx_DGramCleanup ${CMAKE_BINARY_DIR}/amxDGram.so)
+ ENDIF(UNIX AND NOT APPLE)
+ INSTALL(TARGETS amxDGram LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
+ 
+@@ -132,7 +130,6 @@ IF(APPLE)   #Export list is set at link time
+   SET_PROPERTY(TARGET amxFile APPEND_STRING PROPERTY LINK_FLAGS " -Wl,-exported_symbol,_amx_FileCleanup ")
+ ENDIF(APPLE)
+ IF(UNIX AND NOT APPLE)
+-  ADD_CUSTOM_COMMAND(TARGET amxFile POST_BUILD COMMAND strip ARGS -K amx_FileInit -K amx_FileCleanup ${CMAKE_BINARY_DIR}/amxFile.so)
+ ENDIF(UNIX AND NOT APPLE)
+ INSTALL(TARGETS amxFile LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
+ 
+@@ -157,7 +154,6 @@ IF(APPLE)   #Export list is set at link time
+ ENDIF(APPLE)
+ IF(UNIX AND NOT APPLE)
+   TARGET_LINK_LIBRARIES(amxFixed m)
+-  ADD_CUSTOM_COMMAND(TARGET amxFixed POST_BUILD COMMAND strip ARGS -K amx_FixedInit -K amx_FixedCleanup ${CMAKE_BINARY_DIR}/amxFixed.so)
+ ENDIF(UNIX AND NOT APPLE)
+ INSTALL(TARGETS amxFixed LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
+ 
+@@ -182,7 +178,6 @@ IF(APPLE)   #Export list is set at link time
+ ENDIF(APPLE)
+ IF(UNIX AND NOT APPLE)
+   TARGET_LINK_LIBRARIES(amxFloat m)
+-  ADD_CUSTOM_COMMAND(TARGET amxFloat POST_BUILD COMMAND strip ARGS -K amx_FloatInit -K amx_FloatCleanup ${CMAKE_BINARY_DIR}/amxFloat.so)
+ ENDIF(UNIX AND NOT APPLE)
+ INSTALL(TARGETS amxFloat LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
+ 
+@@ -212,7 +207,6 @@ IF(APPLE)   #Export list is set at link time
+ ENDIF(APPLE)
+ IF(UNIX AND NOT APPLE)
+   TARGET_LINK_LIBRARIES(amxProcess dl)
+-  ADD_CUSTOM_COMMAND(TARGET amxProcess POST_BUILD COMMAND strip ARGS -K amx_ProcessInit -K amx_ProcessCleanup ${CMAKE_BINARY_DIR}/amxProcess.so)
+ ENDIF(UNIX AND NOT APPLE)
+ INSTALL(TARGETS amxProcess LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
+ 
+@@ -237,7 +231,6 @@ IF(APPLE)   #Export list is set at link time
+   SET_PROPERTY(TARGET amxString APPEND_STRING PROPERTY LINK_FLAGS " -Wl,-lncurses ")
+ ENDIF(APPLE)
+ IF(UNIX AND NOT APPLE)
+-  ADD_CUSTOM_COMMAND(TARGET amxString POST_BUILD COMMAND strip ARGS -K amx_StringInit -K amx_StringCleanup ${CMAKE_BINARY_DIR}/amxString.so)
+   IF(HAVE_CURSES_H)
+     TARGET_LINK_LIBRARIES(amxString curses)
+   ENDIF(HAVE_CURSES_H)
+@@ -264,7 +257,6 @@ IF(APPLE)   #Export list is set at link time
+   SET_PROPERTY(TARGET amxTime APPEND_STRING PROPERTY LINK_FLAGS " -Wl,-exported_symbol,_amx_TimeCleanup ")
+ ENDIF(APPLE)
+ IF(UNIX AND NOT APPLE)
+-  ADD_CUSTOM_COMMAND(TARGET amxTime POST_BUILD COMMAND strip ARGS -K amx_TimeInit -K amx_TimeCleanup ${CMAKE_BINARY_DIR}/amxTime.so)
+ ENDIF(UNIX AND NOT APPLE)
+ INSTALL(TARGETS amxTime LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
+ 

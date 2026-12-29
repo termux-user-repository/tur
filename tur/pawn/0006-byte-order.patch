@@ -1,0 +1,14 @@
+Bionic's stdlib.h does not define __BYTE_ORDER; include endian.h.
+
+diff --git a/linux/sclinux.h b/linux/sclinux.h
+index 6c0f9d5..2f5cee8 100644
+--- a/linux/sclinux.h
++++ b/linux/sclinux.h
+@@ -34,6 +34,7 @@
+  */
+ #if !defined __BYTE_ORDER
+ # include <stdlib.h>
++# include <endian.h>
+ #endif
+ 
+ #if defined __OpenBSD__ || defined __FreeBSD__ || defined __APPLE__
