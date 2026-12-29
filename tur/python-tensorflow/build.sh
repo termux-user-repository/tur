@@ -3,6 +3,7 @@ TERMUX_PKG_DESCRIPTION="Library for computation using data flow graphs for scala
 TERMUX_PKG_LICENSE="Apache-2.0"
 TERMUX_PKG_MAINTAINER="@termux-user-repository"
 TERMUX_PKG_VERSION="2.22.0"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="https://github.com/tensorflow/tensorflow/archive/v$TERMUX_PKG_VERSION.tar.gz"
 TERMUX_PKG_SHA256=9e46fa040ad7f960555679515b189ba2b342fd4c96517c952eee490b0eb52a91
 TERMUX_PKG_DEPENDS="libc++, libcurl, libicu, libjpeg-turbo, libpng, libsqlite, python, python-grpcio, python-h5py, python-ml-dtypes, python-numpy, python-optree, python-pip, zlib"
