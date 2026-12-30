@@ -3,32 +3,30 @@ TERMUX_PKG_DESCRIPTION="Ace ID CLI: sign in and manage Ace ID sessions from the 
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Ace Yash <aceyash-dev@proton.me>"
 TERMUX_PKG_VERSION="2.2.2"
-TERMUX_PKG_SKIP_SRC_EXTRACT=true
+TERMUX_PKG_SRCURL="https://github.com/tab-gl/aid-cli/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
+TERMUX_PKG_SHA256=ed375f82a827337dec5589cb6e67f64a40584da7fe94ee2b74fa37802b8e2b2d
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_EXCLUDED_ARCHES="i686"
 TERMUX_PKG_AUTO_UPDATE=false
 
-# The release publishes one prebuilt static binary per Android ABI; there is no
-# source tarball to build, so pick the asset for $TERMUX_ARCH and verify it
-# against the SHA-256 from the release's SHA256SUMS.
+# Upstream ships a Zig shell linked against the Rust aid-core staticlib.
+# The pure-Rust aid-cli binary in rust/ is the parity oracle for that
+# shell (CI enforces byte-identical stdout/stderr/exit codes between
+# them), so TUR builds the Rust binary from source instead of
+# downloading a prebuilt release asset.
 termux_step_pre_configure() {
-	case "$TERMUX_ARCH" in
-		aarch64) _AID_ASSET=aid-aarch64-linux-android ;;
-		arm) _AID_ASSET=aid-armv7-linux-androideabi ;;
-		x86_64) _AID_ASSET=aid-x86_64-linux-android ;;
-		*) termux_error_exit "Unsupported architecture: $TERMUX_ARCH" ;;
-	esac
-	case "$TERMUX_ARCH" in
-		aarch64) _AID_SHA256=cde0b9a1a8bd69076043f09aabedb6eca4a9d445cb858cfcfc6c2f044bb8a2fc ;;
-		arm) _AID_SHA256=6ddabfb8d4f8a587a66773dec1da1b78ac025ccef3f2870615a2b49f152571b9 ;;
-		x86_64) _AID_SHA256=8287e6beaabaf849dffb66f742feb0e5c9f7995cfe990c198f076e09e22da20e ;;
-	esac
-	termux_download \
-		"https://dl.ace-base.cc/aid/v${TERMUX_PKG_VERSION}/${_AID_ASSET}" \
-		"$TERMUX_PKG_CACHEDIR/${_AID_ASSET}" \
-		"$_AID_SHA256"
+	termux_setup_rust
+	export CARGO_HOME="${TERMUX_PKG_TMPDIR}/cargo-home"
+	cargo fetch --locked --manifest-path rust/Cargo.toml --target "$CARGO_TARGET_NAME"
+}
+
+termux_step_make() {
+	cargo build --locked --jobs "$TERMUX_PKG_MAKE_PROCESSES" \
+		--target "$CARGO_TARGET_NAME" --release \
+		--manifest-path rust/Cargo.toml -p aid-cli
 }
 
 termux_step_make_install() {
-	install -Dm755 "$TERMUX_PKG_CACHEDIR/${_AID_ASSET}" "$TERMUX_PREFIX/bin/aid"
+	install -Dm755 "rust/target/${CARGO_TARGET_NAME}/release/aid" \
+		"$TERMUX_PREFIX/bin/aid"
 }
