@@ -1,0 +1,14 @@
+The driver manager needs the download helpers, the self-updater stays off.
+
+diff --git a/src/update.rs b/src/update.rs
+--- a/src/update.rs
++++ b/src/update.rs
+@@ -19,7 +19,7 @@ use serde::Deserialize;
+ 
+ use crate::channel::{self, Channel};
+ 
+-#[cfg(any(target_os = "macos", target_os = "linux", windows))]
++#[cfg(any(target_os = "macos", target_os = "linux", target_os = "android", windows))]
+ pub(crate) mod download;
+ #[cfg(any(target_os = "linux", windows, all(test, target_os = "macos")))]
+ mod identity;
