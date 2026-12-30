@@ -4,11 +4,11 @@ TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Communication"
 TERMUX_PKG_LICENSE="Apache-2.0, MIT"
 TERMUX_PKG_LICENSE_FILE="LICENSE-APACHE, LICENSE-MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
-TERMUX_PKG_VERSION="1.0.0-nightly.20261229.149"
+TERMUX_PKG_VERSION="1.0.0-nightly.20261230.151"
 TERMUX_PKG_SRCURL="https://github.com/ViceVerse-cz/Serein/archive/refs/tags/v${TERMUX_PKG_VERSION//\~/-}.tar.gz"
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_UPDATE_TAG_TYPE="newest-tag"
-TERMUX_PKG_SHA256=54007270fd9a8e6821dea2ca174ede541aa62d57f0315c4dd45de553d8aa3f64
+TERMUX_PKG_SHA256=32e23f2065ceae0400c1987e7e73758c435595a230794eb1732b5d2fdc8fcbfa
 TERMUX_PKG_DEPENDS="alsa-lib, fontconfig, gdk-pixbuf, glib, gst-plugins-base, gstreamer, gtk4, libc++, libcairo, libwayland, libx11, libxcb, libxcursor, libxi, libxkbcommon, libxrandr, pango, pulseaudio, vulkan-loader-generic, webkitgtk-6.0"
 TERMUX_PKG_RECOMMENDS="ffmpeg, gst-libav, gst-plugins-good, vulkan-icd"
 # 32-bit targets lack the 64-bit atomics that wgpu and the voice stack need.
