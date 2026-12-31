@@ -3,9 +3,9 @@ TERMUX_PKG_DESCRIPTION="An open-source parametric 3D CAD application built in pu
 TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Science"
 TERMUX_PKG_LICENSE="MIT, Apache-2.0"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
-TERMUX_PKG_VERSION="0.77.0"
+TERMUX_PKG_VERSION="0.78.0"
 TERMUX_PKG_SRCURL="https://github.com/tangency-labs/solidcraft/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=ee005b5c24df243aeb80a44448d31b68892d56f9fa7124a790a209444908dfa8
+TERMUX_PKG_SHA256=15a18522c356fcc73405872b11d23c9cbe4e73731f56facfc4c56e1820b750f8
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_DEPENDS="libwayland, libx11, libxcb, libxcursor, libxi, libxkbcommon, libxrandr, vulkan-loader-generic"
 TERMUX_PKG_RECOMMENDS="hicolor-icon-theme, vulkan-icd, xdg-utils"
@@ -108,10 +108,10 @@ termux_step_pre_configure() {
 }
 
 termux_step_make() {
-	# solidcraft-engine gets OOM-killed on aarch64 with the default job count.
+	# solidcraft-engine gets OOM-killed on aarch64 and i686 with parallel jobs.
 	local jobs="$TERMUX_PKG_MAKE_PROCESSES"
-	if [[ "$TERMUX_ARCH" == "aarch64" ]]; then
-		jobs=2
+	if [[ "$TERMUX_ARCH" == "aarch64" || "$TERMUX_ARCH" == "i686" ]]; then
+		jobs=1
 	fi
 
 	# Upstream asks for line tables; leave them out to save memory when linking.
