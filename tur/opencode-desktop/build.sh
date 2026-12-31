@@ -3,9 +3,9 @@ TERMUX_PKG_DESCRIPTION="The open source AI coding agent"
 TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="AI"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
-TERMUX_PKG_VERSION="2.6.4"
+TERMUX_PKG_VERSION="2.7.0"
 TERMUX_PKG_SRCURL="https://github.com/anomalyco/opencode/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=a0bbd1d6f098793f713d7413e2ede9b6ed44099ca724e182f70c007c64a94bf1
+TERMUX_PKG_SHA256=80e40681572056ebcd9e2edd1b28723935b49781c58af0b6734e77730503e344
 TERMUX_PKG_AUTO_UPDATE=true
 # Rune (the UI engine) loads these with dlopen() at runtime.
 TERMUX_PKG_DEPENDS="fontconfig, freetype, libx11, libxcb, libxkbcommon, opencode (>= ${TERMUX_PKG_VERSION}), vulkan-loader-generic, xdg-utils"
@@ -60,6 +60,8 @@ termux_step_post_get_source() {
 
 termux_step_pre_configure() {
 	termux_setup_rust
+	# -Zbuild-std needs the std sources.
+	rustup component add rust-src --toolchain "${TERMUX_RUST_VERSION}"
 	termux_setup_zig
 
 	# zig's own cache must not live in $HOME on the build server
@@ -145,14 +147,10 @@ termux_step_make() {
 	local target_rustflags="CARGO_TARGET_${env_host@U}_RUSTFLAGS"
 	export "${target_rustflags}=${!target_rustflags:-} --cap-lints warn"
 
-	# rustup's android std burns one pthread key per thread_local! and bionic has only 128.
-	# The shim serves the executable's own pthread_key_* calls from a single real key.
-	${CC} -O2 -fPIC -c "${TERMUX_PKG_BUILDER_DIR}/pthread-key-shim.c" -o "${TERMUX_PKG_TMPDIR}/pthread-key-shim.o"
-	export "${target_rustflags}=${!target_rustflags} -C link-arg=${TERMUX_PKG_TMPDIR}/pthread-key-shim.o"
-	local _fn
-	for _fn in pthread_key_create pthread_key_delete pthread_getspecific pthread_setspecific; do
-		export "${target_rustflags}=${!target_rustflags} -C link-arg=-Wl,--wrap=${_fn}"
-	done
+	# rustup's prebuilt android std uses one of bionic's 128 pthread keys per thread_local!.
+	# Rebuild std with emulated TLS, as Termux's rust package does.
+	export RUSTC_BOOTSTRAP=1
+	export "${target_rustflags}=${!target_rustflags} -Zhas-thread-local=yes -C link-arg=$(${CC} -print-libgcc-file-name)"
 
 	export OPENCODE_RUNE_VERSION="${TERMUX_PKG_VERSION}"
 	export OPENCODE_RUNE_BUILD_CHANNEL="stable"
@@ -160,6 +158,7 @@ termux_step_make() {
 	# `release` is fat LTO with one codegen unit (~10 GB RAM); `release-thin` is the upstream
 	# profile for memory-constrained builders.
 	cargo build \
+		-Zbuild-std=std,panic_abort \
 		--locked \
 		--jobs "${TERMUX_PKG_MAKE_PROCESSES}" \
 		--target "${CARGO_TARGET_NAME}" \

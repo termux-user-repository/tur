@@ -41,3 +41,16 @@ index 52353ebdba..13e6c87aa0 100644
      if ptr.is_null() {
          0
      } else {
+diff --git a/crates/rune-host/src/app/crash/unix.rs b/crates/rune-host/src/app/crash/unix.rs
+index a8177a084..294257566 100644
+--- a/crates/rune-host/src/app/crash/unix.rs
++++ b/crates/rune-host/src/app/crash/unix.rs
+@@ -318,7 +318,7 @@ fn last_errno() -> libc::c_int {
+     #[cfg(target_os = "linux")]
+     // SAFETY: `__errno_location` returns the calling thread's `errno` pointer on Linux.
+     unsafe {
+-        *libc::__errno_location()
++        *libc::__errno()
+     }
+ }
+ 
