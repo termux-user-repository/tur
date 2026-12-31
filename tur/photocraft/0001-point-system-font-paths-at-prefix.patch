@@ -1,5 +1,5 @@
 diff --git a/crates/text/src/cjk.rs b/crates/text/src/cjk.rs
-index b7e509a..8e743dc 100644
+index b4c4105..31d9a44 100644
 --- a/crates/text/src/cjk.rs
 +++ b/crates/text/src/cjk.rs
 @@ -385,38 +385,34 @@ pub fn font_files(script: CjkScript) -> Vec<FontFile> {
@@ -79,7 +79,7 @@ index b7e509a..8e743dc 100644
          ])
      }
  }
-@@ -944,11 +940,11 @@ mod flatpak_tests {
+@@ -1045,11 +1041,11 @@ mod flatpak_tests {
              let files = font_files(script);
              let native = &files[0];
              let host = &files[1];
@@ -94,13 +94,13 @@ index b7e509a..8e743dc 100644
                      assert_eq!(pair[1].family, pair[0].family);
                  }
 diff --git a/crates/text/src/fonts.rs b/crates/text/src/fonts.rs
-index 2aa0265..ccdd9c8 100644
+index d0670d5..7728e4b 100644
 --- a/crates/text/src/fonts.rs
 +++ b/crates/text/src/fonts.rs
-@@ -1054,7 +1054,14 @@ pub fn installed_catalog() -> &'static Arc<Catalog> {
- #[cfg(not(target_arch = "wasm32"))]
+@@ -1742,7 +1742,14 @@ pub fn installed_catalog() -> &'static Arc<Catalog> {
  pub fn start_catalog(wake: impl Fn() + Send + Sync + 'static) {
      use craft_font_catalog::app::{self, AppFonts};
+     CATALOG_STARTED.store(true, Ordering::Relaxed);
 -    app::start(AppFonts { on_change: Some(Arc::new(move |_: &Catalog| wake())), ..AppFonts::default() });
 +    let dirs = if cfg!(target_os = "android") {
 +        let mut dirs = vec![std::path::PathBuf::from("@TERMUX_PREFIX@/share/fonts")];

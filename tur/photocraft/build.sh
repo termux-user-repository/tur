@@ -2,9 +2,9 @@ TERMUX_PKG_HOMEPAGE=https://getartcraft.com/apps/photocraft
 TERMUX_PKG_DESCRIPTION="An open-source, clean-room reimplementation of Adobe Photoshop in pure Rust"
 TERMUX_PKG_LICENSE="MIT, Apache-2.0"
 TERMUX_PKG_MAINTAINER="@termux-user-repository"
-TERMUX_PKG_VERSION="0.24.6"
+TERMUX_PKG_VERSION="0.25.0"
 TERMUX_PKG_SRCURL="https://github.com/storytold/photocraft/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=d07697ebbc992b8a2bb6dc7d02c5e58aa898812ceef686131c1ecb1db519c34d
+TERMUX_PKG_SHA256=7e19198dbe861d37eab1e6db35108c2bedc435091d3cf21a90c3b317886935d5
 TERMUX_PKG_DEPENDS="libx11, libxcb, libxcursor, libxi, libxrandr, libxkbcommon, vulkan-loader-android, hicolor-icon-theme"
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_AUTO_UPDATE=true
@@ -60,6 +60,9 @@ termux_step_pre_configure() {
 			-e "s|libxkbcommon-x11.so.0|libxkbcommon-x11.so|g" \
 			-e "s|libxcb.so.1|libxcb.so|g"
 
+	# Android uses the same Wayland clipboard dependencies as Linux.
+	sed -i 's|target_os = "android", ||g' vendor/craft-platform/Cargo.toml
+
 	find vendor/trash -type f -print0 |
 		xargs -0 sed -i \
 			-e 's|"android"|"disabling_this_because_it_is_for_building_an_apk"|g' \
@@ -74,6 +77,8 @@ termux_step_pre_configure() {
 	sed -i '/git = "https:\/\/github\.com\/storytold\/egui\.git"/d' Cargo.toml
 	sed -i 's|^winit = { git = .* }|winit = { path = "./vendor/winit" }|' Cargo.toml
 	for crate in arboard rfd wgpu wgpu-hal x11rb-protocol xkbcommon-dl wayland-cursor trash; do
+		# Drop upstream's own git patch of the crate to avoid a duplicate key.
+		sed -i "/^$crate = { git = /d" Cargo.toml
 		echo "$crate = { path = \"./vendor/$crate\" }" >>Cargo.toml
 	done
 	i=0
@@ -83,6 +88,24 @@ termux_step_pre_configure() {
 		i=$((i + 1))
 		echo "sctk_patch_$i = { path = \"./$d\", package = \"smithay-client-toolkit\" }" >>Cargo.toml
 	done
+
+	local craft_rev
+	craft_rev="$(sed -n 's/^craft-print = .*rev = "\([^"]*\)".*/\1/p' Cargo.toml)"
+	[ -n "$craft_rev" ] || termux_error_exit "Cannot determine the craft-libs revision"
+	# Point sibling path dependencies back at the craft-libs repository.
+	sed -i -E \
+		-e "s|^path = \"\.\./[^\"/]+\"$|git = \"https://github.com/storytold/craft-libs\"\nrev = \"$craft_rev\"|" \
+		-e "s|path = \"\.\./[^\"/]+\"|git = \"https://github.com/storytold/craft-libs\", rev = \"$craft_rev\"|g" \
+		vendor/craft-platform/Cargo.toml
+	echo '[patch."https://github.com/storytold/craft-libs"]' >>Cargo.toml
+	echo 'craft-platform = { path = "./vendor/craft-platform" }' >>Cargo.toml
+
+	# The vendored wgpu-hal is from a git fork, point its sibling paths back there.
+	local wgpu_rev
+	wgpu_rev="$(sed -n 's/^wgpu-types = .*rev = "\([^"]*\)".*/\1/p' Cargo.toml)"
+	[ -n "$wgpu_rev" ] || termux_error_exit "Cannot determine the wgpu fork revision"
+	sed -i -E "s|^path = \"\.\./[^\"/]+\"$|git = \"https://github.com/storytold/wgpu\"\nrev = \"$wgpu_rev\"|" \
+		vendor/wgpu-hal/Cargo.toml
 }
 
 termux_step_make() {
