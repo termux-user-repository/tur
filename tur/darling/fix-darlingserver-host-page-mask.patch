@@ -1,0 +1,28 @@
+--- a/src/external/darlingserver/duct-tape/src/memory.c
++++ b/src/external/darlingserver/duct-tape/src/memory.c
+@@ -818,7 +818,8 @@ kern_return_t vm_map_copyin_common(vm_map_t src_map, vm_map_address_t src_addr,
+ 	}
+ 
+ 	if (src_destroy) {
+-		vm_map_remove(src_map, vm_map_trunc_page(src_addr, VM_MAP_PAGE_MASK(src_map)), vm_map_round_page(src_addr + len, VM_MAP_PAGE_MASK(src_map)), 0);
++		uint64_t host_page_mask = (uint64_t)sysconf(_SC_PAGESIZE) - 1;
++		vm_map_remove(src_map, vm_map_trunc_page(src_addr, host_page_mask), vm_map_round_page(src_addr + len, host_page_mask), 0);
+ 	}
+ 
+ 	*copy_result = copy;
+@@ -3145,11 +3146,13 @@ mach_vm_deallocate(
+ 		return KERN_SUCCESS;
+ 	}
+ 
++	mach_vm_offset_t page_mask = (map == kernel_map) ?
++		VM_MAP_PAGE_MASK(map) : ((mach_vm_offset_t)sysconf(_SC_PAGESIZE) - 1);
+ 	return vm_map_remove(map,
+ 	           vm_map_trunc_page(start,
+-	           VM_MAP_PAGE_MASK(map)),
++	           page_mask),
+ 	           vm_map_round_page(start + size,
+-	           VM_MAP_PAGE_MASK(map)),
++	           page_mask),
+ 	           VM_MAP_REMOVE_NO_FLAGS);
+ }
+ 
