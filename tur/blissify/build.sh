@@ -2,8 +2,8 @@ TERMUX_PKG_HOMEPAGE="https://github.com/Polochon-street/blissify-rs"
 TERMUX_PKG_DESCRIPTION="A MPD helper utility for generating smart playlist"
 TERMUX_PKG_LICENSE="GPL-3.0"
 TERMUX_PKG_MAINTAINER="@flosnvjx"
-TERMUX_PKG_VERSION="0.6.1"
-_COMMIT=74d532d9e85d14dbb18ab6653edbdf05ef5fbbe7
+TERMUX_PKG_VERSION="0.6.2"
+_COMMIT=d1a8e6a15a938f286bff9cc6172117e746d46ecd
 TERMUX_PKG_DEPENDS="ffmpeg,libsqlite"
 TERMUX_PKG_SRCURL="git+https://github.com/Polochon-street/blissify-rs"
 TERMUX_PKG_GIT_BRANCH=master
@@ -31,7 +31,7 @@ termux_step_pre_configure() {
 }
 
 termux_step_make() {
-	cargo build --jobs $TERMUX_PKG_MAKE_PROCESSES --target $CARGO_TARGET_NAME --release --locked --features=default,bliss-audio/update-aubio-bindings
+	cargo build --jobs $TERMUX_PKG_MAKE_PROCESSES --target $CARGO_TARGET_NAME --release --locked
 }
 
 termux_step_make_install() {

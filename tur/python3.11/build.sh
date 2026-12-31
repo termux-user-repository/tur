@@ -5,10 +5,11 @@ TERMUX_PKG_LICENSE="custom"
 TERMUX_PKG_LICENSE_FILE="LICENSE"
 TERMUX_PKG_MAINTAINER="@termux-user-repository"
 TERMUX_PKG_VERSION=3.11.18
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL=https://www.python.org/ftp/python/${TERMUX_PKG_VERSION}/Python-${TERMUX_PKG_VERSION}.tar.xz
 TERMUX_PKG_SHA256=9120e0a653868f6e3698d36cdd99e5a58903ec9469e448f21d98f7b16d8fa290
 TERMUX_PKG_DEPENDS="gdbm, libandroid-posix-semaphore, libandroid-support, libbz2, libcrypt, libexpat, libffi, liblzma, libsqlite, ncurses, ncurses-ui-libs, openssl, readline, zlib"
-TERMUX_PKG_BUILD_DEPENDS="tk"
+TERMUX_PKG_BUILD_DEPENDS="tk8.6"
 TERMUX_PKG_SUGGESTS="python3.11-tkinter"
 TERMUX_PKG_MAKE_INSTALL_TARGET=altinstall
 TERMUX_PKG_AUTO_UPDATE=true
@@ -100,6 +101,12 @@ termux_step_pre_configure() {
 	fi
 
 	export LIBCRYPT_LIBS="-lcrypt"
+
+	# Python < 3.12 needs Tcl/Tk 8.6; its headers must come before the 9.x ones
+	local _tcl="$TERMUX_PREFIX/opt/tcl8.6"
+	CPPFLAGS="-I$_tcl/include $CPPFLAGS"
+	export TCLTK_CFLAGS="-I$_tcl/include"
+	export TCLTK_LIBS="-L$_tcl/lib -Wl,-rpath=$_tcl/lib -ltk8.6 -ltcl8.6 -lX11"
 }
 
 termux_step_post_make_install() {
