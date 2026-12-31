@@ -5,15 +5,15 @@ TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Communication"
 TERMUX_PKG_LICENSE="custom"
 TERMUX_PKG_LICENSE_FILE="LICENSE, THIRD_PARTY_NOTICES.md"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
-TERMUX_PKG_VERSION="0.4.65"
+TERMUX_PKG_VERSION="0.4.66"
 TERMUX_PKG_SRCURL="https://github.com/VRonGitHub/RustCord/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=5f8745a8d48e476ebf3ab969a08b49b5cd578e44e3a409999b7c59cbc46a122b
+TERMUX_PKG_SHA256=316c3fa1f29d2e1201a29eb5a639deb9e30f3104c92b3645fb46ebadba74b7e2
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_DEPENDS="alsa-lib, dbus, gdk-pixbuf, glib, gst-plugins-base, gstreamer, gtk3, libc++, libcairo, libglvnd, libsoup3, libwayland, libx11, libxcb, libxcursor, libxi, libxkbcommon, libxrandr, pango, pulseaudio, webkit2gtk-4.1"
 TERMUX_PKG_RECOMMENDS="gst-libav, gst-plugins-bad, gst-plugins-good"
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_ON_DEVICE_BUILD_NOT_SUPPORTED=true
-_RUSTCORD_PATCHED_CRATES="arboard glutin glutin-winit glutin_egl_sys glutin_glx_sys keyring rfd wayland-cursor webbrowser winit wry x11rb-protocol"
+_RUSTCORD_PATCHED_CRATES="glutin glutin-winit glutin_egl_sys glutin_glx_sys keyring rfd wayland-cursor webbrowser winit wry x11rb-protocol"
 
 termux_step_post_get_source() {
 	# Treat Android as Linux; \1 keeps the escaped quotes some Cargo.toml files use.
