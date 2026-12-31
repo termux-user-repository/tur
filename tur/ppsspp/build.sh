@@ -1,11 +1,11 @@
-TERMUX_PKG_HOMEPAGE=https://www.ppsspp.org/
+TERMUX_PKG_HOMEPAGE="https://www.ppsspp.org/"
 TERMUX_PKG_DESCRIPTION="PlayStation Portable emulator"
 TERMUX_PKG_LICENSE="GPL-2.0"
 TERMUX_PKG_MAINTAINER="@CosmyBeyondStars"
-TERMUX_PKG_VERSION="1.20.4"
+TERMUX_PKG_VERSION="2.0.2"
 TERMUX_PKG_GIT_BRANCH="v${TERMUX_PKG_VERSION}"
 TERMUX_PKG_SRCURL="git+https://github.com/hrydgard/ppsspp"
-TERMUX_PKG_DEPENDS="ffmpeg, fontconfig, glew, libcpufeatures, libcurl, libpng, libsnappy, libzip, miniupnpc, rapidjson, sdl2, sdl2-ttf, spirv-tools, zlib, zstd"
+TERMUX_PKG_DEPENDS="ffmpeg, fontconfig, fribidi, glew, libcpufeatures, libcurl, libpng, libsnappy, libzip, miniupnpc, rapidjson, sdl3, sdl3-ttf, spirv-tools, zlib, zstd"
 TERMUX_PKG_BUILD_DEPENDS="extra-cmake-modules, libglvnd-dev, spirv-headers, vulkan-headers"
 TERMUX_PKG_RECOMMENDS="spirv-cross"
 TERMUX_PKG_AUTO_UPDATE=true
@@ -18,10 +18,9 @@ TERMUX_PKG_EXTRA_CONFIGURE_ARGS="
 -DUSING_X11_VULKAN=ON
 -DUSE_WAYLAND_WSI=ON
 -DUSE_VULKAN_DISPLAY_KHR=OFF
--DUSING_QT_UI=OFF
 -DMOBILE_DEVICE=OFF
 -DHEADLESS=ON
--DATLAS_TOOL=ON
+-DATLAS_TOOL=OFF
 -DUNITTEST=OFF
 -DSIMULATOR=OFF
 -DLIBRETRO=OFF
@@ -34,7 +33,6 @@ TERMUX_PKG_EXTRA_CONFIGURE_ARGS="
 -DUSE_SYSTEM_FREETYPE=ON
 -DUSE_SYSTEM_LIBCHDR=OFF
 -DUSE_SYSTEM_LIBZIP=ON
--DUSE_SYSTEM_LIBSDL2=ON
 -DUSE_SYSTEM_LIBPNG=ON
 -DUSE_SYSTEM_RAPIDJSON=ON
 -DUSE_SYSTEM_ZSTD=ON
@@ -55,8 +53,7 @@ termux_step_pre_configure() {
 		"$TERMUX_PKG_SRCDIR"/Common/MsgHandler.h \
 		"$TERMUX_PKG_SRCDIR"/Common/Log.h \
 		"$TERMUX_PKG_SRCDIR"/ppsspp_config.h \
-		"$TERMUX_PKG_SRCDIR"/ext/naett \
-		"$TERMUX_PKG_SRCDIR"/Qt \
+		"$TERMUX_PKG_SRCDIR"/ext/naett-lib \
 		"$TERMUX_PKG_SRCDIR"/UI \
 		-type f -print0 | xargs -0 sed -i \
 		-e 's/\([^A-Za-z0-9_]__ANDROID\)\(__[^A-Za-z0-9_]\)/\1__DISABLING_THIS_BECAUSE_IT_IS_FOR_BUILDING_AN_APK\2/g' \
