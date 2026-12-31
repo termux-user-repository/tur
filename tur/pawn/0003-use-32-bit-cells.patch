@@ -1,0 +1,23 @@
+diff --git a/amx/CMakeLists.txt b/amx/CMakeLists.txt
+index 83ea824..da4ae0b 100644
+--- a/amx/CMakeLists.txt
++++ b/amx/CMakeLists.txt
+@@ -40,7 +40,7 @@ IF(Dyncall_FOUND)
+ ENDIF(Dyncall_FOUND)
+ 
+ 
+-ADD_DEFINITIONS(-DFLOATPOINT -DFIXEDPOINT)
++ADD_DEFINITIONS(-DFLOATPOINT -DFIXEDPOINT -DPAWN_CELL_SIZE=32)
+ IF (UNIX)
+   INCLUDE_DIRECTORIES(${CMAKE_CURRENT_SOURCE_DIR}/../linux)
+   ADD_DEFINITIONS(-D_GNU_SOURCE)
+diff --git a/amx/amx.pc.in b/amx/amx.pc.in
+index f6fe07c..d97d2d8 100644
+--- a/amx/amx.pc.in
++++ b/amx/amx.pc.in
+@@ -9,4 +9,4 @@ URL: https://www.compuphase.com/pawn/pawn.htm
+ Version: @AMXLIB_VER@
+ Requires:
+ Libs: -L${libdir} -lamx
+-Cflags: -I${includedir}/pawn -I${includedir}/pawn/linux
++Cflags: -I${includedir}/pawn -I${includedir}/pawn/linux -DPAWN_CELL_SIZE=32

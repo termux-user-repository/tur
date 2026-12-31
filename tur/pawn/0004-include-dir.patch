@@ -1,0 +1,33 @@
+diff --git a/compiler/CMakeLists.txt b/compiler/CMakeLists.txt
+index 9d216cc..bc7cd60 100644
+--- a/compiler/CMakeLists.txt
++++ b/compiler/CMakeLists.txt
+@@ -86,4 +86,6 @@ ADD_EXECUTABLE(pawndisasm ${PAWNDISASM_SRCS})
+ INSTALL(TARGETS pawnc LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
+ INSTALL(TARGETS pawncc stategraph pawndisasm RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+ INSTALL(FILES sc.h memfile.h DESTINATION include/pawn/compiler)
++FILE(GLOB PAWN_INCLUDES ${CMAKE_CURRENT_SOURCE_DIR}/../include/*.inc ${CMAKE_CURRENT_SOURCE_DIR}/../include/*.INC)
++INSTALL(FILES ${PAWN_INCLUDES} DESTINATION include/pawn)
+ INSTALL(FILES ../linux/sclinux.h ../linux/getch.h DESTINATION include/pawn/linux)
+diff --git a/compiler/sc1.c b/compiler/sc1.c
+index 3960cc1..2b92a6e 100644
+--- a/compiler/sc1.c
++++ b/compiler/sc1.c
+@@ -1583,7 +1583,7 @@ static void setconfig(const char *root)
+       strcpy(sc_binpath,path);
+     #endif
+     base=strchr(path,'\0')-1; /* base points to last character in the string (probably a directory separator) */
+-    strcat(path,"include");
++    strcat(path,"include/pawn");
+     len=strlen(path);
+     path[len]=DIRSEP_CHAR;
+     path[len+1]='\0';
+@@ -1596,7 +1596,7 @@ static void setconfig(const char *root)
+       *base='\0';
+       if ((ptr=strrchr(path,DIRSEP_CHAR))!=NULL) {
+         *(ptr+1)='\0';
+-        strcat(path,"include");
++        strcat(path,"include/pawn");
+         len=strlen(path);
+         path[len]=DIRSEP_CHAR;
+         path[len+1]='\0';
