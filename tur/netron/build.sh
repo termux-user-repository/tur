@@ -3,9 +3,9 @@ TERMUX_PKG_DESCRIPTION="Visualizer for neural network, deep learning and machine
 TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Science"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
-TERMUX_PKG_VERSION="9.4.2"
+TERMUX_PKG_VERSION="9.4.3"
 TERMUX_PKG_SRCURL="https://github.com/lutzroeder/netron/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=a5c11536f07a9ae566dfa953539f436071796ab9586397e196e811c4ef1804f0
+TERMUX_PKG_SHA256=62cb42c9f9949244f2dcd06646f59d8a02f4d1d1deff7b55f1d4b1296cd79654
 TERMUX_PKG_DEPENDS="electron43, libx11"
 TERMUX_PKG_BUILD_IN_SRC=true
 # Chromium/Electron don't support i686 on Linux.
