@@ -9,6 +9,7 @@ electron-jumbo
 electron-jumbo-host-tools
 libcef-for-brow6el
 libcef-host-tools-for-brow6el
+lima
 rustc-nightly
 python-polars
 python-tensorflow
