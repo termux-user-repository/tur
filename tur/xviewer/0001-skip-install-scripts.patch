@@ -1,0 +1,12 @@
+diff --git a/meson.build b/meson.build
+index 228aa6b..c5ba3e3 100644
+--- a/meson.build
++++ b/meson.build
+@@ -139,7 +139,6 @@ endif
+ include_dirs = [include_directories('src')]
+ 
+ subdir('data')
+-subdir('install-scripts')
+ 
+ if jpeg.found()
+     subdir('jpegutils')
