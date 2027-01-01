@@ -1,0 +1,63 @@
+Android allows only search access on /, /data and /data/data, so walk them with O_PATH.
+Hard links fail with EACCES there, so let `blood run` fall back to copying.
+
+diff --git a/compiler/drive/cache/safe_fs.blood b/compiler/drive/cache/safe_fs.blood
+index 86abb19..83a59aa 100644
+--- a/compiler/drive/cache/safe_fs.blood
++++ b/compiler/drive/cache/safe_fs.blood
+@@ -181,6 +181,15 @@ priv fn hc_win_path_chain_root(path: str) -> Option<(u64, u64)> {
+     Option<(u64, u64)>.Some((root_len, start_at))
+ }
+ 
++priv const HC_LINUX_O_PATH: i32 = 0x0020_0000
++
++priv fn hc_open_search_only(parent: std.os.DirFd, part: str) -> std.os.DirFd needs { std.os.Libc } fails { std.os.Errno } {
++    // O_PATH needs only search permission, which is all Android grants on /, /data and /data/data.
++    let flags = HC_LINUX_O_PATH | std.os.o_directory() | std.os.o_nofollow() | std.os.O_CLOEXEC
++    let fd = parent.open_at_bytes(part, flags, 0)?
++    std.os.DirFd.from_raw(std.os.into_raw(move fd))
++}
++
+ /// Opens a project store directory `path` (relative or absolute) component-by-component with
+ /// `O_NOFOLLOW | O_DIRECTORY` on POSIX (and on Windows via `hc_win_path_chain_root`), creating
+ /// nothing and refusing any symlink component. Unlike host cache roots, project paths may
+@@ -211,7 +220,12 @@ priv fn hc_open_path_nofollow(path: str) -> std.os.DirFd needs { std.os.Libc } f
+     }
+     let abs = path.byte(0u64) == '/'
+     let root_slice = if abs { "/" } else { "." }
+-    let cur = std.os.DirFd.open_dir_nofollow(root_slice)?
++    let cur: std.os.DirFd = if abs && std.os.linux() {
++        let flags = HC_LINUX_O_PATH | std.os.o_directory() | std.os.O_CLOEXEC
++        std.os.DirFd.from_raw(std.os.into_raw(std.os.open_bytes("/", flags, 0u32)?))
++    } else {
++        std.os.DirFd.open_dir_nofollow(root_slice)?
++    }
+     errdefer std.os.DirFd.close_quiet(move cur)
+     let at: u64 = if abs { 1u64 } else { 0u64 }
+     while at < path.len() {
+@@ -222,7 +236,12 @@ priv fn hc_open_path_nofollow(path: str) -> std.os.DirFd needs { std.os.Libc } f
+         let part = path[at..end].clone()
+         at = end
+         if part == "." { continue }
+-        let next = hc_open_child_dir_nofollow(cur, part)?
++        // The final component keeps a readable descriptor for callers that list it.
++        let next: std.os.DirFd = if std.os.linux() && end < path.len() {
++            hc_open_search_only(cur, part)?
++        } else {
++            hc_open_child_dir_nofollow(cur, part)?
++        }
+         std.os.DirFd.close_quiet(move cur)
+         cur = next
+     }
+diff --git a/compiler/drive/cli/run.blood b/compiler/drive/cli/run.blood
+index 2bf14fb..2d9f051 100644
+--- a/compiler/drive/cli/run.blood
++++ b/compiler/drive/cli/run.blood
+@@ -1461,6 +1461,7 @@ priv fn run_sweep_private_bins_in(
+ priv fn run_link_fallback_errno(code: i32) -> bool {
+     code == std.os.EXDEV
+         || code == std.os.EPERM
++        || code == std.os.EACCES
+         || code == std.os.ENOSYS
+         || code == std.os.ENOTSUP
+         || (!(std.os.target() is .Windows) && (code == RUN_ERRNO_EMLINK || code == std.rt.TH_EOPNOTSUPP))
