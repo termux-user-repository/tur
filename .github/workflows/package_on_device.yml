@@ -259,15 +259,8 @@ jobs:
         priority: 100
         device_name: /dev/zram0
 
-    - name: Load Docker image
-      if: ${{ steps.build-info.outputs.free-space == 'true' && steps.build-info.outputs.skip-building != 'true' }}
-      env:
-        ARCH: ${{ matrix.target_arch }}
-      run: |
-        ./common-files/build-termux-docker.sh true
-
     - name: Setup binfmt for 32-bit arm (if needed)
-      if: ${{ steps.build-info.outputs.skip-building != 'true' && matrix.runner == 'ubuntu-26.04-arm' }}
+      if: ${{ steps.build-info.outputs.skip-building != 'true' && matrix.runner == 'ubuntu-26.04-arm' && matrix.target_arch == 'arm' }}
       run: |
         lscpu | grep -iE 'architecture|model name|op-mode' || true
         if lscpu | grep -i 'CPU op-mode(s):' | grep -q '32-bit'; then
@@ -276,6 +269,13 @@ jobs:
           echo "Host CPU is 64-bit only; registering qemu-arm via binfmt_misc..."
           docker run --privileged --rm tonistiigi/binfmt --install arm
         fi
+
+    - name: Load Docker image
+      if: ${{ steps.build-info.outputs.free-space == 'true' && steps.build-info.outputs.skip-building != 'true' }}
+      env:
+        ARCH: ${{ matrix.target_arch }}
+      run: |
+        ./common-files/build-termux-docker.sh true
 
     - name: Free additional disk space (if needed)
       if: ${{ steps.build-info.outputs.free-space == 'true' && steps.build-info.outputs.skip-building != 'true' }}
