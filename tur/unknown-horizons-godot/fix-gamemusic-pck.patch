@@ -1,0 +1,22 @@
+In exported .pck archives, Godot keeps .ogg.import entries rather than raw .ogg files.
+Match both extensions, strip the .import suffix, deduplicate, and use res:// when loading.
+
+--- a/Assets/Audio/Music/GameMusic.gd
++++ b/Assets/Audio/Music/GameMusic.gd
+@@ -15,11 +15,13 @@
+     var file: String = dir.get_next()
+     if file == "":
+       break
+-    elif file.ends_with(".ogg"):
+-      _music_files.append(file)
++    elif file.ends_with(".ogg") or file.ends_with(".ogg.import"):
++      var music_file: String = file.trim_suffix(".import")
++      if not _music_files.has(music_file):
++        _music_files.append(music_file)
+ 
+   for i in _music_files:
+-    _music_streams.append(load("Assets/Audio/Music/Ambient/" + i))
++    _music_streams.append(load("res://Assets/Audio/Music/Ambient/" + i))
+ 
+   # Always play a specific song when the game starts.
+   stream = preload("res://Assets/Audio/Music/Ambient/newfrontier.ogg")
