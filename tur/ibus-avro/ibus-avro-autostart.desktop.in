@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=IBus Avro
+Exec=@TERMUX_PREFIX@/bin/ibus-avro-session
+NoDisplay=true
