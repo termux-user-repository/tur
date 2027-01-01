@@ -1,28 +1,213 @@
---- a/src/external/darlingserver/duct-tape/src/memory.c
-+++ b/src/external/darlingserver/duct-tape/src/memory.c
-@@ -818,7 +818,8 @@ kern_return_t vm_map_copyin_common(vm_map_t src_map, vm_map_address_t src_addr,
+--- a/src/external/darlingserver/duct-tape/src/memory.c	2027-01-01 20:59:28.932924658 +0100
++++ b/src/external/darlingserver/duct-tape/src/memory.c	2027-01-01 20:59:28.959518700 +0100
+@@ -48,6 +48,7 @@
+ void* mmap(void* addr, size_t length, int prot, int flags, int fd, long int offset);
+ int munmap(void* addr, size_t length);
+ long sysconf(int name);
++int getpagesize(void);
+ 
+ int memfd_create(const char *name, unsigned int flags);
+ 
+@@ -111,11 +112,11 @@
+ };
+ 
+ static uint64_t dtape_byte_count_to_page_count_round_up(uint64_t byte_count) {
+-	return (byte_count + (sysconf(_SC_PAGESIZE) - 1)) / sysconf(_SC_PAGESIZE);
++	return (byte_count + (((long)getpagesize()) - 1)) / ((long)getpagesize());
+ };
+ 
+ static uint64_t dtape_byte_count_to_page_count_round_down(uint64_t byte_count) {
+-	return byte_count / sysconf(_SC_PAGESIZE);
++	return byte_count / ((long)getpagesize());
+ };
+ 
+ static int dtape_map_shared_entry_compare(dtape_map_shared_entry_t* first, dtape_map_shared_entry_t* second) {
+@@ -140,7 +141,7 @@
+ 	os_ref_init(&map->map_refcnt, NULL);
+ 
+ 	map->max_offset = MACH_VM_MAX_ADDRESS;
+-	map->dtape_page_shift = __builtin_ctzl(sysconf(_SC_PAGESIZE));
++	map->dtape_page_shift = __builtin_ctzl(((long)getpagesize()));
+ 
+ 	map->dtape_task = task;
+ 
+@@ -245,7 +246,7 @@
+ static void dtape_map_insert_shared_entry_locked(dtape_map_t* map, dtape_map_shared_entry_t* shared_entry);
+ 
+ static void dtape_map_unregister_shared_memory(vm_map_t map, uint64_t address, uint64_t size) {
+-	const uint64_t page_size = sysconf(_SC_PAGESIZE);
++	const uint64_t page_size = ((long)getpagesize());
+ 	const uint64_t end = address + size;
+ 	dtape_map_shared_entry_t* entry;
+ 	dtape_map_shared_entry_t* next;
+@@ -303,7 +304,7 @@
+ 		uint64_t page_offset, dtape_map_shared_descriptor_t* descriptor) {
+ 	const uint64_t end = address + size;
+ 	dtape_memory_region_info_t region_info;
+-	uint64_t expected_offset = page_offset * sysconf(_SC_PAGESIZE);
++	uint64_t expected_offset = page_offset * ((long)getpagesize());
+ 
+ 	if (!descriptor->identified) {
+ 		return true;
+@@ -315,7 +316,7 @@
+ 		if (!dtape_hooks->task_get_memory_region_info(map->dtape_task->context, address, &region_info))
+ 			return false;
+ 
+-		region_end = region_info.start_address + region_info.page_count * sysconf(_SC_PAGESIZE);
++		region_end = region_info.start_address + region_info.page_count * ((long)getpagesize());
+ 		if (region_info.start_address > address || region_end <= address ||
+ 				!region_info.shared || region_info.device != descriptor->device ||
+ 				region_info.inode != descriptor->inode ||
+@@ -467,7 +468,7 @@
+ };
+ 
+ int dtape_task_register_shared_memory(dtape_task_t* task, int fd, uint64_t address, uint64_t size) {
+-	const uint64_t page_size = sysconf(_SC_PAGESIZE);
++	const uint64_t page_size = ((long)getpagesize());
+ 	dtape_map_shared_descriptor_t* descriptor;
+ 	dtape_map_shared_entry_t* entry;
+ 
+@@ -497,7 +498,7 @@
+ };
+ 
+ int dtape_task_unregister_shared_memory(dtape_task_t* task, uint64_t address, uint64_t size) {
+-	const uint64_t page_size = sysconf(_SC_PAGESIZE);
++	const uint64_t page_size = ((long)getpagesize());
+ 
+ 	if (size == 0 || (address & (page_size - 1)) != 0 ||
+ 			(size & (page_size - 1)) != 0 || address + size < address)
+@@ -1263,7 +1264,7 @@
+  * see the same pages. Submaps, pagers and caching modes are not supported.
+  */
+ kern_return_t _mach_make_memory_entry(vm_map_t target_map, memory_object_size_t* size, memory_object_offset_t offset, vm_prot_t permission, ipc_port_t* object_handle, ipc_port_t parent_handle) {
+-	const uint64_t page_mask = sysconf(_SC_PAGESIZE) - 1;
++	const uint64_t page_mask = ((long)getpagesize()) - 1;
+ 	kern_return_t kr = KERN_SUCCESS;
+ 	dtape_map_shared_descriptor_t* descriptor = NULL;
+ 	vm_named_entry_t parent_entry = dtape_memory_entry_from_port(parent_handle);
+@@ -1565,7 +1566,7 @@
+ 	size_t page_count = dtape_byte_count_to_page_count_round_up(size);
+ 	uintptr_t address = 0;
+ 	if (map->dtape_task == dtape_task_for_thread(thread)) {
+-		address = dtape_hooks->current_thread_take_stale_mapping(page_count * sysconf(_SC_PAGESIZE));
++		address = dtape_hooks->current_thread_take_stale_mapping(page_count * ((long)getpagesize()));
+ 	}
+ 	if (address == 0) {
+ 		address = dtape_hooks->task_allocate_pages(map->dtape_task->context, page_count, PROT_READ | PROT_WRITE, 0, 0);
+@@ -1790,7 +1791,7 @@
+ };
+ 
+ kern_return_t mach_vm_map_external(vm_map_t target_map, mach_vm_offset_t* address, mach_vm_size_t initial_size, mach_vm_offset_t mask, int flags, ipc_port_t port, vm_object_offset_t offset, boolean_t copy, vm_prot_t cur_protection, vm_prot_t max_protection, vm_inherit_t inheritance) {
+-	const uint64_t page_size = sysconf(_SC_PAGESIZE);
++	const uint64_t page_size = ((long)getpagesize());
+ 	const uint64_t page_mask = page_size - 1;
+ 	bool mask_cur_protection = (cur_protection & VM_PROT_IS_MASK) != 0;
+ 	bool mask_max_protection = (max_protection & VM_PROT_IS_MASK) != 0;
+@@ -2204,7 +2205,7 @@
+ 			}
+ 
+ 			*address = region_info.start_address;
+-			*size = region_info.page_count * sysconf(_SC_PAGESIZE);
++			*size = region_info.page_count * ((long)getpagesize());
+ 
+ 			if (flavor == VM_REGION_BASIC_INFO_64) {
+ 				vm_region_basic_info_64_t out = (vm_region_basic_info_64_t)info;
+@@ -2295,7 +2296,7 @@
+ 			}
+ 
+ 			*address = region_info.start_address;
+-			*size = region_info.page_count * sysconf(_SC_PAGESIZE);
++			*size = region_info.page_count * ((long)getpagesize());
+ 			*count = VM_REGION_TOP_INFO_COUNT;
+ 
+ 			memset(out, 0, sizeof(*out));
+@@ -2351,7 +2352,7 @@
  	}
  
- 	if (src_destroy) {
--		vm_map_remove(src_map, vm_map_trunc_page(src_addr, VM_MAP_PAGE_MASK(src_map)), vm_map_round_page(src_addr + len, VM_MAP_PAGE_MASK(src_map)), 0);
-+		uint64_t host_page_mask = (uint64_t)sysconf(_SC_PAGESIZE) - 1;
-+		vm_map_remove(src_map, vm_map_trunc_page(src_addr, host_page_mask), vm_map_round_page(src_addr + len, host_page_mask), 0);
+ 	*address = region_info.start_address;
+-	*size = region_info.page_count * sysconf(_SC_PAGESIZE);
++	*size = region_info.page_count * ((long)getpagesize());
+ 
+ 	if (*infoCnt == VM_REGION_SUBMAP_SHORT_INFO_COUNT_64) {
+ 		vm_region_submap_info_64_t out = (vm_region_submap_info_64_t)info;
+@@ -2452,7 +2453,7 @@
+ static bool dtape_remap_piece_unchanged(vm_map_t map, const dtape_remap_piece_t* piece) {
+ 	dtape_memory_region_info_t current;
+ 	const dtape_memory_region_info_t* original = &piece->region;
+-	const size_t page_size = sysconf(_SC_PAGESIZE);
++	const size_t page_size = ((long)getpagesize());
+ 	return dtape_hooks->task_get_memory_region_info(map->dtape_task->context, piece->address, &current) &&
+ 		current.start_address <= piece->address &&
+ 		current.start_address + current.page_count * page_size >= piece->address + piece->size &&
+@@ -2468,7 +2469,7 @@
+ 		mach_vm_offset_t mask, int flags, vm_map_t src_map, uintptr_t start,
+ 		uintptr_t end, uintptr_t data_offset, vm_prot_t* cur_protection,
+ 		vm_prot_t* max_protection) {
+-	const size_t page_size = sysconf(_SC_PAGESIZE);
++	const size_t page_size = ((long)getpagesize());
+ 	const dtape_memory_flags_t overwrite = dtape_memory_flag_fixed | dtape_memory_flag_overwrite;
+ 	dtape_remap_piece_t* pieces = NULL;
+ 	dtape_remap_piece_t** next_piece = &pieces;
+@@ -2602,7 +2603,7 @@
+ 		return KERN_INVALID_ADDRESS;
+ 	bool needs_aligned_reservation = (flags & VM_FLAGS_ANYWHERE) && (mask & ~VM_MAP_PAGE_MASK(target_map));
+ 	if (needs_aligned_reservation ||
+-			region_info.start_address + region_info.page_count * sysconf(_SC_PAGESIZE) < end_memaddr) {
++			region_info.start_address + region_info.page_count * ((long)getpagesize()) < end_memaddr) {
+ 		return mach_vm_remap_shared_pieces(target_map, address, mask, flags, src_map,
+ 			start_memaddr, end_memaddr, memory_address - start_memaddr, cur_protection, max_protection);
+ 	}
+@@ -2633,7 +2634,7 @@
+ 		// special case for what LLDB does with dyld info
+ 		dtape_map_shared_descriptor_retain(src_existing_entries[0]->descriptor);
+ 		descriptor = src_existing_entries[0]->descriptor;
+-		byte_offset = src_existing_entries[0]->page_offset * sysconf(_SC_PAGESIZE);
++		byte_offset = src_existing_entries[0]->page_offset * ((long)getpagesize());
+ 		dtape_mutex_unlock(&src_map->shared_entry_lock);
+ 		goto src_setup_done;
+ 	} else if (src_existing_entry_count != 0) {
+@@ -2690,7 +2691,7 @@
+ 	dtape_memory_region_info_t now;
+ 	if (!dtape_hooks->task_get_memory_region_info(src_map->dtape_task->context, start_memaddr, &now) ||
+ 			now.start_address > start_memaddr ||
+-			now.start_address + now.page_count * sysconf(_SC_PAGESIZE) < end_memaddr) {
++			now.start_address + now.page_count * ((long)getpagesize()) < end_memaddr) {
+ 		kr = mach_vm_remap_shared_pieces(target_map, address, mask, flags, src_map,
+ 			start_memaddr, end_memaddr, memory_address - start_memaddr, cur_protection, max_protection);
+ 		goto out;
+@@ -2727,7 +2728,7 @@
+ 		}
+ 		target_addr = dtape_task_map_pages(target_map, descriptor,
+ 			dtape_byte_count_to_page_count_round_up(map_size), prot, req_addr,
+-			byte_offset / sysconf(_SC_PAGESIZE), target_flags);
++			byte_offset / ((long)getpagesize()), target_flags);
+ 	}
+ 	if (!target_addr) {
+ 		// a fixed address that cannot be mapped (the range is in use and VM_FLAGS_OVERWRITE is not set) is KERN_NO_SPACE
+@@ -2736,7 +2737,7 @@
  	}
  
- 	*copy_result = copy;
-@@ -3145,11 +3146,13 @@ mach_vm_deallocate(
- 		return KERN_SUCCESS;
- 	}
- 
-+	mach_vm_offset_t page_mask = (map == kernel_map) ?
-+		VM_MAP_PAGE_MASK(map) : ((mach_vm_offset_t)sysconf(_SC_PAGESIZE) - 1);
- 	return vm_map_remove(map,
- 	           vm_map_trunc_page(start,
--	           VM_MAP_PAGE_MASK(map)),
-+	           page_mask),
- 	           vm_map_round_page(start + size,
--	           VM_MAP_PAGE_MASK(map)),
-+	           page_mask),
- 	           VM_MAP_REMOVE_NO_FLAGS);
- }
- 
+ 	target_shared_entry = dtape_map_shared_entry_create(target_addr, map_size,
+-		byte_offset / sysconf(_SC_PAGESIZE), descriptor);
++		byte_offset / ((long)getpagesize()), descriptor);
+ 	if (!target_shared_entry) {
+ 		kr = KERN_RESOURCE_SHORTAGE;
+ 		goto out;
+@@ -2813,7 +2814,7 @@
+ 	// later query would read rwx. The source must be one region spanning the
+ 	// whole copied range; otherwise the copy keeps the old rwx/report-rw
+ 	// behaviour. See the protection step after the copy.
+-	const uintptr_t src_page = (uintptr_t) sysconf(_SC_PAGESIZE);
++	const uintptr_t src_page = (uintptr_t) ((long)getpagesize());
+ 	dtape_memory_region_info_t src_region;
+ 	vm_prot_t src_prot = VM_PROT_NONE;
+ 	bool src_uniform = size != 0 &&
+@@ -3163,7 +3164,7 @@
+  * so nothing is replaced in a task that has any.
+  */
+ static bool dtape_copy_snapshot_range(vm_map_t map, uint64_t source, uint64_t size, uint64_t destination) {
+-	const uint64_t page_size = sysconf(_SC_PAGESIZE);
++	const uint64_t page_size = ((long)getpagesize());
+ 	dtape_memory_region_info_t from;
+ 	dtape_memory_region_info_t to;
+ 	bool copied = false;
