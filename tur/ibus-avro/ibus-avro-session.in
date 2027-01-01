@@ -1,0 +1,14 @@
+#!@TERMUX_PREFIX@/bin/sh
+# Add Avro once, so a later removal by the user is respected
+mark="${XDG_CONFIG_HOME:-$HOME/.config}/ibus-avro/added"
+if [ ! -e "$mark" ]; then
+	key="org.freedesktop.ibus.general preload-engines"
+	cur=$(gsettings get $key)
+	case "$cur" in
+		*ibus-avro*) new="$cur" ;;
+		*"'"*) new="${cur%]}, 'ibus-avro']" ;;
+		*) new="['xkb:us::eng', 'ibus-avro']" ;;
+	esac
+	gsettings set $key "$new" && mkdir -p "${mark%/*}" && : > "$mark"
+fi
+exec ibus-daemon -drx

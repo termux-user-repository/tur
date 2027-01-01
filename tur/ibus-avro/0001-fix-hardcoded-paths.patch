@@ -1,0 +1,48 @@
+diff --git a/ibus-avro.xml.in b/ibus-avro.xml.in
+index 19b1d93..fe0b85b 100755
+--- a/ibus-avro.xml.in
++++ b/ibus-avro.xml.in
+@@ -3,7 +3,7 @@
+ <component>
+ 	<name>org.freedesktop.IBus.Avro</name>
+ 	<description>Avro Phonetic</description>
+-	<exec>/usr/bin/env gjs --include-path=${pkgdatadir} ${pkgdatadir}/main-gjs.js --ibus > /dev/null</exec>
++	<exec>@TERMUX_PREFIX@/bin/gjs --include-path=${pkgdatadir} ${pkgdatadir}/main-gjs.js --ibus > /dev/null</exec>
+ 	<version>1.1</version>
+ 	<author>Sarim Khan &lt;sarim2005@gmail.com&gt;</author>
+ 	<license>MPL 2.0</license>
+@@ -20,7 +20,7 @@
+ 			<layout>us</layout>
+ 			<longname>Avro Phonetic</longname>
+ 			<description>Avro Phonetic Input Method</description>
+-			<setup>/usr/bin/env gjs --include-path=${pkgdatadir} ${pkgdatadir}/pref.js --standalone</setup>
++			<setup>@TERMUX_PREFIX@/bin/gjs --include-path=${pkgdatadir} ${pkgdatadir}/pref.js --standalone</setup>
+ 			<rank>0</rank>
+ 		</engine>
+ 	</engines>
+diff --git a/ibus-setup-ibus-avro.desktop.in b/ibus-setup-ibus-avro.desktop.in
+index 8139b18..b51e3b4 100644
+--- a/ibus-setup-ibus-avro.desktop.in
++++ b/ibus-setup-ibus-avro.desktop.in
+@@ -1,7 +1,7 @@
+ [Desktop Entry]
+ Name=IBus Avro Phonetic Preferences
+ Type=Application
+-Exec=/usr/bin/env gjs --include-path=${pkgdatadir} ${pkgdatadir}/pref.js --standalone
++Exec=@TERMUX_PREFIX@/bin/gjs --include-path=${pkgdatadir} ${pkgdatadir}/pref.js --standalone
+ Icon=${pkgdatadir}/avro-bangla.png
+ NoDisplay=true
+ StartupNotify=true
+diff --git a/main-gjs.js b/main-gjs.js
+index c10fa9b..90969ab 100755
+--- a/main-gjs.js
++++ b/main-gjs.js
+@@ -406,7 +406,7 @@ if (bus.is_connected()) {
+             author: "Sarim Khan <sarim2005@gmail.com>",
+             icon: eevars.get_pkgdatadir() + "/avro-bangla.png",
+             layout: "bn",
+-            setup: "/usr/bin/env gjs --include-path=" + eevars.get_pkgdatadir() + " " + eevars.get_pkgdatadir() + "/pref.js --standalone"
++            setup: "@TERMUX_PREFIX@/bin/gjs --include-path=" + eevars.get_pkgdatadir() + " " + eevars.get_pkgdatadir() + "/pref.js --standalone"
+         });
+     } catch (error) {
+         var avroenginedesc = new IBus.EngineDesc({
