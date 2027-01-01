@@ -1,0 +1,111 @@
+Android 9 bionic lacks getloadavg, dlinfo, copy_file_range and memfd_create.
+The two kernel calls use aarch64 syscall numbers.
+
+diff --git a/compiler/dev_x64/arena.blood b/compiler/dev_x64/arena.blood
+index 38da35391..c30f82bcd 100644
+--- a/compiler/dev_x64/arena.blood
++++ b/compiler/dev_x64/arena.blood
+@@ -19,7 +19,7 @@ priv extern service JitSys {
+     fn unmap(addr: u64, len: u64) -> i32 = "munmap";
+     fn protect(addr: u64, len: u64, prot: i32) -> i32 = "mprotect";
+     fn advise(addr: u64, len: u64, advice: i32) -> i32 = "madvise";
+-    fn backing(name: str, flags: u32) -> i32 fails { std.os.Errno } = "memfd_create";
++    fn backing(nr: i64, ...name: str, flags: u32) -> i32 fails { std.os.Errno } = "syscall";
+     fn resize(fd: i32, len: i64) -> i32 = "ftruncate";
+     fn close(fd: i32) -> i32 = "close";
+     fn dup3(oldfd: i32, newfd: i32, flags: i32) -> i32 fails { std.os.Errno } = "dup3";
+@@ -72,11 +72,11 @@ priv struct StagedImports {
+ fn memfd() -> i32 needs { JitSys } fails { blood.dev.Fallback } {
+     if !std.os.linux() { fail decline("memfd requires Linux") }
+     // MFD_CLOEXEC | MFD_EXEC. Older kernels reject the second flag.
+-    match (try JitSys.backing("blood-dev", MFD_CLOEXEC | MFD_EXEC)) {
++    match (try JitSys.backing(279i64, "blood-dev", MFD_CLOEXEC | MFD_EXEC)) {
+         .Ok(fd) => fd
+         .Err(e) => {
+             if e.code != std.os.EINVAL { fail decline("memfd_create: ${e.code}") }
+-            try { JitSys.backing("blood-dev", MFD_CLOEXEC)? }
++            try { JitSys.backing(279i64, "blood-dev", MFD_CLOEXEC)? }
+             catch { std.os.Errno { code } => fail decline("memfd_create: $code") }
+         }
+     }
+diff --git a/compiler/emit/libllvm/os.blood b/compiler/emit/libllvm/os.blood
+index a097049b6..80faac9ed 100644
+--- a/compiler/emit/libllvm/os.blood
++++ b/compiler/emit/libllvm/os.blood
+@@ -54,7 +54,6 @@ priv extern service LibllvmOs {
+ @target(os: "linux")
+ priv extern service LibllvmLinuxOs {
+     fn dup3(oldfd: i32, newfd: i32, flags: i32) -> i32 fails { std.os.Errno } = "dup3";
+-    fn dlinfo(handle: u64, request: i32, mut info: u64) -> i32 = "dlinfo";
+ }
+ 
+ /// The kernel32 calls `libllvm` loads `LLVM-C.dll` through on Windows (infallible: Win32 reports
+@@ -246,16 +245,7 @@ priv fn libllvm_posix_symbol_info(addr: u64) -> Option<(str, u64)> {
+ /// Load base (`struct link_map::l_addr`, offset 0) of Linux `dlopen` handle `handle` via
+ /// `dlinfo(handle, RTLD_DI_LINKMAP, &lm)`, or `None` off Linux, on failure, or on a null/zero base.
+ priv fn libllvm_linux_handle_base(handle: u64) -> Option<u64> {
+-    if std.os.linux() {
+-        if handle == 0u64 { return Option.None }
+-        let lm: u64 = 0u64
+-        let rc: i32 = provide { LibllvmLinuxOs } { LibllvmLinuxOs.dlinfo(handle, LIBLLVM_RTLD_DI_LINKMAP, mut lm) }
+-        if rc != 0i32 || lm == 0u64 { return Option.None }
+-        let laddr: u64 = std.rt.atomic_load_at<u64>(lm, std.sync.Ordering.Relaxed)
+-        if laddr == 0u64 { Option.None } else { Option.Some(laddr) }
+-    } else {
+-        Option.None
+-    }
++    Option.None
+ }
+ 
+ /// Whether `handle`'s own `link_map::l_addr` matches `fbase` (`dladdr(sym).dli_fbase`) on Linux,
+diff --git a/std/perf.blood b/std/perf.blood
+index ff8df75d0..4bb65ad1a 100644
+--- a/std/perf.blood
++++ b/std/perf.blood
+@@ -285,7 +285,6 @@ priv shareable extern service PerfSys {
+     priv fn read_proc_status(fd: i32, mut buf: ProcStatusBuf, len: u64) -> i64 fails { std.os.Errno } = "read";
+     priv fn close_fd(fd: i32) -> i32 = "close";
+     priv fn getrusage(who: i32, mut out: CRusage) -> i32 = "getrusage";
+-    priv fn getloadavg(mut out: CLoadAvg, nelem: i32) -> i32 = "getloadavg";
+     priv fn getpagesize() -> i32 = "getpagesize";
+     priv fn dlsym(handle: u64, name: str) -> u64 = "dlsym";
+     priv fn mmap(hint: u64, bytes: u64, prot: i32, flags: i32, fd: i32, off: u64) -> u64 = "mmap";
+@@ -671,15 +670,7 @@ pub fn std.perf.wait4_rusage(pid: i32) -> (std.sys.Exit, std.perf.RusageDelta) n
+ /// or `None` on unsupported targets (Windows, WASM) or when unavailable.
+ /// Requires `std.os.Libc` so sandboxed packages cannot observe host load.
+ pub fn std.perf.host_loadavg_1m() -> Option<f64> needs { std.os.Libc } {
+-    if !(std.os.target() is .Linux | .MacOs) {
+-        return .None
+-    }
+-    let buf: CLoadAvg = CLoadAvg { vals: [0.0, 0.0, 0.0] }
+-    let n: i32 = provide { PerfSys } { PerfSys.getloadavg(mut buf, 1i32) }
+-    if n < 1i32 { return .None }
+-    let v: f64 = buf.vals[0]
+-    if !(v >= 0.0) || v == 1.0 / 0.0 { return .None }
+-    .Some(v)
++    .None
+ }
+ 
+ /// Parses a single `/proc/self/status` `VmHWM:` line (in KiB) into bytes.
+diff --git a/std/sys/fs/os.blood b/std/sys/fs/os.blood
+index 7012a3f36..5c1d57c80 100644
+--- a/std/sys/fs/os.blood
++++ b/std/sys/fs/os.blood
+@@ -26,7 +26,7 @@ pub shareable extern service std.sys.FsSys {
+     /// Copies up to `len` bytes from `fd_in` to `fd_out` in the kernel, advancing `off_in` and
+     /// `off_out` rather than either descriptor's own offset: how many bytes it moved, `0` at end
+     /// of file.
+-    @target(os = "linux") fn copy_file_range(fd_in: i32, mut off_in: i64, fd_out: i32, mut off_out: i64, len: u64, flags: u32) -> i64 fails { std.os.Errno } = "copy_file_range";
++    @target(os = "linux") fn copy_file_range(nr: i64, ...fd_in: i32, mut off_in: i64, fd_out: i32, mut off_out: i64, len: u64, flags: u32) -> i64 fails { std.os.Errno } = "syscall";
+     /// Reserves disk space for `[offset, offset + len)` on Linux, returning `0` on success or
+     /// a positive POSIX error code directly (never `-1` + `errno`).
+     @target(os = "linux") fn posix_fallocate(fd: i32, offset: i64, len: i64) -> i32 = "posix_fallocate";
+@@ -1274,7 +1274,7 @@ priv fn copy_file_range_once(
+         provide { std.sys.FsSys } {
+             retry_eintr<i64>({ =>
+                 try std.sys.FsSys.copy_file_range(
+-                    raw_in, mut off_in, raw_out, mut off_out, len, 0,
++                    285i64, raw_in, mut off_in, raw_out, mut off_out, len, 0,
+                 )
+             })?.to_u64()
+         }

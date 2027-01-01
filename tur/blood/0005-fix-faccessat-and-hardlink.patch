@@ -1,0 +1,28 @@
+Bionic's faccessat rejects AT_EACCESS, which made every cache look unwritable.
+Android also denies hard links with EACCES, so fall back to rename.
+
+diff --git a/compiler/drive_core/toolchain/link_publish.blood b/compiler/drive_core/toolchain/link_publish.blood
+index 2534a44b2..42364cbaa 100644
+--- a/compiler/drive_core/toolchain/link_publish.blood
++++ b/compiler/drive_core/toolchain/link_publish.blood
+@@ -289,6 +289,7 @@ priv fn link_replace_existing_primary(out_path: str, staged_tmp: str, out_kind:
+         let link_unsup = link_err == std.os.ENOTSUP
+             || link_err == std.os.ENOSYS
+             || link_err == std.os.EPERM
++            || link_err == std.os.EACCES
+             || ((std.os.target() is .MacOs) && link_err == std.rt.TH_EOPNOTSUPP)
+             || ((std.os.target() is .Linux | .MacOs) && link_err == std.os.EMLINK)
+         if !link_unsup { fail std.os.Errno { code: link_err } }
+diff --git a/std/os/fd.blood b/std/os/fd.blood
+index 3d89d3ce3..0004d6773 100644
+--- a/std/os/fd.blood
++++ b/std/os/fd.blood
+@@ -71,7 +71,7 @@ pub const std.os.UTIME_NOW: i64 = if std.os.linux() { 1073741823i64 } else { -1i
+ pub const std.os.UTIME_OMIT: i64 = if std.os.linux() { 1073741822i64 } else { -2i64 };
+ /// `AT_EACCESS` for `faccessat(2)`: test the effective user/group IDs, as `fd` does via
+ /// `faccess`. `0x200` (Linux) or `0x0010` (Darwin).
+-pub const std.os.AT_EACCESS: i32 = if std.os.linux() { 512 } else { 16 };
++pub const std.os.AT_EACCESS: i32 = if std.os.linux() { 0 } else { 16 };
+ /// `X_OK` for `faccessat(2)`: every execute bit that applies to the effective IDs.
+ pub const std.os.X_OK: i32 = 1;
+ /// `AT_REALDEV` for Darwin `fstatat(2)` (`0x0200`; `0` on Linux).

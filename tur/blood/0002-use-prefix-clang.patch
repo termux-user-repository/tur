@@ -1,0 +1,14 @@
+There is no NDK on the device, so use the clang package.
+
+diff --git a/compiler/drive_core/toolchain/android_ndk.blood b/compiler/drive_core/toolchain/android_ndk.blood
+index 1271fa84d..1193518c7 100644
+--- a/compiler/drive_core/toolchain/android_ndk.blood
++++ b/compiler/drive_core/toolchain/android_ndk.blood
+@@ -165,6 +165,7 @@ priv fn android_ndk_clang_with(os: std.os.Os, ndk_roots: Vec<str>, sdk_roots: Ve
+ /// `NDK_HOME` first, then the newest complete version under `<sdk>/ndk` for `ANDROID_HOME`,
+ /// `ANDROID_SDK_ROOT`, and the host OS's default SDK directory.
+ pub fn android_ndk_clang() -> Option<str> needs { std.os.Libc } {
++    if std.os.target() is .Linux { return Option.Some("@TERMUX_PREFIX@/bin/clang") }
+     let os = std.os.target()
+     let sdk_roots: Vec<str> = [env_text("ANDROID_HOME"), env_text("ANDROID_SDK_ROOT")]
+     if android_ndk_default_sdk_root(os, env_text("HOME"), env_text("LOCALAPPDATA")) is Option.Some(def_sdk) {

@@ -1,0 +1,28 @@
+Android has no writable /tmp.
+
+diff --git a/compiler/dev/worker.blood b/compiler/dev/worker.blood
+index 1048e0f69..09332f355 100644
+--- a/compiler/dev/worker.blood
++++ b/compiler/dev/worker.blood
+@@ -142,7 +142,7 @@ pub fn private_worker_dir_path(prefix: str) -> str fails { Fallback } {
+     }
+     if !is_safe_leaf_part(prefix) { fail Fallback { reason: "worker directory prefix is invalid" } }
+     let uid = checked_worker_uid()?
+-    "/tmp/$prefix-$uid"
++    "@TERMUX_PREFIX@/tmp/$prefix-$uid"
+ }
+ 
+ /// Ensure `/tmp/$prefix-$uid` exists as a private `0700` directory owned by the current UID
+diff --git a/compiler/drive_core/jobserver.blood b/compiler/drive_core/jobserver.blood
+index ca6048323..22683fcb0 100644
+--- a/compiler/drive_core/jobserver.blood
++++ b/compiler/drive_core/jobserver.blood
+@@ -564,7 +564,7 @@ pub fn jobserver_open(gib_per_worker: u64) -> JobPool needs { std.os.Libc } {
+         }
+     }
+     let leaf = "blood-jobserver-${uid.to_u64()}"
+-    match js_open_private_leaf("/tmp", leaf, uid, false) {
++    match js_open_private_leaf("@TERMUX_PREFIX@/tmp", leaf, uid, false) {
+         .Some(raw) => JobPool { dir_fd: raw, cap, active: true }
+         .None => js_inactive()
+     }

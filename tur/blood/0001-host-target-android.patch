@@ -1,0 +1,15 @@
+Treat an AArch64 Linux host as Android so native builds link against bionic.
+
+diff --git a/compiler/drive_core/host.blood b/compiler/drive_core/host.blood
+index a751930a0..b70437751 100644
+--- a/compiler/drive_core/host.blood
++++ b/compiler/drive_core/host.blood
+@@ -115,7 +115,7 @@ pub fn env_value_disabled(raw: str) -> bool {
+ pub fn host_target_of(cpu: std.os.CpuArch, os: std.os.Os) -> Target {
+     let arm = cpu is .Aarch64
+     match os {
+-        .Linux => if arm { LINUX_ARM64 } else { LINUX_X64 }
++        .Linux => if arm { ANDROID_ARM64 } else { LINUX_X64 }
+         .Windows => if arm { WINDOWS_ARM64 } else { WINDOWS_X64 }
+         .MacOs | .Wasm => if arm { MACOS_ARM64 } else { MACOS_X64 }
+     }
