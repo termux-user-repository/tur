@@ -3,12 +3,13 @@ TERMUX_PKG_DESCRIPTION="A virtual 3D GPU for use inside qemu virtual machines"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="@termux-user-repository"
 TERMUX_PKG_VERSION=20220627
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL=git+https://gitlab.freedesktop.org/virgl/virglrenderer
 TERMUX_PKG_DEPENDS="libdrm, libepoxy, libglvnd, libx11, mesa-zink"
 TERMUX_PKG_BUILD_DEPENDS="xorgproto"
-TERMUX_PKG_CONFLICTS="virglrenderer"
-TERMUX_PKG_REPLACES="virglrenderer"
-TERMUX_PKG_PROVIDES="virglrenderer"
+TERMUX_PKG_CONFLICTS="virglrenderer, virglrenderer-bin"
+TERMUX_PKG_REPLACES="virglrenderer, virglrenderer-bin"
+TERMUX_PKG_PROVIDES="virglrenderer, virglrenderer-bin"
 TERMUX_PKG_EXTRA_CONFIGURE_ARGS="-Dplatforms=egl,glx"
 
 # Ref: https://github.com/ThieuMinh26/Proot-Setup/blob/25edeff7b45feffc4117276ef8245e94f7682766/Zink
