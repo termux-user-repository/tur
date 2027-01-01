@@ -1,0 +1,126 @@
+Handle Android kernels/SELinux where /proc/*/ns/{user,mnt} are missing or
+denied (ENOENT/EACCES/EPERM) so darling can inspect and start darlingserver
+in nonroot mode instead of failing with "Cannot inspect existing Darling servers".
+
+--- a/src/startup/launcher-server.c
++++ b/src/startup/launcher-server.c
+@@ -123,10 +123,25 @@
+ 	if (mode != LAUNCHER_MODE_ROOTLESS && mode != LAUNCHER_MODE_NONROOT)
+ 		return 1;
+ 
++#ifdef __ANDROID__
++	if (fstatat(procfd, "ns/user", &serverUserNs, 0) == 0)
++		sameUser = sameFile(&serverUserNs, userNs);
++	else if (errno == ENOENT || errno == EACCES || errno == EPERM)
++		sameUser = true;
++	else
++		return -1;
++	if (fstatat(procfd, "ns/mnt", &serverMntNs, 0) == 0)
++		sameMnt = sameFile(&serverMntNs, mntNs);
++	else if (errno == ENOENT || errno == EACCES || errno == EPERM)
++		sameMnt = true;
++	else
++		return -1;
++#else
+ 	if (fstatat(procfd, "ns/user", &serverUserNs, 0) != 0 || fstatat(procfd, "ns/mnt", &serverMntNs, 0) != 0)
+ 		return -1;
+ 	sameUser = sameFile(&serverUserNs, userNs);
+ 	sameMnt = sameFile(&serverMntNs, mntNs);
++#endif
+ 
+ 	if (mode == LAUNCHER_MODE_ROOTLESS)
+ 		return sameUser ? 0 : 1;
+@@ -389,9 +404,20 @@
+ 	int result = 0;
+ 
+ 	*serverPid = 0;
++#ifdef __ANDROID__
++	bool hasUserNs = stat("/proc/self/ns/user", &userNs) == 0;
++	if (!hasUserNs && errno != ENOENT && errno != EACCES && errno != EPERM)
++		return -1;
++	bool hasMntNs = stat("/proc/self/ns/mnt", &mntNs) == 0;
++	if (!hasMntNs && errno != ENOENT && errno != EACCES && errno != EPERM)
++		return -1;
++	if (stat(serverPath, &serverExe) != 0)
++		return -1;
++#else
+ 	if (stat(serverPath, &serverExe) != 0 || stat("/proc/self/ns/user", &userNs) != 0
+ 		|| stat("/proc/self/ns/mnt", &mntNs) != 0)
+ 		return -1;
++#endif
+ 
+ 	procfd = open(procPath, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+ 	if (procfd < 0)
+@@ -539,6 +565,29 @@
+ 
+ 		// Recheck the pinned process after reading cmdline. A vanished process
+ 		// is not a live server; a changed executable cannot be trusted.
++#ifdef __ANDROID__
++		if (!hasUserNs || !hasMntNs)
++		{
++			if (fstatat(processfd, "exe", &exe, 0) != 0)
++			{
++				int saved = errno;
++				close(processfd);
++				errno = saved;
++				if (errno == ENOENT || errno == ESRCH || errno == EACCES || errno == EPERM)
++					continue;
++				goto error;
++			}
++			if (!sameFile(&exe, &serverExe))
++			{
++				close(processfd);
++				continue;
++			}
++			close(processfd);
++			*serverPid = candidate;
++			result = 1;
++			break;
++		}
++#endif
+ 		check = launcherOpenServerMountNs(processfd, &serverExe, &userNs, &mntNs, &nsfd);
+ 		if (nsfd >= 0)
+ 			close(nsfd);
+@@ -954,9 +1003,18 @@
+ 		errno = ENAMETOOLONG;
+ 		return -1;
+ 	}
++#ifdef __ANDROID__
++	bool hasMntNs = stat("/proc/self/ns/mnt", &mntNs) == 0;
++	if (!hasMntNs && errno != ENOENT && errno != EACCES && errno != EPERM)
++		return -1;
++	if (stat(mldrPath, &mldr) != 0 || (procDir = opendir(procPath)) == NULL)
++		return -1;
++	(void)hasMntNs;
++#else
+ 	if (stat(mldrPath, &mldr) != 0 || stat("/proc/self/ns/mnt", &mntNs) != 0
+ 		|| (procDir = opendir(procPath)) == NULL)
+ 		return -1;
++#endif
+ 
+ 	while (openHandle == NULL || count < max)
+ 	{
+--- a/src/startup/darling.c
++++ b/src/startup/darling.c
+@@ -1004,11 +1004,21 @@
+ 	char procPath[64];
+ 	int procfd, matches;
+ 
++#ifdef __ANDROID__
+ 	if (stat("/proc/self/ns/user", &userNs) != 0 || stat("/proc/self/ns/mnt", &mntNs) != 0)
+ 	{
++		if (errno == ENOENT || errno == EACCES || errno == EPERM)
++			return;
+ 		fprintf(stderr, "Cannot examine this process's namespaces: %s\n", strerror(errno));
+ 		exit(1);
+ 	}
++#else
++	if (stat("/proc/self/ns/user", &userNs) != 0 || stat("/proc/self/ns/mnt", &mntNs) != 0)
++	{
++		fprintf(stderr, "Cannot examine this process's namespaces: %s\n", strerror(errno));
++		exit(1);
++	}
++#endif
+ 
+ 	snprintf(procPath, sizeof(procPath), "/proc/%d", (int) pid);
+ 	procfd = open(procPath, O_PATH | O_DIRECTORY | O_CLOEXEC);

@@ -1,0 +1,15 @@
+Link darlingserver against libandroid-execinfo on Bionic for backtrace() and
+backtrace_symbols_fd() used in src/darlingserver.cpp.
+
+--- a/src/external/darlingserver/CMakeLists.txt
++++ b/src/external/darlingserver/CMakeLists.txt
+@@ -205,7 +205,8 @@
+ 	# these hosts; they come from libucontext and android-posix-semaphore.
+ 	find_library(LIBUCONTEXT ucontext REQUIRED)
+ 	find_library(LIBSEMAPHORE android-posix-semaphore REQUIRED)
+-	target_link_libraries(darlingserver PRIVATE ${LIBUCONTEXT} ${LIBSEMAPHORE})
++	find_library(LIBEXECINFO android-execinfo REQUIRED)
++	target_link_libraries(darlingserver PRIVATE ${LIBUCONTEXT} ${LIBSEMAPHORE} ${LIBEXECINFO})
+ endif()
+ 
+ target_compile_options(darlingserver PRIVATE

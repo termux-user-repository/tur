@@ -1,0 +1,32 @@
+Avoid linkat() failures (EACCES) under Android SELinux when populating a
+nonroot prefix in darlingserver: skip O_TMPFILE staging on __ANDROID__ so
+files are created directly at their target path, and fall back to copying
+when linkat() returns EACCES.
+
+--- a/src/external/darlingserver/src/prefix-setup.cpp
++++ b/src/external/darlingserver/src/prefix-setup.cpp
+@@ -331,7 +331,7 @@
+ 				}
+ 				// A prefix may span filesystems, or the destination may not support links.
+ 				// Preserve the existing ability to copy the contents independently there.
+-				if (errno != EXDEV && errno != EOPNOTSUPP && errno != EPERM && errno != EMLINK) {
++				if (errno != EXDEV && errno != EOPNOTSUPP && errno != EPERM && errno != EACCES && errno != EMLINK) {
+ 					return failed("link", path);
+ 				}
+ 			} else {
+@@ -345,12 +345,15 @@
+ 	// A partial file at the final name looks like a newer user file on retry.
+ 	// Publish ordinary prefix copies only after their contents and metadata are ready.
+ 	int staged = -1;
++#ifndef __ANDROID__
++	// Android SELinux denies linkat() from /proc/self/fd, so skip O_TMPFILE staging.
+ 	if (!keepOwners) {
+ 		staged = openat(upperFd, ".", O_TMPFILE | O_WRONLY | O_CLOEXEC, 0600);
+ 		if (staged < 0 && errno != EOPNOTSUPP) {
+ 			return failed("stage", path);
+ 		}
+ 	}
++#endif
+ 	// Keep exclusive creation on filesystems without unnamed temporary files.
+ 	Fd out(staged >= 0 ? staged :
+ 		openat(upperFd, name, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0600));

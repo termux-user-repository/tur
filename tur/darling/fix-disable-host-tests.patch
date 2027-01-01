@@ -1,0 +1,99 @@
+Guard unconditional host test subdirectories in src/CMakeLists.txt behind
+ENABLE_TESTS so -DENABLE_TESTS=OFF skips them on Android cross-builds (e.g.
+pef-tests fails on missing <spawn.h> in Bionic).
+
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -338,24 +338,28 @@
+ 	add_subdirectory(${CMAKE_SOURCE_DIR}/src/tools/codesign/tests ${CMAKE_CURRENT_BINARY_DIR}/codesign-tests)
+ endif()
+ 
++if (ENABLE_TESTS)
+ # host tests of the ASTC decoder (src/libtexturecodec): plain C, they need no Darling build
+ add_subdirectory(${CMAKE_SOURCE_DIR}/src/libtexturecodec/tests ${CMAKE_CURRENT_BINARY_DIR}/texturecodec-tests)
+ 
+ # host tests of the libate codec (src/libate): they need no Darling build
+ add_subdirectory(${CMAKE_SOURCE_DIR}/src/libate/tests ${CMAKE_CURRENT_BINARY_DIR}/ate-tests)
+ 
+ # host tests of the entitlements DER encoder behind derq (src/tools/entitlements): plain C, they need no Darling build
+ add_subdirectory(${CMAKE_SOURCE_DIR}/src/tools/entitlements/tests ${CMAKE_CURRENT_BINARY_DIR}/entitlements-tests)
+ 
+ # host tests of the PEF container parser (src/libpef): plain C, they need no Darling build
+ add_subdirectory(${CMAKE_SOURCE_DIR}/src/libpef/tests ${CMAKE_CURRENT_BINARY_DIR}/pef-tests)
++endif()
+ 
+ # macfork (tools/macfork), the host tool that unpacks MacBinary, AppleSingle, AppleDouble and BinHex files into a data fork
+ # with the resource fork and Finder info attributes, and its host tests: plain C++17, they need no Darling build
+ add_subdirectory(${CMAKE_SOURCE_DIR}/tools/macfork ${CMAKE_CURRENT_BINARY_DIR}/macfork)
+ 
++if (ENABLE_TESTS)
+ # host tests of the classic 68k image builder (src/frameworks/Carbon/Classic): plain C, they need no Darling build
+ add_subdirectory(${CMAKE_SOURCE_DIR}/src/frameworks/Carbon/Classic ${CMAKE_CURRENT_BINARY_DIR}/classic-image-tests)
++endif()
+ 
+ # before startup, which builds a host library against libpipewire
+ include(PipeWire)
+diff --git a/src/startup/mldr/CMakeLists.txt b/src/startup/mldr/CMakeLists.txt
+index 721fa04..1800256 100644
+--- a/src/startup/mldr/CMakeLists.txt
++++ b/src/startup/mldr/CMakeLists.txt
+@@ -192,6 +192,7 @@ install(PROGRAMS $<TARGET_FILE:mldr> DESTINATION libexec/darling/bin)
+ configure_file(darling.conf.in darling.conf @ONLY)
+ install(FILES "${CMAKE_CURRENT_BINARY_DIR}/darling.conf" DESTINATION lib/binfmt.d)
+ 
++if (ENABLE_TESTS)
+ add_executable(mldr_socket_bitmap_test ${CMAKE_SOURCE_DIR}/tests/mldr/socket_bitmap.c socket_bitmap.c)
+ target_include_directories(mldr_socket_bitmap_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+ target_compile_options(mldr_socket_bitmap_test PRIVATE -pthread)
+@@ -589,6 +590,7 @@ endif()
+ # the environment variables of the same names, and for the build tree from
+ # <source>/build, which is where a plain `cmake -S . -B build` of FEX puts it.
+ option(WITH_FEXCORE "Build the FEX emulator backend, libdarling-fexcore.so (aarch64 hosts only)" OFF)
++endif()
+ 
+ if (WITH_DYNARMIC)
+ 	set(DYNARMIC_SOURCE_DIR "${CMAKE_SOURCE_DIR}/src/external/dynarmic"
+@@ -913,24 +915,27 @@ add_test(NAME mldr_exec_policy COMMAND mldr_exec_policy_test)
+ # The emulation layer's definitions (src/startup/CMakeLists.txt) for mldr and the tests that compile its
+ # code.
+ if (DARLING_EMU_DEFINITIONS)
+-	foreach (emu_target mldr mldr_thread_stack_test mldr_apple_vector_test mldr_stack_strings_test mldr_commpage_test mldr_segment_mapping_test
+-		mldr_emu_guest_alloc32_test mldr_i386_loader_test)
+-		target_compile_definitions(${emu_target} PRIVATE ${DARLING_EMU_DEFINITIONS})
+-	endforeach()
+-	if (DARLING_EMU_COMPAT32)
+-		target_compile_definitions(mldr_emu_compat32_test PRIVATE ${DARLING_EMU_DEFINITIONS})
+-	else()
+-		foreach (emu_target mldr_emu_backend_paths_test mldr_fake_shim mldr_fake_shim32
+-			mldr_emu_run32_test mldr_emu_syscall32_test mldr_emu_abi32_test)
++	target_compile_definitions(mldr PRIVATE ${DARLING_EMU_DEFINITIONS})
++	if (ENABLE_TESTS)
++		foreach (emu_target mldr_thread_stack_test mldr_apple_vector_test mldr_stack_strings_test mldr_commpage_test mldr_segment_mapping_test
++			mldr_emu_guest_alloc32_test mldr_i386_loader_test)
+ 			target_compile_definitions(${emu_target} PRIVATE ${DARLING_EMU_DEFINITIONS})
+ 		endforeach()
+-		# mldr_emu_bridge_test exists only with the x86_64 guest, as above, and naming a target that does not
+-		# exist here is a configure error rather than a warning.
+-		if ("x86_64" IN_LIST DARLING_EMU_GUESTS)
+-			target_compile_definitions(mldr_emu_bridge_test PRIVATE ${DARLING_EMU_DEFINITIONS})
++		if (DARLING_EMU_COMPAT32)
++			target_compile_definitions(mldr_emu_compat32_test PRIVATE ${DARLING_EMU_DEFINITIONS})
++		else()
++			foreach (emu_target mldr_emu_backend_paths_test mldr_fake_shim mldr_fake_shim32
++				mldr_emu_run32_test mldr_emu_syscall32_test mldr_emu_abi32_test)
++				target_compile_definitions(${emu_target} PRIVATE ${DARLING_EMU_DEFINITIONS})
++			endforeach()
++			# mldr_emu_bridge_test exists only with the x86_64 guest, as above, and naming a target that does not
++			# exist here is a configure error rather than a warning.
++			if ("x86_64" IN_LIST DARLING_EMU_GUESTS)
++				target_compile_definitions(mldr_emu_bridge_test PRIVATE ${DARLING_EMU_DEFINITIONS})
++			endif()
++		endif()
++		if (WITH_FEXCORE)
++			target_compile_definitions(mldr_emu_callbacks_test PRIVATE ${DARLING_EMU_DEFINITIONS})
+ 		endif()
+-	endif()
+-	if (WITH_FEXCORE)
+-		target_compile_definitions(mldr_emu_callbacks_test PRIVATE ${DARLING_EMU_DEFINITIONS})
+ 	endif()
+ endif()

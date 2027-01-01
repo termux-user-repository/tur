@@ -1,0 +1,140 @@
+Avoid Bionic macro collisions (st_atime_nsec, st_mtime_nsec, st_ctime_nsec,
+__unused) when declaring and copying custom Linux kernel stat structs in
+mldr's syscall translation layer.
+
+diff --git a/src/startup/mldr/emu/emu_abi32.c b/src/startup/mldr/emu/emu_abi32.c
+index 6ef0f9c..079792f 100644
+--- a/src/startup/mldr/emu/emu_abi32.c
++++ b/src/startup/mldr/emu/emu_abi32.c
+@@ -9,6 +9,12 @@
+ #include <sys/time.h>
+ #include <unistd.h>
+ 
++#pragma push_macro("st_atime_nsec")
++#pragma push_macro("st_mtime_nsec")
++#pragma push_macro("st_ctime_nsec")
++#undef st_atime_nsec
++#undef st_mtime_nsec
++#undef st_ctime_nsec
+ void emu_stat_host_to_i386(const struct emu_host_kernel_stat* host, struct i386_stat64* guest)
+ {
+ 	memset(guest, 0, sizeof(*guest));
+@@ -30,6 +36,9 @@ void emu_stat_host_to_i386(const struct emu_host_kernel_stat* host, struct i386_
+ 	guest->st_ctime_sec = (uint32_t)host->st_ctime_sec;
+ 	guest->st_ctime_nsec = (uint32_t)host->st_ctime_nsec;
+ }
++#pragma pop_macro("st_ctime_nsec")
++#pragma pop_macro("st_mtime_nsec")
++#pragma pop_macro("st_atime_nsec")
+ 
+ void emu_rusage_host_to_i386(const struct rusage* host, struct i386_rusage* guest)
+ {
+diff --git a/src/startup/mldr/emu/emu_abi32.h b/src/startup/mldr/emu/emu_abi32.h
+index 7f4048c..a7930c3 100644
+--- a/src/startup/mldr/emu/emu_abi32.h
++++ b/src/startup/mldr/emu/emu_abi32.h
+@@ -20,6 +20,12 @@
+ // linux/uio.h, asm/signal.h) and the man pages; every size and offset is checked at compile time.
+ 
+ // struct stat64 of the i386 kernel: packed, with a 32-bit inode kept for old callers and the 64-bit one last.
++#pragma push_macro("st_atime_nsec")
++#pragma push_macro("st_mtime_nsec")
++#pragma push_macro("st_ctime_nsec")
++#undef st_atime_nsec
++#undef st_mtime_nsec
++#undef st_ctime_nsec
+ struct __attribute__((packed)) i386_stat64 {
+ 	uint64_t st_dev;
+ 	uint8_t  pad0[4];
+@@ -41,6 +47,9 @@ struct __attribute__((packed)) i386_stat64 {
+ 	uint32_t st_ctime_nsec;
+ 	uint64_t st_ino;
+ };
++#pragma pop_macro("st_ctime_nsec")
++#pragma pop_macro("st_mtime_nsec")
++#pragma pop_macro("st_atime_nsec")
+ _Static_assert(sizeof(struct i386_stat64) == 96, "i386 stat64 is 96 bytes");
+ _Static_assert(offsetof(struct i386_stat64, st_ino32) == 12 && offsetof(struct i386_stat64, st_size) == 44 &&
+ 	offsetof(struct i386_stat64, st_blocks) == 56 && offsetof(struct i386_stat64, st_atime_sec) == 64 &&
+diff --git a/src/startup/mldr/emu/emu_host_abi.h b/src/startup/mldr/emu/emu_host_abi.h
+index 7ccf398..fb40a19 100644
+--- a/src/startup/mldr/emu/emu_host_abi.h
++++ b/src/startup/mldr/emu/emu_host_abi.h
+@@ -5,6 +5,14 @@
+ 
+ // The host kernel's struct stat (what newfstatat and fstat write), shared by the x86_64 and i386 syscall
+ // translation. The fields have the same names on every host; their sizes and the padding differ.
++#pragma push_macro("st_atime_nsec")
++#pragma push_macro("st_mtime_nsec")
++#pragma push_macro("st_ctime_nsec")
++#pragma push_macro("__unused")
++#undef st_atime_nsec
++#undef st_mtime_nsec
++#undef st_ctime_nsec
++#undef __unused
+ #if defined(__aarch64__)
+ // asm-generic/stat.h
+ struct emu_host_kernel_stat {
+@@ -58,5 +66,9 @@ _Static_assert(sizeof(struct emu_host_kernel_stat) == 144, "x86_64 kernel stat m
+ #else
+ #error "the kernel's struct stat of this host is missing"
+ #endif
++#pragma pop_macro("__unused")
++#pragma pop_macro("st_ctime_nsec")
++#pragma pop_macro("st_mtime_nsec")
++#pragma pop_macro("st_atime_nsec")
+ 
+ #endif // _MLDR_EMU_HOST_ABI_H_
+diff --git a/src/startup/mldr/emu/emu_syscall.c b/src/startup/mldr/emu/emu_syscall.c
+index c5293fd..f9ee8c5 100644
+--- a/src/startup/mldr/emu/emu_syscall.c
++++ b/src/startup/mldr/emu/emu_syscall.c
+@@ -42,6 +42,14 @@
+ #define X86_ARCH_GET_FS 0x1003
+ #define X86_ARCH_GET_GS 0x1004
+ 
++#pragma push_macro("st_atime_nsec")
++#pragma push_macro("st_mtime_nsec")
++#pragma push_macro("st_ctime_nsec")
++#pragma push_macro("__unused")
++#undef st_atime_nsec
++#undef st_mtime_nsec
++#undef st_ctime_nsec
++#undef __unused
+ struct x86_64_linux_stat {
+ 	uint64_t st_dev;
+ 	uint64_t st_ino;
+@@ -62,6 +70,10 @@ struct x86_64_linux_stat {
+ 	uint64_t st_ctime_nsec;
+ 	int64_t  __unused[3];
+ };
++#pragma pop_macro("__unused")
++#pragma pop_macro("st_ctime_nsec")
++#pragma pop_macro("st_mtime_nsec")
++#pragma pop_macro("st_atime_nsec")
+ 
+ _Static_assert(sizeof(struct x86_64_linux_stat) == 144, "x86_64 linux_stat must be 144 bytes");
+ _Static_assert(offsetof(struct x86_64_linux_stat, st_nlink) == 16, "st_nlink offset");
+@@ -237,6 +249,12 @@ static long guest_host_syscall(long nr, long a1, long a2, long a3, long a4, long
+ }
+ 
+ #if DARLING_EMU_GUEST_X86_64
++#pragma push_macro("st_atime_nsec")
++#pragma push_macro("st_mtime_nsec")
++#pragma push_macro("st_ctime_nsec")
++#undef st_atime_nsec
++#undef st_mtime_nsec
++#undef st_ctime_nsec
+ static void convert_host_stat_to_x86_64(const struct emu_host_kernel_stat* src, struct x86_64_linux_stat* dst)
+ {
+ 	memset(dst, 0, sizeof(*dst));
+@@ -257,6 +275,9 @@ static void convert_host_stat_to_x86_64(const struct emu_host_kernel_stat* src,
+ 	dst->st_ctime_sec = (uint64_t)src->st_ctime_sec;
+ 	dst->st_ctime_nsec = src->st_ctime_nsec;
+ }
++#pragma pop_macro("st_ctime_nsec")
++#pragma pop_macro("st_mtime_nsec")
++#pragma pop_macro("st_atime_nsec")
+ #endif
+ 
+ #if DARLING_EMU_GUEST_X86_64

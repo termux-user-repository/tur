@@ -1,0 +1,15 @@
+Use -idirafter instead of -isystem for Clang's resource include directory so
+NDK r30 libc++ headers (sysroot/usr/include/c++/v1) are still searched before
+clang/21/include/stddef.h, while -nostdinc guest targets continue to find it.
+
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -127,7 +127,7 @@
+ include(compiler_include)
+ GetCompilerInclude(COMPILER_INC_PATH)
+ message(STATUS "Compiler include path detected as ${COMPILER_INC_PATH}")
+-include_directories(SYSTEM ${COMPILER_INC_PATH})
++add_compile_options("-idirafter${COMPILER_INC_PATH}")
+ 
+ find_package(BISON)
+ find_package(FLEX)

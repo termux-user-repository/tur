@@ -1,0 +1,63 @@
+Provide shm_open()/shm_unlink() fallbacks on Android/Termux in mldr elfcalls,
+since Bionic does not implement POSIX shared memory objects.
+
+--- a/src/startup/mldr/elfcalls/elfcalls.c
++++ b/src/startup/mldr/elfcalls/elfcalls.c
+@@ -18,6 +18,43 @@
+ 
+ #include <darlingserver/rpc.h>
+ 
++#ifdef __ANDROID__
++static int darling_shm_path(const char* name, char* out, size_t out_size)
++{
++	if (!name || name[0] != '/' || name[1] == '\0')
++	{
++		errno = EINVAL;
++		return -1;
++	}
++	const char* tmpdir = getenv("TMPDIR");
++	if (!tmpdir || tmpdir[0] == '\0')
++		tmpdir = INSTALL_PREFIX "/tmp";
++	int n = snprintf(out, out_size, "%s/darling-shm-%s", tmpdir, name + 1);
++	if (n < 0 || (size_t)n >= out_size)
++	{
++		errno = ENAMETOOLONG;
++		return -1;
++	}
++	return 0;
++}
++
++static int darling_shm_open(const char* name, int oflag, mode_t mode)
++{
++	char path[PATH_MAX];
++	if (darling_shm_path(name, path, sizeof(path)) < 0)
++		return -1;
++	return open(path, oflag | O_CLOEXEC, mode);
++}
++
++static int darling_shm_unlink(const char* name)
++{
++	char path[PATH_MAX];
++	if (darling_shm_path(name, path, sizeof(path)) < 0)
++		return -1;
++	return unlink(path);
++}
++#endif
++
+ static void* dlopen_simple(const char* name)
+ {
+ 	return dlopen_host(name);
+@@ -169,8 +206,13 @@
+ 	*((void**)&calls->sem_close) = sem_close;
+ 	*((void**)&calls->sem_unlink) = sem_unlink;
+ 
++#ifdef __ANDROID__
++	*((void**)&calls->shm_open) = darling_shm_open;
++	*((void**)&calls->shm_unlink) = darling_shm_unlink;
++#else
+ 	*((void**)&calls->shm_open) = shm_open;
+ 	*((void**)&calls->shm_unlink) = shm_unlink;
++#endif
+ 
+ 	calls->dserver_socket_address = __dserver_socket_address;
+ 	calls->dserver_per_thread_socket = __darling_thread_rpc_socket;

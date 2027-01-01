@@ -1,0 +1,17 @@
+Increase 64-bit dyld static pool chunk size from 200 KiB to 1 MiB.
+
+On Android aarch64, dyld requests a 333872-byte allocation before libSystem is
+initialized, which exceeds the 200 KiB DYLD_POOL_CHUNK_SIZE cap and aborts
+with "dyld malloc overflow". Raising the chunk size to 1 MiB accommodates it.
+
+--- a/src/external/dyld/src/dyldNew.cpp
++++ b/src/external/dyld/src/dyldNew.cpp
+@@ -43,7 +43,7 @@
+ 
+ #if __LP64__
+ 	// room for about ~1000 initial dylibs
+-	#define DYLD_POOL_CHUNK_SIZE 200*1024
++	#define DYLD_POOL_CHUNK_SIZE 1024*1024
+ #else
+ 	// room for about ~900 initial dylibs
+ 	#define DYLD_POOL_CHUNK_SIZE 150*1024

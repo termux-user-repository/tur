@@ -1,0 +1,11 @@
+--- a/src/external/libsystem/CMakeLists.txt
++++ b/src/external/libsystem/CMakeLists.txt
+@@ -22,7 +22,7 @@ set(libsystem_sources
+ )
+ 
+ set_source_files_properties(init.c PROPERTIES
+-	COMPILE_FLAGS " -DPRIVATE=1"
++	COMPILE_FLAGS " -DPRIVATE=1 -fno-stack-protector"
+ )
+ 
+ set(DYLIB_INSTALL_NAME "/usr/lib/libSystem.B.dylib")
