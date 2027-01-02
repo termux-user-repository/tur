@@ -1,11 +1,42 @@
---- a/tls_client/cffi.py.orig
+--- a/hatch_build.py
++++ b/hatch_build.py
+@@ -22,6 +22,10 @@
+     "tls-client-linux-ubuntu-amd64.so": "manylinux_2_17_x86_64",
+     "tls-client-windows-32.dll": "win32",
+     "tls-client-windows-64.dll": "win_amd64",
++    "tls-client-android-arm64.so": "android_arm64_v8a",
++    "tls-client-android-arm.so": "android_armeabi_v7a",
++    "tls-client-android-amd64.so": "android_x86_64",
++    "tls-client-android-386.so": "android_x86",
+ }
+ 
+ 
+--- a/tls_client/cffi.py
 +++ b/tls_client/cffi.py
-@@ -17,7 +17,7 @@
-         file_ext = '-amd64.so'
+@@ -27,6 +27,17 @@
+     "armv7l": (None, "linux-armv7.so"),
+ }
  
- root_dir = os.path.abspath(os.path.dirname(__file__))
--library = ctypes.cdll.LoadLibrary(f'{root_dir}/dependencies/tls-client{file_ext}')
-+library = ctypes.cdll.LoadLibrary(f'lib-tls-client.so')
++ANDROID_LIBRARIES = {
++    "x86_64": "android-amd64.so",
++    "amd64": "android-amd64.so",
++    "i686": "android-386.so",
++    "i386": "android-386.so",
++    "aarch64": "android-arm64.so",
++    "arm64": "android-arm64.so",
++    "armv8l": "android-arm.so",
++    "armv7l": "android-arm.so",
++}
++
+ DEPENDENCIES_DIR = os.path.join(os.path.abspath(os.path.dirname(__file__)), "dependencies")
  
- # extract the exposed request function from the shared package
- request = library.request
+ 
+@@ -61,6 +72,8 @@
+     elif sys.platform.startswith("linux") and not _is_musl():
+         library_64bit, library_32bit = LINUX_LIBRARIES.get(machine, (None, None))
+         target = library_64bit if is_64bit else library_32bit
++    elif sys.platform.startswith("android"):
++        target = ANDROID_LIBRARIES.get(machine, None)
+ 
+     if target is None:
+         musl = _is_musl()
