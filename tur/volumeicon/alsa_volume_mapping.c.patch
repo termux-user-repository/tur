@@ -1,0 +1,11 @@
+--- a/src/alsa_volume_mapping.c
++++ b/src/alsa_volume_mapping.c
+@@ -36,7 +36,7 @@
+ #include <stdbool.h>
+ #include "alsa_volume_mapping.h"
+ 
+-#ifdef __UCLIBC__
++#if defined(__UCLIBC__) || defined(__ANDROID__)
+ /* 10^x = 10^(log e^x) = (e^x)^log10 = e^(x * log 10) */
+ #define exp10(x) (exp((x) * log(10)))
+ #endif /* __UCLIBC__ */
