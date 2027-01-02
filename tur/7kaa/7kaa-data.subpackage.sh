@@ -1,0 +1,3 @@
+TERMUX_SUBPKG_INCLUDE="share/7kaa/"
+TERMUX_SUBPKG_DESCRIPTION="Data files for Seven Kingdoms: Ancient Adversaries"
+TERMUX_SUBPKG_PLATFORM_INDEPENDENT=true
