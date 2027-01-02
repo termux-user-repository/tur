@@ -3,6 +3,7 @@ TERMUX_PKG_DESCRIPTION="A modification of the classical Freedroid engine into an
 TERMUX_PKG_LICENSE="GPL-2.0"
 TERMUX_PKG_MAINTAINER="@IntinteDAO"
 TERMUX_PKG_VERSION=1.0
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL=https://codeberg.org/freedroid/freedroid-src/archive/${TERMUX_PKG_VERSION}.tar.gz
 TERMUX_PKG_SHA256=cbf4bc589014287a955cffaa2467b1ed0cedd6502c83ed92c79545c3fef163e7
 TERMUX_PKG_DEPENDS="glew, glu, libglvnd, libjpeg-turbo, libogg, libpng, libvorbis, sdl, sdl-gfx, sdl-image, sdl-mixer, sdl-ttf, zlib"

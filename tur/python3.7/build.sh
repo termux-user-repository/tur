@@ -4,9 +4,11 @@ TERMUX_PKG_DESCRIPTION="Python programming language intended to enable clear pro
 TERMUX_PKG_LICENSE="PythonPL"
 TERMUX_PKG_MAINTAINER="@termux-user-repository"
 TERMUX_PKG_VERSION=${_MAJOR_VERSION}.17
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL=https://www.python.org/ftp/python/${TERMUX_PKG_VERSION}/Python-${TERMUX_PKG_VERSION}.tar.xz
 TERMUX_PKG_SHA256=7911051ed0422fd54b8f59ffc030f7cf2ae30e0f61bda191800bb040dce4f9d2
 TERMUX_PKG_DEPENDS="gdbm, libandroid-posix-semaphore, libandroid-support, libbz2, libcrypt, libffi, liblzma, libsqlite, ncurses, ncurses-ui-libs, openssl, readline, zlib"
+TERMUX_PKG_BUILD_DEPENDS="tk8.6"
 TERMUX_PKG_RECOMMENDS="clang, make, pkg-config"
 TERMUX_PKG_SUGGESTS="python${_MAJOR_VERSION}-tkinter"
 TERMUX_PKG_BREAKS="python2 (<= 2.7.15)"
@@ -83,6 +85,18 @@ termux_step_pre_configure() {
 	else
 		TERMUX_PKG_EXTRA_CONFIGURE_ARGS+=" --with-build-python=python$_MAJOR_VERSION"
 	fi
+
+	# Python < 3.12 needs Tcl/Tk 8.6; its headers must come before the 9.x ones
+	local _tcl="$TERMUX_PREFIX/opt/tcl8.6"
+	CPPFLAGS="-I$_tcl/include $CPPFLAGS"
+}
+
+termux_step_post_configure() {
+	local _tcl="$TERMUX_PREFIX/opt/tcl8.6"
+	sed -i \
+		-e "s|^TCLTK_INCLUDES=.*|TCLTK_INCLUDES= -I$_tcl/include|" \
+		-e "s|^TCLTK_LIBS=.*|TCLTK_LIBS= -L$_tcl/lib -Wl,-rpath=$_tcl/lib -ltk8.6 -ltcl8.6 -lX11|" \
+		Makefile
 }
 
 termux_step_make_install() {

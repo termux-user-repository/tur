@@ -1,5 +1,5 @@
 TERMUX_SUBPKG_DESCRIPTION="Tkinter support for Python $_MAJOR_VERSION"
-TERMUX_SUBPKG_DEPENDS="tk"
+TERMUX_SUBPKG_DEPENDS="tcl8.6, tk8.6"
 TERMUX_SUBPKG_INCLUDE="
 bin/idle*
 lib/python${_MAJOR_VERSION}/idlelib
