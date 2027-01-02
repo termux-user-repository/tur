@@ -1,11 +1,10 @@
-TERMUX_PKG_HOMEPAGE=https://github.com/pola-rs/polars
+TERMUX_PKG_HOMEPAGE="https://github.com/pola-rs/polars"
 TERMUX_PKG_DESCRIPTION="Dataframes powered by a multithreaded, vectorized query engine, written in Rust"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="@termux-user-repository"
-TERMUX_PKG_VERSION="1.41.2"
-TERMUX_PKG_REVISION=1
+TERMUX_PKG_VERSION="2.2.0"
 TERMUX_PKG_SRCURL="https://github.com/pola-rs/polars/archive/refs/tags/py-$TERMUX_PKG_VERSION.tar.gz"
-TERMUX_PKG_SHA256=4459f3ddbde8babb827b140e15920c6e2075959190a6d13428a7aa7ba50d0a95
+TERMUX_PKG_SHA256=a1c5d7874e31ecc20690db7a891a4f9ef622502096a8386f223f7b869e9a297f
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_DEPENDS="libc++, python, python-pip, python-polars-runtime-32 | python-polars-runtime-64 | python-polars-runtime-compat"
 TERMUX_PKG_PYTHON_COMMON_BUILD_DEPS="build, maturin"
@@ -94,11 +93,11 @@ termux_step_make_install() {
 			echo "ERROR: Unknown architecture: $TERMUX_ARCH"
 			return 1 ;;
 	esac
-	local native_wheel_ext="${TERMUX_PKG_VERSION}-cp310-abi3-android_${ANDROID_API_LEVEL}_${native_wheel_arch}.whl"
+	local native_wheel_ext="${TERMUX_PKG_VERSION}-cp311-abi3-android_${ANDROID_API_LEVEL}_${native_wheel_arch}.whl"
 
 	local native_wheel_type
 	for native_wheel_type in 32 64 compat; do
-		# Avoid 'ERROR: polars_runtime_32-1.38.1-cp310-abi3-android_24_arm64_v8a.whl is not a supported wheel on this platform.'
+		# pip rejects the Android wheel tag, so rename to py3XX-none-any
 		local _whl_orig="$(realpath ../target/wheels/polars_runtime_"${native_wheel_type}-${native_wheel_ext}")"
 		local _whl_dest="polars_runtime_${native_wheel_type}-${TERMUX_PKG_VERSION}-py${TERMUX_PYTHON_VERSION/./}-none-any.whl"
 		mv "$_whl_orig" "$_whl_dest"
