@@ -1,5 +1,5 @@
 diff --git a/configure b/configure
-index d44f6ec..d92fa7f 100755
+index 33c6555..c65ca94 100755
 --- a/configure
 +++ b/configure
 @@ -152,43 +152,9 @@ if [ "$SYSS" = "Linux" -o "$SYSS" = "OpenBSD" -o "$SYSS" = "FreeBSD" -o "$SYSS"
@@ -10,7 +10,7 @@ index d44f6ec..d92fa7f 100755
 -if [ "$SYSS" = "Darwin" -a ! -d "/usr/include" ]; then
 -  SDK_PATH=`xcrun --show-sdk-path`
 -fi
--LIBDIRS=`cat /etc/ld.so.conf /etc/ld.so.conf.d/* 2> /dev/null | grep -v '^#' | sort | uniq`
+-LIBDIRS="$LIBDIRS `cat /etc/ld.so.conf /etc/ld.so.conf.d/* 2> /dev/null | grep -v '^#' | sort | uniq`"
 -if [ "$SIXFOUR" = "64" ]; then
 -  LIBDIRS="$LIBDIRS /lib64 /usr/lib64 /usr/local/lib64 /opt/local/lib64"
 -fi
@@ -18,7 +18,7 @@ index d44f6ec..d92fa7f 100755
 -  LIBDIRS="$LIBDIRS /Library/Developer/CommandLineTools/usr/lib /Library/Developer/CommandLineTools/lib"
 -fi
 -LIBDIRS="$LIBDIRS /lib /usr/lib /usr/local/lib /opt/local/lib /mingw64/lib /mingw64/bin"
--INCDIRS="$SDK_PATH/usr/include /usr/local/include /opt/include /opt/local/include /mingw64/include"
+-INCDIRS="$INCDIRS $SDK_PATH/usr/include /usr/local/include /opt/include /opt/local/include /mingw64/include"
 -
 -if [ "$SYSS" = "Darwin" ]; then
 -  # 1. Add standard Homebrew paths for ARM/Intel
@@ -49,16 +49,56 @@ index d44f6ec..d92fa7f 100755
  if [ -n "$PREFIX" ]; then
      if [ -d "$PREFIX/lib" ]; then
          LIBDIRS="$LIBDIRS $PREFIX/lib"
-@@ -197,7 +163,7 @@ if [ -n "$PREFIX" ]; then
+@@ -197,47 +163,7 @@ if [ -n "$PREFIX" ]; then
          INCDIRS="$INCDIRS $PREFIX/include"
      fi
  fi
+-
+-# Drop library directories whose objects do not match the ELF class $CC builds
+-# for. /etc/ld.so.conf.d/ commonly lists the native multiarch directory next to
+-# a foreign one (on Debian: x86_64-linux-gnu and i386-linux-gnu). The module
+-# checks below match libraries by file name only, so a 32-bit libssl.so in a
+-# 32-bit directory satisfies the check in a 64-bit build, its directory ends up
+-# in XLIBPATHS, and the linker then reports "skipping incompatible" for every
+-# object it finds there.
+-# The class comes from a test binary, not uname -m: a 32-bit userland can run on
+-# a 64-bit kernel, and a cross compiler targets another machine than the host.
+-# Non-ELF targets (macOS, Windows) leave TARGET_ELF empty and skip the filter.
+-TARGET_ELF=""
+-FOREIGN_ELF=""
+-if command -v file > /dev/null 2>&1; then
+-  TMPC=comptest$$
+-  echo 'int main(void) { return 0; }' > $TMPC.c
+-  $CC -o $TMPC $TMPC.c > /dev/null 2>&1
+-  case `file -b $TMPC 2> /dev/null` in
+-    "ELF 64-bit"*) TARGET_ELF=64; FOREIGN_ELF=32 ;;
+-    "ELF 32-bit"*) TARGET_ELF=32; FOREIGN_ELF=64 ;;
+-  esac
+-  rm -f $TMPC $TMPC.c
+-fi
+-if [ -n "$TARGET_ELF" ]; then
+-  ARCH_LIBDIRS=
+-  for archdir in $LIBDIRS; do
+-    test -d "$archdir" || continue
+-    # -L so .so symlinks are described by their targets.
+-    archdesc=`file -Lb $archdir/*.so* 2> /dev/null`
+-    # A directory is dropped only if it holds objects of the other ELF class and
+-    # none of the target class. Linker scripts ("ASCII text"), other formats or
+-    # a failed file(1) prove nothing and keep the directory.
+-    case "$archdesc" in
+-      *"ELF $TARGET_ELF-bit"*) ARCH_LIBDIRS="$ARCH_LIBDIRS $archdir" ;;
+-      *"ELF $FOREIGN_ELF-bit"*) ;;
+-      *) ARCH_LIBDIRS="$ARCH_LIBDIRS $archdir" ;;
+-    esac
+-  done
+-  LIBDIRS="$ARCH_LIBDIRS"
+-fi
 -STRIP="strip"
 +STRIP="${STRIP:-strip}"
  echo
  
  echo "Checking for zlib (libz/zlib.h) ..."
-@@ -249,9 +215,7 @@ if [ "X" != "X$WSSL_LIB_PATH" ]; then
+@@ -289,9 +215,7 @@ if [ "X" != "X$WSSL_LIB_PATH" ]; then
      SSL_PATH="$i"
      CRYPTO_PATH="$i"
  else
@@ -69,7 +109,7 @@ index d44f6ec..d92fa7f 100755
    do
      if [ "X" = "X$SSL_PATH" ]; then
          if [ -f "$i/libssl.so" -o -f "$i/libssl.dylib" -o -f "$i/libssl.a" ]; then
-@@ -283,7 +247,7 @@ if [ "X" = "X$SSL_PATH" ]; then
+@@ -323,7 +247,7 @@ if [ "X" = "X$SSL_PATH" ]; then
        SSL_PATH="$i"
        SSLNEW=`grep SHA256_CTX $i/openssl/sha.h 2> /dev/null`
  else
@@ -78,7 +118,7 @@ index d44f6ec..d92fa7f 100755
    do
      if [ "X" = "X$SSL_IPATH" ]; then
          if [ -f "$i/openssl/ssl.h" ]; then
-@@ -500,8 +464,7 @@ echo "Checking for Postgres (libpq/libpq-fe.h) ..."
+@@ -540,8 +464,7 @@ echo "Checking for Postgres (libpq/libpq-fe.h) ..."
      fi
    done
    POSTGRES_IPATH=
@@ -88,7 +128,7 @@ index d44f6ec..d92fa7f 100755
    do
      if [ "X" = "X$POSTGRES_IPATH" ]; then
          if [ -f "$i/libpq-fe.h" ]; then
-@@ -1508,10 +1471,10 @@ STRRCHR=" not"
+@@ -1548,10 +1471,10 @@ STRRCHR=" not"
  echo '#include <stdio.h>' > $TMPC.c
  echo '#include <string.h>' >> $TMPC.c
  echo "int main() { char *x = strrchr(\"test\", 'e'); if (x == NULL) return 0; else return 1; }" >> $TMPC.c
@@ -101,7 +141,7 @@ index d44f6ec..d92fa7f 100755
  WALLOW="no"
  test -x $TMPC && WALLOW="yes"
  rm -f $TMPC $TMPC.c
-@@ -1522,7 +1485,7 @@ if [ -n "$CRYPTO_PATH" ]; then
+@@ -1562,7 +1485,7 @@ if [ -n "$CRYPTO_PATH" ]; then
    echo '#include <openssl/rsa.h>' >> $TMPC.c
    echo "int main() { RSA *rsa = RSA_generate_key(1024, RSA_F4, NULL, NULL); if (rsa == NULL) return 0; else return 1; }" >> $TMPC.c
  #echo "int main() { RSA *rsa; RSA_generate_key_ex(rsa, 1024, 0, NULL); if (rsa == NULL) return 0; else return 1; }" >> $TMPC.c
@@ -110,7 +150,7 @@ index d44f6ec..d92fa7f 100755
    test -x $TMPC && RSA=""
    rm -f $TMPC $TMPC.c
    echo "                                  ... RSA_generate_key()$RSA found"
-@@ -1535,7 +1498,7 @@ GCCSECOPT="-fstack-protector-all --param ssp-buffer-size=4 -D_FORTIFY_SOURCE=2"
+@@ -1575,7 +1498,7 @@ GCCSECOPT="-fstack-protector-all --param ssp-buffer-size=4 -D_FORTIFY_SOURCE=2"
  LDSECOPT=""
  echo '#include <stdio.h>' > $TMPC.c
  echo 'int main() { printf(""); return 0; }' >> $TMPC.c
@@ -119,7 +159,7 @@ index d44f6ec..d92fa7f 100755
  test -x $TMPC && GCCSEC="yes"
  grep -q fPI $TMPC.c.err || {
    GCCSEC=yes
-@@ -1544,7 +1507,7 @@ grep -q fPI $TMPC.c.err || {
+@@ -1584,7 +1507,7 @@ grep -q fPI $TMPC.c.err || {
    LDSECOPT="$LDSECOPT -pie"
  }
  rm -f "$TMPC"
@@ -128,7 +168,7 @@ index d44f6ec..d92fa7f 100755
  test -x $TMPC && { LDSEC=yes; LDSECOPT="$LDSECOPT -Wl,-z,now -Wl,-z,relro" ; }
  rm -f $TMPC $TMPC.c $TMPC.c.err
  echo "                                                  Compiling... $GCCSEC"
-@@ -1587,16 +1550,7 @@ if [ -n "$FIREBIRD_PATH" -o \
+@@ -1627,16 +1550,7 @@ if [ -n "$FIREBIRD_PATH" -o \
          -n "$WINPR3_PATH" -o \
          -n "$SMBC_PATH" \
     ]; then
@@ -146,7 +186,7 @@ index d44f6ec..d92fa7f 100755
  fi
  if [ -n "$MYSQL_IPATH" ]; then
      XIPATHS="$XIPATHS -I$MYSQL_IPATH"
-@@ -1894,9 +1848,6 @@ fi
+@@ -1934,9 +1848,6 @@ fi
  if [ -n "$SMBC_PATH" ]; then
      XLIBS="$XLIBS -lsmbclient"
  fi
