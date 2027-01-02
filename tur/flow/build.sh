@@ -1,10 +1,10 @@
-TERMUX_PKG_HOMEPAGE=https://github.com/flowexec/flow
+TERMUX_PKG_HOMEPAGE="https://github.com/flowexec/flow"
 TERMUX_PKG_DESCRIPTION="Local developer automation platform that flows with you."
 TERMUX_PKG_LICENSE="Apache-2.0"
 TERMUX_PKG_MAINTAINER="@termux-user-repository"
-TERMUX_PKG_VERSION="2.2.2"
-TERMUX_PKG_SRCURL=https://github.com/flowexec/flow/archive/v${TERMUX_PKG_VERSION}.tar.gz
-TERMUX_PKG_SHA256=9e503370f33207d6bdbbd41d74286bc8d7070816ec34d9e71a1b1e8afb2f05c9
+TERMUX_PKG_VERSION="2.6.1"
+TERMUX_PKG_SRCURL="https://github.com/flowexec/flow/archive/v${TERMUX_PKG_VERSION}.tar.gz"
+TERMUX_PKG_SHA256=96325832f176a5043a1c8ce764eb47c4df956d52fcd850cec79c8949b29371f1
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_AUTO_UPDATE=true
 
@@ -18,9 +18,9 @@ termux_step_make() {
 		curl -s "https://api.github.com/repos/flowexec/flow/commits/v${TERMUX_PKG_VERSION}" \
 			| jq -r '.sha, .commit.committer.date'
 	)
-	local _ldflags="-s -w -X github.com/flowexec/flow/cmd/internal/version.version=${TERMUX_PKG_VERSION}"
-	_ldflags+=" -X github.com/flowexec/flow/cmd/internal/version.gitCommit=${commit_hash}"
-	_ldflags+=" -X github.com/flowexec/flow/cmd/internal/version.buildDate=$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+	local _ldflags="-s -w -X github.com/flowexec/flow/v2/internal/version.version=${TERMUX_PKG_VERSION}"
+	_ldflags+=" -X github.com/flowexec/flow/v2/internal/version.gitCommit=${commit_hash}"
+	_ldflags+=" -X github.com/flowexec/flow/v2/internal/version.buildDate=$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
 	go build --ldflags="$_ldflags"
 }
 
