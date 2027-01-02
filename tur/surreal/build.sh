@@ -15,23 +15,6 @@ TERMUX_PKG_EXCLUDED_ARCHES="arm, i686"
 termux_step_configure() {
 	termux_setup_protobuf
 	termux_setup_rust
-
-	: "${CARGO_HOME:=$HOME/.cargo}"
-	export CARGO_HOME
-
-	# cargo vendor
-	# find ./vendor \
-	# 	-mindepth 1 -maxdepth 1 -type d \
-	# 	! -wholename ./vendor/surrealdb-librocksdb-sys \
-	# 	-exec rm -rf '{}' \;
-
-	# sed -e "s|@TERMUX_PREFIX@|$TERMUX_PREFIX|" \
-	# 	$TERMUX_PKG_BUILDER_DIR/surrealdb-librocksdb-sys.diff \
-	# 	| patch --silent -p1 -d ./vendor/surrealdb-librocksdb-sys/
-
-	# echo "" >> Cargo.toml
-	# echo "[patch.crates-io]" >> Cargo.toml
-	# echo "surrealdb-librocksdb-sys = { path = \"./vendor/surrealdb-librocksdb-sys\" }" >> Cargo.toml
 }
 
 termux_step_make() {
