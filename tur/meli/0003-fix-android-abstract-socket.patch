@@ -1,0 +1,15 @@
+--- a/meli/src/varlink/unix.rs
++++ b/meli/src/varlink/unix.rs
+@@ -132,7 +132,11 @@ impl UnixListener {
+             return Self::try_from(inner);
+         }
+ 
+-        use std::os::{linux::net::SocketAddrExt as _, unix::net::SocketAddr};
++        #[cfg(target_os = "linux")]
++        use std::os::linux::net::SocketAddrExt as _;
++        #[cfg(target_os = "android")]
++        use std::os::android::net::SocketAddrExt as _;
++        use std::os::unix::net::SocketAddr;
+ 
+         let addr = SocketAddr::from_abstract_name(addr)
+             .chain_err_details(|| format!("Could not parse abstract name address {addr}"))?;

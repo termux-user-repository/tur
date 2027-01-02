@@ -1,14 +1,17 @@
+diff --git a/meli/Cargo.toml b/meli/Cargo.toml
+index 2682ec9..1068ba7 100644
 --- a/meli/Cargo.toml
 +++ b/meli/Cargo.toml
-@@ -27,11 +27,9 @@
-     "sqlite3",
+@@ -27,12 +27,10 @@ default = [
      "notmuch",
      "smtp",
+     "http",
 -    "dbus-notifications",
      "gpgme",
+     "sequoia",
      "cli-docs",
      "jmap",
 -    "static",
  ]
+ http = ["melib/http"]
  notmuch = ["melib/notmuch"]
- jmap = ["melib/jmap"]
