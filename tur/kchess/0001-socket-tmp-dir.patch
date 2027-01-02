@@ -1,0 +1,24 @@
+Use the Termux tmp directory for the core service socket.
+
+diff --git a/crates/kchess-client/src/discovery.rs b/crates/kchess-client/src/discovery.rs
+index 7a6195d..2956c18 100644
+--- a/crates/kchess-client/src/discovery.rs
++++ b/crates/kchess-client/src/discovery.rs
+@@ -73,7 +73,7 @@ pub fn socket_path(profile: &Path) -> std::io::Result<PathBuf> {
+     let name = format!("core-{}.sock", profile_hash(profile));
+     let base = kchess_host::env::var_os("XDG_RUNTIME_DIR")
+         .or_else(|| kchess_host::env::var_os("TMPDIR"))
+-        .map_or_else(|| PathBuf::from("/tmp"), PathBuf::from);
++        .map_or_else(|| PathBuf::from("@TERMUX_PREFIX@/tmp"), PathBuf::from);
+     let dir = socket_dir(&base, uid, &name, kchess_host::app_store());
+     private_dir(&dir)?;
+     Ok(dir.join(name))
+@@ -86,7 +86,7 @@ fn socket_dir(base: &Path, uid: u32, name: &str, sandboxed: bool) -> PathBuf {
+     }
+     let dir = base.join(format!("kchess-{uid}"));
+     if dir.join(name).as_os_str().len() >= 100 {
+-        return PathBuf::from("/tmp").join(format!("kchess-{uid}"));
++        return PathBuf::from("@TERMUX_PREFIX@/tmp").join(format!("kchess-{uid}"));
+     }
+     dir
+ }
