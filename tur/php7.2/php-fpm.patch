@@ -1,3 +1,14 @@
+--- ./sapi/fpm/php-fpm.conf.in
++++ ./sapi/fpm/php-fpm.conf.in
+@@ -21,7 +21,7 @@
+ ; into a local file.
+ ; Note: the default prefix is @EXPANDED_LOCALSTATEDIR@
+ ; Default Value: log/php-fpm.log
+-;error_log = log/php-fpm.log
++error_log = log/php7.2-fpm.log
+ 
+ ; syslog_facility is used to specify what type of program is logging the
+ ; message. This lets syslogd specify that messages from different facilities
 --- ./sapi/fpm/www.conf.in
 +++ ./sapi/fpm/www.conf.in
 @@ -33,7 +33,7 @@
@@ -5,7 +16,7 @@
  ;   '/path/to/unix/socket' - to listen on a unix socket.
  ; Note: This value is mandatory.
 -listen = 127.0.0.1:9000
-+listen = @TERMUX_PREFIX@/var/run/php-fpm.sock
++listen = @TERMUX_PREFIX@/var/run/php7.2-fpm.sock
  
  ; Set listen(2) backlog.
  ; Default Value: 511 (-1 on FreeBSD and OpenBSD)
