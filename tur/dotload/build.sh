@@ -3,8 +3,17 @@ TERMUX_PKG_DESCRIPTION="This is a tool for installing dotfiles and other tools o
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="@okineadev"
 TERMUX_PKG_BUILD_IN_SRC=true
-TERMUX_PKG_VERSION="1.2.2"
+TERMUX_PKG_VERSION="1.3.0"
 TERMUX_PKG_SRCURL="https://github.com/okineadev/dotload/archive/refs/tags/v$TERMUX_PKG_VERSION.zip"
-TERMUX_PKG_SHA256=fa877b81157c9b36f37ff66d92736482153d1e1459a33236ab6788c5910b6e09
+TERMUX_PKG_SHA256=a48b860baba9c26b3a6a8e83765efabde69d0e7ecc9ce686484b42f5ef991254
 TERMUX_PKG_DEPENDS="git"
+TERMUX_PKG_ANTI_BUILD_DEPENDS="git"
 TERMUX_PKG_AUTO_UPDATE=true
+
+termux_step_make() {
+	:
+}
+
+termux_step_make_install() {
+	install -Dm755 "$TERMUX_PKG_SRCDIR/bin/dotload" "$TERMUX_PREFIX/bin/dotload"
+}
