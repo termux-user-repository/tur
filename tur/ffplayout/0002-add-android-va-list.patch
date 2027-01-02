@@ -1,0 +1,15 @@
+Upstream only defines FfmpegVaList for Linux, macOS and Windows.
+Add the Android variants, matching what bindgen generates per arch.
+--- a/crates/engine/src/utils/logging.rs
++++ b/crates/engine/src/utils/logging.rs
+@@ -78,6 +78,10 @@
+ type FfmpegVaList = ffi::va_list;
+ #[cfg(target_os = "windows")]
+ type FfmpegVaList = ffi::va_list;
++#[cfg(all(target_os = "android", target_arch = "x86_64"))]
++type FfmpegVaList = *mut ffi::__va_list_tag;
++#[cfg(all(target_os = "android", not(target_arch = "x86_64")))]
++type FfmpegVaList = ffi::va_list;
+ 
+ pub(crate) fn init(
+     ffmpeg_level: LogLevel,
