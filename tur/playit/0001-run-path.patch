@@ -1,0 +1,31 @@
+--- a/packages/playit-ipc/src/paths.rs
++++ b/packages/playit-ipc/src/paths.rs
+@@ -11,7 +11,7 @@
+ pub fn default_socket_path_string() -> String {
+     #[cfg(target_os = "linux")]
+     {
+-        "/run/playit/playitd.sock".to_string()
++        "@TERMUX_PREFIX@/var/run/playit/playitd.sock".to_string()
+     }
+ 
+     #[cfg(target_os = "macos")]
+@@ -33,7 +33,7 @@
+ pub(crate) fn default_socket_path_static() -> &'static str {
+     #[cfg(target_os = "linux")]
+     {
+-        "/run/playit/playitd.sock"
++        "@TERMUX_PREFIX@/var/run/playit/playitd.sock"
+     }
+ 
+     #[cfg(target_os = "macos")]
+--- a/packages/playitd/src/paths.rs
++++ b/packages/playitd/src/paths.rs
+@@ -29,7 +29,7 @@
+ 
+ #[cfg(target_os = "linux")]
+ pub(crate) fn linux_default_secret_path() -> Option<PathBuf> {
+-    let path = PathBuf::from("/etc/playit/playit.toml");
++    let path = PathBuf::from("@TERMUX_PREFIX@/etc/playit/playit.toml");
+     path.exists().then_some(path)
+ }
+ 
