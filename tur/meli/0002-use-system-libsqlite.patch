@@ -1,9 +1,11 @@
+diff --git a/melib/Cargo.toml b/melib/Cargo.toml
+index b70c573..c037b40 100644
 --- a/melib/Cargo.toml
 +++ b/melib/Cargo.toml
-@@ -73,7 +73,7 @@
- notmuch = ["notify"]
- smtp = ["tls", "base64"]
- smtp-trace = ["smtp"]
+@@ -30,7 +30,7 @@ nntp = ["tls"]
+ notmuch = ["maildir"]
+ sequoia = ["dep:sqz"]
+ smtp = ["tls"]
 -sqlite3 = ["sqlite3-static"]
 +sqlite3 = ["rusqlite", "rusqlite/buildtime_bindgen"]
  sqlite3-static = ["rusqlite", "rusqlite/bundled-full"]
