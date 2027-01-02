@@ -1,18 +1,11 @@
-TERMUX_PKG_HOMEPAGE=https://rime.im/
+TERMUX_PKG_HOMEPAGE="https://rime.im/"
 TERMUX_PKG_DESCRIPTION="Rime input method engine with the Lua plugin built in"
 TERMUX_PKG_LICENSE="BSD 3-Clause, LGPL-3.0"
 TERMUX_PKG_LICENSE_FILE="LICENSE, data/preset/LICENSE.PRELUDE"
 TERMUX_PKG_MAINTAINER="@termux-user-repository"
-TERMUX_PKG_VERSION="1.18.0"
-_SPDLOG_COMMIT=79524ddd08a4ec981b7fea76afd08ee05f83755d
-TERMUX_PKG_SRCURL=(
-	"https://github.com/rime/librime/archive/refs/tags/${TERMUX_PKG_VERSION}.tar.gz"
-	"https://github.com/gabime/spdlog/archive/${_SPDLOG_COMMIT}.tar.gz"
-)
-TERMUX_PKG_SHA256=(
-	5768b3ac14b9b033891771d48d78fdb399860672cb864a937c5a1050068ab72c
-	c6dee844e35a54cc80e3ab76aae2310763e0b49c7397549dfa4d4657d9737138
-)
+TERMUX_PKG_VERSION="1.19.2"
+TERMUX_PKG_SRCURL="https://github.com/rime/librime/archive/refs/tags/${TERMUX_PKG_VERSION}.tar.gz"
+TERMUX_PKG_SHA256=381c05af19b7693a52b5cb18e1180461ecc7a09b7ce64ea8b50707ce311672a6
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_DEPENDS="boost, leveldb, libc++, libopencc, libyaml-cpp, marisa, lua55"
 TERMUX_PKG_BUILD_DEPENDS="boost-headers, lua55"
@@ -30,9 +23,6 @@ _LIBRIME_LUA_COMMIT=ec52e48ea18f11af37717a01c337f853215cf70b
 _LIBRIME_LUA_SHA256=73247eb0b506934f8518459d303fe4a31f681a9c1623867b20889a985c4b6e8e
 
 termux_step_post_get_source() {
-	rmdir "$TERMUX_PKG_SRCDIR"/deps/spdlog
-	mv "$TERMUX_PKG_SRCDIR/spdlog-${_SPDLOG_COMMIT}" "$TERMUX_PKG_SRCDIR"/deps/spdlog
-
 	local _presetdir="$TERMUX_PKG_SRCDIR"/data/preset/
 	local _baseurl="https://raw.githubusercontent.com/rime/rime-prelude/dd84abecc33f0b05469f1d744e32d2b60b3529e3"
 	mkdir -p "$_presetdir"
