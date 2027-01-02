@@ -1,7 +1,22 @@
---- a/engine/src/db/mod.rs
-+++ b/engine/src/db/mod.rs
-@@ -17,8 +17,8 @@ use crate::{ARGS, utils::errors::ProcessError};
- use models::GlobalSettings;
+diff --git a/crates/app/src/db/handles/recording.rs b/crates/app/src/db/handles/recording.rs
+index 2b880ee..8103779 100644
+--- a/crates/app/src/db/handles/recording.rs
++++ b/crates/app/src/db/handles/recording.rs
+@@ -33,7 +33,7 @@ pub async fn insert_recording(
+ ) -> Result<SqliteQueryResult, ProcessError> {
+     // Each channel gets its own recording directory by default so that
+     // multiple channels never write their segments into the same folder.
+-    let default_path = format!("/var/lib/ffplayout/recordings/{channel_id}");
++    let default_path = format!("@TERMUX_PREFIX@/var/lib/ffplayout/recordings/{channel_id}");
+     Ok(
+         sqlx::query("INSERT INTO config_recording (config_id, path) VALUES ($1, $2)")
+             .bind(config_id)
+diff --git a/crates/app/src/db/mod.rs b/crates/app/src/db/mod.rs
+index bea28f4..90783e3 100644
+--- a/crates/app/src/db/mod.rs
++++ b/crates/app/src/db/mod.rs
+@@ -29,8 +29,8 @@ const SQLITE_BUSY_TIMEOUT: Duration = Duration::from_secs(5);
+ const SQLITE_IDLE_TIMEOUT: Duration = Duration::from_secs(300);
  
  pub static DB_PATH: LazyLock<Result<Cow<'static, Path>, io::Error>> = LazyLock::new(|| {
 -    const DEFAULT_DIR: &str = "/usr/share/ffplayout/db/";
@@ -11,113 +26,95 @@
      const ASSET_DIR: &str = "./assets";
      const ASSET_PATH: &str = "./assets/ffplayout.db";
      const DB_NAME: &str = "ffplayout.db";
---- a/engine/src/file/local.rs
-+++ b/engine/src/file/local.rs
-@@ -390,9 +390,9 @@ impl LocalStorage {
+diff --git a/crates/app/src/file/local.rs b/crates/app/src/file/local.rs
+index 0f46b8f..40e6b70 100644
+--- a/crates/app/src/file/local.rs
++++ b/crates/app/src/file/local.rs
+@@ -477,8 +477,8 @@ impl LocalStorage {
          let root = self.root.read().await.clone();
          if root.is_dir() {
              let target = root.join("00-assets");
 -            let mut dummy_source = Path::new("/usr/share/ffplayout/dummy.vtt");
--            let mut font_source = Path::new("/usr/share/ffplayout/DejaVuSans.ttf");
 -            let mut logo_source = Path::new("/usr/share/ffplayout/logo.png");
 +            let mut dummy_source = Path::new("@TERMUX_PREFIX@/share/ffplayout/dummy.vtt");
-+            let mut font_source = Path::new("@TERMUX_PREFIX@/share/ffplayout/DejaVuSans.ttf");
 +            let mut logo_source = Path::new("@TERMUX_PREFIX@/share/ffplayout/logo.png");
  
              if !dummy_source.is_file() {
                  dummy_source = Path::new("./assets/dummy.vtt");
+diff --git a/crates/app/src/utils/host_config/mod.rs b/crates/app/src/utils/host_config/mod.rs
+index fb9c220..302c89c 100644
+--- a/crates/app/src/utils/host_config/mod.rs
++++ b/crates/app/src/utils/host_config/mod.rs
+@@ -151,7 +151,7 @@ impl HostConfig {
+             return Self::load_candidates([(path.to_owned(), true)]);
+         }
+ 
+-        let system = PathBuf::from("/etc/ffplayout").join(FILE_NAME);
++        let system = PathBuf::from("@TERMUX_PREFIX@/etc/ffplayout").join(FILE_NAME);
+         let executable = env::current_exe()
+             .ok()
+             .map(|path| path.with_file_name(FILE_NAME));
+diff --git a/migrations/00001_create_tables.sql b/migrations/00001_create_tables.sql
+index c323a0c..4674a3b 100644
 --- a/migrations/00001_create_tables.sql
 +++ b/migrations/00001_create_tables.sql
-@@ -5,10 +5,10 @@ CREATE TABLE
-     global (
-         id INTEGER PRIMARY KEY,
-         secret TEXT NOT NULL,
--        logs TEXT NOT NULL DEFAULT "/var/log/ffplayout",
--        playlists TEXT NOT NULL DEFAULT "/var/lib/ffplayout/playlists",
--        public TEXT NOT NULL DEFAULT "/usr/share/ffplayout/public",
--        storage TEXT NOT NULL DEFAULT "/var/lib/ffplayout/tv-media",
-+        logs TEXT NOT NULL DEFAULT "@TERMUX_PREFIX@/var/log/ffplayout",
-+        playlists TEXT NOT NULL DEFAULT "@TERMUX_PREFIX@/var/lib/ffplayout/playlists",
-+        public TEXT NOT NULL DEFAULT "@TERMUX_PREFIX@/share/ffplayout/public",
-+        storage TEXT NOT NULL DEFAULT "@TERMUX_PREFIX@/var/lib/ffplayout/tv-media",
-         shared INTEGER NOT NULL DEFAULT 0,
-         mail_smtp TEXT NOT NULL DEFAULT "mail.example.org",
-         mail_user TEXT NOT NULL DEFAULT "ffplayout@example.org",
-@@ -31,9 +31,9 @@ CREATE TABLE
-         preview_url TEXT NOT NULL,
-         extra_extensions TEXT NOT NULL DEFAULT "jpg,jpeg,png",
-         active INTEGER NOT NULL DEFAULT 0,
--        public TEXT NOT NULL DEFAULT "/usr/share/ffplayout/public",
--        playlists TEXT NOT NULL DEFAULT "/var/lib/ffplayout/playlists",
--        storage TEXT NOT NULL DEFAULT "/var/lib/ffplayout/tv-media",
-+        public TEXT NOT NULL DEFAULT "@TERMUX_PREFIX@/share/ffplayout/public",
-+        playlists TEXT NOT NULL DEFAULT "@TERMUX_PREFIX@/var/lib/ffplayout/playlists",
-+        storage TEXT NOT NULL DEFAULT "@TERMUX_PREFIX@/var/lib/ffplayout/tv-media",
-         last_date TEXT,
-         time_shift REAL NOT NULL DEFAULT 0,
-         timezone TEXT
---- a/debian/postinst
-+++ b/debian/postinst
-@@ -1,28 +1,20 @@
--#!/bin/sh
-+#!@TERMUX_PREFIX@/bin/sh
- #DEBHELPER#
+@@ -3,10 +3,10 @@ PRAGMA foreign_keys = ON;
+ CREATE TABLE IF NOT EXISTS global (
+     id INTEGER PRIMARY KEY,
+     secret TEXT NOT NULL UNIQUE,
+-    logs TEXT NOT NULL DEFAULT '/var/log/ffplayout',
+-    playlists TEXT NOT NULL DEFAULT '/var/lib/ffplayout/playlists',
+-    public TEXT NOT NULL DEFAULT '/usr/share/ffplayout/public',
+-    storage TEXT NOT NULL DEFAULT '/var/lib/ffplayout/tv-media',
++    logs TEXT NOT NULL DEFAULT '@TERMUX_PREFIX@/var/log/ffplayout',
++    playlists TEXT NOT NULL DEFAULT '@TERMUX_PREFIX@/var/lib/ffplayout/playlists',
++    public TEXT NOT NULL DEFAULT '@TERMUX_PREFIX@/share/ffplayout/public',
++    storage TEXT NOT NULL DEFAULT '@TERMUX_PREFIX@/var/lib/ffplayout/tv-media',
+     shared INTEGER NOT NULL DEFAULT 0,
+     smtp_server TEXT NOT NULL DEFAULT 'mail.example.org',
+     smtp_user TEXT NOT NULL DEFAULT 'ffplayout@example.org',
+@@ -24,9 +24,9 @@ CREATE TABLE IF NOT EXISTS channels (
+     preview_url TEXT NOT NULL,
+     extra_extensions TEXT NOT NULL DEFAULT 'jpg,jpeg,png',
+     active INTEGER NOT NULL DEFAULT 0,
+-    public TEXT NOT NULL DEFAULT '/usr/share/ffplayout/public',
+-    playlists TEXT NOT NULL DEFAULT '/var/lib/ffplayout/playlists',
+-    storage TEXT NOT NULL DEFAULT '/var/lib/ffplayout/tv-media',
++    public TEXT NOT NULL DEFAULT '@TERMUX_PREFIX@/share/ffplayout/public',
++    playlists TEXT NOT NULL DEFAULT '@TERMUX_PREFIX@/var/lib/ffplayout/playlists',
++    storage TEXT NOT NULL DEFAULT '@TERMUX_PREFIX@/var/lib/ffplayout/tv-media',
+     last_date TEXT,
+     time_shift REAL NOT NULL DEFAULT 0,
+     timezone TEXT
+diff --git a/migrations/00002_recording.sql b/migrations/00002_recording.sql
+index d76879f..c803f97 100644
+--- a/migrations/00002_recording.sql
++++ b/migrations/00002_recording.sql
+@@ -5,7 +5,7 @@ CREATE TABLE IF NOT EXISTS recordings (
+     source TEXT NOT NULL DEFAULT 'stream',
+     source_output_id INTEGER,
+     hls_variant TEXT NOT NULL DEFAULT '',
+-    path TEXT NOT NULL DEFAULT '/var/lib/ffplayout/recordings',
++    path TEXT NOT NULL DEFAULT '@TERMUX_PREFIX@/var/lib/ffplayout/recordings',
+     segment_duration INTEGER NOT NULL DEFAULT 300,
+     retention_days INTEGER NOT NULL DEFAULT 62,
+     minimum_free_space_gb INTEGER NOT NULL DEFAULT 0,
+@@ -19,4 +19,4 @@ CREATE TABLE IF NOT EXISTS recordings (
+     FOREIGN KEY (source_output_id) REFERENCES outputs(id) ON UPDATE CASCADE ON DELETE SET NULL
+ );
  
--sysUser="ffpu"
-+sysUser="$(whoami)"
- 
--if [ -f /run/.containerenv ] || [ -f /run/.dockerenv ] || [ -f /.dockerenv ] || [ -f /.dockerinit ]; then
--    sysUser="root"
--fi
--
--if [ ! $(id -u $sysUser 2>/dev/null || echo -1) -ge 0 ]; then
--    adduser --system --create-home $sysUser > /dev/null || adduser --system --home "/home/$sysUser" $sysUser
--fi
--
--if [ ! -d "/usr/share/ffplayout/db" ]; then
--    mkdir "/usr/share/ffplayout/db"
--    mkdir -p "/usr/share/ffplayout/public/live"
--    mkdir -p "/var/lib/ffplayout/playlists"
--    mkdir -p "/var/lib/ffplayout/tv-media"
-+if [ ! -d "@TERMUX_PREFIX@/share/ffplayout/db" ]; then
-+    mkdir "@TERMUX_PREFIX@/share/ffplayout/db"
-+    mkdir -p "@TERMUX_PREFIX@/share/ffplayout/public/live"
-+    mkdir -p "@TERMUX_PREFIX@/var/lib/ffplayout/playlists"
-+    mkdir -p "@TERMUX_PREFIX@/var/lib/ffplayout/tv-media"
- 
--    chown -R ${sysUser}: "/usr/share/ffplayout"
--    chown -R ${sysUser}: "/var/lib/ffplayout"
-+    chown -R ${sysUser}: "@TERMUX_PREFIX@/share/ffplayout"
-+    chown -R ${sysUser}: "@TERMUX_PREFIX@/var/lib/ffplayout"
- fi
- 
--if [ ! -d "/var/log/ffplayout" ]; then
--    mkdir "/var/log/ffplayout"
-+if [ ! -d "@TERMUX_PREFIX@/var/log/ffplayout" ]; then
-+    mkdir "@TERMUX_PREFIX@/var/log/ffplayout"
- 
--    chown ${sysUser}: "/var/log/ffplayout"
-+    chown ${sysUser}: "@TERMUX_PREFIX@/var/log/ffplayout"
- fi
---- a/debian/postrm
-+++ b/debian/postrm
-@@ -1,16 +1,13 @@
--#!/bin/sh
-+#!@TERMUX_PREFIX@/bin/sh
- #DEBHELPER#
- 
--sysUser="ffpu"
--
- case "$1" in
-     abort-install|purge)
--        deluser $sysUser
--        rm -rf /usr/share/ffplayout /var/log/ffplayout /var/lib/ffplayout /home/$sysUser
-+        rm -rf @TERMUX_PREFIX@/share/ffplayout @TERMUX_PREFIX@/var/log/ffplayout @TERMUX_PREFIX@/var/lib/ffplayout
-     ;;
- 
-     remove)
--        rm -rf /var/log/ffplayout
-+        rm -rf @TERMUX_PREFIX@/var/log/ffplayout
-     ;;
- 
-     upgrade|failed-upgrade|abort-upgrade|disappear)
+-INSERT OR IGNORE INTO recordings (channel_id, path) VALUES (1, '/var/lib/ffplayout/recordings/1');
++INSERT OR IGNORE INTO recordings (channel_id, path) VALUES (1, '@TERMUX_PREFIX@/var/lib/ffplayout/recordings/1');
+diff --git a/migrations/00003_split_config.sql b/migrations/00003_split_config.sql
+index a9fba42..52df3d3 100644
+--- a/migrations/00003_split_config.sql
++++ b/migrations/00003_split_config.sql
+@@ -179,7 +179,7 @@ CREATE TABLE config_recording (
+     source TEXT NOT NULL DEFAULT 'stream',
+     source_output_id INTEGER,
+     hls_variant TEXT NOT NULL DEFAULT '',
+-    path TEXT NOT NULL DEFAULT '/var/lib/ffplayout/recordings',
++    path TEXT NOT NULL DEFAULT '@TERMUX_PREFIX@/var/lib/ffplayout/recordings',
+     segment_duration INTEGER NOT NULL DEFAULT 300,
+     retention_days INTEGER NOT NULL DEFAULT 62,
+     minimum_free_space_gb INTEGER NOT NULL DEFAULT 0,

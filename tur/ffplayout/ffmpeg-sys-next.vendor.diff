@@ -1,0 +1,14 @@
+The Vulkan shim asserts the 64-bit struct size (240) on every target.
+On 32-bit the same layout is 228 bytes, which breaks arm and i686.
+--- a/hwcontext_stubs/vulkan/vulkan.h
++++ b/hwcontext_stubs/vulkan/vulkan.h
+@@ -61,7 +61,7 @@
+     void           *pNext;
+     VkBool32        features[55];
+ } VkPhysicalDeviceFeatures2;
+-_Static_assert(sizeof(VkPhysicalDeviceFeatures2) == 240,
+-               "VkPhysicalDeviceFeatures2 must be 240 bytes (Vulkan 1.1 frozen ABI)");
++_Static_assert(sizeof(VkPhysicalDeviceFeatures2) == (sizeof(void *) == 8 ? 240 : 228),
++               "VkPhysicalDeviceFeatures2 has an unexpected size");
+ 
+ #endif
