@@ -1,0 +1,17 @@
+Look for fonts under the Termux prefix.
+
+diff --git a/vendor-termux/zed-font-kit-0.3.0/src/sources/fs.rs b/vendor-termux/zed-font-kit-0.3.0/src/sources/fs.rs
+index a7ddddc..ca8fae6 100644
+--- a/vendor-termux/zed-font-kit-0.3.0/src/sources/fs.rs
++++ b/vendor-termux/zed-font-kit-0.3.0/src/sources/fs.rs
+@@ -219,8 +219,8 @@ fn default_font_directories() -> Vec<PathBuf> {
+ )))]
+ fn default_font_directories() -> Vec<PathBuf> {
+     let mut directories = vec![
+-        PathBuf::from("/usr/share/fonts"),
+-        PathBuf::from("/usr/local/share/fonts"),
++        PathBuf::from("@TERMUX_PREFIX@/share/fonts"),
++        PathBuf::from("@TERMUX_PREFIX@/local/share/fonts"),
+         PathBuf::from("/var/run/host/usr/share/fonts"), // Flatpak specific
+         PathBuf::from("/var/run/host/usr/local/share/fonts"),
+     ];

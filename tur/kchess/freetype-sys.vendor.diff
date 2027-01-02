@@ -1,0 +1,15 @@
+Use the system FreeType instead of building the bundled copy.
+
+diff --git a/vendor-termux/freetype-sys/build.rs b/vendor-termux/freetype-sys/build.rs
+--- a/vendor-termux/freetype-sys/build.rs
++++ b/vendor-termux/freetype-sys/build.rs
+@@ -13,8 +13,7 @@
+ 
+ fn main() {
+     let target = env::var("TARGET").unwrap();
+-    if !target.contains("android")
+-        && !target.contains("ohos")
++    if !target.contains("ohos")
+         && pkg_config::Config::new()
+             .atleast_version("24.3.18")
+             .find("freetype2")
