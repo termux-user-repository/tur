@@ -27,26 +27,20 @@ termux_step_make_install() {
 }
 
 termux_pkg_auto_update() {
-	# Ask Forgejo for latest release
-	local curl_response=$(
-		curl \
-			--silent \
-			"https://git.average.name/api/v1/repos/AverageHelper/ograph-rs/releases/latest" \
-			--write-out '|%{http_code}'
-	) || {
-		local http_code="${curl_response##*|}"
-		if [[ "${http_code}" != "200" ]]; then
-			echo "Error: failed to get latest ograph-rs release from ${TERMUX_PKG_HOMEPAGE}"
-			exit 1
-		fi
-	}
+	# Query the crates.io index, the same source TERMUX_PKG_SRCURL uses
+	local response
+	response="$(termux_curl_with_retry --silent --show-error --write-out '|%{http_code}' \
+		"https://index.crates.io/og/ra/ograph-rs")" ||
+		termux_error_exit "failed to query the crates.io index."
+	[[ "${response##*|}" == "200" ]] ||
+		termux_error_exit "crates.io index returned HTTP ${response##*|}."
 
-	# Get version string in the following format: "v0.3.2"
-	local remote_tag_name=$(echo $curl_response | cut -d"|" -f1 | jq .tag_name)
+	# Skip yanked and pre-release versions
+	local latest_version
+	latest_version="$(jq -r 'select(.yanked | not) | .vers' <<< "${response%|*}" |
+		sed '/-/d' | sort -V | tail -n1)"
+	[[ -n "${latest_version}" ]] ||
+		termux_error_exit "no release found in the crates.io index."
 
-	# Strip the quotes and leading 'v'
-	local latest_version=${remote_tag_name:2:-1}
-
-	# Run upgrade if not latest
 	termux_pkg_upgrade_version "${latest_version}"
 }
