@@ -4,9 +4,9 @@ TERMUX_PKG_DESCRIPTION="A scalable, distributed, collaborative, document-graph d
 TERMUX_PKG_LICENSE="non-free"
 TERMUX_PKG_LICENSE_FILE="LICENSE"
 TERMUX_PKG_MAINTAINER="@SunPodder"
-TERMUX_PKG_VERSION="2.6.2"
+TERMUX_PKG_VERSION="4.0.2"
 TERMUX_PKG_SRCURL="https://github.com/surrealdb/surrealdb/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=b57312df2bbbf6ec8c581ab0d847cef93262151224b70cc1cac85b18b42de380
+TERMUX_PKG_SHA256=4ed71cdc155e61b56b7957ccaf04fe1b364617054de21f385adcfebcf8e180d9
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_DEPENDS="openssl, zlib"
@@ -19,19 +19,19 @@ termux_step_configure() {
 	: "${CARGO_HOME:=$HOME/.cargo}"
 	export CARGO_HOME
 
-	cargo vendor
-	find ./vendor \
-		-mindepth 1 -maxdepth 1 -type d \
-		! -wholename ./vendor/surrealdb-librocksdb-sys \
-		-exec rm -rf '{}' \;
+	# cargo vendor
+	# find ./vendor \
+	# 	-mindepth 1 -maxdepth 1 -type d \
+	# 	! -wholename ./vendor/surrealdb-librocksdb-sys \
+	# 	-exec rm -rf '{}' \;
 
-	sed -e "s|@TERMUX_PREFIX@|$TERMUX_PREFIX|" \
-		$TERMUX_PKG_BUILDER_DIR/surrealdb-librocksdb-sys.diff \
-		| patch --silent -p1 -d ./vendor/surrealdb-librocksdb-sys/
+	# sed -e "s|@TERMUX_PREFIX@|$TERMUX_PREFIX|" \
+	# 	$TERMUX_PKG_BUILDER_DIR/surrealdb-librocksdb-sys.diff \
+	# 	| patch --silent -p1 -d ./vendor/surrealdb-librocksdb-sys/
 
-	echo "" >> Cargo.toml
-	echo "[patch.crates-io]" >> Cargo.toml
-	echo "surrealdb-librocksdb-sys = { path = \"./vendor/surrealdb-librocksdb-sys\" }" >> Cargo.toml
+	# echo "" >> Cargo.toml
+	# echo "[patch.crates-io]" >> Cargo.toml
+	# echo "surrealdb-librocksdb-sys = { path = \"./vendor/surrealdb-librocksdb-sys\" }" >> Cargo.toml
 }
 
 termux_step_make() {
