@@ -3,9 +3,9 @@ TERMUX_PKG_DESCRIPTION="An open-source note-taking and organization app"
 TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Office"
 TERMUX_PKG_LICENSE="MIT, Apache-2.0"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
-TERMUX_PKG_VERSION="0.0.46"
+TERMUX_PKG_VERSION="0.0.47"
 TERMUX_PKG_SRCURL="https://github.com/AlienTechSoftware/notecraft/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=328bb303fc19c86df6dc2ec00cbf07b2c16f0a26363264c101db974d2f9eb3be
+TERMUX_PKG_SHA256=3f01203abb79c1c1a18d59c79b32287194432b89404e82f170088d19e639c7ee
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_DEPENDS="libwayland, libx11, libxcb, libxcursor, libxi, libxkbcommon, libxrandr, vulkan-loader-generic"
 TERMUX_PKG_RECOMMENDS="hicolor-icon-theme, vulkan-icd, xdg-utils"
@@ -15,11 +15,11 @@ TERMUX_PKG_ON_DEVICE_BUILD_NOT_SUPPORTED=true
 _NOTECRAFT_PATCHED_CRATES="arboard egui-winit fontdb rfd rustls-platform-verifier wayland-cursor webbrowser wgpu wgpu-hal x11rb-protocol xkbcommon-dl"
 
 termux_step_post_get_source() {
-	# Take the desktop Linux code paths, not the APK ones. craft-update is left
-	# alone so that its self-updater never installs a glibc build over this one.
+	# Use desktop Linux paths, not APK ones. Skip craft-update (no glibc self-updates)
+	# and gridcraft.rs, which only needs it to find AppImages.
 	grep -rlE 'target_os ?= ?\\?"(android|linux)' --include='*.rs' --include=Cargo.toml \
 		apps/notecraft apps/notecraft-cli crates vendor/{winit,eframe,epaint,accesskit_winit} |
-		grep -v '^crates/craft-update/' |
+		grep -vE '^crates/(craft-update/|ui-egui/src/gridcraft\.rs$)' |
 		xargs -r sed -i -E \
 			-e 's/target_os ?= ?(\\?)"android\\?"/target_os = \1"disabled_on_android\1"/g' \
 			-e 's/target_os ?= ?(\\?)"linux\\?"/any(target_os = \1"linux\1", target_os = \1"android\1")/g'
